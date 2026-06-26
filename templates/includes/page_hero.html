@@ -1,0 +1,18 @@
+{% load i18n %}
+
+<section class="qb-hero qb-page-hero qb-simple-hero">
+  <div class="container py-5">
+    <div class="qb-simple-hero-content">
+      <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "QuestBoard" %}</p>
+      <h1 class="display-5 fw-bold mb-0">{{ title }}</h1>
+      {% if subtitle %}
+        <p class="lead mb-0">{{ subtitle }}</p>
+      {% endif %}
+      {% if action_url and action_label %}
+        <div class="qb-simple-hero-actions">
+          <a class="btn btn-primary" href="{{ action_url }}">{{ action_label }}</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>

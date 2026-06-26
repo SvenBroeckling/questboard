@@ -3,9 +3,16 @@
 
 {% block title %}{% translate "Imprint - QuestBoard" %}{% endblock %}
 
+{% block hero %}
+  {% translate "Imprint" as hero_title %}
+  {% translate "Operator and contact information for QuestBoard." as hero_subtitle %}
+  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
+{% endblock %}
+
 {% block content %}
 <div class="container py-5">
-  <h1>{% translate "Imprint" %}</h1>
-  <p>{% translate "Add operator, address, and contact information before publishing this service." %}</p>
+  <div class="qb-panel">
+    <p class="mb-0">{% translate "Add operator, address, and contact information before publishing this service." %}</p>
+  </div>
 </div>
 {% endblock %}

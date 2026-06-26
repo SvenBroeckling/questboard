@@ -1,9 +1,18 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{% block hero %}
+  {% translate "Account activated" as hero_title %}
+  {% translate "Your QuestBoard account is ready to use." as hero_subtitle %}
+  {% url 'login' as login_url %}
+  {% translate "Log in" as login_label %}
+  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle action_url=login_url action_label=login_label %}
+{% endblock %}
+
 {% block content %}
 <div class="container py-5">
-  <h1>{% translate "Account activated" %}</h1>
-  <a class="btn btn-warning" href="{% url 'login' %}">{% translate "Log in" %}</a>
+  <div class="qb-panel">
+    <p class="mb-0">{% translate "You can now log in and manage your gatherings from the dashboard." %}</p>
+  </div>
 </div>
 {% endblock %}

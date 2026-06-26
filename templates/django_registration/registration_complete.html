@@ -1,9 +1,16 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{% block hero %}
+  {% translate "Check your email" as hero_title %}
+  {% translate "Your activation email has been sent." as hero_subtitle %}
+  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
+{% endblock %}
+
 {% block content %}
 <div class="container py-5">
-  <h1>{% translate "Check your email" %}</h1>
-  <p>{% translate "Your activation email has been sent." %}</p>
+  <div class="qb-panel">
+    <p class="mb-0">{% translate "Follow the activation link in your inbox to complete registration." %}</p>
+  </div>
 </div>
 {% endblock %}

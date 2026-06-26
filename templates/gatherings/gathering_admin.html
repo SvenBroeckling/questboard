@@ -4,50 +4,56 @@
 {% block title %}{% translate "Manage gathering - QuestBoard" %}{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="d-flex flex-wrap justify-content-between gap-3 align-items-start mb-4">
-    <div>
-      <h1>{{ object.campaign }}</h1>
-      <p class="text-muted mb-0">
-        {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players count counter=object.participations.count %}{{ status }} · {{ current }} / {{ minimum }} player{% plural %}{{ status }} · {{ current }} / {{ minimum }} players{% endblocktranslate %}
-      </p>
+<section class="qb-hero qb-page-hero">
+  <div class="container py-5">
+    <div class="qb-page-heading">
+      <div>
+        <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "Game master view" %}</p>
+        <h1 class="display-5 fw-bold">{{ object.campaign }}</h1>
+        <p class="lead mb-0">
+          {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players count counter=object.participations.count %}{{ status }} · {{ current }} / {{ minimum }} player{% plural %}{{ status }} · {{ current }} / {{ minimum }} players{% endblocktranslate %}
+        </p>
+      </div>
+      <a class="btn btn-outline-light" href="{{ object.public_url }}">{% translate "Public page" %}</a>
     </div>
-    <a class="btn btn-outline-secondary" href="{{ object.public_url }}">{% translate "Public page" %}</a>
-  </div>
-  <div class="qb-panel mb-4">
-    <h2 class="h4">{% translate "Gathering links" %}</h2>
-    <p class="text-muted">{% translate "Share the public link with players and keep the admin link private." %}</p>
-    <div class="row g-3">
-      <div class="col-lg-6">
-        <label class="form-label" for="public-link">{% translate "Public participation link" %}</label>
-        <div class="input-group">
-          <input id="public-link" class="form-control" value="{{ public_link }}" readonly>
-          <button class="btn btn-outline-primary" type="button" data-copy-target="public-link" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
+
+    <div class="qb-panel qb-hero-panel mb-4">
+      <h2 class="h4">{% translate "Gathering links" %}</h2>
+      <p class="text-muted">{% translate "Share the public link with players and keep the admin link private." %}</p>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <label class="form-label" for="public-link">{% translate "Public participation link" %}</label>
+          <div class="input-group">
+            <input id="public-link" class="form-control" value="{{ public_link }}" readonly>
+            <button class="btn btn-outline-primary" type="button" data-copy-target="public-link" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <label class="form-label" for="admin-link">{% translate "Private administration link" %}</label>
+          <div class="input-group">
+            <input id="admin-link" class="form-control" value="{{ admin_link }}" readonly>
+            <button class="btn btn-outline-primary" type="button" data-copy-target="admin-link" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
+          </div>
         </div>
       </div>
-      <div class="col-lg-6">
-        <label class="form-label" for="admin-link">{% translate "Private administration link" %}</label>
-        <div class="input-group">
-          <input id="admin-link" class="form-control" value="{{ admin_link }}" readonly>
-          <button class="btn btn-outline-primary" type="button" data-copy-target="admin-link" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <form method="post" class="qb-panel qb-hero-panel">
+          {% csrf_token %}
+          <h2 class="h4 mb-3">{% translate "Gathering settings" %}</h2>
+          {% bootstrap_form form %}
+          <button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button>
+        </form>
+      </div>
+      <div class="col-lg-5">
+        <div class="qb-panel qb-hero-panel">
+          <h2 class="h4">{% translate "Participants" %}</h2>
+          {% include "gatherings/partials/participants.html" with participations=object.participations.all %}
         </div>
       </div>
     </div>
   </div>
-  <div class="row g-4">
-    <div class="col-lg-7">
-      <form method="post" class="qb-panel">
-        {% csrf_token %}
-        {% bootstrap_form form %}
-        <button class="btn btn-warning" type="submit">{% translate "Save changes" %}</button>
-      </form>
-    </div>
-    <div class="col-lg-5">
-      <div class="qb-panel">
-        <h2 class="h4">{% translate "Participants" %}</h2>
-        {% include "gatherings/partials/participants.html" with participations=object.participations.all %}
-      </div>
-    </div>
-  </div>
-</div>
+</section>
 {% endblock %}

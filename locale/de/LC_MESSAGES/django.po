@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-26 17:19+0200\n"
+"POT-Creation-Date: 2026-06-26 18:17+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -283,38 +283,37 @@ msgstr ""
 msgid "Create poll"
 msgstr ""
 
-#: templates/base.html:25 templates/profiles/dashboard.html:10
-msgid "Dashboard"
-msgstr ""
+#: templates/base.html:30
+msgid "Profile"
+msgstr "Profil"
 
-#: templates/base.html:28
+#: templates/base.html:32
+msgid "Admin"
+msgstr "Administration"
+
+#: templates/base.html:38
 msgid "Log out"
-msgstr ""
+msgstr "Abmelden"
 
-#: templates/base.html:31
-#: templates/django_registration/activation_complete.html:7
-#: templates/registration/login.html:10 templates/registration/login.html:14
+#: templates/base.html:44
+#: templates/django_registration/activation_complete.html:8
+#: templates/registration/login.html:7 templates/registration/login.html:19
 msgid "Log in"
 msgstr ""
 
-#: templates/base.html:32 templates/base/landing.html:29
-#: templates/django_registration/registration_form.html:10
-msgid "Register"
-msgstr ""
-
-#: templates/base.html:37
+#: templates/base.html:49
 msgid "Language"
 msgstr ""
 
-#: templates/base.html:44
+#: templates/base.html:56
 msgid "Change"
 msgstr ""
 
-#: templates/base.html:61 templates/base/imprint.html:8
+#: templates/base.html:78 templates/base/imprint.html:7
 msgid "Imprint"
 msgstr ""
 
-#: templates/base.html:63
+#: templates/base.html:80
 msgid "Privacy"
 msgstr ""
 
@@ -322,7 +321,11 @@ msgstr ""
 msgid "Imprint - QuestBoard"
 msgstr ""
 
-#: templates/base/imprint.html:9
+#: templates/base/imprint.html:8
+msgid "Operator and contact information for QuestBoard."
+msgstr "Betreiber- und Kontaktinformationen für QuestBoard."
+
+#: templates/base/imprint.html:15
 msgid ""
 "Add operator, address, and contact information before publishing this "
 "service."
@@ -356,29 +359,49 @@ msgid ""
 "Discord Webhooks, please register."
 msgstr ""
 
+#: templates/base/landing.html:29
+#: templates/django_registration/registration_form.html:7
+msgid "Register"
+msgstr ""
+
 #: templates/base/privacy.html:4
 msgid "Privacy - QuestBoard"
 msgstr ""
 
-#: templates/base/privacy.html:8
+#: templates/base/privacy.html:7
 msgid "Privacy Policy"
 msgstr ""
 
-#: templates/base/privacy.html:9
+#: templates/base/privacy.html:8
+msgid "How QuestBoard stores data needed to run RPG scheduling polls."
+msgstr ""
+"Wie QuestBoard Daten speichert, die für RPG-Terminabstimmungen benötigt "
+"werden."
+
+#: templates/base/privacy.html:15
 msgid ""
 "QuestBoard stores gathering details, participant nicknames, optional email "
 "addresses, and optional Discord webhook URLs to operate RPG scheduling polls."
 msgstr ""
 
-#: templates/base/privacy.html:10
+#: templates/base/privacy.html:16
 msgid ""
 "Replace this placeholder with a jurisdiction-specific policy before "
 "production use."
 msgstr ""
 
-#: templates/django_registration/activation_complete.html:6
+#: templates/django_registration/activation_complete.html:5
 msgid "Account activated"
 msgstr ""
+
+#: templates/django_registration/activation_complete.html:6
+msgid "Your QuestBoard account is ready to use."
+msgstr "Dein QuestBoard-Konto ist einsatzbereit."
+
+#: templates/django_registration/activation_complete.html:15
+msgid "You can now log in and manage your gatherings from the dashboard."
+msgstr ""
+"Du kannst dich jetzt anmelden und deine Runden im Dashboard verwalten."
 
 #: templates/django_registration/activation_email_body.txt:1
 #, python-format
@@ -400,47 +423,78 @@ msgstr[1] ""
 msgid "Activate your QuestBoard account"
 msgstr ""
 
-#: templates/django_registration/activation_failed.html:6
+#: templates/django_registration/activation_failed.html:5
 msgid "Activation failed"
 msgstr ""
 
-#: templates/django_registration/activation_failed.html:7
+#: templates/django_registration/activation_failed.html:6
 msgid "The activation link is invalid or expired."
 msgstr ""
+
+#: templates/django_registration/activation_failed.html:13
+msgid "Request a fresh activation email if registration is still open."
+msgstr ""
+"Fordere eine neue Aktivierungs-E-Mail an, wenn die Registrierung noch "
+"geöffnet ist."
 
 #: templates/django_registration/activation_form.html:4
 msgid "Activate account - QuestBoard"
 msgstr ""
 
-#: templates/django_registration/activation_form.html:10
+#: templates/django_registration/activation_form.html:7
 msgid "Activate account"
 msgstr ""
 
-#: templates/django_registration/activation_form.html:14
+#: templates/django_registration/activation_form.html:8
+msgid "Enter your activation key to finish setting up your QuestBoard account."
+msgstr ""
+"Gib deinen Aktivierungsschlüssel ein, um dein QuestBoard-Konto fertig "
+"einzurichten."
+
+#: templates/django_registration/activation_form.html:19
 msgid "Activate"
 msgstr ""
 
-#: templates/django_registration/registration_closed.html:6
+#: templates/django_registration/registration_closed.html:5
 msgid "Registration closed"
 msgstr ""
 
-#: templates/django_registration/registration_closed.html:7
+#: templates/django_registration/registration_closed.html:6
 msgid "New account registration is currently disabled."
 msgstr ""
 
-#: templates/django_registration/registration_complete.html:6
+#: templates/django_registration/registration_closed.html:13
+msgid "Existing users can still log in and manage their gatherings."
+msgstr ""
+"Bestehende Benutzer können sich weiterhin anmelden und ihre Runden "
+"verwalten."
+
+#: templates/django_registration/registration_complete.html:5
 msgid "Check your email"
 msgstr ""
 
-#: templates/django_registration/registration_complete.html:7
+#: templates/django_registration/registration_complete.html:6
 msgid "Your activation email has been sent."
 msgstr ""
+
+#: templates/django_registration/registration_complete.html:13
+msgid "Follow the activation link in your inbox to complete registration."
+msgstr ""
+"Folge dem Aktivierungslink in deinem Posteingang, um die Registrierung "
+"abzuschließen."
 
 #: templates/django_registration/registration_form.html:4
 msgid "Register - QuestBoard"
 msgstr ""
 
-#: templates/django_registration/registration_form.html:14
+#: templates/django_registration/registration_form.html:8
+msgid ""
+"Create an account to track your gatherings and use notification settings."
+msgstr ""
+"Erstelle ein Konto, um deine Runden zu verfolgen und "
+"Benachrichtigungseinstellungen zu nutzen."
+
+#: templates/django_registration/registration_form.html:19
 msgid "Create account"
 msgstr ""
 
@@ -454,7 +508,7 @@ msgid "Event"
 msgstr ""
 
 #: templates/gatherings/email/notification.txt:4
-#: templates/gatherings/participate.html:21
+#: templates/gatherings/participate.html:30
 msgid "Status"
 msgstr ""
 
@@ -466,48 +520,56 @@ msgstr ""
 msgid "Manage gathering - QuestBoard"
 msgstr ""
 
-#: templates/gatherings/gathering_admin.html:12
+#: templates/gatherings/gathering_admin.html:11
+msgid "Game master view"
+msgstr "Spielleitungsansicht"
+
+#: templates/gatherings/gathering_admin.html:14
 #, python-format
 msgid "%(status)s · %(current)s / %(minimum)s player"
 msgid_plural "%(status)s · %(current)s / %(minimum)s players"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/gatherings/gathering_admin.html:15
+#: templates/gatherings/gathering_admin.html:17
 msgid "Public page"
 msgstr ""
 
-#: templates/gatherings/gathering_admin.html:18
+#: templates/gatherings/gathering_admin.html:21
 msgid "Gathering links"
 msgstr ""
 
-#: templates/gatherings/gathering_admin.html:19
+#: templates/gatherings/gathering_admin.html:22
 msgid "Share the public link with players and keep the admin link private."
 msgstr ""
 
-#: templates/gatherings/gathering_admin.html:22
+#: templates/gatherings/gathering_admin.html:25
 msgid "Public participation link"
 msgstr ""
 
-#: templates/gatherings/gathering_admin.html:25
-#: templates/gatherings/gathering_admin.html:32
+#: templates/gatherings/gathering_admin.html:28
+#: templates/gatherings/gathering_admin.html:35
 msgid "Copied"
 msgstr ""
 
-#: templates/gatherings/gathering_admin.html:25
-#: templates/gatherings/gathering_admin.html:32
+#: templates/gatherings/gathering_admin.html:28
+#: templates/gatherings/gathering_admin.html:35
 msgid "Copy"
 msgstr ""
 
-#: templates/gatherings/gathering_admin.html:29
+#: templates/gatherings/gathering_admin.html:32
 msgid "Private administration link"
 msgstr ""
 
-#: templates/gatherings/gathering_admin.html:42
+#: templates/gatherings/gathering_admin.html:45
+msgid "Gathering settings"
+msgstr "Rundeneinstellungen"
+
+#: templates/gatherings/gathering_admin.html:47
 msgid "Save changes"
 msgstr ""
 
-#: templates/gatherings/gathering_admin.html:47
+#: templates/gatherings/gathering_admin.html:52
 msgid "Participants"
 msgstr ""
 
@@ -540,48 +602,56 @@ msgstr ""
 msgid "Join %(campaign)s - QuestBoard"
 msgstr ""
 
-#: templates/gatherings/participate.html:11
-#, python-format
-msgid "%(game_system)s on %(gathering_date)s"
-msgstr ""
-
 #: templates/gatherings/participate.html:13
+#, python-format
+msgid "Next session on %(gathering_date)s"
+msgstr "Nächste Runde am %(gathering_date)s"
+
+#: templates/gatherings/participate.html:22
 msgid "Deadline"
 msgstr ""
 
-#: templates/gatherings/participate.html:15
+#: templates/gatherings/participate.html:26
 msgid "Minimum players"
 msgstr ""
 
-#: templates/gatherings/participate.html:18
+#: templates/gatherings/participate.html:35
 msgid "Location"
 msgstr ""
 
-#: templates/gatherings/participate.html:25
+#: templates/gatherings/participate.html:42
 msgid "Adventuring party"
 msgstr ""
 
-#: templates/gatherings/participate.html:32
+#: templates/gatherings/participate.html:49
 msgid "Join anonymously"
 msgstr ""
 
-#: templates/gatherings/participate.html:34
+#: templates/gatherings/participate.html:51
 msgid "Join gathering"
 msgstr ""
+
+#: templates/includes/page_hero.html:6
+msgid "QuestBoard"
+msgstr "QuestBoard"
 
 #: templates/profiles/dashboard.html:4
 msgid "Dashboard - QuestBoard"
 msgstr ""
 
-#: templates/profiles/dashboard.html:11
+#: templates/profiles/dashboard.html:7
+msgid "Dashboard"
+msgstr ""
+
+#: templates/profiles/dashboard.html:8
 msgid "Manage gatherings created from your account."
 msgstr ""
 
-#: templates/profiles/dashboard.html:13 templates/profiles/profile_form.html:10
+#: templates/profiles/dashboard.html:10 templates/profiles/profile_form.html:7
 msgid "Edit profile"
 msgstr ""
 
-#: templates/profiles/dashboard.html:19
+#: templates/profiles/dashboard.html:20
 #, python-format
 msgid ""
 "%(counter)s anonymous gathering can be claimed from this browser session."
@@ -590,11 +660,11 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/profiles/dashboard.html:21
+#: templates/profiles/dashboard.html:22
 msgid "Claim now"
 msgstr ""
 
-#: templates/profiles/dashboard.html:35
+#: templates/profiles/dashboard.html:36
 msgid "No gatherings claimed yet."
 msgstr ""
 
@@ -602,10 +672,20 @@ msgstr ""
 msgid "Edit profile - QuestBoard"
 msgstr ""
 
-#: templates/profiles/profile_form.html:14
+#: templates/profiles/profile_form.html:8
+msgid ""
+"Adjust account details and notification preferences for future sessions."
+msgstr ""
+"Passe Kontodetails und Benachrichtigungseinstellungen für künftige Runden an."
+
+#: templates/profiles/profile_form.html:19
 msgid "Save profile"
 msgstr ""
 
 #: templates/registration/login.html:4
 msgid "Log in - QuestBoard"
 msgstr ""
+
+#: templates/registration/login.html:8
+msgid "Continue managing your gatherings and profile settings."
+msgstr "Verwalte deine Runden und Profileinstellungen weiter."

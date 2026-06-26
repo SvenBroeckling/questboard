@@ -61,8 +61,8 @@ class GatheringAdminForm(forms.ModelForm):
             "status",
         ]
         widgets = {
-            "gathering_date": forms.DateTimeInput(attrs={"type": "datetime-local"}),
-            "registration_deadline": forms.DateTimeInput(attrs={"type": "datetime-local"}),
+            "gathering_date": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
+            "registration_deadline": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
         }
 
     def clean(self):

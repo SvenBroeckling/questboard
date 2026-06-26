@@ -3,15 +3,16 @@
 
 {% block title %}{% translate "Dashboard - QuestBoard" %}{% endblock %}
 
+{% block hero %}
+  {% translate "Dashboard" as hero_title %}
+  {% translate "Manage gatherings created from your account." as hero_subtitle %}
+  {% url 'profiles:edit' as edit_profile_url %}
+  {% translate "Edit profile" as edit_profile_label %}
+  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle action_url=edit_profile_url action_label=edit_profile_label %}
+{% endblock %}
+
 {% block content %}
 <div class="container py-5">
-  <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
-    <div>
-      <h1>{% translate "Dashboard" %}</h1>
-      <p class="text-muted mb-0">{% translate "Manage gatherings created from your account." %}</p>
-    </div>
-    <a class="btn btn-outline-secondary" href="{% url 'profiles:edit' %}">{% translate "Edit profile" %}</a>
-  </div>
   {% if claimable_count %}
     <form method="post" class="alert alert-warning d-flex flex-wrap gap-3 align-items-center justify-content-between">
       {% csrf_token %}

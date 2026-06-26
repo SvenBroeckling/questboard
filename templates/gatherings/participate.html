@@ -4,36 +4,54 @@
 {% block title %}{% blocktranslate with campaign=gathering.campaign %}Join {{ campaign }} - QuestBoard{% endblocktranslate %}{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="row g-4">
-    <div class="col-lg-7">
-      <h1>{{ gathering.campaign }}</h1>
-      <p class="lead">{% blocktranslate with game_system=gathering.game_system gathering_date=gathering.gathering_date|date:"SHORT_DATETIME_FORMAT" %}{{ game_system }} on {{ gathering_date }}{% endblocktranslate %}</p>
-      <dl class="row">
-        <dt class="col-sm-4">{% translate "Deadline" %}</dt>
-        <dd class="col-sm-8">{{ gathering.registration_deadline|date:"SHORT_DATETIME_FORMAT" }}</dd>
-        <dt class="col-sm-4">{% translate "Minimum players" %}</dt>
-        <dd class="col-sm-8">{{ gathering.minimum_players }}</dd>
-        {% if gathering.location %}
-          <dt class="col-sm-4">{% translate "Location" %}</dt>
-          <dd class="col-sm-8">{{ gathering.location }}</dd>
-        {% endif %}
-        <dt class="col-sm-4">{% translate "Status" %}</dt>
-        <dd class="col-sm-8">{{ gathering.get_status_display }}</dd>
-      </dl>
-      <div id="participants" class="qb-panel">
-        <h2 class="h4">{% translate "Adventuring party" %}</h2>
-        {% include "gatherings/partials/participants.html" %}
+<section class="qb-hero qb-page-hero">
+  <div class="container py-5">
+    <div class="qb-page-heading">
+      <div>
+        <p class="qb-kicker text-uppercase small fw-bold mb-2">{{ gathering.game_system }}</p>
+        <h1 class="display-5 fw-bold">{{ gathering.campaign }}</h1>
+        <p class="lead mb-0">{% blocktranslate with gathering_date=gathering.gathering_date|date:"SHORT_DATETIME_FORMAT" %}Next session on {{ gathering_date }}{% endblocktranslate %}</p>
       </div>
     </div>
-    <div class="col-lg-5">
-      <form method="post" class="qb-panel">
-        {% csrf_token %}
-        <h2 class="h4">{% translate "Join anonymously" %}</h2>
-        {% bootstrap_form form %}
-        <button class="btn btn-warning" type="submit" {% if gathering.status != "open" %}disabled{% endif %}>{% translate "Join gathering" %}</button>
-      </form>
+
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-7">
+        <div class="qb-panel qb-hero-panel mb-4">
+          <div class="qb-stat-grid">
+            <div>
+              <span>{% translate "Deadline" %}</span>
+              <strong>{{ gathering.registration_deadline|date:"SHORT_DATETIME_FORMAT" }}</strong>
+            </div>
+            <div>
+              <span>{% translate "Minimum players" %}</span>
+              <strong>{{ gathering.minimum_players }}</strong>
+            </div>
+            <div>
+              <span>{% translate "Status" %}</span>
+              <strong>{{ gathering.get_status_display }}</strong>
+            </div>
+            {% if gathering.location %}
+              <div>
+                <span>{% translate "Location" %}</span>
+                <strong>{{ gathering.location }}</strong>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+        <div id="participants" class="qb-panel qb-hero-panel">
+          <h2 class="h4">{% translate "Adventuring party" %}</h2>
+          {% include "gatherings/partials/participants.html" %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <form method="post" class="qb-panel qb-hero-panel">
+          {% csrf_token %}
+          <h2 class="h4">{% translate "Join anonymously" %}</h2>
+          {% bootstrap_form form %}
+          <button class="btn btn-primary" type="submit" {% if gathering.status != "open" %}disabled{% endif %}>{% translate "Join gathering" %}</button>
+        </form>
+      </div>
     </div>
   </div>
-</div>
+</section>
 {% endblock %}

@@ -3,12 +3,17 @@
 
 {% block title %}{% translate "Activate account - QuestBoard" %}{% endblock %}
 
+{% block hero %}
+  {% translate "Activate account" as hero_title %}
+  {% translate "Enter your activation key to finish setting up your QuestBoard account." as hero_subtitle %}
+  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
+{% endblock %}
+
 {% block content %}
 <div class="container py-5">
   <div class="row justify-content-center">
     <div class="col-md-7">
-      <h1>{% translate "Activate account" %}</h1>
-      <form method="post" class="qb-panel mt-4">
+      <form method="post" class="qb-panel">
         {% csrf_token %}
         {% bootstrap_form form %}
         <button class="btn btn-warning" type="submit">{% translate "Activate" %}</button>

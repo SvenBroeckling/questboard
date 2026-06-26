@@ -1,9 +1,16 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{% block hero %}
+  {% translate "Activation failed" as hero_title %}
+  {% translate "The activation link is invalid or expired." as hero_subtitle %}
+  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
+{% endblock %}
+
 {% block content %}
 <div class="container py-5">
-  <h1>{% translate "Activation failed" %}</h1>
-  <p>{% translate "The activation link is invalid or expired." %}</p>
+  <div class="qb-panel">
+    <p class="mb-0">{% translate "Request a fresh activation email if registration is still open." %}</p>
+  </div>
 </div>
 {% endblock %}

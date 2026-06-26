@@ -1,9 +1,16 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{% block hero %}
+  {% translate "Registration closed" as hero_title %}
+  {% translate "New account registration is currently disabled." as hero_subtitle %}
+  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
+{% endblock %}
+
 {% block content %}
 <div class="container py-5">
-  <h1>{% translate "Registration closed" %}</h1>
-  <p>{% translate "New account registration is currently disabled." %}</p>
+  <div class="qb-panel">
+    <p class="mb-0">{% translate "Existing users can still log in and manage their gatherings." %}</p>
+  </div>
 </div>
 {% endblock %}
