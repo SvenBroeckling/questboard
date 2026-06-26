@@ -340,6 +340,38 @@ a {
   color: var(--qb-ink);
 }
 
+.qb-session-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.qb-session-link {
+  background: rgba(242, 234, 216, 0.64);
+  border: 1px solid rgba(34, 24, 17, 0.12);
+  border-radius: 8px;
+  color: inherit;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  text-decoration: none;
+}
+
+.qb-session-link:hover,
+.qb-session-link:focus {
+  border-color: rgba(201, 155, 63, 0.82);
+  box-shadow: 0 10px 24px rgba(18, 13, 10, 0.14);
+  color: inherit;
+}
+
+.qb-session-title {
+  font-weight: 700;
+}
+
+.qb-session-meta {
+  color: rgba(34, 24, 17, 0.68);
+  font-size: 0.9rem;
+}
+
 .qb-card {
   color: inherit;
   display: block;

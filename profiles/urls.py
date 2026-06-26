@@ -5,6 +5,6 @@ from . import views
 app_name = "profiles"
 
 urlpatterns = [
-    path("", views.DashboardView.as_view(), name="dashboard"),
+    path("", views.ProfiledetailView.as_view(), name="detail"),
     path("edit/", views.ProfileUpdateView.as_view(), name="edit"),
 ]

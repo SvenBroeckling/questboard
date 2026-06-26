@@ -162,7 +162,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'profiles.User'
-LOGIN_REDIRECT_URL = 'profiles:dashboard'
+LOGIN_REDIRECT_URL = 'profiles:detail'
 LOGOUT_REDIRECT_URL = 'base:landing'
 REGISTRATION_OPEN = env.bool("REGISTRATION_OPEN", True)
 ACCOUNT_ACTIVATION_DAYS = env.int("ACCOUNT_ACTIVATION_DAYS", 7)

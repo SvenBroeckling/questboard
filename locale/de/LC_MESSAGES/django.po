@@ -2,288 +2,290 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+# Sven <sven@broeckling.de>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-26 18:17+0200\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
+"POT-Creation-Date: 2026-06-26 19:12+0200\n"
+"PO-Revision-Date: 2026-06-26 19:13+0200\n"
+"Last-Translator: Sven <sven@broeckling.de>\n"
+"Language-Team: German\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Gtranslator 50.0\n"
 
 #: QuestBoard/settings.py:130
 msgid "English"
-msgstr ""
+msgstr "Englisch"
 
 #: QuestBoard/settings.py:131
 msgid "German"
-msgstr ""
+msgstr "Deutsch"
 
 #: gatherings/forms.py:12 templates/gatherings/email/notification.txt:6
 msgid "Gathering date"
-msgstr ""
+msgstr "Rundendatum"
 
 #: gatherings/forms.py:16
 msgid "Gathering time"
-msgstr ""
+msgstr "Rundenzeit"
 
 #: gatherings/forms.py:24
 msgid "Campaign name"
-msgstr ""
+msgstr "Kampagnenname"
 
 #: gatherings/forms.py:73
 msgid "The registration deadline must be before the gathering date."
-msgstr ""
+msgstr "Das Anmeldedatum muss vor dem Rundendatum liegen."
 
 #: gatherings/forms.py:85 gatherings/models.py:127
 msgid "Email is required when notifications are enabled."
-msgstr ""
+msgstr "Email ist erforderlich, wenn Benachrichtigungen aktiviert sind."
 
 #: gatherings/models.py:17
 msgid "Open"
-msgstr ""
+msgstr "Offen"
 
 #: gatherings/models.py:18
 msgid "Confirmed"
-msgstr ""
+msgstr "Bestätigt"
 
 #: gatherings/models.py:19
 msgid "Cancelled"
-msgstr ""
+msgstr "Abgesagt"
 
 #: gatherings/models.py:21
 msgid "public hash"
-msgstr ""
+msgstr "Öffentlicher Hash"
 
 #: gatherings/models.py:22
 msgid "admin hash"
-msgstr ""
+msgstr "Admin Hash"
 
 #: gatherings/models.py:25
 msgid "creator"
-msgstr ""
+msgstr "Ersteller"
 
 #: gatherings/models.py:31
 msgid "game system"
-msgstr ""
+msgstr "Spielsystem"
 
 #: gatherings/models.py:32
 msgid "campaign"
-msgstr ""
+msgstr "Kampagne"
 
 #: gatherings/models.py:33
 msgid "gathering date"
-msgstr ""
+msgstr "Rundenzeit"
 
 #: gatherings/models.py:34
 msgid "registration deadline"
-msgstr ""
+msgstr "Anmeldeende"
 
 #: gatherings/models.py:35
 msgid "minimum players"
-msgstr ""
+msgstr "Mindestspielerzahl"
 
 #: gatherings/models.py:36 profiles/models.py:10
 msgid "location"
-msgstr ""
+msgstr "Ort"
 
 #: gatherings/models.py:37 profiles/models.py:8
 msgid "Discord webhook"
-msgstr ""
+msgstr "Discord Webhook"
 
 #: gatherings/models.py:38
 msgid "post to Discord"
-msgstr ""
+msgstr "Bei Discord posten"
 
 #: gatherings/models.py:39
 msgid "status"
-msgstr ""
+msgstr "Status"
 
 #: gatherings/models.py:40
 msgid "deadline reminder sent at"
-msgstr ""
+msgstr "Anmeldeende-Benachrichtigung gesendet am"
 
 #: gatherings/models.py:41
 msgid "gathering reminder sent at"
-msgstr ""
+msgstr "Rundenerinnerung gesendet am"
 
 #: gatherings/models.py:42 gatherings/models.py:107 gatherings/models.py:150
 msgid "created at"
-msgstr ""
+msgstr "Erstellt am"
 
 #: gatherings/models.py:43
 msgid "updated at"
-msgstr ""
+msgstr "Aktualisiert am"
 
 #: gatherings/models.py:47 gatherings/models.py:100 gatherings/models.py:144
 msgid "gathering"
-msgstr ""
+msgstr "Runde"
 
 #: gatherings/models.py:48
 msgid "gatherings"
-msgstr ""
+msgstr "Runden"
 
 #: gatherings/models.py:104
 msgid "nickname"
-msgstr ""
+msgstr "Spitzname"
 
 #: gatherings/models.py:105 profiles/models.py:7
 msgid "email address"
-msgstr ""
+msgstr "Email-Adresse"
 
 #: gatherings/models.py:106
 msgid "notifications enabled"
-msgstr ""
+msgstr "Benachrichtigungen aktiviert"
 
 #: gatherings/models.py:111
 msgid "participation"
-msgstr ""
+msgstr "Teilnahme"
 
 #: gatherings/models.py:112
 msgid "participations"
-msgstr ""
+msgstr "Teilnahmen"
 
 #: gatherings/models.py:136
 msgid "New participant joined"
-msgstr ""
+msgstr "Neuer Teilnehmer beigetreten"
 
 #: gatherings/models.py:137
 msgid "Gathering confirmed"
-msgstr ""
+msgstr "Runde bestätigt"
 
 #: gatherings/models.py:138
 msgid "Gathering cancelled"
-msgstr ""
+msgstr "Runde abgesagt"
 
 #: gatherings/models.py:139
 msgid "Registration deadline approaching"
-msgstr ""
+msgstr "Anmeldeende nähert sich"
 
 #: gatherings/models.py:140
 msgid "Gathering reminder"
-msgstr ""
+msgstr "Rundenerinnerung"
 
 #: gatherings/models.py:148
 msgid "event"
-msgstr ""
+msgstr "Ereignis"
 
 #: gatherings/models.py:149
 msgid "payload"
-msgstr ""
+msgstr "Payload"
 
 #: gatherings/models.py:153
 msgid "notification event"
-msgstr ""
+msgstr "Benachrichtigungsereignis"
 
 #: gatherings/models.py:154
 msgid "notification events"
-msgstr ""
+msgstr "Benachrichtigungsereignisse"
 
 #: gatherings/services.py:30
 #, python-format
 msgid "New QuestBoard poll for %(campaign)s: %(url)s"
-msgstr ""
+msgstr "Neue QuestBoard Abstimmung für %(campaign)s: %(url)s"
 
 #: gatherings/services.py:35
 #, python-format
 msgid "QuestBoard: %(status)s - %(campaign)s"
-msgstr ""
+msgstr "QuestBoard: %(status)s - %(campaign)s"
 
 #: gatherings/services.py:54
 #, python-format
 msgid "%(nickname)s joined %(campaign)s."
-msgstr ""
+msgstr "%(nickname)s ist %(campaign)s beigetreten."
 
 #: gatherings/services.py:56
 #, python-format
 msgid "%(campaign)s is confirmed."
-msgstr ""
+msgstr "%(campaign)s ist bestätigt."
 
 #: gatherings/services.py:57
 #, python-format
 msgid "%(campaign)s is cancelled."
-msgstr ""
+msgstr "%(campaign)s wurde abgesagt."
 
 #: gatherings/services.py:58
 #, python-format
 msgid "Registration closes soon for %(campaign)s."
-msgstr ""
+msgstr "Rundenanmeldung für %(campaign)s endet bald."
 
 #: gatherings/services.py:60
 #, python-format
 msgid "Reminder: %(campaign)s is coming up."
-msgstr ""
+msgstr "Erinnerung: %(campaign)s beginnt bald."
 
 #: gatherings/views.py:48
 msgid "Gathering settings saved."
-msgstr ""
+msgstr "Rundeneinstellungen gespeichert."
 
 #: gatherings/views.py:68
 msgid "This gathering is no longer open for participation."
-msgstr ""
+msgstr "Diese Runde ist nicht länger offen für eine Teilnahme."
 
 #: gatherings/views.py:75
 msgid "This nickname is already signed up for this gathering."
-msgstr ""
+msgstr "Dieser Nickname ist bereits für diese Runde angemeldet."
 
 #: gatherings/views.py:83
 msgid "You joined the gathering."
-msgstr ""
+msgstr "Du bist der Runde beigetreten."
 
 #: profiles/models.py:9
 msgid "avatar"
-msgstr ""
+msgstr "Avatar"
 
 #: profiles/models.py:11
 msgid "description"
-msgstr ""
+msgstr "Beschreibung"
 
 #: profiles/models.py:12
 msgid "notify by email"
-msgstr ""
+msgstr "Benachrichtigung per E-Mail"
 
 #: profiles/models.py:13
 msgid "notify by Discord"
-msgstr ""
+msgstr "Benachrichtigung per Discord"
 
 #: profiles/models.py:14
 msgid "remind before deadline"
-msgstr ""
+msgstr "Vor Anmeldeende benachrichtigen"
 
 #: profiles/models.py:15
 msgid "remind before gathering"
-msgstr ""
+msgstr "Vor Rundenbeginn benachrichtigen"
 
 #: profiles/models.py:18
 msgid "user"
-msgstr ""
+msgstr "Benutzer"
 
 #: profiles/models.py:19
 msgid "users"
-msgstr ""
+msgstr "Benutzer"
 
 #: profiles/views.py:27
 #, python-format
 msgid "Claimed %(count)d gathering."
 msgid_plural "Claimed %(count)d gatherings."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(count)d Runde übernommen."
+msgstr[1] "%(count)d Runden übernommen."
 
 #: templates/base.html:18
 msgid "Toggle navigation"
-msgstr ""
+msgstr "Navigation umschalten"
 
-#: templates/base.html:23
-msgid "Create poll"
-msgstr ""
+#: templates/base.html:23 templates/gatherings/gathering_form.html:16
+msgid "Create gathering"
+msgstr "Runde erstellen"
 
-#: templates/base.html:30
+#: templates/base.html:30 templates/profiles/profile_detail.html:7
 msgid "Profile"
 msgstr "Profil"
 
@@ -299,78 +301,80 @@ msgstr "Abmelden"
 #: templates/django_registration/activation_complete.html:8
 #: templates/registration/login.html:7 templates/registration/login.html:19
 msgid "Log in"
-msgstr ""
+msgstr "Anmelden"
 
 #: templates/base.html:49
 msgid "Language"
-msgstr ""
+msgstr "Sprache"
 
 #: templates/base.html:56
 msgid "Change"
-msgstr ""
+msgstr "Ändern"
 
 #: templates/base.html:78 templates/base/imprint.html:7
 msgid "Imprint"
-msgstr ""
+msgstr "Impressum"
 
 #: templates/base.html:80
 msgid "Privacy"
-msgstr ""
+msgstr "Privatsphäre"
 
 #: templates/base/imprint.html:4
 msgid "Imprint - QuestBoard"
-msgstr ""
+msgstr "Impressum - QuestBoard"
 
 #: templates/base/imprint.html:8
-msgid "Operator and contact information for QuestBoard."
-msgstr "Betreiber- und Kontaktinformationen für QuestBoard."
-
-#: templates/base/imprint.html:15
-msgid ""
-"Add operator, address, and contact information before publishing this "
-"service."
-msgstr ""
+msgid "Contact information for QuestBoard."
+msgstr "Kontaktinformationen für QuestBoard."
 
 #: templates/base/landing.html:1
 msgid "QuestBoard - RPG scheduling"
-msgstr ""
+msgstr "QuestBoard – RPG-Terminplanung"
 
 #: templates/base/landing.html:7
 msgid "TTRPG scheduling"
-msgstr ""
+msgstr "TTRPG Terminplanung"
 
 #: templates/base/landing.html:11
 msgid ""
 "Create anonymous gathering polls for your campaign, share one public link, "
 "and keep the private admin link for the game master."
 msgstr ""
+"Erstelle anonyme Terminabstimmungen, teile einen öffentlichen Link und "
+"verwalte alles über den privaten Admin-Link der Spielleitung."
 
-#: templates/base/landing.html:16
+#: templates/base/landing.html:16 templates/base/landing.html:42
 msgid "Create a gathering"
-msgstr ""
+msgstr "Runde erstellen"
 
 #: templates/base/landing.html:22
-msgid "Next session"
-msgstr ""
+msgid "Next sessions"
+msgstr "Nächste Runden"
 
-#: templates/base/landing.html:24
+#: templates/base/landing.html:37
+msgid "You do not have any upcoming sessions yet."
+msgstr "Du hast noch keine bevorstehenden Runden."
+
+#: templates/base/landing.html:47
 msgid ""
 "Registration is optional, but if you want to track your sessions and use "
 "Discord Webhooks, please register."
 msgstr ""
+"Eine Registrierung ist optional. Wenn du deine Termine verwalten und Discord-"
+"Webhooks nutzen möchtest, registriere dich einfach."
 
-#: templates/base/landing.html:29
+#: templates/base/landing.html:52
 #: templates/django_registration/registration_form.html:7
 msgid "Register"
-msgstr ""
+msgstr "Registrieren"
 
 #: templates/base/privacy.html:4
 msgid "Privacy - QuestBoard"
-msgstr ""
+msgstr "Privatsphäre - QuestBoard"
 
 #: templates/base/privacy.html:7
 msgid "Privacy Policy"
-msgstr ""
+msgstr "Datenschutzerklärung"
 
 #: templates/base/privacy.html:8
 msgid "How QuestBoard stores data needed to run RPG scheduling polls."
@@ -383,53 +387,485 @@ msgid ""
 "QuestBoard stores gathering details, participant nicknames, optional email "
 "addresses, and optional Discord webhook URLs to operate RPG scheduling polls."
 msgstr ""
+"QuestBoard speichert Termindaten, die Spitznamen der Teilnehmenden, "
+"optionale E-Mail-Adressen sowie optionale Discord-Webhook-URLs, um "
+"Terminabstimmungen für Rollenspielrunden bereitzustellen."
 
 #: templates/base/privacy.html:16
 msgid ""
-"Replace this placeholder with a jurisdiction-specific policy before "
-"production use."
+"\n"
+"                <h2 class=\"wp-block-heading\">Privacy Policy</h2>\n"
+"                <p>Personal data (usually referred to just as „data“ below) "
+"will only be processed by us to the extent\n"
+"                    necessary and for the purpose of providing a functional "
+"and user-friendly website, including its\n"
+"                    contents, and the services offered there.</p>\n"
+"                <p>Per Art. 4 No. 1 of Regulation (EU) 2016/679, i.e. the "
+"General Data Protection Regulation\n"
+"                    (hereinafter referred to as the „GDPR“), „processing“ "
+"refers to any operation or set of operations\n"
+"                    such as collection, recording, organization, "
+"structuring, storage, adaptation, alteration,\n"
+"                    retrieval, consultation, use, disclosure by "
+"transmission, dissemination, or otherwise making\n"
+"                    available, alignment, or combination, restriction, "
+"erasure, or destruction performed on personal\n"
+"                    data, whether by automated means or not.</p>\n"
+"                <p>The following privacy policy is intended to inform you in "
+"particular about the type, scope, purpose,\n"
+"                    duration, and legal basis for the processing of such "
+"data either under our own control or in\n"
+"                    conjunction with others. We also inform you below about "
+"the third-party components we use to\n"
+"                    optimize our website and improve the user experience "
+"which may result in said third parties also\n"
+"                    processing data they collect and control.</p>\n"
+"                <p>Our privacy policy is structured as follows:</p>\n"
+"                <p>I. Information about us as controllers of your "
+"data<br>II. The rights of users and data subjects<br>III.\n"
+"                    Information about the data processing</p>\n"
+"                <h3 class=\"wp-block-heading\">I. Information about us as "
+"controllers of your data</h3>\n"
+"                <p>The party responsible for this website (the „controller“) "
+"for purposes of data protection law is:</p>\n"
+"\n"
+"                Sven Bröckling<br>Dullwalsweg 18<br>33161 Hövelhof\n"
+"                <p>Telefon: +49 178 1357324<br>E-Mail: sven@nimbostratus.de</"
+"p>\n"
+"\n"
+"                <h3 class=\"wp-block-heading\">II. The rights of users and "
+"data subjects</h3>\n"
+"                <p>With regard to the data processing to be described in "
+"more detail below, users and data subjects have\n"
+"                    the right</p>\n"
+"                <ul class=\"wp-block-list\">\n"
+"                    <li>to confirmation of whether data concerning them is "
+"being processed, information about the data\n"
+"                        being processed, further information about the "
+"nature of the data processing, and copies of the\n"
+"                        data (cf. also Art. 15 GDPR);\n"
+"                    </li>\n"
+"                    <li>to correct or complete incorrect or incomplete data "
+"(cf. also Art. 16 GDPR);</li>\n"
+"                    <li>to the immediate deletion of data concerning them "
+"(cf. also <a\n"
+"                            href=\"http://dejure.org/gesetze/DSGVO/17.html\" "
+"target=\"_blank\"\n"
+"                            title=\"Art. 17 DSGVO: Recht auf Löschung "
+"(&quot;Recht auf Vergessenwerden&quot;)\">Art. 17\n"
+"                        DSGVO</a>), or, alternatively, if further processing "
+"is necessary as stipulated in Art. 17 Para.\n"
+"                        3 GDPR, to restrict said processing per Art. 18 "
+"GDPR;\n"
+"                    </li>\n"
+"                    <li>to receive copies of the data concerning them and/or "
+"provided by them and to have the same\n"
+"                        transmitted to other providers/controllers (cf. also "
+"Art. 20 GDPR);\n"
+"                    </li>\n"
+"                    <li>to file complaints with the supervisory authority if "
+"they believe that data concerning them is\n"
+"                        being processed by the controller in breach of data "
+"protection provisions (see also Art. 77\n"
+"                        GDPR).\n"
+"                    </li>\n"
+"                </ul>\n"
+"                <p>In addition, the controller is obliged to inform all "
+"recipients to whom it discloses data of any such\n"
+"                    corrections, deletions, or restrictions placed on "
+"processing the same per Art. 16, 17 Para. 1, 18\n"
+"                    GDPR. However, this obligation does not apply if such "
+"notification is impossible or involves a\n"
+"                    disproportionate effort. Nevertheless, users have a "
+"right to information about these recipients.</p>\n"
+"                <p><strong>Likewise, under Art. 21 GDPR, users and data "
+"subjects have the right to object to the\n"
+"                    controller’s future processing of their data pursuant to "
+"Art. 6 Para. 1 lit. f) GDPR. In particular,\n"
+"                    an objection to data processing for the purpose of "
+"direct advertising is permissible.</strong></p>\n"
+"\n"
+"                <h3 class=\"wp-block-heading\">III. Information about the "
+"data processing</h3>\n"
+"                <p>Your data processed when using our website will be "
+"deleted or blocked as soon as the purpose for its\n"
+"                    storage ceases to apply, provided the deletion of the "
+"same is not in breach of any statutory storage\n"
+"                    obligations or unless otherwise stipulated below.</p>\n"
+"                <h4 class=\"jet-listing-dynamic-field__content\">Cookies</"
+"h4><h5>a) Session cookies</h5>\n"
+"                <p>We use cookies on our website. Cookies are small text "
+"files or other storage technologies stored on\n"
+"                    your computer by your browser. These cookies process "
+"certain specific information about you, such as\n"
+"                    your browser, location data, or IP address.</p>\n"
+"                <p>This processing makes our website more user-friendly, "
+"efficient, and secure, allowing us, for\n"
+"                    example, to display our website in different languages "
+"or to offer a shopping cart function.</p>\n"
+"                <p>The legal basis for such processing is Art. 6 Para. 1 "
+"lit. b) GDPR, insofar as these cookies are used\n"
+"                    to collect data to initiate or process contractual "
+"relationships.</p>\n"
+"                <p>If the processing does not serve to initiate or process a "
+"contract, our legitimate interest lies in\n"
+"                    improving the functionality of our website. The legal "
+"basis is then Art. 6 Para. 1 lit. f) GDPR.</p>\n"
+"                <p>When you close your browser, these session cookies are "
+"deleted.</p>\n"
+"                <h5>b) Third-party cookies</h5>\n"
+"                <p>If necessary, our website may also use cookies from "
+"companies with whom we cooperate for the purpose\n"
+"                    of advertising, analyzing, or improving the features of "
+"our website.</p>\n"
+"                <p>Please refer to the following information for details, in "
+"particular for the legal basis and purpose\n"
+"                    of such third-party collection and processing of data "
+"collected through cookies.</p>\n"
+"                <h5>c) Disabling cookies</h5>\n"
+"                <p>You can refuse the use of cookies by changing the "
+"settings on your browser. Likewise, you can use the\n"
+"                    browser to delete cookies that have already been stored. "
+"However, the steps and measures required\n"
+"                    vary, depending on the browser you use. If you have any "
+"questions, please use the help function or\n"
+"                    consult the documentation for your browser or contact "
+"its maker for support. Browser settings cannot\n"
+"                    prevent so-called flash cookies from being set. Instead, "
+"you will need to change the setting of your\n"
+"                    Flash player. The steps and measures required for this "
+"also depend on the Flash player you are\n"
+"                    using. If you have any questions, please use the help "
+"function or consult the documentation for your\n"
+"                    Flash player or contact its maker for support.</p>\n"
+"                <p>If you prevent or restrict the installation of cookies, "
+"not all of the functions on our site may be\n"
+"                    fully usable.</p>\n"
+"                <h4 class=\"jet-listing-dynamic-field__content\">Customer "
+"account/registration</h4>\n"
+"                <p>If you create a customer account with us via our website, "
+"we will use the data you entered during\n"
+"                    registration (e.g. your name, your address, or your "
+"email address) exclusively for services leading\n"
+"                    up to your potential placement of an order or entering "
+"some other contractual relationship with us,\n"
+"                    to fulfill such orders or contracts, and to provide "
+"customer care (e.g. to provide you with an\n"
+"                    overview of your previous orders or to be able to offer "
+"you a wishlist function). We also store your\n"
+"                    IP address and the date and time of your registration. "
+"This data will not be transferred to third\n"
+"                    parties.</p>\n"
+"                <p>During the registration process, your consent will be "
+"obtained for this processing of your data, with\n"
+"                    reference made to this privacy policy. The data "
+"collected by us will be used exclusively to provide\n"
+"                    your customer account.</p>\n"
+"                <p>If you give your consent to this processing, Art. 6 Para. "
+"1 lit. a) GDPR is the legal basis for this\n"
+"                    processing.</p>\n"
+"                <p>If the opening of the customer account is also intended "
+"to lead to the initiation of a contractual\n"
+"                    relationship with us or to fulfill an existing contract "
+"with us, the legal basis for this processing\n"
+"                    is also Art. 6 Para. 1 lit. b) GDPR.</p>\n"
+"                <p>You may revoke your prior consent to the processing of "
+"your personal data at any time under Art. 7\n"
+"                    Para. 3 GDPR with future effect. All you have to do is "
+"inform us that you are revoking your\n"
+"                    consent.</p>\n"
+"                <p>The data previously collected will then be deleted as "
+"soon as processing is no longer necessary.\n"
+"                    However, we must observe any retention periods required "
+"under tax and commercial law.</p>\n"
+"                <h4 class=\"jet-listing-dynamic-field__content\">Server "
+"data</h4>\n"
+"                <p>For technical reasons, the following data sent by your "
+"internet browser to us or to our server\n"
+"                    provider will be collected, especially to ensure a "
+"secure and stable website: These server log files\n"
+"                    record the type and version of your browser, operating "
+"system, the website from which you came\n"
+"                    (referrer URL), the webpages on our site visited, the "
+"date and time of your visit, as well as the IP\n"
+"                    address from which you visited our site.</p>\n"
+"                <p>The data thus collected will be temporarily stored, but "
+"not in association with any other of your\n"
+"                    data.</p>\n"
+"                <p>The basis for this storage is Art. 6 Para. 1 lit. f) "
+"GDPR. Our legitimate interest lies in the\n"
+"                    improvement, stability, functionality, and security of "
+"our website.</p>\n"
+"                <p>The data will be deleted within no more than seven days, "
+"unless continued storage is required for\n"
+"                    evidentiary purposes. In which case, all or part of the "
+"data will be excluded from deletion until\n"
+"                    the investigation of the relevant incident is finally "
+"resolved.</p>\n"
+"\n"
+"                <p><a href=\"https://www.generator-datenschutzerklärung.de\" "
+"target=\"_blank\" rel=\"noopener\">Model Data\n"
+"                    Protection Statement</a> for <a href=\"https://"
+"www.bewertung-löschen24.de\" rel=\"nofollow noopener\"\n"
+"                                                    target=\"_blank\">Anwaltskanzlei "
+"Weiß &amp; Partner</a></p>"
 msgstr ""
+"\n"
+"\t\t\t<h2 class=\"wp-block-heading\">Datenschutzerklärung</h2>\n"
+"\t\t\t<p>Personenbezogene Daten (nachfolgend zumeist nur „Daten“ genannt) "
+"werden von uns nur im Rahmen der Erforderlichkeit sowie zum Zwecke der "
+"Bereitstellung eines funktionsfähigen und nutzerfreundlichen "
+"Internetauftritts, inklusive seiner Inhalte und der dort angebotenen "
+"Leistungen, verarbeitet.</p>\n"
+"\t\t\t<p>Gemäß <a href=\"http://dejure.org/gesetze/DSGVO/4.html\" "
+"target=\"_blank\" title=\"Art. 4 DSGVO: Begriffsbestimmungen\">Art. 4 Ziffer "
+"1</a>. der Verordnung (EU) 2016/679, also der Datenschutz-Grundverordnung "
+"(nachfolgend nur „DSGVO“ genannt), gilt als „Verarbeitung“ jeder mit oder "
+"ohne Hilfe automatisierter Verfahren ausgeführter Vorgang oder jede solche "
+"Vorgangsreihe im Zusammenhang mit personenbezogenen Daten, wie das Erheben, "
+"das Erfassen, die Organisation, das Ordnen, die Speicherung, die Anpassung "
+"oder Veränderung, das Auslesen, das Abfragen, die Verwendung, die "
+"Offenlegung durch Übermittlung, Verbreitung oder eine andere Form der "
+"Bereitstellung, den Abgleich oder die Verknüpfung, die Einschränkung, das "
+"Löschen oder die Vernichtung.</p>\n"
+"\t\t\t<p>Mit der nachfolgenden Datenschutzerklärung informieren wir Sie "
+"insbesondere über Art, Umfang, Zweck, Dauer und Rechtsgrundlage der "
+"Verarbeitung personenbezogener Daten, soweit wir entweder allein oder "
+"gemeinsam mit anderen über die Zwecke und Mittel der Verarbeitung "
+"entscheiden. Zudem informieren wir Sie nachfolgend über die von uns zu "
+"Optimierungszwecken sowie zur Steigerung der Nutzungsqualität eingesetzten "
+"Fremdkomponenten, soweit hierdurch Dritte Daten in wiederum eigener "
+"Verantwortung verarbeiten.</p>\n"
+"\n"
+"\t\t\t<p>Unsere Datenschutzerklärung ist wie folgt gegliedert:</p>\n"
+"\t\t\t<p>I. Informationen über uns als Verantwortliche<br>II. Rechte der "
+"Nutzer und Betroffenen<br>III. Informationen zur Datenverarbeitung</p>\n"
+"\n"
+"\t\t\t<h3 class=\"wp-block-heading\">I. Informationen über uns als "
+"Verantwortliche</h3>\n"
+"\t\t\t<p>Verantwortlicher Anbieter dieses Internetauftritts im "
+"datenschutzrechtlichen Sinne ist:</p>\n"
+"\n"
+"\t\t\tSven Bröckling<br>Dullwalsweg 18<br>33161 Hövelhof\n"
+"\t\t\t<p>Telefon: +49 178 1357324<br>E-Mail: sven@nimbostratus.de\n"
+"\t\t\t</p>\n"
+"\n"
+"\t\t\t<h3 class=\"wp-block-heading\">II. Rechte der Nutzer und Betroffenen</"
+"h3>\n"
+"\t\t\t<p>Mit Blick auf die nachfolgend noch näher beschriebene "
+"Datenverarbeitung haben die Nutzer und Betroffenen das Recht</p>\n"
+"\t\t\t<ul class=\"wp-block-list\">\n"
+"\t\t\t<li>auf Bestätigung, ob sie betreffende Daten verarbeitet werden, auf "
+"Auskunft über die verarbeiteten Daten, auf weitere Informationen über die "
+"Datenverarbeitung sowie auf Kopien der Daten (vgl. auch <a href=\"http://"
+"dejure.org/gesetze/DSGVO/15.html\" target=\"_blank\" title=\"Art. 15 DSGVO: "
+"Auskunftsrecht der betroffenen Person\">Art. 15 DSGVO</a>);</li>\n"
+"\t\t\t<li>auf Berichtigung oder Vervollständigung unrichtiger bzw. "
+"unvollständiger Daten (vgl. auch <a href=\"http://dejure.org/gesetze/DSGVO/"
+"16.html\" target=\"_blank\" title=\"Art. 16 DSGVO: Recht auf "
+"Berichtigung\">Art. 16 DSGVO</a>);</li>\n"
+"\t\t\t<li>auf unverzügliche Löschung der sie betreffenden Daten (vgl. auch "
+"<a href=\"http://dejure.org/gesetze/DSGVO/17.html\" target=\"_blank\" "
+"title=\"Art. 17 DSGVO: Recht auf Löschung (&quot;Recht auf "
+"Vergessenwerden&quot;)\">Art. 17 DSGVO</a>), oder, alternativ, soweit eine "
+"weitere Verarbeitung gemäß <a href=\"http://dejure.org/gesetze/DSGVO/"
+"17.html\" target=\"_blank\" title=\"Art. 17 DSGVO: Recht auf Löschung "
+"(&quot;Recht auf Vergessenwerden&quot;)\">Art. 17 Abs. 3 DSGVO</a> "
+"erforderlich ist, auf Einschränkung der Verarbeitung nach Maßgabe von <a "
+"href=\"http://dejure.org/gesetze/DSGVO/18.html\" target=\"_blank\" "
+"title=\"Art. 18 DSGVO: Recht auf Einschränkung der Verarbeitung\">Art. 18 "
+"DSGVO</a>;</li>\n"
+"\t\t\t<li>auf Erhalt der sie betreffenden und von ihnen bereitgestellten "
+"Daten und auf Übermittlung dieser Daten an andere Anbieter/Verantwortliche "
+"(vgl. auch <a href=\"http://dejure.org/gesetze/DSGVO/20.html\" "
+"target=\"_blank\" title=\"Art. 20 DSGVO: Recht auf "
+"Datenübertragbarkeit\">Art. 20 DSGVO</a>);</li>\n"
+"\t\t\t<li>auf Beschwerde gegenüber der Aufsichtsbehörde, sofern sie der "
+"Ansicht sind, dass die sie betreffenden Daten durch den Anbieter unter "
+"Verstoß gegen datenschutzrechtliche Bestimmungen verarbeitet werden (vgl. "
+"auch <a href=\"http://dejure.org/gesetze/DSGVO/77.html\" target=\"_blank\" "
+"title=\"Art. 77 DSGVO: Recht auf Beschwerde bei einer "
+"Aufsichtsbehörde\">Art. 77 DSGVO</a>).</li>\n"
+"\t\t\t</ul>\n"
+"\n"
+"\t\t\t<p>Darüber hinaus ist der Anbieter dazu verpflichtet, alle Empfänger, "
+"denen gegenüber Daten durch den Anbieter offengelegt worden sind, über "
+"jedwede Berichtigung oder Löschung von Daten oder die Einschränkung der "
+"Verarbeitung, die aufgrund der <a href=\"http://dejure.org/gesetze/DSGVO/"
+"16.html\" target=\"_blank\" title=\"Art. 16 DSGVO: Recht auf "
+"Berichtigung\">Artikel 16</a>, <a href=\"http://dejure.org/gesetze/DSGVO/"
+"17.html\" target=\"_blank\" title=\"Art. 17 DSGVO: Recht auf Löschung "
+"(&quot;Recht auf Vergessenwerden&quot;)\">17 Abs. 1</a>, <a href=\"http://"
+"dejure.org/gesetze/DSGVO/18.html\" target=\"_blank\" title=\"Art. 18 DSGVO: "
+"Recht auf Einschränkung der Verarbeitung\">18 DSGVO</a> erfolgt, zu "
+"unterrichten. Diese Verpflichtung besteht jedoch nicht, soweit diese "
+"Mitteilung unmöglich oder mit einem unverhältnismäßigen Aufwand verbunden "
+"ist. Unbeschadet dessen hat der Nutzer ein Recht auf Auskunft über diese "
+"Empfänger.</p>\n"
+"\t\t\t<p><strong>Ebenfalls haben die Nutzer und Betroffenen nach <a "
+"href=\"http://dejure.org/gesetze/DSGVO/21.html\" target=\"_blank\" "
+"title=\"Art. 21 DSGVO: Widerspruchsrecht\">Art. 21 DSGVO</a> das Recht auf "
+"Widerspruch gegen die künftige Verarbeitung der sie betreffenden Daten, "
+"sofern die Daten durch den Anbieter nach Maßgabe von <a href=\"http://"
+"dejure.org/gesetze/DSGVO/6.html\" target=\"_blank\" title=\"Art. 6 DSGVO: "
+"Rechtmäßigkeit der Verarbeitung\">Art. 6 Abs. 1 lit. f) DSGVO</a> "
+"verarbeitet werden. Insbesondere ist ein Widerspruch gegen die "
+"Datenverarbeitung zum Zwecke der Direktwerbung statthaft.</strong></p>\n"
+"\n"
+"\t\t\t<h3 class=\"wp-block-heading\">III. Informationen zur "
+"Datenverarbeitung</h3>\n"
+"\t\t\t<p>Ihre bei Nutzung unseres Internetauftritts verarbeiteten Daten "
+"werden gelöscht oder gesperrt, sobald der Zweck der Speicherung entfällt, "
+"der Löschung der Daten keine gesetzlichen Aufbewahrungspflichten "
+"entgegenstehen und nachfolgend keine anderslautenden Angaben zu einzelnen "
+"Verarbeitungsverfahren gemacht werden.</p>\n"
+"\t\t\t<h4 class=\"jet-listing-dynamic-field__content\">Cookies</h4><h5>a) "
+"Sitzungs-Cookies/Session-Cookies</h5>\n"
+"\t\t\t<p>Wir verwenden mit unserem Internetauftritt sog. Cookies. Cookies "
+"sind kleine Textdateien oder andere Speichertechnologien, die durch den von "
+"Ihnen eingesetzten Internet-Browser auf Ihrem Endgerät ablegt und "
+"gespeichert werden. Durch diese Cookies werden im individuellen Umfang "
+"bestimmte Informationen von Ihnen, wie beispielsweise Ihre Browser- oder "
+"Standortdaten oder Ihre IP-Adresse, verarbeitet.</p>\n"
+"\t\t\t<p>Durch diese Verarbeitung wird unser Internetauftritt "
+"benutzerfreundlicher, effektiver und sicherer, da die Verarbeitung bspw. die "
+"Wiedergabe unseres Internetauftritts in unterschiedlichen Sprachen oder das "
+"Angebot einer Warenkorbfunktion ermöglicht.</p>\n"
+"\t\t\t<p>Rechtsgrundlage dieser Verarbeitung ist Art. 6 Abs. 1 lit b.) "
+"DSGVO, sofern diese Cookies Daten zur Vertragsanbahnung oder "
+"Vertragsabwicklung verarbeitet werden.</p>\n"
+"\t\t\t<p>Falls die Verarbeitung nicht der Vertragsanbahnung oder "
+"Vertragsabwicklung dient, liegt unser berechtigtes Interesse in der "
+"Verbesserung der Funktionalität unseres Internetauftritts. Rechtsgrundlage "
+"ist in dann <a href=\"http://dejure.org/gesetze/DSGVO/6.html\" "
+"target=\"_blank\" title=\"Art. 6 DSGVO: Rechtmäßigkeit der "
+"Verarbeitung\">Art. 6 Abs. 1 lit. f) DSGVO</a>.</p>\n"
+"\t\t\t<p>Mit Schließen Ihres Internet-Browsers werden diese Session-Cookies "
+"gelöscht.</p>\n"
+"\t\t\t<h5>b) Drittanbieter-Cookies</h5>\n"
+"\t\t\t<p>Gegebenenfalls werden mit unserem Internetauftritt auch Cookies von "
+"Partnerunternehmen, mit denen wir zum Zwecke der Werbung, der Analyse oder "
+"der Funktionalitäten unseres Internetauftritts zusammenarbeiten, verwendet.</"
+"p>\n"
+"\t\t\t<p>Die Einzelheiten hierzu, insbesondere zu den Zwecken und den "
+"Rechtsgrundlagen der Verarbeitung solcher Drittanbieter-Cookies, entnehmen "
+"Sie bitte den nachfolgenden Informationen.</p>\n"
+"\t\t\t<h5>c) Beseitigungsmöglichkeit</h5>\n"
+"\t\t\t<p>Sie können die Installation der Cookies durch eine Einstellung "
+"Ihres Internet-Browsers verhindern oder einschränken. Ebenfalls können Sie "
+"bereits gespeicherte Cookies jederzeit löschen. Die hierfür erforderlichen "
+"Schritte und Maßnahmen hängen jedoch von Ihrem konkret genutzten Internet-"
+"Browser ab. Bei Fragen benutzen Sie daher bitte die Hilfefunktion oder "
+"Dokumentation Ihres Internet-Browsers oder wenden sich an dessen Hersteller "
+"bzw. Support. Bei sog. Flash-Cookies kann die Verarbeitung allerdings nicht "
+"über die Einstellungen des Browsers unterbunden werden. Stattdessen müssen "
+"Sie insoweit die Einstellung Ihres Flash-Players ändern. Auch die hierfür "
+"erforderlichen Schritte und Maßnahmen hängen von Ihrem konkret genutzten "
+"Flash-Player ab. Bei Fragen benutzen Sie daher bitte ebenso die "
+"Hilfefunktion oder Dokumentation Ihres Flash-Players oder wenden sich an den "
+"Hersteller bzw. Benutzer-Support.</p>\n"
+"\t\t\t<p>Sollten Sie die Installation der Cookies verhindern oder "
+"einschränken, kann dies allerdings dazu führen, dass nicht sämtliche "
+"Funktionen unseres Internetauftritts vollumfänglich nutzbar sind.</p>\n"
+"\t\t\t<h4 class=\"jet-listing-dynamic-field__content\">Kundenkonto / "
+"Registrierungsfunktion</h4><p>Falls Sie über unseren Internetauftritt ein "
+"Kundenkonto bei uns anlegen, werden wir die von Ihnen bei der Registrierung "
+"eingegebenen Daten (also bspw. Ihren Namen, Ihre Anschrift oder Ihre E-Mail-"
+"Adresse) ausschließlich für vorvertragliche Leistungen, für die "
+"Vertragserfüllung oder zum Zwecke der Kundenpflege (bspw. um Ihnen eine "
+"Übersicht über Ihre bisherigen Bestellungen bei uns zur Verfügung zu stellen "
+"oder um Ihnen die sog. Merkzettelfunktion anbieten zu können) erheben und "
+"speichern. Gleichzeitig speichern wir dann die IP-Adresse und das Datum "
+"Ihrer Registrierung nebst Uhrzeit. Eine Weitergabe dieser Daten an Dritte "
+"erfolgt natürlich nicht.</p>\n"
+"\t\t\t<p>Im Rahmen des weiteren Anmeldevorgangs wird Ihre Einwilligung in "
+"diese Verarbeitung eingeholt und auf diese Datenschutzerklärung verwiesen. "
+"Die dabei von uns erhobenen Daten werden ausschließlich für die "
+"Zurverfügungstellung des Kundenkontos verwendet.</p>\n"
+"\t\t\t<p>Soweit Sie in diese Verarbeitung einwilligen, ist <a href=\"http://"
+"dejure.org/gesetze/DSGVO/6.html\" target=\"_blank\" title=\"Art. 6 DSGVO: "
+"Rechtmäßigkeit der Verarbeitung\">Art. 6 Abs. 1 lit. a) DSGVO</a> "
+"Rechtsgrundlage für die Verarbeitung.</p>\n"
+"\t\t\t<p>Sofern die Eröffnung des Kundenkontos zusätzlich auch "
+"vorvertraglichen Maßnahmen oder der Vertragserfüllung dient, so ist "
+"Rechtsgrundlage für diese Verarbeitung auch noch <a href=\"http://dejure.org/"
+"gesetze/DSGVO/6.html\" target=\"_blank\" title=\"Art. 6 DSGVO: "
+"Rechtmäßigkeit der Verarbeitung\">Art. 6 Abs. 1 lit. b) DSGVO</a>.</p>\n"
+"\t\t\t<p>Die uns erteilte Einwilligung in die Eröffnung und den Unterhalt "
+"des Kundenkontos können Sie gemäß <a href=\"http://dejure.org/gesetze/DSGVO/"
+"7.html\" target=\"_blank\" title=\"Art. 7 DSGVO: Bedingungen für die "
+"Einwilligung\">Art. 7 Abs. 3 DSGVO</a> jederzeit mit Wirkung für die Zukunft "
+"widerrufen. Hierzu müssen Sie uns lediglich über Ihren Widerruf in Kenntnis "
+"setzen.</p>\n"
+"\t\t\t<p>Die insoweit erhobenen Daten werden gelöscht, sobald die "
+"Verarbeitung nicht mehr erforderlich ist. Hierbei müssen wir aber steuer- "
+"und handelsrechtliche Aufbewahrungsfristen beachten.</p>\n"
+"\t\t\t<h4 class=\"jet-listing-dynamic-field__content\">Serverdaten</"
+"h4><p>Aus technischen Gründen, insbesondere zur Gewährleistung eines "
+"sicheren und stabilen Internetauftritts, werden Daten durch Ihren Internet-"
+"Browser an uns bzw. an unseren Webspace-Provider übermittelt. Mit diesen "
+"sog. Server-Logfiles werden u.a. Typ und Version Ihres Internetbrowsers, das "
+"Betriebssystem, die Website, von der aus Sie auf unseren Internetauftritt "
+"gewechselt haben (Referrer URL), die Website(s) unseres Internetauftritts, "
+"die Sie besuchen, Datum und Uhrzeit des jeweiligen Zugriffs sowie die IP-"
+"Adresse des Internetanschlusses, von dem aus die Nutzung unseres "
+"Internetauftritts erfolgt, erhoben.</p>\n"
+"\t\t\t<p>Diese so erhobenen Daten werden vorrübergehend gespeichert, dies "
+"jedoch nicht gemeinsam mit anderen Daten von Ihnen.</p>\n"
+"\t\t\t<p>Diese Speicherung erfolgt auf der Rechtsgrundlage von <a "
+"href=\"http://dejure.org/gesetze/DSGVO/6.html\" target=\"_blank\" "
+"title=\"Art. 6 DSGVO: Rechtmäßigkeit der Verarbeitung\">Art. 6 Abs. 1 lit. "
+"f) DSGVO</a>. Unser berechtigtes Interesse liegt in der Verbesserung, "
+"Stabilität, Funktionalität und Sicherheit unseres Internetauftritts.</p>\n"
+"\t\t\t<p>Die Daten werden spätestens nach sieben Tage wieder gelöscht, "
+"soweit keine weitere Aufbewahrung zu Beweiszwecken erforderlich ist. "
+"Andernfalls sind die Daten bis zur endgültigen Klärung eines Vorfalls ganz "
+"oder teilweise von der Löschung ausgenommen.</p>\n"
+"\t\t\t\n"
+"\t\t\t<p><a href=\"https://www.generator-datenschutzerklärung.de\" "
+"target=\"_blank\" rel=\"noopener\">Muster-Datenschutzerklärung</a> der <a "
+"href=\"https://www.bewertung-löschen24.de\" rel=\"nofollow noopener\" "
+"target=\"_blank\">Anwaltskanzlei Weiß &amp; Partner</a></p>"
 
 #: templates/django_registration/activation_complete.html:5
 msgid "Account activated"
-msgstr ""
+msgstr "Konto aktiviert"
 
 #: templates/django_registration/activation_complete.html:6
 msgid "Your QuestBoard account is ready to use."
 msgstr "Dein QuestBoard-Konto ist einsatzbereit."
 
 #: templates/django_registration/activation_complete.html:15
-msgid "You can now log in and manage your gatherings from the dashboard."
-msgstr ""
-"Du kannst dich jetzt anmelden und deine Runden im Dashboard verwalten."
+msgid "You can now log in and manage your gatherings from the profile."
+msgstr "Du kannst dich jetzt anmelden und deine Runden im Profil verwalten."
 
 #: templates/django_registration/activation_email_body.txt:1
 #, python-format
 msgid "Hello %(username)s,"
-msgstr ""
+msgstr "Hallo %(username)s,"
 
 #: templates/django_registration/activation_email_body.txt:3
 msgid "Activate your QuestBoard account here:"
-msgstr ""
+msgstr "Aktiviere dein QuestBoard-Konto hier:"
 
 #: templates/django_registration/activation_email_body.txt:6
 #, python-format
 msgid "This link expires in %(days)s day."
 msgid_plural "This link expires in %(days)s days."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Dieser Link läuft in %(days)s Tag ab."
+msgstr[1] "Dieser Link läuft in %(days)s Tagen ab."
 
 #: templates/django_registration/activation_email_subject.txt:1
 msgid "Activate your QuestBoard account"
-msgstr ""
+msgstr "Aktiviere dein QuestBoard Konto"
 
 #: templates/django_registration/activation_failed.html:5
 msgid "Activation failed"
-msgstr ""
+msgstr "Aktivierung fehlgeschlagen"
 
 #: templates/django_registration/activation_failed.html:6
 msgid "The activation link is invalid or expired."
-msgstr ""
+msgstr "Der Aktivierungslink ist ungültig oder abgelaufen."
 
 #: templates/django_registration/activation_failed.html:13
 msgid "Request a fresh activation email if registration is still open."
@@ -439,11 +875,11 @@ msgstr ""
 
 #: templates/django_registration/activation_form.html:4
 msgid "Activate account - QuestBoard"
-msgstr ""
+msgstr "Aktiviere Konto - QuestBoard"
 
 #: templates/django_registration/activation_form.html:7
 msgid "Activate account"
-msgstr ""
+msgstr "Aktiviere Konto"
 
 #: templates/django_registration/activation_form.html:8
 msgid "Enter your activation key to finish setting up your QuestBoard account."
@@ -453,29 +889,28 @@ msgstr ""
 
 #: templates/django_registration/activation_form.html:19
 msgid "Activate"
-msgstr ""
+msgstr "Aktivieren"
 
 #: templates/django_registration/registration_closed.html:5
 msgid "Registration closed"
-msgstr ""
+msgstr "Registrierung geschlossen"
 
 #: templates/django_registration/registration_closed.html:6
 msgid "New account registration is currently disabled."
-msgstr ""
+msgstr "Das Registrieren neuer Konten ist derzeit deaktiviert."
 
 #: templates/django_registration/registration_closed.html:13
 msgid "Existing users can still log in and manage their gatherings."
 msgstr ""
-"Bestehende Benutzer können sich weiterhin anmelden und ihre Runden "
-"verwalten."
+"Bestehende Benutzer können sich weiterhin anmelden und ihre Runden verwalten."
 
 #: templates/django_registration/registration_complete.html:5
 msgid "Check your email"
-msgstr ""
+msgstr "Prüfe deine E-Mails"
 
 #: templates/django_registration/registration_complete.html:6
 msgid "Your activation email has been sent."
-msgstr ""
+msgstr "Deine Aktivierungsmail wurde gesendet."
 
 #: templates/django_registration/registration_complete.html:13
 msgid "Follow the activation link in your inbox to complete registration."
@@ -485,7 +920,7 @@ msgstr ""
 
 #: templates/django_registration/registration_form.html:4
 msgid "Register - QuestBoard"
-msgstr ""
+msgstr "Registrieren - QuestBoard"
 
 #: templates/django_registration/registration_form.html:8
 msgid ""
@@ -496,29 +931,29 @@ msgstr ""
 
 #: templates/django_registration/registration_form.html:19
 msgid "Create account"
-msgstr ""
+msgstr "Konto erstellen"
 
 #: templates/gatherings/email/notification.txt:1
 #, python-format
 msgid "QuestBoard notification for %(campaign)s"
-msgstr ""
+msgstr "QuestBoard Benachrichtigung für %(campaign)s"
 
 #: templates/gatherings/email/notification.txt:3
 msgid "Event"
-msgstr ""
+msgstr "Ereignis"
 
 #: templates/gatherings/email/notification.txt:4
 #: templates/gatherings/participate.html:30
 msgid "Status"
-msgstr ""
+msgstr "Status"
 
 #: templates/gatherings/email/notification.txt:5
 msgid "Game system"
-msgstr ""
+msgstr "Spielsystem"
 
 #: templates/gatherings/gathering_admin.html:4
 msgid "Manage gathering - QuestBoard"
-msgstr ""
+msgstr "Runde verwalten - QuestBoard"
 
 #: templates/gatherings/gathering_admin.html:11
 msgid "Game master view"
@@ -528,38 +963,40 @@ msgstr "Spielleitungsansicht"
 #, python-format
 msgid "%(status)s · %(current)s / %(minimum)s player"
 msgid_plural "%(status)s · %(current)s / %(minimum)s players"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(status)s · %(current)s / %(minimum)s Spieler"
+msgstr[1] "%(status)s · %(current)s / %(minimum)s Spieler"
 
 #: templates/gatherings/gathering_admin.html:17
 msgid "Public page"
-msgstr ""
+msgstr "Öffentliche Seite"
 
 #: templates/gatherings/gathering_admin.html:21
 msgid "Gathering links"
-msgstr ""
+msgstr "Rundenlinks"
 
 #: templates/gatherings/gathering_admin.html:22
 msgid "Share the public link with players and keep the admin link private."
 msgstr ""
+"Teile den öffentlichen Link mit den Spielern und behalte den Admin-Link für "
+"dich."
 
 #: templates/gatherings/gathering_admin.html:25
 msgid "Public participation link"
-msgstr ""
+msgstr "Öffentlicher Teilnahmelink"
 
 #: templates/gatherings/gathering_admin.html:28
 #: templates/gatherings/gathering_admin.html:35
 msgid "Copied"
-msgstr ""
+msgstr "Kopiert"
 
 #: templates/gatherings/gathering_admin.html:28
 #: templates/gatherings/gathering_admin.html:35
 msgid "Copy"
-msgstr ""
+msgstr "Kopieren"
 
 #: templates/gatherings/gathering_admin.html:32
 msgid "Private administration link"
-msgstr ""
+msgstr "Privater Administrationslink"
 
 #: templates/gatherings/gathering_admin.html:45
 msgid "Gathering settings"
@@ -567,40 +1004,36 @@ msgstr "Rundeneinstellungen"
 
 #: templates/gatherings/gathering_admin.html:47
 msgid "Save changes"
-msgstr ""
+msgstr "Änderungen speichern"
 
 #: templates/gatherings/gathering_admin.html:52
 msgid "Participants"
-msgstr ""
+msgstr "Teilnehmende"
 
 #: templates/gatherings/gathering_form.html:4
 msgid "Create gathering - QuestBoard"
-msgstr ""
+msgstr "Runde erstellen - QuestBoard"
 
 #: templates/gatherings/gathering_form.html:13
 msgid "New gathering"
-msgstr ""
+msgstr "Neue Runde"
 
 #: templates/gatherings/gathering_form.html:14
 msgid "Plan the next session"
-msgstr ""
-
-#: templates/gatherings/gathering_form.html:16
-msgid "Create gathering"
-msgstr ""
+msgstr "Plane die nächste Runde"
 
 #: templates/gatherings/partials/participants.html:7
 msgid "notified"
-msgstr ""
+msgstr "benachrichtigt"
 
 #: templates/gatherings/partials/participants.html:12
 msgid "No players have joined yet."
-msgstr ""
+msgstr "Bislang ist kein Spieler beigetreten."
 
 #: templates/gatherings/participate.html:4
 #, python-format
 msgid "Join %(campaign)s - QuestBoard"
-msgstr ""
+msgstr "%(campaign)s beitreten - QuestBoard"
 
 #: templates/gatherings/participate.html:13
 #, python-format
@@ -609,68 +1042,68 @@ msgstr "Nächste Runde am %(gathering_date)s"
 
 #: templates/gatherings/participate.html:22
 msgid "Deadline"
-msgstr ""
+msgstr "Anmeldeende"
 
 #: templates/gatherings/participate.html:26
 msgid "Minimum players"
-msgstr ""
+msgstr "Mindestspielerzahl"
 
 #: templates/gatherings/participate.html:35
 msgid "Location"
-msgstr ""
+msgstr "Ort"
 
 #: templates/gatherings/participate.html:42
 msgid "Adventuring party"
-msgstr ""
+msgstr "Teilnehmende"
 
 #: templates/gatherings/participate.html:49
 msgid "Join anonymously"
-msgstr ""
+msgstr "Anonym beitreten"
 
 #: templates/gatherings/participate.html:51
 msgid "Join gathering"
-msgstr ""
+msgstr "Runde beitreten"
 
 #: templates/includes/page_hero.html:6
 msgid "QuestBoard"
 msgstr "QuestBoard"
 
-#: templates/profiles/dashboard.html:4
-msgid "Dashboard - QuestBoard"
-msgstr ""
+#: templates/profiles/profile_detail.html:4
+msgid "Profile - QuestBoard"
+msgstr "Profil editieren - QuestBoard"
 
-#: templates/profiles/dashboard.html:7
-msgid "Dashboard"
-msgstr ""
-
-#: templates/profiles/dashboard.html:8
+#: templates/profiles/profile_detail.html:8
 msgid "Manage gatherings created from your account."
-msgstr ""
+msgstr "Verwalte Runden, die mit deinem Konto erstellt wurden."
 
-#: templates/profiles/dashboard.html:10 templates/profiles/profile_form.html:7
+#: templates/profiles/profile_detail.html:10
+#: templates/profiles/profile_form.html:7
 msgid "Edit profile"
-msgstr ""
+msgstr "Profil editieren"
 
-#: templates/profiles/dashboard.html:20
+#: templates/profiles/profile_detail.html:20
 #, python-format
 msgid ""
 "%(counter)s anonymous gathering can be claimed from this browser session."
 msgid_plural ""
 "%(counter)s anonymous gatherings can be claimed from this browser session."
 msgstr[0] ""
+"%(counter)s anonyme Runde kann aus deiner Browsersession übernommen werden."
 msgstr[1] ""
+"%(counter)s anonyme Runden können aus deiner Browsersession übernommen "
+"werden."
 
-#: templates/profiles/dashboard.html:22
+#: templates/profiles/profile_detail.html:22
 msgid "Claim now"
-msgstr ""
+msgstr "Jetzt übernehmen"
 
-#: templates/profiles/dashboard.html:36
+#: templates/profiles/profile_detail.html:36
 msgid "No gatherings claimed yet."
-msgstr ""
+msgstr "Bislang keine Runden übernommen."
 
 #: templates/profiles/profile_form.html:4
 msgid "Edit profile - QuestBoard"
-msgstr ""
+msgstr "Profil editieren - QuestBoard"
 
 #: templates/profiles/profile_form.html:8
 msgid ""
@@ -680,11 +1113,11 @@ msgstr ""
 
 #: templates/profiles/profile_form.html:19
 msgid "Save profile"
-msgstr ""
+msgstr "Profil speichern"
 
 #: templates/registration/login.html:4
 msgid "Log in - QuestBoard"
-msgstr ""
+msgstr "Anmelden - QuestBoard"
 
 #: templates/registration/login.html:8
 msgid "Continue managing your gatherings and profile settings."

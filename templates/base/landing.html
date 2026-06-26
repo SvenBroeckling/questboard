@@ -19,15 +19,39 @@
             <div class="col-lg-5">
                 <div class="qb-table-scene">
                     <div class="qb-dice">20</div>
-                    <h2 class="h4">{% translate "Next session" %}</h2>
-                    <p class="mb-0">
-                        {% translate "Registration is optional, but if you want to track your sessions and use Discord Webhooks, please register." %}
-                    </p>
-                    <a
-                        class="btn btn-outline-primary mt-3"
-                        href="{% url 'django_registration_register' %}"
-                        >{% translate "Register" %}</a
-                    >
+                    <h2 class="h4">{% translate "Next sessions" %}</h2>
+                    {% if user.is_authenticated %}
+                        {% if next_sessions %}
+                            <div class="qb-session-list">
+                                {% for session in next_sessions %}
+                                    <a class="qb-session-link" href="{{ session.admin_url }}">
+                                        <span class="qb-session-title">{{ session.campaign }}</span>
+                                        <span class="qb-session-meta">
+                                            {{ session.game_system }} · {{ session.gathering_date|date:"SHORT_DATETIME_FORMAT" }}
+                                        </span>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="mb-0">
+                                {% translate "You do not have any upcoming sessions yet." %}
+                            </p>
+                            <a
+                                class="btn btn-outline-primary mt-3"
+                                href="{% url 'gatherings:create' %}"
+                                >{% translate "Create a gathering" %}</a
+                            >
+                        {% endif %}
+                    {% else %}
+                        <p class="mb-0">
+                            {% translate "Registration is optional, but if you want to track your sessions and use Discord Webhooks, please register." %}
+                        </p>
+                        <a
+                            class="btn btn-outline-primary mt-3"
+                            href="{% url 'django_registration_register' %}"
+                            >{% translate "Register" %}</a
+                        >
+                    {% endif %}
                 </div>
             </div>
         </div>

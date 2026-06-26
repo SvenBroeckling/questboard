@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}{% translate "Dashboard - QuestBoard" %}{% endblock %}
+{% block title %}{% translate "Profile - QuestBoard" %}{% endblock %}
 
 {% block hero %}
-  {% translate "Dashboard" as hero_title %}
+  {% translate "Profile" as hero_title %}
   {% translate "Manage gatherings created from your account." as hero_subtitle %}
   {% url 'profiles:edit' as edit_profile_url %}
   {% translate "Edit profile" as edit_profile_label %}

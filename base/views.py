@@ -1,8 +1,21 @@
+from django.utils import timezone
 from django.views.generic import TemplateView
+
+from gatherings.models import Gathering
 
 
 class LandingView(TemplateView):
     template_name = "base/landing.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            context["next_sessions"] = (
+                self.request.user.gatherings.exclude(status=Gathering.Status.CANCELLED)
+                .filter(gathering_date__gte=timezone.now())
+                .order_by("gathering_date")[:3]
+            )
+        return context
 
 
 class ImprintView(TemplateView):

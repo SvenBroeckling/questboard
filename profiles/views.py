@@ -10,8 +10,8 @@ from gatherings.models import Gathering
 from .forms import ProfileForm
 
 
-class DashboardView(LoginRequiredMixin, TemplateView):
-    template_name = "profiles/dashboard.html"
+class ProfiledetailView(LoginRequiredMixin, TemplateView):
+    template_name = "profiles/profile_detail.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -30,13 +30,13 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             )
             % {"count": claimed},
         )
-        return redirect("profiles:dashboard")
+        return redirect("profiles:detail")
 
 
 class ProfileUpdateView(LoginRequiredMixin, UpdateView):
     form_class = ProfileForm
     template_name = "profiles/profile_form.html"
-    success_url = reverse_lazy("profiles:dashboard")
+    success_url = reverse_lazy("profiles:detail")
 
     def get_object(self, queryset=None):
         return self.request.user

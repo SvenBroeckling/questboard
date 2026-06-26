@@ -51,7 +51,7 @@ The configured periodic tasks are:
 ## Application Areas
 
 - `base`: landing page, imprint, privacy policy
-- `profiles`: custom `profiles.User`, profile editing, dashboard, anonymous gathering claiming
+- `profiles`: custom `profiles.User`, profile editing, profile detail, anonymous gathering claiming
 - `gatherings`: gathering polls, anonymous participation, admin/public hash URLs, notification services, Celery tasks
 
 ## Notes
