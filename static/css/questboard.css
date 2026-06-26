@@ -1,0 +1,61 @@
+:root {
+  --qb-ink: #21170f;
+  --qb-green: #234139;
+  --qb-gold: #f0b84b;
+  --qb-paper: #fbf7ef;
+}
+
+body {
+  background: var(--qb-paper);
+  color: var(--qb-ink);
+}
+
+a {
+  color: #6d4213;
+}
+
+.qb-nav {
+  background: var(--qb-green);
+}
+
+.qb-hero {
+  background:
+    linear-gradient(120deg, rgba(35, 65, 57, 0.94), rgba(33, 23, 15, 0.8)),
+    url("../img/tabletop-pattern.svg");
+  color: white;
+}
+
+.qb-panel,
+.qb-card,
+.qb-table-scene {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(33, 23, 15, 0.13);
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(33, 23, 15, 0.08);
+  padding: 1.5rem;
+}
+
+.qb-card {
+  color: inherit;
+  display: block;
+  height: 100%;
+  text-decoration: none;
+}
+
+.qb-card:hover {
+  border-color: rgba(240, 184, 75, 0.8);
+}
+
+.qb-dice {
+  align-items: center;
+  background: var(--qb-gold);
+  border-radius: 8px;
+  color: var(--qb-ink);
+  display: inline-flex;
+  font-weight: 800;
+  height: 4rem;
+  justify-content: center;
+  margin-bottom: 1rem;
+  transform: rotate(8deg);
+  width: 4rem;
+}

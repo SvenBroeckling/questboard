@@ -1,0 +1,6 @@
+QuestBoard notification for {{ gathering.campaign }}
+
+Event: {{ event }}
+Status: {{ gathering.get_status_display }}
+Game system: {{ gathering.game_system }}
+Gathering date: {{ gathering.gathering_date }}

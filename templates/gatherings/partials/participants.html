@@ -1,0 +1,12 @@
+{% if participations %}
+  <ul class="list-group list-group-flush">
+    {% for participation in participations %}
+      <li class="list-group-item d-flex justify-content-between px-0">
+        <span>{{ participation.nickname }}</span>
+        {% if participation.notifications_enabled %}<span class="badge text-bg-secondary">notified</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="text-muted mb-0">No players have joined yet.</p>
+{% endif %}

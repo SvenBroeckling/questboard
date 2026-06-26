@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}Edit profile - QuestBoard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <h1>Edit profile</h1>
+      <form method="post" enctype="multipart/form-data" class="qb-panel mt-4">
+        {% csrf_token %}
+        {% bootstrap_form form %}
+        <button class="btn btn-warning" type="submit">Save profile</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

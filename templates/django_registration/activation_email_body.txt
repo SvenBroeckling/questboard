@@ -1,0 +1,6 @@
+Hello {{ user.get_username }},
+
+Activate your QuestBoard account here:
+{{ scheme }}://{{ site.domain }}{% url 'django_registration_activate' %}?activation_key={{ activation_key }}
+
+This link expires in {{ expiration_days }} days.

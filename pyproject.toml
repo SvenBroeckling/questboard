@@ -1,0 +1,20 @@
+[project]
+name = "questboard"
+version = "0.1.0"
+description = "Lightweight TTRPG gathering scheduler built with Django"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "celery>=5.6.3",
+    "dj-database-url>=3.1.2",
+    "django>=6.0.6",
+    "django-bootstrap5>=26.2",
+    "django-htmx>=1.27.0",
+    "django-registration>=5.2.1",
+    "environs>=15.0.1",
+    "pillow>=12.2.0",
+    "psycopg[binary]>=3.3.4",
+    "redis>=8.0.1",
+    "requests>=2.34.2",
+    "whitenoise>=6.12.0",
+]

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - QuestBoard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="text-muted mb-0">Manage gatherings created from your account.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'profiles:edit' %}">Edit profile</a>
+  </div>
+  {% if claimable_count %}
+    <form method="post" class="alert alert-warning d-flex flex-wrap gap-3 align-items-center justify-content-between">
+      {% csrf_token %}
+      <span>{{ claimable_count }} anonymous gathering(s) can be claimed from this browser session.</span>
+      <button class="btn btn-dark" type="submit">Claim now</button>
+    </form>
+  {% endif %}
+  <div class="row g-3">
+    {% for gathering in gatherings %}
+      <div class="col-md-6 col-xl-4">
+        <a class="qb-card" href="{{ gathering.admin_url }}">
+          <span class="badge text-bg-secondary mb-2">{{ gathering.get_status_display }}</span>
+          <h2 class="h5">{{ gathering.campaign }}</h2>
+          <p class="mb-1">{{ gathering.game_system }}</p>
+          <p class="small text-muted mb-0">{{ gathering.gathering_date|date:"SHORT_DATETIME_FORMAT" }}</p>
+        </a>
+      </div>
+    {% empty %}
+      <p class="text-muted">No gatherings claimed yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
