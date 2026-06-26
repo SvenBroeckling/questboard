@@ -11,23 +11,28 @@ from .tasks import process_registration_deadlines
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
 class GatheringWorkflowTests(TestCase):
     def test_anonymous_creator_gets_public_and_admin_links(self):
+        gathering_date = (timezone.localtime(timezone.now()) + timedelta(days=10)).replace(second=0, microsecond=0)
+
         response = self.client.post(
             reverse("gatherings:create"),
             {
-                "game_system": "Dungeons & Dragons",
                 "campaign": "Storm Keep",
-                "gathering_date": (timezone.now() + timedelta(days=10)).strftime("%Y-%m-%dT%H:%M"),
-                "registration_deadline": (timezone.now() + timedelta(days=5)).strftime("%Y-%m-%dT%H:%M"),
-                "minimum_players": 3,
-                "location": "The old tavern",
+                "gathering_date_day": gathering_date.strftime("%Y-%m-%d"),
+                "gathering_time": gathering_date.strftime("%H:%M"),
             },
         )
 
         gathering = Gathering.objects.get()
-        self.assertRedirects(response, reverse("gatherings:created", kwargs={"admin_hash": gathering.admin_hash}))
+        self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
         self.assertIn(gathering.pk, self.client.session["claimable_gathering_ids"])
         self.assertTrue(gathering.public_hash)
         self.assertTrue(gathering.admin_hash)
+        self.assertEqual(gathering.game_system, "Custom RPG")
+        self.assertEqual(gathering.minimum_players, 4)
+        self.assertEqual(gathering.registration_deadline, gathering.gathering_date - timedelta(days=3))
+        admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        self.assertContains(admin_response, gathering.full_public_url(admin_response.wsgi_request))
+        self.assertContains(admin_response, gathering.full_admin_url(admin_response.wsgi_request))
 
     def test_anonymous_participant_requires_email_for_notifications(self):
         gathering = Gathering.objects.create(

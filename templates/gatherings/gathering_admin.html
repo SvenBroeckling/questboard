@@ -14,6 +14,26 @@
     </div>
     <a class="btn btn-outline-secondary" href="{{ object.public_url }}">{% translate "Public page" %}</a>
   </div>
+  <div class="qb-panel mb-4">
+    <h2 class="h4">{% translate "Gathering links" %}</h2>
+    <p class="text-muted">{% translate "Share the public link with players and keep the admin link private." %}</p>
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <label class="form-label" for="public-link">{% translate "Public participation link" %}</label>
+        <div class="input-group">
+          <input id="public-link" class="form-control" value="{{ public_link }}" readonly>
+          <button class="btn btn-outline-primary" type="button" data-copy-target="public-link" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <label class="form-label" for="admin-link">{% translate "Private administration link" %}</label>
+        <div class="input-group">
+          <input id="admin-link" class="form-control" value="{{ admin_link }}" readonly>
+          <button class="btn btn-outline-primary" type="button" data-copy-target="admin-link" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="row g-4">
     <div class="col-lg-7">
       <form method="post" class="qb-panel">

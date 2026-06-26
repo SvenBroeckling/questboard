@@ -3,48 +3,43 @@ from django.db import IntegrityError
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
-from django.views.generic import DetailView, FormView, UpdateView
+from django.views.generic import FormView, UpdateView
 
-from .forms import GatheringForm, ParticipationForm
+from .forms import GatheringAdminForm, GatheringCreateForm, ParticipationForm
 from .models import Gathering, NotificationEvent
 from .services import notification_service
 
 
 class GatheringCreateView(FormView):
-    form_class = GatheringForm
+    form_class = GatheringCreateForm
     template_name = "gatherings/gathering_form.html"
-
-    def get_initial(self):
-        initial = super().get_initial()
-        if self.request.user.is_authenticated and self.request.user.discord_webhook:
-            initial["discord_webhook"] = self.request.user.discord_webhook
-        return initial
 
     def form_valid(self, form):
         gathering = form.save(commit=False)
         if self.request.user.is_authenticated:
             gathering.creator = self.request.user
+            if self.request.user.discord_webhook:
+                gathering.discord_webhook = self.request.user.discord_webhook
         gathering.save()
         if not self.request.user.is_authenticated:
             Gathering.remember_in_session(self.request, gathering)
         if gathering.post_to_discord:
             notification_service.announce_public_link(gathering, self.request)
-        return redirect("gatherings:created", admin_hash=gathering.admin_hash)
-
-
-class GatheringCreatedView(DetailView):
-    model = Gathering
-    slug_field = "admin_hash"
-    slug_url_kwarg = "admin_hash"
-    template_name = "gatherings/gathering_created.html"
+        return redirect("gatherings:admin", admin_hash=gathering.admin_hash)
 
 
 class GatheringAdminView(UpdateView):
     model = Gathering
-    form_class = GatheringForm
+    form_class = GatheringAdminForm
     slug_field = "admin_hash"
     slug_url_kwarg = "admin_hash"
     template_name = "gatherings/gathering_admin.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["public_link"] = self.object.full_public_url(self.request)
+        context["admin_link"] = self.object.full_admin_url(self.request)
+        return context
 
     def get_success_url(self):
         return reverse("gatherings:admin", kwargs={"admin_hash": self.object.admin_hash})

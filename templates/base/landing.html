@@ -1,26 +1,36 @@
-{% extends "base.html" %}
-{% load i18n %}
-
-{% block title %}{% translate "QuestBoard - RPG scheduling" %}{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% load i18n %} {% block title %}{% translate "QuestBoard - RPG scheduling" %}{% endblock %} {% block content %}
 <section class="qb-hero">
-  <div class="container py-5">
-    <div class="row align-items-center g-4">
-      <div class="col-lg-7">
-        <p class="text-uppercase small fw-bold text-warning mb-2">{% translate "TTRPG scheduling" %}</p>
-        <h1 class="display-4 fw-bold">QuestBoard</h1>
-        <p class="lead">{% translate "Create anonymous gathering polls for your campaign, share one public link, and keep the private admin link for the game master." %}</p>
-        <a class="btn btn-warning btn-lg" href="{% url 'gatherings:create' %}">{% translate "Create a gathering" %}</a>
-      </div>
-      <div class="col-lg-5">
-        <div class="qb-table-scene p-4">
-          <div class="qb-dice">20</div>
-          <h2 class="h4">{% translate "Next session" %}</h2>
-          <p class="mb-0">{% translate "Players join with only a nickname. Registered game masters can reuse Discord webhooks and claim anonymous polls later." %}</p>
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <p class="qb-kicker text-uppercase small fw-bold mb-2">
+                    {% translate "TTRPG scheduling" %}
+                </p>
+                <h1 class="display-3 fw-bold">QuestBoard</h1>
+                <p class="lead">
+                    {% translate "Create anonymous gathering polls for your campaign, share one public link, and keep the private admin link for the game master." %}
+                </p>
+                <a
+                    class="btn btn-primary btn-lg"
+                    href="{% url 'gatherings:create' %}"
+                    >{% translate "Create a gathering" %}</a
+                >
+            </div>
+            <div class="col-lg-5">
+                <div class="qb-table-scene">
+                    <div class="qb-dice">20</div>
+                    <h2 class="h4">{% translate "Next session" %}</h2>
+                    <p class="mb-0">
+                        {% translate "Registration is optional, but if you want to track your sessions and use Discord Webhooks, please register." %}
+                    </p>
+                    <a
+                        class="btn btn-outline-primary mt-3"
+                        href="{% url 'django_registration_register' %}"
+                        >{% translate "Register" %}</a
+                    >
+                </div>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
 </section>
 {% endblock %}

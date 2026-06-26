@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-26 15:48+0200\n"
+"POT-Creation-Date: 2026-06-26 17:19+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,11 +25,23 @@ msgstr ""
 msgid "German"
 msgstr ""
 
-#: gatherings/forms.py:30
+#: gatherings/forms.py:12 templates/gatherings/email/notification.txt:6
+msgid "Gathering date"
+msgstr ""
+
+#: gatherings/forms.py:16
+msgid "Gathering time"
+msgstr ""
+
+#: gatherings/forms.py:24
+msgid "Campaign name"
+msgstr ""
+
+#: gatherings/forms.py:73
 msgid "The registration deadline must be before the gathering date."
 msgstr ""
 
-#: gatherings/forms.py:42 gatherings/models.py:127
+#: gatherings/forms.py:85 gatherings/models.py:127
 msgid "Email is required when notifications are enabled."
 msgstr ""
 
@@ -208,19 +220,19 @@ msgstr ""
 msgid "Reminder: %(campaign)s is coming up."
 msgstr ""
 
-#: gatherings/views.py:53
+#: gatherings/views.py:48
 msgid "Gathering settings saved."
 msgstr ""
 
-#: gatherings/views.py:73
+#: gatherings/views.py:68
 msgid "This gathering is no longer open for participation."
 msgstr ""
 
-#: gatherings/views.py:80
+#: gatherings/views.py:75
 msgid "This nickname is already signed up for this gathering."
 msgstr ""
 
-#: gatherings/views.py:88
+#: gatherings/views.py:83
 msgid "You joined the gathering."
 msgstr ""
 
@@ -285,7 +297,7 @@ msgstr ""
 msgid "Log in"
 msgstr ""
 
-#: templates/base.html:32
+#: templates/base.html:32 templates/base/landing.html:29
 #: templates/django_registration/registration_form.html:10
 msgid "Register"
 msgstr ""
@@ -316,32 +328,32 @@ msgid ""
 "service."
 msgstr ""
 
-#: templates/base/landing.html:4
+#: templates/base/landing.html:1
 msgid "QuestBoard - RPG scheduling"
 msgstr ""
 
-#: templates/base/landing.html:11
+#: templates/base/landing.html:7
 msgid "TTRPG scheduling"
 msgstr ""
 
-#: templates/base/landing.html:13
+#: templates/base/landing.html:11
 msgid ""
 "Create anonymous gathering polls for your campaign, share one public link, "
 "and keep the private admin link for the game master."
 msgstr ""
 
-#: templates/base/landing.html:14 templates/gatherings/gathering_form.html:10
+#: templates/base/landing.html:16
 msgid "Create a gathering"
 msgstr ""
 
-#: templates/base/landing.html:19
+#: templates/base/landing.html:22
 msgid "Next session"
 msgstr ""
 
-#: templates/base/landing.html:20
+#: templates/base/landing.html:24
 msgid ""
-"Players join with only a nickname. Registered game masters can reuse Discord "
-"webhooks and claim anonymous polls later."
+"Registration is optional, but if you want to track your sessions and use "
+"Discord Webhooks, please register."
 msgstr ""
 
 #: templates/base/privacy.html:4
@@ -450,10 +462,6 @@ msgstr ""
 msgid "Game system"
 msgstr ""
 
-#: templates/gatherings/email/notification.txt:6
-msgid "Gathering date"
-msgstr ""
-
 #: templates/gatherings/gathering_admin.html:4
 msgid "Manage gathering - QuestBoard"
 msgstr ""
@@ -469,44 +477,54 @@ msgstr[1] ""
 msgid "Public page"
 msgstr ""
 
-#: templates/gatherings/gathering_admin.html:22
-msgid "Save changes"
+#: templates/gatherings/gathering_admin.html:18
+msgid "Gathering links"
 msgstr ""
 
-#: templates/gatherings/gathering_admin.html:27
-msgid "Participants"
-msgstr ""
-
-#: templates/gatherings/gathering_created.html:4
-msgid "Gathering created - QuestBoard"
-msgstr ""
-
-#: templates/gatherings/gathering_created.html:8
-msgid "Gathering created"
-msgstr ""
-
-#: templates/gatherings/gathering_created.html:10
+#: templates/gatherings/gathering_admin.html:19
 msgid "Share the public link with players and keep the admin link private."
 msgstr ""
 
-#: templates/gatherings/gathering_created.html:11
+#: templates/gatherings/gathering_admin.html:22
 msgid "Public participation link"
 msgstr ""
 
-#: templates/gatherings/gathering_created.html:13
+#: templates/gatherings/gathering_admin.html:25
+#: templates/gatherings/gathering_admin.html:32
+msgid "Copied"
+msgstr ""
+
+#: templates/gatherings/gathering_admin.html:25
+#: templates/gatherings/gathering_admin.html:32
+msgid "Copy"
+msgstr ""
+
+#: templates/gatherings/gathering_admin.html:29
 msgid "Private administration link"
 msgstr ""
 
-#: templates/gatherings/gathering_created.html:15
-msgid "Manage gathering"
+#: templates/gatherings/gathering_admin.html:42
+msgid "Save changes"
+msgstr ""
+
+#: templates/gatherings/gathering_admin.html:47
+msgid "Participants"
 msgstr ""
 
 #: templates/gatherings/gathering_form.html:4
 msgid "Create gathering - QuestBoard"
 msgstr ""
 
+#: templates/gatherings/gathering_form.html:13
+msgid "New gathering"
+msgstr ""
+
 #: templates/gatherings/gathering_form.html:14
-msgid "Create links"
+msgid "Plan the next session"
+msgstr ""
+
+#: templates/gatherings/gathering_form.html:16
+msgid "Create gathering"
 msgstr ""
 
 #: templates/gatherings/partials/participants.html:7

@@ -1,10 +1,52 @@
+from datetime import datetime, timedelta
+
 from django import forms
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .models import Gathering, Participation
 
 
-class GatheringForm(forms.ModelForm):
+class GatheringCreateForm(forms.ModelForm):
+    gathering_date_day = forms.DateField(
+        label=_("Gathering date"),
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+    gathering_time = forms.TimeField(
+        label=_("Gathering time"),
+        widget=forms.TimeInput(attrs={"type": "time"}),
+    )
+
+    class Meta:
+        model = Gathering
+        fields = ["campaign"]
+        labels = {
+            "campaign": _("Campaign name"),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        gathering_date_day = cleaned.get("gathering_date_day")
+        gathering_time = cleaned.get("gathering_time")
+        if gathering_date_day and gathering_time:
+            gathering_date = datetime.combine(gathering_date_day, gathering_time)
+            if timezone.is_naive(gathering_date):
+                gathering_date = timezone.make_aware(gathering_date, timezone.get_current_timezone())
+            cleaned["gathering_date"] = gathering_date
+        return cleaned
+
+    def save(self, commit=True):
+        gathering = super().save(commit=False)
+        gathering.gathering_date = self.cleaned_data["gathering_date"]
+        gathering.registration_deadline = gathering.gathering_date - timedelta(days=3)
+        gathering.minimum_players = 4
+        gathering.game_system = "Custom RPG"
+        if commit:
+            gathering.save()
+        return gathering
+
+
+class GatheringAdminForm(forms.ModelForm):
     class Meta:
         model = Gathering
         fields = [
@@ -16,6 +58,7 @@ class GatheringForm(forms.ModelForm):
             "location",
             "discord_webhook",
             "post_to_discord",
+            "status",
         ]
         widgets = {
             "gathering_date": forms.DateTimeInput(attrs={"type": "datetime-local"}),
