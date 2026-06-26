@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
 <div class="container py-5">
-  <h1>Registration closed</h1>
-  <p>New account registration is currently disabled.</p>
+  <h1>{% translate "Registration closed" %}</h1>
+  <p>{% translate "New account registration is currently disabled." %}</p>
 </div>
 {% endblock %}

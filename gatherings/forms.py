@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from .models import Gathering, Participation
 
@@ -26,7 +27,7 @@ class GatheringForm(forms.ModelForm):
         gathering_date = cleaned.get("gathering_date")
         deadline = cleaned.get("registration_deadline")
         if gathering_date and deadline and deadline >= gathering_date:
-            self.add_error("registration_deadline", "The registration deadline must be before the gathering date.")
+            self.add_error("registration_deadline", _("The registration deadline must be before the gathering date."))
         return cleaned
 
 
@@ -38,5 +39,5 @@ class ParticipationForm(forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         if cleaned.get("notifications_enabled") and not cleaned.get("email"):
-            self.add_error("email", "Email is required when notifications are enabled.")
+            self.add_error("email", _("Email is required when notifications are enabled."))
         return cleaned

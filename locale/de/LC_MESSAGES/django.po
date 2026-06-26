@@ -1,0 +1,593 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-06-26 15:48+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: QuestBoard/settings.py:130
+msgid "English"
+msgstr ""
+
+#: QuestBoard/settings.py:131
+msgid "German"
+msgstr ""
+
+#: gatherings/forms.py:30
+msgid "The registration deadline must be before the gathering date."
+msgstr ""
+
+#: gatherings/forms.py:42 gatherings/models.py:127
+msgid "Email is required when notifications are enabled."
+msgstr ""
+
+#: gatherings/models.py:17
+msgid "Open"
+msgstr ""
+
+#: gatherings/models.py:18
+msgid "Confirmed"
+msgstr ""
+
+#: gatherings/models.py:19
+msgid "Cancelled"
+msgstr ""
+
+#: gatherings/models.py:21
+msgid "public hash"
+msgstr ""
+
+#: gatherings/models.py:22
+msgid "admin hash"
+msgstr ""
+
+#: gatherings/models.py:25
+msgid "creator"
+msgstr ""
+
+#: gatherings/models.py:31
+msgid "game system"
+msgstr ""
+
+#: gatherings/models.py:32
+msgid "campaign"
+msgstr ""
+
+#: gatherings/models.py:33
+msgid "gathering date"
+msgstr ""
+
+#: gatherings/models.py:34
+msgid "registration deadline"
+msgstr ""
+
+#: gatherings/models.py:35
+msgid "minimum players"
+msgstr ""
+
+#: gatherings/models.py:36 profiles/models.py:10
+msgid "location"
+msgstr ""
+
+#: gatherings/models.py:37 profiles/models.py:8
+msgid "Discord webhook"
+msgstr ""
+
+#: gatherings/models.py:38
+msgid "post to Discord"
+msgstr ""
+
+#: gatherings/models.py:39
+msgid "status"
+msgstr ""
+
+#: gatherings/models.py:40
+msgid "deadline reminder sent at"
+msgstr ""
+
+#: gatherings/models.py:41
+msgid "gathering reminder sent at"
+msgstr ""
+
+#: gatherings/models.py:42 gatherings/models.py:107 gatherings/models.py:150
+msgid "created at"
+msgstr ""
+
+#: gatherings/models.py:43
+msgid "updated at"
+msgstr ""
+
+#: gatherings/models.py:47 gatherings/models.py:100 gatherings/models.py:144
+msgid "gathering"
+msgstr ""
+
+#: gatherings/models.py:48
+msgid "gatherings"
+msgstr ""
+
+#: gatherings/models.py:104
+msgid "nickname"
+msgstr ""
+
+#: gatherings/models.py:105 profiles/models.py:7
+msgid "email address"
+msgstr ""
+
+#: gatherings/models.py:106
+msgid "notifications enabled"
+msgstr ""
+
+#: gatherings/models.py:111
+msgid "participation"
+msgstr ""
+
+#: gatherings/models.py:112
+msgid "participations"
+msgstr ""
+
+#: gatherings/models.py:136
+msgid "New participant joined"
+msgstr ""
+
+#: gatherings/models.py:137
+msgid "Gathering confirmed"
+msgstr ""
+
+#: gatherings/models.py:138
+msgid "Gathering cancelled"
+msgstr ""
+
+#: gatherings/models.py:139
+msgid "Registration deadline approaching"
+msgstr ""
+
+#: gatherings/models.py:140
+msgid "Gathering reminder"
+msgstr ""
+
+#: gatherings/models.py:148
+msgid "event"
+msgstr ""
+
+#: gatherings/models.py:149
+msgid "payload"
+msgstr ""
+
+#: gatherings/models.py:153
+msgid "notification event"
+msgstr ""
+
+#: gatherings/models.py:154
+msgid "notification events"
+msgstr ""
+
+#: gatherings/services.py:30
+#, python-format
+msgid "New QuestBoard poll for %(campaign)s: %(url)s"
+msgstr ""
+
+#: gatherings/services.py:35
+#, python-format
+msgid "QuestBoard: %(status)s - %(campaign)s"
+msgstr ""
+
+#: gatherings/services.py:54
+#, python-format
+msgid "%(nickname)s joined %(campaign)s."
+msgstr ""
+
+#: gatherings/services.py:56
+#, python-format
+msgid "%(campaign)s is confirmed."
+msgstr ""
+
+#: gatherings/services.py:57
+#, python-format
+msgid "%(campaign)s is cancelled."
+msgstr ""
+
+#: gatherings/services.py:58
+#, python-format
+msgid "Registration closes soon for %(campaign)s."
+msgstr ""
+
+#: gatherings/services.py:60
+#, python-format
+msgid "Reminder: %(campaign)s is coming up."
+msgstr ""
+
+#: gatherings/views.py:53
+msgid "Gathering settings saved."
+msgstr ""
+
+#: gatherings/views.py:73
+msgid "This gathering is no longer open for participation."
+msgstr ""
+
+#: gatherings/views.py:80
+msgid "This nickname is already signed up for this gathering."
+msgstr ""
+
+#: gatherings/views.py:88
+msgid "You joined the gathering."
+msgstr ""
+
+#: profiles/models.py:9
+msgid "avatar"
+msgstr ""
+
+#: profiles/models.py:11
+msgid "description"
+msgstr ""
+
+#: profiles/models.py:12
+msgid "notify by email"
+msgstr ""
+
+#: profiles/models.py:13
+msgid "notify by Discord"
+msgstr ""
+
+#: profiles/models.py:14
+msgid "remind before deadline"
+msgstr ""
+
+#: profiles/models.py:15
+msgid "remind before gathering"
+msgstr ""
+
+#: profiles/models.py:18
+msgid "user"
+msgstr ""
+
+#: profiles/models.py:19
+msgid "users"
+msgstr ""
+
+#: profiles/views.py:27
+#, python-format
+msgid "Claimed %(count)d gathering."
+msgid_plural "Claimed %(count)d gatherings."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/base.html:18
+msgid "Toggle navigation"
+msgstr ""
+
+#: templates/base.html:23
+msgid "Create poll"
+msgstr ""
+
+#: templates/base.html:25 templates/profiles/dashboard.html:10
+msgid "Dashboard"
+msgstr ""
+
+#: templates/base.html:28
+msgid "Log out"
+msgstr ""
+
+#: templates/base.html:31
+#: templates/django_registration/activation_complete.html:7
+#: templates/registration/login.html:10 templates/registration/login.html:14
+msgid "Log in"
+msgstr ""
+
+#: templates/base.html:32
+#: templates/django_registration/registration_form.html:10
+msgid "Register"
+msgstr ""
+
+#: templates/base.html:37
+msgid "Language"
+msgstr ""
+
+#: templates/base.html:44
+msgid "Change"
+msgstr ""
+
+#: templates/base.html:61 templates/base/imprint.html:8
+msgid "Imprint"
+msgstr ""
+
+#: templates/base.html:63
+msgid "Privacy"
+msgstr ""
+
+#: templates/base/imprint.html:4
+msgid "Imprint - QuestBoard"
+msgstr ""
+
+#: templates/base/imprint.html:9
+msgid ""
+"Add operator, address, and contact information before publishing this "
+"service."
+msgstr ""
+
+#: templates/base/landing.html:4
+msgid "QuestBoard - RPG scheduling"
+msgstr ""
+
+#: templates/base/landing.html:11
+msgid "TTRPG scheduling"
+msgstr ""
+
+#: templates/base/landing.html:13
+msgid ""
+"Create anonymous gathering polls for your campaign, share one public link, "
+"and keep the private admin link for the game master."
+msgstr ""
+
+#: templates/base/landing.html:14 templates/gatherings/gathering_form.html:10
+msgid "Create a gathering"
+msgstr ""
+
+#: templates/base/landing.html:19
+msgid "Next session"
+msgstr ""
+
+#: templates/base/landing.html:20
+msgid ""
+"Players join with only a nickname. Registered game masters can reuse Discord "
+"webhooks and claim anonymous polls later."
+msgstr ""
+
+#: templates/base/privacy.html:4
+msgid "Privacy - QuestBoard"
+msgstr ""
+
+#: templates/base/privacy.html:8
+msgid "Privacy Policy"
+msgstr ""
+
+#: templates/base/privacy.html:9
+msgid ""
+"QuestBoard stores gathering details, participant nicknames, optional email "
+"addresses, and optional Discord webhook URLs to operate RPG scheduling polls."
+msgstr ""
+
+#: templates/base/privacy.html:10
+msgid ""
+"Replace this placeholder with a jurisdiction-specific policy before "
+"production use."
+msgstr ""
+
+#: templates/django_registration/activation_complete.html:6
+msgid "Account activated"
+msgstr ""
+
+#: templates/django_registration/activation_email_body.txt:1
+#, python-format
+msgid "Hello %(username)s,"
+msgstr ""
+
+#: templates/django_registration/activation_email_body.txt:3
+msgid "Activate your QuestBoard account here:"
+msgstr ""
+
+#: templates/django_registration/activation_email_body.txt:6
+#, python-format
+msgid "This link expires in %(days)s day."
+msgid_plural "This link expires in %(days)s days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/django_registration/activation_email_subject.txt:1
+msgid "Activate your QuestBoard account"
+msgstr ""
+
+#: templates/django_registration/activation_failed.html:6
+msgid "Activation failed"
+msgstr ""
+
+#: templates/django_registration/activation_failed.html:7
+msgid "The activation link is invalid or expired."
+msgstr ""
+
+#: templates/django_registration/activation_form.html:4
+msgid "Activate account - QuestBoard"
+msgstr ""
+
+#: templates/django_registration/activation_form.html:10
+msgid "Activate account"
+msgstr ""
+
+#: templates/django_registration/activation_form.html:14
+msgid "Activate"
+msgstr ""
+
+#: templates/django_registration/registration_closed.html:6
+msgid "Registration closed"
+msgstr ""
+
+#: templates/django_registration/registration_closed.html:7
+msgid "New account registration is currently disabled."
+msgstr ""
+
+#: templates/django_registration/registration_complete.html:6
+msgid "Check your email"
+msgstr ""
+
+#: templates/django_registration/registration_complete.html:7
+msgid "Your activation email has been sent."
+msgstr ""
+
+#: templates/django_registration/registration_form.html:4
+msgid "Register - QuestBoard"
+msgstr ""
+
+#: templates/django_registration/registration_form.html:14
+msgid "Create account"
+msgstr ""
+
+#: templates/gatherings/email/notification.txt:1
+#, python-format
+msgid "QuestBoard notification for %(campaign)s"
+msgstr ""
+
+#: templates/gatherings/email/notification.txt:3
+msgid "Event"
+msgstr ""
+
+#: templates/gatherings/email/notification.txt:4
+#: templates/gatherings/participate.html:21
+msgid "Status"
+msgstr ""
+
+#: templates/gatherings/email/notification.txt:5
+msgid "Game system"
+msgstr ""
+
+#: templates/gatherings/email/notification.txt:6
+msgid "Gathering date"
+msgstr ""
+
+#: templates/gatherings/gathering_admin.html:4
+msgid "Manage gathering - QuestBoard"
+msgstr ""
+
+#: templates/gatherings/gathering_admin.html:12
+#, python-format
+msgid "%(status)s · %(current)s / %(minimum)s player"
+msgid_plural "%(status)s · %(current)s / %(minimum)s players"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/gatherings/gathering_admin.html:15
+msgid "Public page"
+msgstr ""
+
+#: templates/gatherings/gathering_admin.html:22
+msgid "Save changes"
+msgstr ""
+
+#: templates/gatherings/gathering_admin.html:27
+msgid "Participants"
+msgstr ""
+
+#: templates/gatherings/gathering_created.html:4
+msgid "Gathering created - QuestBoard"
+msgstr ""
+
+#: templates/gatherings/gathering_created.html:8
+msgid "Gathering created"
+msgstr ""
+
+#: templates/gatherings/gathering_created.html:10
+msgid "Share the public link with players and keep the admin link private."
+msgstr ""
+
+#: templates/gatherings/gathering_created.html:11
+msgid "Public participation link"
+msgstr ""
+
+#: templates/gatherings/gathering_created.html:13
+msgid "Private administration link"
+msgstr ""
+
+#: templates/gatherings/gathering_created.html:15
+msgid "Manage gathering"
+msgstr ""
+
+#: templates/gatherings/gathering_form.html:4
+msgid "Create gathering - QuestBoard"
+msgstr ""
+
+#: templates/gatherings/gathering_form.html:14
+msgid "Create links"
+msgstr ""
+
+#: templates/gatherings/partials/participants.html:7
+msgid "notified"
+msgstr ""
+
+#: templates/gatherings/partials/participants.html:12
+msgid "No players have joined yet."
+msgstr ""
+
+#: templates/gatherings/participate.html:4
+#, python-format
+msgid "Join %(campaign)s - QuestBoard"
+msgstr ""
+
+#: templates/gatherings/participate.html:11
+#, python-format
+msgid "%(game_system)s on %(gathering_date)s"
+msgstr ""
+
+#: templates/gatherings/participate.html:13
+msgid "Deadline"
+msgstr ""
+
+#: templates/gatherings/participate.html:15
+msgid "Minimum players"
+msgstr ""
+
+#: templates/gatherings/participate.html:18
+msgid "Location"
+msgstr ""
+
+#: templates/gatherings/participate.html:25
+msgid "Adventuring party"
+msgstr ""
+
+#: templates/gatherings/participate.html:32
+msgid "Join anonymously"
+msgstr ""
+
+#: templates/gatherings/participate.html:34
+msgid "Join gathering"
+msgstr ""
+
+#: templates/profiles/dashboard.html:4
+msgid "Dashboard - QuestBoard"
+msgstr ""
+
+#: templates/profiles/dashboard.html:11
+msgid "Manage gatherings created from your account."
+msgstr ""
+
+#: templates/profiles/dashboard.html:13 templates/profiles/profile_form.html:10
+msgid "Edit profile"
+msgstr ""
+
+#: templates/profiles/dashboard.html:19
+#, python-format
+msgid ""
+"%(counter)s anonymous gathering can be claimed from this browser session."
+msgid_plural ""
+"%(counter)s anonymous gatherings can be claimed from this browser session."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/profiles/dashboard.html:21
+msgid "Claim now"
+msgstr ""
+
+#: templates/profiles/dashboard.html:35
+msgid "No gatherings claimed yet."
+msgstr ""
+
+#: templates/profiles/profile_form.html:4
+msgid "Edit profile - QuestBoard"
+msgstr ""
+
+#: templates/profiles/profile_form.html:14
+msgid "Save profile"
+msgstr ""
+
+#: templates/registration/login.html:4
+msgid "Log in - QuestBoard"
+msgstr ""

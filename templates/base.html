@@ -1,6 +1,8 @@
-{% load static django_bootstrap5 %}
+{% load static django_bootstrap5 i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_available_languages as LANGUAGES %}
 <!doctype html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,22 +15,35 @@
   <nav class="navbar navbar-expand-lg navbar-dark qb-nav">
     <div class="container">
       <a class="navbar-brand fw-bold" href="{% url 'base:landing' %}">QuestBoard</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="Toggle navigation">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="{% translate 'Toggle navigation' %}">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div id="main-nav" class="collapse navbar-collapse">
         <div class="navbar-nav ms-auto">
-          <a class="nav-link" href="{% url 'gatherings:create' %}">Create poll</a>
+          <a class="nav-link" href="{% url 'gatherings:create' %}">{% translate "Create poll" %}</a>
           {% if user.is_authenticated %}
-            <a class="nav-link" href="{% url 'profiles:dashboard' %}">Dashboard</a>
+            <a class="nav-link" href="{% url 'profiles:dashboard' %}">{% translate "Dashboard" %}</a>
             <form method="post" action="{% url 'logout' %}" class="d-inline">
               {% csrf_token %}
-              <button class="nav-link btn btn-link" type="submit">Log out</button>
+              <button class="nav-link btn btn-link" type="submit">{% translate "Log out" %}</button>
             </form>
           {% else %}
-            <a class="nav-link" href="{% url 'login' %}">Log in</a>
-            <a class="nav-link" href="{% url 'django_registration_register' %}">Register</a>
+            <a class="nav-link" href="{% url 'login' %}">{% translate "Log in" %}</a>
+            <a class="nav-link" href="{% url 'django_registration_register' %}">{% translate "Register" %}</a>
           {% endif %}
+          <form action="{% url 'set_language' %}" method="post" class="qb-language-switch d-flex align-items-center ms-lg-3 mt-2 mt-lg-0">
+            {% csrf_token %}
+            <input name="next" type="hidden" value="{{ request.get_full_path }}">
+            <label class="visually-hidden" for="language-select">{% translate "Language" %}</label>
+            <select id="language-select" name="language" class="form-select form-select-sm" onchange="this.form.submit()">
+              {% for code, name in LANGUAGES %}
+                <option value="{{ code }}"{% if code == LANGUAGE_CODE %} selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+            <noscript>
+              <button class="btn btn-sm btn-outline-light ms-2" type="submit">{% translate "Change" %}</button>
+            </noscript>
+          </form>
         </div>
       </div>
     </div>
@@ -43,9 +58,9 @@
     <div class="container d-flex flex-wrap gap-3 justify-content-between small text-muted">
       <span>QuestBoard</span>
       <span>
-        <a href="{% url 'base:imprint' %}">Imprint</a>
+        <a href="{% url 'base:imprint' %}">{% translate "Imprint" %}</a>
         <span class="mx-2">/</span>
-        <a href="{% url 'base:privacy' %}">Privacy</a>
+        <a href="{% url 'base:privacy' %}">{% translate "Privacy" %}</a>
       </span>
     </div>
   </footer>

@@ -1,17 +1,22 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class User(AbstractUser):
-    email = models.EmailField(unique=True)
-    discord_webhook = models.URLField(blank=True)
-    avatar = models.ImageField(upload_to="avatars/", blank=True)
-    location = models.CharField(max_length=160, blank=True)
-    description = models.TextField(blank=True)
-    notify_by_email = models.BooleanField(default=True)
-    notify_by_discord = models.BooleanField(default=False)
-    remind_before_deadline = models.BooleanField(default=True)
-    remind_before_gathering = models.BooleanField(default=True)
+    email = models.EmailField(_("email address"), unique=True)
+    discord_webhook = models.URLField(_("Discord webhook"), blank=True)
+    avatar = models.ImageField(_("avatar"), upload_to="avatars/", blank=True)
+    location = models.CharField(_("location"), max_length=160, blank=True)
+    description = models.TextField(_("description"), blank=True)
+    notify_by_email = models.BooleanField(_("notify by email"), default=True)
+    notify_by_discord = models.BooleanField(_("notify by Discord"), default=False)
+    remind_before_deadline = models.BooleanField(_("remind before deadline"), default=True)
+    remind_before_gathering = models.BooleanField(_("remind before gathering"), default=True)
+
+    class Meta:
+        verbose_name = _("user")
+        verbose_name_plural = _("users")
 
     def __str__(self):
         return self.get_username()

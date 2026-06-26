@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
+from django.utils.translation import ngettext
 from django.views.generic import TemplateView, UpdateView
 
 from gatherings.models import Gathering
@@ -20,7 +21,15 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
     def post(self, request, *args, **kwargs):
         claimed = Gathering.claim_for_user(request, request.user)
-        messages.success(request, f"Claimed {claimed} gathering(s).")
+        messages.success(
+            request,
+            ngettext(
+                "Claimed %(count)d gathering.",
+                "Claimed %(count)d gatherings.",
+                claimed,
+            )
+            % {"count": claimed},
+        )
         return redirect("profiles:dashboard")
 
 

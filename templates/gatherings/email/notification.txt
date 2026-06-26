@@ -1,6 +1,6 @@
-QuestBoard notification for {{ gathering.campaign }}
+{% load i18n %}{% blocktranslate with campaign=gathering.campaign %}QuestBoard notification for {{ campaign }}{% endblocktranslate %}
 
-Event: {{ event }}
-Status: {{ gathering.get_status_display }}
-Game system: {{ gathering.game_system }}
-Gathering date: {{ gathering.gathering_date }}
+{% translate "Event" %}: {{ event }}
+{% translate "Status" %}: {{ gathering.get_status_display }}
+{% translate "Game system" %}: {{ gathering.game_system }}
+{% translate "Gathering date" %}: {{ gathering.gathering_date }}

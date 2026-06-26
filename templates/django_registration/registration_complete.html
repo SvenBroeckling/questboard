@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
 <div class="container py-5">
-  <h1>Check your email</h1>
-  <p>Your activation email has been sent.</p>
+  <h1>{% translate "Check your email" %}</h1>
+  <p>{% translate "Your activation email has been sent." %}</p>
 </div>
 {% endblock %}

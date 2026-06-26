@@ -5,6 +5,7 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
 from .models import Gathering, NotificationEvent
 
@@ -26,11 +27,15 @@ class NotificationService:
             return
         self._post_discord(
             gathering.discord_webhook,
-            f"New QuestBoard poll for {gathering.campaign}: {request.build_absolute_uri(gathering.public_url())}",
+            _("New QuestBoard poll for %(campaign)s: %(url)s")
+            % {"campaign": gathering.campaign, "url": request.build_absolute_uri(gathering.public_url())},
         )
 
     def _notify_participants(self, gathering, event):
-        subject = f"QuestBoard: {gathering.get_status_display()} - {gathering.campaign}"
+        subject = _("QuestBoard: %(status)s - %(campaign)s") % {
+            "status": gathering.get_status_display(),
+            "campaign": gathering.campaign,
+        }
         message = render_to_string(
             "gatherings/email/notification.txt",
             {"gathering": gathering, "event": event},
@@ -46,11 +51,14 @@ class NotificationService:
             "gatherings:participate", kwargs={"public_hash": gathering.public_hash}
         )
         messages = {
-            NotificationEvent.Event.PARTICIPANT_JOINED: f"{participation.nickname} joined {gathering.campaign}.",
-            NotificationEvent.Event.CONFIRMED: f"{gathering.campaign} is confirmed.",
-            NotificationEvent.Event.CANCELLED: f"{gathering.campaign} is cancelled.",
-            NotificationEvent.Event.DEADLINE_APPROACHING: f"Registration closes soon for {gathering.campaign}.",
-            NotificationEvent.Event.GATHERING_REMINDER: f"Reminder: {gathering.campaign} is coming up.",
+            NotificationEvent.Event.PARTICIPANT_JOINED: _("%(nickname)s joined %(campaign)s.")
+            % {"nickname": participation.nickname, "campaign": gathering.campaign},
+            NotificationEvent.Event.CONFIRMED: _("%(campaign)s is confirmed.") % {"campaign": gathering.campaign},
+            NotificationEvent.Event.CANCELLED: _("%(campaign)s is cancelled.") % {"campaign": gathering.campaign},
+            NotificationEvent.Event.DEADLINE_APPROACHING: _("Registration closes soon for %(campaign)s.")
+            % {"campaign": gathering.campaign},
+            NotificationEvent.Event.GATHERING_REMINDER: _("Reminder: %(campaign)s is coming up.")
+            % {"campaign": gathering.campaign},
         }
         self._post_discord(gathering.discord_webhook, f"{messages[event]}\n{public_url}")
 

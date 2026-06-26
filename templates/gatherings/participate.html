@@ -1,37 +1,37 @@
 {% extends "base.html" %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
-{% block title %}Join {{ gathering.campaign }} - QuestBoard{% endblock %}
+{% block title %}{% blocktranslate with campaign=gathering.campaign %}Join {{ campaign }} - QuestBoard{% endblocktranslate %}{% endblock %}
 
 {% block content %}
 <div class="container py-5">
   <div class="row g-4">
     <div class="col-lg-7">
       <h1>{{ gathering.campaign }}</h1>
-      <p class="lead">{{ gathering.game_system }} on {{ gathering.gathering_date|date:"SHORT_DATETIME_FORMAT" }}</p>
+      <p class="lead">{% blocktranslate with game_system=gathering.game_system gathering_date=gathering.gathering_date|date:"SHORT_DATETIME_FORMAT" %}{{ game_system }} on {{ gathering_date }}{% endblocktranslate %}</p>
       <dl class="row">
-        <dt class="col-sm-4">Deadline</dt>
+        <dt class="col-sm-4">{% translate "Deadline" %}</dt>
         <dd class="col-sm-8">{{ gathering.registration_deadline|date:"SHORT_DATETIME_FORMAT" }}</dd>
-        <dt class="col-sm-4">Minimum players</dt>
+        <dt class="col-sm-4">{% translate "Minimum players" %}</dt>
         <dd class="col-sm-8">{{ gathering.minimum_players }}</dd>
         {% if gathering.location %}
-          <dt class="col-sm-4">Location</dt>
+          <dt class="col-sm-4">{% translate "Location" %}</dt>
           <dd class="col-sm-8">{{ gathering.location }}</dd>
         {% endif %}
-        <dt class="col-sm-4">Status</dt>
+        <dt class="col-sm-4">{% translate "Status" %}</dt>
         <dd class="col-sm-8">{{ gathering.get_status_display }}</dd>
       </dl>
       <div id="participants" class="qb-panel">
-        <h2 class="h4">Adventuring party</h2>
+        <h2 class="h4">{% translate "Adventuring party" %}</h2>
         {% include "gatherings/partials/participants.html" %}
       </div>
     </div>
     <div class="col-lg-5">
       <form method="post" class="qb-panel">
         {% csrf_token %}
-        <h2 class="h4">Join anonymously</h2>
+        <h2 class="h4">{% translate "Join anonymously" %}</h2>
         {% bootstrap_form form %}
-        <button class="btn btn-warning" type="submit" {% if gathering.status != "open" %}disabled{% endif %}>Join gathering</button>
+        <button class="btn btn-warning" type="submit" {% if gathering.status != "open" %}disabled{% endif %}>{% translate "Join gathering" %}</button>
       </form>
     </div>
   </div>

@@ -5,6 +5,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 def secure_hash():
@@ -13,35 +14,38 @@ def secure_hash():
 
 class Gathering(models.Model):
     class Status(models.TextChoices):
-        OPEN = "open", "Open"
-        CONFIRMED = "confirmed", "Confirmed"
-        CANCELLED = "cancelled", "Cancelled"
+        OPEN = "open", _("Open")
+        CONFIRMED = "confirmed", _("Confirmed")
+        CANCELLED = "cancelled", _("Cancelled")
 
-    public_hash = models.CharField(max_length=96, unique=True, default=secure_hash, editable=False)
-    admin_hash = models.CharField(max_length=96, unique=True, default=secure_hash, editable=False)
+    public_hash = models.CharField(_("public hash"), max_length=96, unique=True, default=secure_hash, editable=False)
+    admin_hash = models.CharField(_("admin hash"), max_length=96, unique=True, default=secure_hash, editable=False)
     creator = models.ForeignKey(
         settings.AUTH_USER_MODEL,
+        verbose_name=_("creator"),
         related_name="gatherings",
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
     )
-    game_system = models.CharField(max_length=160)
-    campaign = models.CharField(max_length=200)
-    gathering_date = models.DateTimeField()
-    registration_deadline = models.DateTimeField()
-    minimum_players = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
-    location = models.CharField(max_length=240, blank=True)
-    discord_webhook = models.URLField(blank=True)
-    post_to_discord = models.BooleanField(default=False)
-    status = models.CharField(max_length=24, choices=Status.choices, default=Status.OPEN)
-    deadline_reminder_sent_at = models.DateTimeField(null=True, blank=True)
-    gathering_reminder_sent_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    game_system = models.CharField(_("game system"), max_length=160)
+    campaign = models.CharField(_("campaign"), max_length=200)
+    gathering_date = models.DateTimeField(_("gathering date"))
+    registration_deadline = models.DateTimeField(_("registration deadline"))
+    minimum_players = models.PositiveSmallIntegerField(_("minimum players"), validators=[MinValueValidator(1)])
+    location = models.CharField(_("location"), max_length=240, blank=True)
+    discord_webhook = models.URLField(_("Discord webhook"), blank=True)
+    post_to_discord = models.BooleanField(_("post to Discord"), default=False)
+    status = models.CharField(_("status"), max_length=24, choices=Status.choices, default=Status.OPEN)
+    deadline_reminder_sent_at = models.DateTimeField(_("deadline reminder sent at"), null=True, blank=True)
+    gathering_reminder_sent_at = models.DateTimeField(_("gathering reminder sent at"), null=True, blank=True)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
 
     class Meta:
         ordering = ["registration_deadline", "gathering_date"]
+        verbose_name = _("gathering")
+        verbose_name_plural = _("gatherings")
 
     def __str__(self):
         return f"{self.campaign} ({self.game_system})"
@@ -91,14 +95,21 @@ class Gathering(models.Model):
 
 
 class Participation(models.Model):
-    gathering = models.ForeignKey(Gathering, related_name="participations", on_delete=models.CASCADE)
-    nickname = models.CharField(max_length=120)
-    email = models.EmailField(blank=True)
-    notifications_enabled = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
+    gathering = models.ForeignKey(
+        Gathering,
+        verbose_name=_("gathering"),
+        related_name="participations",
+        on_delete=models.CASCADE,
+    )
+    nickname = models.CharField(_("nickname"), max_length=120)
+    email = models.EmailField(_("email address"), blank=True)
+    notifications_enabled = models.BooleanField(_("notifications enabled"), default=False)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
 
     class Meta:
         ordering = ["created_at"]
+        verbose_name = _("participation")
+        verbose_name_plural = _("participations")
         constraints = [
             models.UniqueConstraint(
                 fields=["gathering", "nickname"],
@@ -113,7 +124,7 @@ class Participation(models.Model):
         from django.core.exceptions import ValidationError
 
         if self.notifications_enabled and not self.email:
-            raise ValidationError({"email": "Email is required when notifications are enabled."})
+            raise ValidationError({"email": _("Email is required when notifications are enabled.")})
 
     @property
     def wants_email(self):
@@ -122,15 +133,24 @@ class Participation(models.Model):
 
 class NotificationEvent(models.Model):
     class Event(models.TextChoices):
-        PARTICIPANT_JOINED = "participant_joined", "New participant joined"
-        CONFIRMED = "confirmed", "Gathering confirmed"
-        CANCELLED = "cancelled", "Gathering cancelled"
-        DEADLINE_APPROACHING = "deadline_approaching", "Registration deadline approaching"
-        GATHERING_REMINDER = "gathering_reminder", "Gathering reminder"
+        PARTICIPANT_JOINED = "participant_joined", _("New participant joined")
+        CONFIRMED = "confirmed", _("Gathering confirmed")
+        CANCELLED = "cancelled", _("Gathering cancelled")
+        DEADLINE_APPROACHING = "deadline_approaching", _("Registration deadline approaching")
+        GATHERING_REMINDER = "gathering_reminder", _("Gathering reminder")
 
-    gathering = models.ForeignKey(Gathering, related_name="notification_events", on_delete=models.CASCADE)
-    event = models.CharField(max_length=48, choices=Event.choices)
-    payload = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(default=timezone.now)
+    gathering = models.ForeignKey(
+        Gathering,
+        verbose_name=_("gathering"),
+        related_name="notification_events",
+        on_delete=models.CASCADE,
+    )
+    event = models.CharField(_("event"), max_length=48, choices=Event.choices)
+    payload = models.JSONField(_("payload"), default=dict, blank=True)
+    created_at = models.DateTimeField(_("created at"), default=timezone.now)
+
+    class Meta:
+        verbose_name = _("notification event")
+        verbose_name_plural = _("notification events")
 
 # Create your models here.

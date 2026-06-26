@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
 <div class="container py-5">
-  <h1>Activation failed</h1>
-  <p>The activation link is invalid or expired.</p>
+  <h1>{% translate "Activation failed" %}</h1>
+  <p>{% translate "The activation link is invalid or expired." %}</p>
 </div>
 {% endblock %}

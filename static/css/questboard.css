@@ -18,6 +18,22 @@ a {
   background: var(--qb-green);
 }
 
+.qb-language-switch .form-select {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+  min-width: 7rem;
+}
+
+.qb-language-switch .form-select:focus {
+  border-color: var(--qb-gold);
+  box-shadow: 0 0 0 0.2rem rgba(240, 184, 75, 0.18);
+}
+
+.qb-language-switch .form-select option {
+  color: var(--qb-ink);
+}
+
 .qb-hero {
   background:
     linear-gradient(120deg, rgba(35, 65, 57, 0.94), rgba(33, 23, 15, 0.8)),

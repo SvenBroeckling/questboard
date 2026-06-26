@@ -1,17 +1,17 @@
 {% extends "base.html" %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
-{% block title %}Create gathering - QuestBoard{% endblock %}
+{% block title %}{% translate "Create gathering - QuestBoard" %}{% endblock %}
 
 {% block content %}
 <div class="container py-5">
   <div class="row justify-content-center">
     <div class="col-lg-8">
-      <h1>Create a gathering</h1>
+      <h1>{% translate "Create a gathering" %}</h1>
       <form method="post" class="qb-panel mt-4">
         {% csrf_token %}
         {% bootstrap_form form %}
-        <button class="btn btn-warning" type="submit">Create links</button>
+        <button class="btn btn-warning" type="submit">{% translate "Create links" %}</button>
       </form>
     </div>
   </div>

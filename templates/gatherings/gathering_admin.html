@@ -1,28 +1,30 @@
 {% extends "base.html" %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
-{% block title %}Manage gathering - QuestBoard{% endblock %}
+{% block title %}{% translate "Manage gathering - QuestBoard" %}{% endblock %}
 
 {% block content %}
 <div class="container py-5">
   <div class="d-flex flex-wrap justify-content-between gap-3 align-items-start mb-4">
     <div>
       <h1>{{ object.campaign }}</h1>
-      <p class="text-muted mb-0">{{ object.get_status_display }} · {{ object.participations.count }} / {{ object.minimum_players }} players</p>
+      <p class="text-muted mb-0">
+        {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players count counter=object.participations.count %}{{ status }} · {{ current }} / {{ minimum }} player{% plural %}{{ status }} · {{ current }} / {{ minimum }} players{% endblocktranslate %}
+      </p>
     </div>
-    <a class="btn btn-outline-secondary" href="{{ object.public_url }}">Public page</a>
+    <a class="btn btn-outline-secondary" href="{{ object.public_url }}">{% translate "Public page" %}</a>
   </div>
   <div class="row g-4">
     <div class="col-lg-7">
       <form method="post" class="qb-panel">
         {% csrf_token %}
         {% bootstrap_form form %}
-        <button class="btn btn-warning" type="submit">Save changes</button>
+        <button class="btn btn-warning" type="submit">{% translate "Save changes" %}</button>
       </form>
     </div>
     <div class="col-lg-5">
       <div class="qb-panel">
-        <h2 class="h4">Participants</h2>
+        <h2 class="h4">{% translate "Participants" %}</h2>
         {% include "gatherings/partials/participants.html" with participations=object.participations.all %}
       </div>
     </div>

@@ -1,21 +1,24 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Dashboard - QuestBoard{% endblock %}
+{% block title %}{% translate "Dashboard - QuestBoard" %}{% endblock %}
 
 {% block content %}
 <div class="container py-5">
   <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
     <div>
-      <h1>Dashboard</h1>
-      <p class="text-muted mb-0">Manage gatherings created from your account.</p>
+      <h1>{% translate "Dashboard" %}</h1>
+      <p class="text-muted mb-0">{% translate "Manage gatherings created from your account." %}</p>
     </div>
-    <a class="btn btn-outline-secondary" href="{% url 'profiles:edit' %}">Edit profile</a>
+    <a class="btn btn-outline-secondary" href="{% url 'profiles:edit' %}">{% translate "Edit profile" %}</a>
   </div>
   {% if claimable_count %}
     <form method="post" class="alert alert-warning d-flex flex-wrap gap-3 align-items-center justify-content-between">
       {% csrf_token %}
-      <span>{{ claimable_count }} anonymous gathering(s) can be claimed from this browser session.</span>
-      <button class="btn btn-dark" type="submit">Claim now</button>
+      <span>
+        {% blocktranslate count counter=claimable_count %}{{ counter }} anonymous gathering can be claimed from this browser session.{% plural %}{{ counter }} anonymous gatherings can be claimed from this browser session.{% endblocktranslate %}
+      </span>
+      <button class="btn btn-dark" type="submit">{% translate "Claim now" %}</button>
     </form>
   {% endif %}
   <div class="row g-3">
@@ -29,7 +32,7 @@
         </a>
       </div>
     {% empty %}
-      <p class="text-muted">No gatherings claimed yet.</p>
+      <p class="text-muted">{% translate "No gatherings claimed yet." %}</p>
     {% endfor %}
   </div>
 </div>

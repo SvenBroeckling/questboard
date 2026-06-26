@@ -1,1 +1,1 @@
-Activate your QuestBoard account
+{% load i18n %}{% translate "Activate your QuestBoard account" %}

@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.db import IntegrityError
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView, FormView, UpdateView
 
 from .forms import GatheringForm, ParticipationForm
@@ -49,7 +50,7 @@ class GatheringAdminView(UpdateView):
         return reverse("gatherings:admin", kwargs={"admin_hash": self.object.admin_hash})
 
     def form_valid(self, form):
-        messages.success(self.request, "Gathering settings saved.")
+        messages.success(self.request, _("Gathering settings saved."))
         return super().form_valid(form)
 
 
@@ -69,14 +70,14 @@ class ParticipateView(FormView):
 
     def form_valid(self, form):
         if self.gathering.status != Gathering.Status.OPEN:
-            form.add_error(None, "This gathering is no longer open for participation.")
+            form.add_error(None, _("This gathering is no longer open for participation."))
             return self.form_invalid(form)
         participation = form.save(commit=False)
         participation.gathering = self.gathering
         try:
             participation.save()
         except IntegrityError:
-            form.add_error("nickname", "This nickname is already signed up for this gathering.")
+            form.add_error("nickname", _("This nickname is already signed up for this gathering."))
             return self.form_invalid(form)
         notification_service.notify(
             self.gathering,
@@ -84,7 +85,7 @@ class ParticipateView(FormView):
             request=self.request,
             participation=participation,
         )
-        messages.success(self.request, "You joined the gathering.")
+        messages.success(self.request, _("You joined the gathering."))
         return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
 
 # Create your views here.
