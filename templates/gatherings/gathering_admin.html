@@ -10,6 +10,7 @@
       <div>
         <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "Game master view" %}</p>
         <h1 class="display-5 fw-bold">{{ object.campaign }}</h1>
+        <p class="mb-2">{% blocktranslate with gm_name=object.gm_name %}A gathering by {{ gm_name }}{% endblocktranslate %}</p>
         <p class="lead mb-0">
           {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players count counter=object.participations.count %}{{ status }} · {{ current }} / {{ minimum }} player{% plural %}{{ status }} · {{ current }} / {{ minimum }} players{% endblocktranslate %}
         </p>
@@ -43,7 +44,7 @@
         <form method="post" class="qb-panel qb-hero-panel">
           {% csrf_token %}
           <h2 class="h4 mb-3">{% translate "Gathering settings" %}</h2>
-          {% bootstrap_form form %}
+          {% bootstrap_form form layout="floating" %}
           <button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button>
         </form>
       </div>

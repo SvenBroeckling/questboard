@@ -19,10 +19,19 @@ class GatheringCreateForm(forms.ModelForm):
 
     class Meta:
         model = Gathering
-        fields = ["campaign"]
+        fields = ["gm_name", "campaign"]
         labels = {
+            "gm_name": _("Your name"),
             "campaign": _("Campaign name"),
         }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        if user and user.is_authenticated:
+            self.fields.pop("gm_name")
+        else:
+            self.fields["gm_name"].initial = _("Sir Unknown")
 
     def clean(self):
         cleaned = super().clean()
@@ -37,6 +46,8 @@ class GatheringCreateForm(forms.ModelForm):
 
     def save(self, commit=True):
         gathering = super().save(commit=False)
+        if self.user and self.user.is_authenticated:
+            gathering.gm_name = self.user.display_name
         gathering.gathering_date = self.cleaned_data["gathering_date"]
         gathering.registration_deadline = gathering.gathering_date - timedelta(days=3)
         gathering.minimum_players = 4
@@ -50,6 +61,7 @@ class GatheringAdminForm(forms.ModelForm):
     class Meta:
         model = Gathering
         fields = [
+            "gm_name",
             "game_system",
             "campaign",
             "gathering_date",
@@ -60,6 +72,9 @@ class GatheringAdminForm(forms.ModelForm):
             "post_to_discord",
             "status",
         ]
+        labels = {
+            "gm_name": _("Your name"),
+        }
         widgets = {
             "gathering_date": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
             "registration_deadline": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
@@ -78,6 +93,9 @@ class ParticipationForm(forms.ModelForm):
     class Meta:
         model = Participation
         fields = ["nickname", "email", "notifications_enabled"]
+        labels = {
+            "notifications_enabled": _("Notify me about changes"),
+        }
 
     def clean(self):
         cleaned = super().clean()

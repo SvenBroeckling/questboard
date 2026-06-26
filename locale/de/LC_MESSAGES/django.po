@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-26 19:12+0200\n"
+"POT-Creation-Date: 2026-06-26 21:31+0200\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -19,15 +19,15 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Gtranslator 50.0\n"
 
-#: QuestBoard/settings.py:130
+#: QuestBoard/settings.py:131
 msgid "English"
 msgstr "Englisch"
 
-#: QuestBoard/settings.py:131
+#: QuestBoard/settings.py:132
 msgid "German"
 msgstr "Deutsch"
 
-#: gatherings/forms.py:12 templates/gatherings/email/notification.txt:6
+#: gatherings/forms.py:12 templates/gatherings/email/notification.txt:7
 msgid "Gathering date"
 msgstr "Rundendatum"
 
@@ -35,15 +35,28 @@ msgstr "Rundendatum"
 msgid "Gathering time"
 msgstr "Rundenzeit"
 
-#: gatherings/forms.py:24
+#: gatherings/forms.py:24 gatherings/forms.py:76 gatherings/models.py:31
+#: profiles/models.py:7
+msgid "Your name"
+msgstr "Dein Name"
+
+#: gatherings/forms.py:25
 msgid "Campaign name"
 msgstr "Kampagnenname"
 
-#: gatherings/forms.py:73
+#: gatherings/forms.py:34
+msgid "Sir Unknown"
+msgstr "Herr Unbekannt"
+
+#: gatherings/forms.py:88
 msgid "The registration deadline must be before the gathering date."
 msgstr "Das Anmeldedatum muss vor dem Rundendatum liegen."
 
-#: gatherings/forms.py:85 gatherings/models.py:127
+#: gatherings/forms.py:97
+msgid "Notify me about changes"
+msgstr "Benachrichtige mich über Änderungen"
+
+#: gatherings/forms.py:103 gatherings/models.py:128
 msgid "Email is required when notifications are enabled."
 msgstr "Email ist erforderlich, wenn Benachrichtigungen aktiviert sind."
 
@@ -71,202 +84,248 @@ msgstr "Admin Hash"
 msgid "creator"
 msgstr "Ersteller"
 
-#: gatherings/models.py:31
+#: gatherings/models.py:32
 msgid "game system"
 msgstr "Spielsystem"
 
-#: gatherings/models.py:32
+#: gatherings/models.py:33
 msgid "campaign"
 msgstr "Kampagne"
 
-#: gatherings/models.py:33
+#: gatherings/models.py:34
 msgid "gathering date"
 msgstr "Rundenzeit"
 
-#: gatherings/models.py:34
+#: gatherings/models.py:35
 msgid "registration deadline"
 msgstr "Anmeldeende"
 
-#: gatherings/models.py:35
+#: gatherings/models.py:36
 msgid "minimum players"
 msgstr "Mindestspielerzahl"
 
-#: gatherings/models.py:36 profiles/models.py:10
+#: gatherings/models.py:37 profiles/models.py:11
 msgid "location"
 msgstr "Ort"
 
-#: gatherings/models.py:37 profiles/models.py:8
+#: gatherings/models.py:38 profiles/models.py:9
 msgid "Discord webhook"
 msgstr "Discord Webhook"
 
-#: gatherings/models.py:38
+#: gatherings/models.py:39
 msgid "post to Discord"
 msgstr "Bei Discord posten"
 
-#: gatherings/models.py:39
+#: gatherings/models.py:40
 msgid "status"
 msgstr "Status"
 
-#: gatherings/models.py:40
+#: gatherings/models.py:41
 msgid "deadline reminder sent at"
 msgstr "Anmeldeende-Benachrichtigung gesendet am"
 
-#: gatherings/models.py:41
+#: gatherings/models.py:42
 msgid "gathering reminder sent at"
 msgstr "Rundenerinnerung gesendet am"
 
-#: gatherings/models.py:42 gatherings/models.py:107 gatherings/models.py:150
+#: gatherings/models.py:43 gatherings/models.py:108 gatherings/models.py:151
 msgid "created at"
 msgstr "Erstellt am"
 
-#: gatherings/models.py:43
+#: gatherings/models.py:44
 msgid "updated at"
 msgstr "Aktualisiert am"
 
-#: gatherings/models.py:47 gatherings/models.py:100 gatherings/models.py:144
+#: gatherings/models.py:48 gatherings/models.py:101 gatherings/models.py:145
 msgid "gathering"
 msgstr "Runde"
 
-#: gatherings/models.py:48
+#: gatherings/models.py:49
 msgid "gatherings"
 msgstr "Runden"
 
-#: gatherings/models.py:104
+#: gatherings/models.py:105
 msgid "nickname"
 msgstr "Spitzname"
 
-#: gatherings/models.py:105 profiles/models.py:7
+#: gatherings/models.py:106 profiles/models.py:8
 msgid "email address"
 msgstr "Email-Adresse"
 
-#: gatherings/models.py:106
+#: gatherings/models.py:107
 msgid "notifications enabled"
 msgstr "Benachrichtigungen aktiviert"
 
-#: gatherings/models.py:111
+#: gatherings/models.py:112
 msgid "participation"
 msgstr "Teilnahme"
 
-#: gatherings/models.py:112
+#: gatherings/models.py:113
 msgid "participations"
 msgstr "Teilnahmen"
 
-#: gatherings/models.py:136
+#: gatherings/models.py:137
 msgid "New participant joined"
 msgstr "Neuer Teilnehmer beigetreten"
 
-#: gatherings/models.py:137
+#: gatherings/models.py:138 gatherings/services.py:93
 msgid "Gathering confirmed"
 msgstr "Runde bestätigt"
 
-#: gatherings/models.py:138
+#: gatherings/models.py:139 gatherings/services.py:94
 msgid "Gathering cancelled"
 msgstr "Runde abgesagt"
 
-#: gatherings/models.py:139
+#: gatherings/models.py:140
 msgid "Registration deadline approaching"
 msgstr "Anmeldeende nähert sich"
 
-#: gatherings/models.py:140
+#: gatherings/models.py:141 gatherings/services.py:96
 msgid "Gathering reminder"
 msgstr "Rundenerinnerung"
 
-#: gatherings/models.py:148
+#: gatherings/models.py:149
 msgid "event"
 msgstr "Ereignis"
 
-#: gatherings/models.py:149
+#: gatherings/models.py:150
 msgid "payload"
 msgstr "Payload"
 
-#: gatherings/models.py:153
+#: gatherings/models.py:154
 msgid "notification event"
 msgstr "Benachrichtigungsereignis"
 
-#: gatherings/models.py:154
+#: gatherings/models.py:155
 msgid "notification events"
 msgstr "Benachrichtigungsereignisse"
 
-#: gatherings/services.py:30
-#, python-format
-msgid "New QuestBoard poll for %(campaign)s: %(url)s"
-msgstr "Neue QuestBoard Abstimmung für %(campaign)s: %(url)s"
+#: gatherings/services.py:42
+msgid "New QuestBoard gathering"
+msgstr "Neue QuestBoard-Runde"
 
-#: gatherings/services.py:35
+#: gatherings/services.py:43
 #, python-format
-msgid "QuestBoard: %(status)s - %(campaign)s"
-msgstr "QuestBoard: %(status)s - %(campaign)s"
+msgid "%(gm_name)s has created a gathering for %(campaign)s."
+msgstr "%(gm_name)s hat eine Runde für %(campaign)s erstellt."
 
-#: gatherings/services.py:54
+#: gatherings/services.py:53
 #, python-format
-msgid "%(nickname)s joined %(campaign)s."
-msgstr "%(nickname)s ist %(campaign)s beigetreten."
+msgid "QuestBoard: %(status)s - %(campaign)s by %(gm_name)s"
+msgstr "QuestBoard: %(status)s - %(campaign)s von %(gm_name)s"
 
-#: gatherings/services.py:56
+#: gatherings/services.py:75
 #, python-format
-msgid "%(campaign)s is confirmed."
-msgstr "%(campaign)s ist bestätigt."
+msgid "%(nickname)s joined %(campaign)s, a gathering by %(gm_name)s."
+msgstr ""
+"%(nickname)s ist %(campaign)s, einer Runde von %(gm_name)s, beigetreten."
 
-#: gatherings/services.py:57
+#: gatherings/services.py:78
 #, python-format
-msgid "%(campaign)s is cancelled."
-msgstr "%(campaign)s wurde abgesagt."
+msgid "%(campaign)s, a gathering by %(gm_name)s, is confirmed."
+msgstr "%(campaign)s, eine Runde von %(gm_name)s, ist bestätigt."
 
-#: gatherings/services.py:58
+#: gatherings/services.py:80
 #, python-format
-msgid "Registration closes soon for %(campaign)s."
-msgstr "Rundenanmeldung für %(campaign)s endet bald."
+msgid "%(campaign)s, a gathering by %(gm_name)s, is cancelled."
+msgstr "%(campaign)s, eine Runde von %(gm_name)s, wurde abgesagt."
 
-#: gatherings/services.py:60
+#: gatherings/services.py:83
 #, python-format
-msgid "Reminder: %(campaign)s is coming up."
-msgstr "Erinnerung: %(campaign)s beginnt bald."
+msgid "Registration closes soon for %(campaign)s, a gathering by %(gm_name)s."
+msgstr "Die Anmeldung endet bald für %(campaign)s, eine Runde von %(gm_name)s."
 
-#: gatherings/views.py:48
+#: gatherings/services.py:87
+#, python-format
+msgid "Reminder: %(campaign)s, a gathering by %(gm_name)s, is coming up."
+msgstr "Erinnerung: %(campaign)s, eine Runde von %(gm_name)s, beginnt bald."
+
+#: gatherings/services.py:92
+msgid "Participant joined"
+msgstr "Teilnehmer beigetreten"
+
+#: gatherings/services.py:95
+msgid "Registration closes soon"
+msgstr "Anmeldung endet bald"
+
+#: gatherings/services.py:146
+msgid "Campaign"
+msgstr "Kampagne"
+
+#: gatherings/services.py:147 templates/gatherings/email/notification.txt:6
+msgid "Game system"
+msgstr "Spielsystem"
+
+#: gatherings/services.py:148 templates/gatherings/email/notification.txt:5
+msgid "Game master"
+msgstr "Spielleitung"
+
+#: gatherings/services.py:149
+msgid "When"
+msgstr "Wann"
+
+#: gatherings/services.py:150
+msgid "Registration deadline"
+msgstr "Anmeldeende"
+
+#: gatherings/services.py:151 templates/gatherings/email/notification.txt:4
+#: templates/gatherings/participate.html:31
+msgid "Status"
+msgstr "Status"
+
+#: gatherings/services.py:152
+msgid "Join the gathering"
+msgstr "Der Runde beitreten"
+
+#: gatherings/services.py:154 templates/includes/page_hero.html:6
+msgid "QuestBoard"
+msgstr "QuestBoard"
+
+#: gatherings/views.py:53
 msgid "Gathering settings saved."
 msgstr "Rundeneinstellungen gespeichert."
 
-#: gatherings/views.py:68
+#: gatherings/views.py:73
 msgid "This gathering is no longer open for participation."
 msgstr "Diese Runde ist nicht länger offen für eine Teilnahme."
 
-#: gatherings/views.py:75
+#: gatherings/views.py:80
 msgid "This nickname is already signed up for this gathering."
 msgstr "Dieser Nickname ist bereits für diese Runde angemeldet."
 
-#: gatherings/views.py:83
+#: gatherings/views.py:88
 msgid "You joined the gathering."
 msgstr "Du bist der Runde beigetreten."
 
-#: profiles/models.py:9
+#: profiles/models.py:10
 msgid "avatar"
 msgstr "Avatar"
 
-#: profiles/models.py:11
+#: profiles/models.py:12
 msgid "description"
 msgstr "Beschreibung"
 
-#: profiles/models.py:12
+#: profiles/models.py:13
 msgid "notify by email"
 msgstr "Benachrichtigung per E-Mail"
 
-#: profiles/models.py:13
+#: profiles/models.py:14
 msgid "notify by Discord"
 msgstr "Benachrichtigung per Discord"
 
-#: profiles/models.py:14
+#: profiles/models.py:15
 msgid "remind before deadline"
 msgstr "Vor Anmeldeende benachrichtigen"
 
-#: profiles/models.py:15
+#: profiles/models.py:16
 msgid "remind before gathering"
 msgstr "Vor Rundenbeginn benachrichtigen"
 
-#: profiles/models.py:18
+#: profiles/models.py:19
 msgid "user"
 msgstr "Benutzer"
 
-#: profiles/models.py:19
+#: profiles/models.py:20
 msgid "users"
 msgstr "Benutzer"
 
@@ -277,45 +336,45 @@ msgid_plural "Claimed %(count)d gatherings."
 msgstr[0] "%(count)d Runde übernommen."
 msgstr[1] "%(count)d Runden übernommen."
 
-#: templates/base.html:18
+#: templates/base.html:19
 msgid "Toggle navigation"
 msgstr "Navigation umschalten"
 
-#: templates/base.html:23 templates/gatherings/gathering_form.html:16
+#: templates/base.html:24 templates/gatherings/gathering_form.html:16
 msgid "Create gathering"
 msgstr "Runde erstellen"
 
-#: templates/base.html:30 templates/profiles/profile_detail.html:7
+#: templates/base.html:31 templates/profiles/profile_detail.html:7
 msgid "Profile"
 msgstr "Profil"
 
-#: templates/base.html:32
+#: templates/base.html:33
 msgid "Admin"
 msgstr "Administration"
 
-#: templates/base.html:38
+#: templates/base.html:39
 msgid "Log out"
 msgstr "Abmelden"
 
-#: templates/base.html:44
+#: templates/base.html:45
 #: templates/django_registration/activation_complete.html:8
 #: templates/registration/login.html:7 templates/registration/login.html:19
 msgid "Log in"
 msgstr "Anmelden"
 
-#: templates/base.html:49
+#: templates/base.html:50
 msgid "Language"
 msgstr "Sprache"
 
-#: templates/base.html:56
+#: templates/base.html:57
 msgid "Change"
 msgstr "Ändern"
 
-#: templates/base.html:78 templates/base/imprint.html:7
+#: templates/base.html:79 templates/base/imprint.html:7
 msgid "Imprint"
 msgstr "Impressum"
 
-#: templates/base.html:80
+#: templates/base.html:81
 msgid "Privacy"
 msgstr "Privatsphäre"
 
@@ -942,15 +1001,6 @@ msgstr "QuestBoard Benachrichtigung für %(campaign)s"
 msgid "Event"
 msgstr "Ereignis"
 
-#: templates/gatherings/email/notification.txt:4
-#: templates/gatherings/participate.html:30
-msgid "Status"
-msgstr "Status"
-
-#: templates/gatherings/email/notification.txt:5
-msgid "Game system"
-msgstr "Spielsystem"
-
 #: templates/gatherings/gathering_admin.html:4
 msgid "Manage gathering - QuestBoard"
 msgstr "Runde verwalten - QuestBoard"
@@ -959,54 +1009,60 @@ msgstr "Runde verwalten - QuestBoard"
 msgid "Game master view"
 msgstr "Spielleitungsansicht"
 
-#: templates/gatherings/gathering_admin.html:14
+#: templates/gatherings/gathering_admin.html:13
+#: templates/gatherings/participate.html:13
+#, python-format
+msgid "A gathering by %(gm_name)s"
+msgstr "Eine Runde von %(gm_name)s"
+
+#: templates/gatherings/gathering_admin.html:15
 #, python-format
 msgid "%(status)s · %(current)s / %(minimum)s player"
 msgid_plural "%(status)s · %(current)s / %(minimum)s players"
 msgstr[0] "%(status)s · %(current)s / %(minimum)s Spieler"
 msgstr[1] "%(status)s · %(current)s / %(minimum)s Spieler"
 
-#: templates/gatherings/gathering_admin.html:17
+#: templates/gatherings/gathering_admin.html:18
 msgid "Public page"
 msgstr "Öffentliche Seite"
 
-#: templates/gatherings/gathering_admin.html:21
+#: templates/gatherings/gathering_admin.html:22
 msgid "Gathering links"
 msgstr "Rundenlinks"
 
-#: templates/gatherings/gathering_admin.html:22
+#: templates/gatherings/gathering_admin.html:23
 msgid "Share the public link with players and keep the admin link private."
 msgstr ""
 "Teile den öffentlichen Link mit den Spielern und behalte den Admin-Link für "
 "dich."
 
-#: templates/gatherings/gathering_admin.html:25
+#: templates/gatherings/gathering_admin.html:26
 msgid "Public participation link"
 msgstr "Öffentlicher Teilnahmelink"
 
-#: templates/gatherings/gathering_admin.html:28
-#: templates/gatherings/gathering_admin.html:35
+#: templates/gatherings/gathering_admin.html:29
+#: templates/gatherings/gathering_admin.html:36
 msgid "Copied"
 msgstr "Kopiert"
 
-#: templates/gatherings/gathering_admin.html:28
-#: templates/gatherings/gathering_admin.html:35
+#: templates/gatherings/gathering_admin.html:29
+#: templates/gatherings/gathering_admin.html:36
 msgid "Copy"
 msgstr "Kopieren"
 
-#: templates/gatherings/gathering_admin.html:32
+#: templates/gatherings/gathering_admin.html:33
 msgid "Private administration link"
 msgstr "Privater Administrationslink"
 
-#: templates/gatherings/gathering_admin.html:45
+#: templates/gatherings/gathering_admin.html:46
 msgid "Gathering settings"
 msgstr "Rundeneinstellungen"
 
-#: templates/gatherings/gathering_admin.html:47
+#: templates/gatherings/gathering_admin.html:48
 msgid "Save changes"
 msgstr "Änderungen speichern"
 
-#: templates/gatherings/gathering_admin.html:52
+#: templates/gatherings/gathering_admin.html:53
 msgid "Participants"
 msgstr "Teilnehmende"
 
@@ -1035,38 +1091,34 @@ msgstr "Bislang ist kein Spieler beigetreten."
 msgid "Join %(campaign)s - QuestBoard"
 msgstr "%(campaign)s beitreten - QuestBoard"
 
-#: templates/gatherings/participate.html:13
+#: templates/gatherings/participate.html:14
 #, python-format
 msgid "Next session on %(gathering_date)s"
 msgstr "Nächste Runde am %(gathering_date)s"
 
-#: templates/gatherings/participate.html:22
+#: templates/gatherings/participate.html:23
 msgid "Deadline"
 msgstr "Anmeldeende"
 
-#: templates/gatherings/participate.html:26
+#: templates/gatherings/participate.html:27
 msgid "Minimum players"
 msgstr "Mindestspielerzahl"
 
-#: templates/gatherings/participate.html:35
+#: templates/gatherings/participate.html:36
 msgid "Location"
 msgstr "Ort"
 
-#: templates/gatherings/participate.html:42
+#: templates/gatherings/participate.html:43
 msgid "Adventuring party"
 msgstr "Teilnehmende"
 
-#: templates/gatherings/participate.html:49
+#: templates/gatherings/participate.html:50
 msgid "Join anonymously"
 msgstr "Anonym beitreten"
 
-#: templates/gatherings/participate.html:51
+#: templates/gatherings/participate.html:56
 msgid "Join gathering"
 msgstr "Runde beitreten"
-
-#: templates/includes/page_hero.html:6
-msgid "QuestBoard"
-msgstr "QuestBoard"
 
 #: templates/profiles/profile_detail.html:4
 msgid "Profile - QuestBoard"

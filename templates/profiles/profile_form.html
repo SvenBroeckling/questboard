@@ -15,7 +15,7 @@
     <div class="col-lg-8">
       <form method="post" enctype="multipart/form-data" class="qb-panel">
         {% csrf_token %}
-        {% bootstrap_form form %}
+        {% bootstrap_form form layout="floating" %}
         <button class="btn btn-warning" type="submit">{% translate "Save profile" %}</button>
       </form>
     </div>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="QuestBoard favicon">
+  <rect width="64" height="64" rx="14" fill="#263f2f"/>
+  <path d="M10 48 C20 34 28 42 35 29 S48 18 55 30" fill="none" stroke="#c99b3f" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  <path d="M18 14 L43 9 L53 25 L44 50 L19 55 L10 38 Z" fill="#f2ead8" stroke="#c99b3f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M18 14 L32 31 L43 9 M10 38 L32 31 L19 55 M53 25 L32 31 L44 50" fill="none" stroke="#6f7d45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".78"/>
+  <circle cx="32" cy="31" r="7" fill="#a03a2d" stroke="#221811" stroke-width="2"/>
+  <circle cx="32" cy="31" r="2.5" fill="#f2ead8"/>
+</svg>

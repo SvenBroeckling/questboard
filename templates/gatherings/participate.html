@@ -10,6 +10,7 @@
       <div>
         <p class="qb-kicker text-uppercase small fw-bold mb-2">{{ gathering.game_system }}</p>
         <h1 class="display-5 fw-bold">{{ gathering.campaign }}</h1>
+        <p class="mb-2">{% blocktranslate with gm_name=gathering.gm_name %}A gathering by {{ gm_name }}{% endblocktranslate %}</p>
         <p class="lead mb-0">{% blocktranslate with gathering_date=gathering.gathering_date|date:"SHORT_DATETIME_FORMAT" %}Next session on {{ gathering_date }}{% endblocktranslate %}</p>
       </div>
     </div>
@@ -47,7 +48,11 @@
         <form method="post" class="qb-panel qb-hero-panel">
           {% csrf_token %}
           <h2 class="h4">{% translate "Join anonymously" %}</h2>
-          {% bootstrap_form form %}
+          {% bootstrap_field form.nickname layout="floating" %}
+          {% bootstrap_field form.notifications_enabled layout="floating" wrapper_class="mb-3" %}
+          <div id="notification-email-collapse" class="collapse{% if form.notifications_enabled.value %} show{% endif %}">
+            {% bootstrap_field form.email layout="floating" %}
+          </div>
           <button class="btn btn-primary" type="submit" {% if gathering.status != "open" %}disabled{% endif %}>{% translate "Join gathering" %}</button>
         </form>
       </div>

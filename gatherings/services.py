@@ -1,15 +1,24 @@
 import logging
+from urllib.parse import urljoin
 
 import requests
 from django.conf import settings
 from django.core.mail import send_mail
+from django.templatetags.static import static
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from .models import Gathering, NotificationEvent
 
 logger = logging.getLogger(__name__)
+
+DISCORD_AVATAR_PATH = "img/favicon.png"
+DISCORD_USERNAME_MAX_LENGTH = 80
+DISCORD_COLOR_CANCELLED = 0xA03A2D
+DISCORD_COLOR_CONFIRMED = 0x263F2F
+DISCORD_COLOR_DEFAULT = 0xC99B3F
 
 
 class NotificationService:
@@ -25,16 +34,26 @@ class NotificationService:
     def announce_public_link(self, gathering, request):
         if not gathering.discord_webhook:
             return
+        public_url = request.build_absolute_uri(gathering.public_url())
         self._post_discord(
             gathering.discord_webhook,
-            _("New QuestBoard poll for %(campaign)s: %(url)s")
-            % {"campaign": gathering.campaign, "url": request.build_absolute_uri(gathering.public_url())},
+            embed=self._discord_embed(
+                gathering,
+                title=_("New QuestBoard gathering"),
+                description=_("%(gm_name)s has created a gathering for %(campaign)s.")
+                % {"gm_name": gathering.gm_name, "campaign": gathering.campaign},
+                public_url=public_url,
+                request=request,
+            ),
+            gathering=gathering,
+            request=request,
         )
 
     def _notify_participants(self, gathering, event):
-        subject = _("QuestBoard: %(status)s - %(campaign)s") % {
+        subject = _("QuestBoard: %(status)s - %(campaign)s by %(gm_name)s") % {
             "status": gathering.get_status_display(),
             "campaign": gathering.campaign,
+            "gm_name": gathering.gm_name,
         }
         message = render_to_string(
             "gatherings/email/notification.txt",
@@ -47,27 +66,112 @@ class NotificationService:
     def _notify_discord(self, gathering, event, request=None, participation=None):
         if not gathering.discord_webhook:
             return
-        public_url = request.build_absolute_uri(gathering.public_url()) if request else reverse(
-            "gatherings:participate", kwargs={"public_hash": gathering.public_hash}
+        public_url = self._absolute_url(
+            reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}),
+            request=request,
         )
         messages = {
-            NotificationEvent.Event.PARTICIPANT_JOINED: _("%(nickname)s joined %(campaign)s.")
-            % {"nickname": participation.nickname, "campaign": gathering.campaign},
-            NotificationEvent.Event.CONFIRMED: _("%(campaign)s is confirmed.") % {"campaign": gathering.campaign},
-            NotificationEvent.Event.CANCELLED: _("%(campaign)s is cancelled.") % {"campaign": gathering.campaign},
-            NotificationEvent.Event.DEADLINE_APPROACHING: _("Registration closes soon for %(campaign)s.")
-            % {"campaign": gathering.campaign},
-            NotificationEvent.Event.GATHERING_REMINDER: _("Reminder: %(campaign)s is coming up.")
-            % {"campaign": gathering.campaign},
+            NotificationEvent.Event.PARTICIPANT_JOINED: _(
+                "%(nickname)s joined %(campaign)s, a gathering by %(gm_name)s."
+            )
+            % {"nickname": participation.nickname, "campaign": gathering.campaign, "gm_name": gathering.gm_name},
+            NotificationEvent.Event.CONFIRMED: _("%(campaign)s, a gathering by %(gm_name)s, is confirmed.")
+            % {"campaign": gathering.campaign, "gm_name": gathering.gm_name},
+            NotificationEvent.Event.CANCELLED: _("%(campaign)s, a gathering by %(gm_name)s, is cancelled.")
+            % {"campaign": gathering.campaign, "gm_name": gathering.gm_name},
+            NotificationEvent.Event.DEADLINE_APPROACHING: _(
+                "Registration closes soon for %(campaign)s, a gathering by %(gm_name)s."
+            )
+            % {"campaign": gathering.campaign, "gm_name": gathering.gm_name},
+            NotificationEvent.Event.GATHERING_REMINDER: _(
+                "Reminder: %(campaign)s, a gathering by %(gm_name)s, is coming up."
+            )
+            % {"campaign": gathering.campaign, "gm_name": gathering.gm_name},
         }
-        self._post_discord(gathering.discord_webhook, f"{messages[event]}\n{public_url}")
+        titles = {
+            NotificationEvent.Event.PARTICIPANT_JOINED: _("Participant joined"),
+            NotificationEvent.Event.CONFIRMED: _("Gathering confirmed"),
+            NotificationEvent.Event.CANCELLED: _("Gathering cancelled"),
+            NotificationEvent.Event.DEADLINE_APPROACHING: _("Registration closes soon"),
+            NotificationEvent.Event.GATHERING_REMINDER: _("Gathering reminder"),
+        }
+        self._post_discord(
+            gathering.discord_webhook,
+            embed=self._discord_embed(
+                gathering,
+                title=titles[event],
+                description=messages[event],
+                public_url=public_url,
+                request=request,
+                event=event,
+            ),
+            gathering=gathering,
+            request=request,
+        )
 
-    def _post_discord(self, webhook, content):
+    def _post_discord(self, webhook, content="", gathering=None, request=None, embed=None):
+        payload = {}
+        if content:
+            payload["content"] = content
+        if embed:
+            payload["embeds"] = [embed]
+        if gathering:
+            payload["username"] = self._discord_username(gathering)
+            avatar_url = self._discord_avatar_url(request=request)
+            if avatar_url:
+                payload["avatar_url"] = avatar_url
         try:
-            response = requests.post(webhook, json={"content": content}, timeout=5)
+            response = requests.post(webhook, json=payload, timeout=5)
             response.raise_for_status()
         except requests.RequestException:
             logger.exception("Discord webhook notification failed")
+
+    def _discord_username(self, gathering):
+        username = f"QuestBoard - {gathering.campaign}"
+        return username[:DISCORD_USERNAME_MAX_LENGTH]
+
+    def _discord_avatar_url(self, request=None):
+        return self._absolute_url(static(DISCORD_AVATAR_PATH), request=request)
+
+    def _discord_embed(self, gathering, title, description, public_url, request=None, event=None):
+        avatar_url = self._discord_avatar_url(request=request)
+        local_date = timezone.localtime(gathering.gathering_date)
+        local_deadline = timezone.localtime(gathering.registration_deadline)
+        embed = {
+            "title": title,
+            "url": public_url,
+            "description": description,
+            "color": self._discord_embed_color(event),
+            "fields": [
+                {"name": _("Campaign"), "value": gathering.campaign, "inline": True},
+                {"name": _("Game system"), "value": gathering.game_system, "inline": True},
+                {"name": _("Game master"), "value": gathering.gm_name, "inline": True},
+                {"name": _("When"), "value": local_date.strftime("%Y-%m-%d %H:%M"), "inline": True},
+                {"name": _("Registration deadline"), "value": local_deadline.strftime("%Y-%m-%d %H:%M"), "inline": True},
+                {"name": _("Status"), "value": gathering.get_status_display(), "inline": True},
+                {"name": _("Join the gathering"), "value": public_url, "inline": False},
+            ],
+            "footer": {"text": _("QuestBoard")},
+        }
+        if avatar_url:
+            embed["thumbnail"] = {"url": avatar_url}
+            embed["footer"]["icon_url"] = avatar_url
+        return embed
+
+    def _discord_embed_color(self, event=None):
+        if event == NotificationEvent.Event.CONFIRMED:
+            return DISCORD_COLOR_CONFIRMED
+        if event == NotificationEvent.Event.CANCELLED:
+            return DISCORD_COLOR_CANCELLED
+        return DISCORD_COLOR_DEFAULT
+
+    def _absolute_url(self, path, request=None):
+        if request:
+            location = path if path.startswith("/") else f"/{path}"
+            return request.build_absolute_uri(location)
+        if settings.SITE_URL:
+            return urljoin(f"{settings.SITE_URL}/", path.lstrip("/"))
+        return path if path.startswith(("http://", "https://")) else ""
 
 
 notification_service = NotificationService()

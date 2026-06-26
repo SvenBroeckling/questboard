@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 
 
 class User(AbstractUser):
+    name = models.CharField(_("Your name"), max_length=150, default="unknown")
     email = models.EmailField(_("email address"), unique=True)
     discord_webhook = models.URLField(_("Discord webhook"), blank=True)
     avatar = models.ImageField(_("avatar"), upload_to="avatars/", blank=True)
@@ -20,5 +21,9 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.get_username()
+
+    @property
+    def display_name(self):
+        return self.name.strip() or self.get_username()
 
 # Create your models here.

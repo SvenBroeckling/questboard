@@ -14,6 +14,11 @@ class GatheringCreateView(FormView):
     form_class = GatheringCreateForm
     template_name = "gatherings/gathering_form.html"
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
+
     def form_valid(self, form):
         gathering = form.save(commit=False)
         if self.request.user.is_authenticated:

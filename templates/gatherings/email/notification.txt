@@ -2,5 +2,6 @@
 
 {% translate "Event" %}: {{ event }}
 {% translate "Status" %}: {{ gathering.get_status_display }}
+{% translate "Game master" %}: {{ gathering.gm_name }}
 {% translate "Game system" %}: {{ gathering.game_system }}
 {% translate "Gathering date" %}: {{ gathering.gathering_date }}

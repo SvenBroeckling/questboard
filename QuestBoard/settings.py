@@ -31,6 +31,7 @@ SECRET_KEY = env.str("SECRET_KEY", "django-insecure-dev-only-change-me")
 DEBUG = env.bool("DEBUG", True)
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", ["localhost", "127.0.0.1", "[::1]"])
+SITE_URL = env.str("SITE_URL", "").rstrip("/")
 
 
 # Application definition

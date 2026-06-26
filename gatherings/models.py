@@ -28,6 +28,7 @@ class Gathering(models.Model):
         blank=True,
         on_delete=models.SET_NULL,
     )
+    gm_name = models.CharField(_("Your name"), max_length=150, default="unknown")
     game_system = models.CharField(_("game system"), max_length=160)
     campaign = models.CharField(_("campaign"), max_length=200)
     gathering_date = models.DateTimeField(_("gathering date"))

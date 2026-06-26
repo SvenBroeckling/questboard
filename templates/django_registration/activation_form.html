@@ -15,7 +15,7 @@
     <div class="col-md-7">
       <form method="post" class="qb-panel">
         {% csrf_token %}
-        {% bootstrap_form form %}
+        {% bootstrap_form form layout="floating" %}
         <button class="btn btn-warning" type="submit">{% translate "Activate" %}</button>
       </form>
     </div>

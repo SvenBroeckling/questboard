@@ -11,6 +11,7 @@ class QuestBoardUserAdmin(UserAdmin):
             "QuestBoard profile",
             {
                 "fields": (
+                    "name",
                     "discord_webhook",
                     "avatar",
                     "location",

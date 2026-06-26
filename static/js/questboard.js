@@ -22,4 +22,17 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 1600);
     });
   });
+
+  const notificationToggle = document.getElementById("id_notifications_enabled");
+  const notificationEmail = document.getElementById("notification-email-collapse");
+  if (notificationToggle && notificationEmail && window.bootstrap) {
+    const collapse = bootstrap.Collapse.getOrCreateInstance(notificationEmail, { toggle: false });
+    notificationToggle.addEventListener("change", () => {
+      if (notificationToggle.checked) {
+        collapse.show();
+      } else {
+        collapse.hide();
+      }
+    });
+  }
 });

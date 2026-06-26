@@ -1,10 +1,13 @@
 from datetime import timedelta
+from unittest.mock import Mock, patch
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Gathering
+from .models import Gathering, NotificationEvent
+from .services import NotificationService
 from .tasks import process_registration_deadlines
 
 
@@ -12,6 +15,39 @@ from .tasks import process_registration_deadlines
 class GatheringWorkflowTests(TestCase):
     def test_anonymous_creator_gets_public_and_admin_links(self):
         gathering_date = (timezone.localtime(timezone.now()) + timedelta(days=10)).replace(second=0, microsecond=0)
+
+        response = self.client.post(
+            reverse("gatherings:create"),
+            {
+                "gm_name": "Mira",
+                "campaign": "Storm Keep",
+                "gathering_date_day": gathering_date.strftime("%Y-%m-%d"),
+                "gathering_time": gathering_date.strftime("%H:%M"),
+            },
+        )
+
+        gathering = Gathering.objects.get()
+        self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        self.assertIn(gathering.pk, self.client.session["claimable_gathering_ids"])
+        self.assertTrue(gathering.public_hash)
+        self.assertTrue(gathering.admin_hash)
+        self.assertEqual(gathering.gm_name, "Mira")
+        self.assertEqual(gathering.game_system, "Custom RPG")
+        self.assertEqual(gathering.minimum_players, 4)
+        self.assertEqual(gathering.registration_deadline, gathering.gathering_date - timedelta(days=3))
+        admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        self.assertContains(admin_response, gathering.full_public_url(admin_response.wsgi_request))
+        self.assertContains(admin_response, gathering.full_admin_url(admin_response.wsgi_request))
+
+    def test_authenticated_creator_uses_profile_name(self):
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+            name="Mira Stone",
+        )
+        gathering_date = (timezone.localtime(timezone.now()) + timedelta(days=10)).replace(second=0, microsecond=0)
+        self.client.force_login(user)
 
         response = self.client.post(
             reverse("gatherings:create"),
@@ -24,15 +60,9 @@ class GatheringWorkflowTests(TestCase):
 
         gathering = Gathering.objects.get()
         self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
-        self.assertIn(gathering.pk, self.client.session["claimable_gathering_ids"])
-        self.assertTrue(gathering.public_hash)
-        self.assertTrue(gathering.admin_hash)
-        self.assertEqual(gathering.game_system, "Custom RPG")
-        self.assertEqual(gathering.minimum_players, 4)
-        self.assertEqual(gathering.registration_deadline, gathering.gathering_date - timedelta(days=3))
-        admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
-        self.assertContains(admin_response, gathering.full_public_url(admin_response.wsgi_request))
-        self.assertContains(admin_response, gathering.full_admin_url(admin_response.wsgi_request))
+        self.assertEqual(gathering.creator, user)
+        self.assertEqual(gathering.gm_name, "Mira Stone")
+        self.assertNotIn("claimable_gathering_ids", self.client.session)
 
     def test_anonymous_participant_requires_email_for_notifications(self):
         gathering = Gathering.objects.create(
@@ -66,5 +96,90 @@ class GatheringWorkflowTests(TestCase):
 
         gathering.refresh_from_db()
         self.assertEqual(gathering.status, Gathering.Status.CONFIRMED)
+
+    @override_settings(SITE_URL="https://questboard.example")
+    @patch("gatherings.services.requests.post")
+    def test_discord_payload_uses_gathering_sender_and_favicon(self, post):
+        post.return_value = Mock()
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+            discord_webhook="https://discord.example/webhook",
+        )
+
+        NotificationService()._post_discord(gathering.discord_webhook, "A message", gathering=gathering)
+
+        post.assert_called_once_with(
+            gathering.discord_webhook,
+            json={
+                "content": "A message",
+                "username": "QuestBoard - Misty Vale",
+                "avatar_url": "https://questboard.example/static/img/favicon.png",
+            },
+            timeout=5,
+        )
+
+    @patch("gatherings.services.requests.post")
+    def test_discord_payload_uses_request_for_favicon_url(self, post):
+        post.return_value = Mock()
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+            discord_webhook="https://discord.example/webhook",
+        )
+        request = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash})).wsgi_request
+
+        NotificationService()._post_discord(
+            gathering.discord_webhook,
+            "A message",
+            gathering=gathering,
+            request=request,
+        )
+
+        payload = post.call_args.kwargs["json"]
+        self.assertEqual(payload["username"], "QuestBoard - Misty Vale")
+        self.assertEqual(payload["avatar_url"], "http://testserver/static/img/favicon.png")
+
+    @override_settings(SITE_URL="https://questboard.example")
+    @patch("gatherings.services.requests.post")
+    def test_discord_notification_uses_embed_box(self, post):
+        post.return_value = Mock()
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+            discord_webhook="https://discord.example/webhook",
+        )
+        participation = gathering.participations.create(nickname="Mira")
+
+        NotificationService().notify(
+            gathering,
+            NotificationEvent.Event.PARTICIPANT_JOINED,
+            participation=participation,
+        )
+
+        payload = post.call_args.kwargs["json"]
+        self.assertNotIn("content", payload)
+        self.assertEqual(payload["username"], "QuestBoard - Misty Vale")
+        self.assertEqual(payload["avatar_url"], "https://questboard.example/static/img/favicon.png")
+        self.assertEqual(len(payload["embeds"]), 1)
+        embed = payload["embeds"][0]
+        self.assertEqual(embed["title"], "Participant joined")
+        self.assertEqual(embed["color"], 0xC99B3F)
+        self.assertEqual(embed["thumbnail"]["url"], "https://questboard.example/static/img/favicon.png")
+        self.assertEqual(embed["footer"]["icon_url"], "https://questboard.example/static/img/favicon.png")
+        self.assertIn("Mira joined Misty Vale", embed["description"])
+        self.assertIn("https://questboard.example/gatherings/", embed["url"])
+        field_names = {field["name"] for field in embed["fields"]}
+        self.assertIn("Campaign", field_names)
+        self.assertIn("Join the gathering", field_names)
 
 # Create your tests here.
