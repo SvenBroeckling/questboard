@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-27 18:22+0200\n"
+"POT-Creation-Date: 2026-06-27 18:30+0200\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -380,12 +380,12 @@ msgstr "Wann"
 msgid "Registration deadline"
 msgstr "Anmeldeende"
 
-#: gatherings/services.py:172 templates/gatherings/participate.html:42
+#: gatherings/services.py:172 templates/gatherings/participate.html:38
 msgid "No deadline"
 msgstr "Kein Anmeldeende"
 
 #: gatherings/services.py:175 templates/gatherings/email/notification.txt:4
-#: templates/gatherings/participate.html:53
+#: templates/gatherings/participate.html:49
 msgid "Status"
 msgstr "Status"
 
@@ -429,7 +429,7 @@ msgstr "Rundeneinstellungen gespeichert."
 msgid "You left the gathering."
 msgstr "Du hast die Runde verlassen."
 
-#: gatherings/views.py:204 templates/gatherings/participate.html:95
+#: gatherings/views.py:204 templates/gatherings/participate.html:91
 msgid "This gathering is no longer open for participation."
 msgstr "Diese Runde ist nicht länger offen für eine Teilnahme."
 
@@ -527,8 +527,8 @@ msgstr ""
 "verwalte alles über den privaten Admin-Link der Spielleitung."
 
 #: templates/base.html:20 templates/base.html:25
-msgid "Fantasy map for QuestBoard RPG scheduling."
-msgstr "Fantasy-Karte für die QuestBoard-RPG-Terminplanung."
+msgid "QuestBoard wordmark over a fantasy map."
+msgstr "QuestBoard-Schriftzug über einer Fantasy-Karte."
 
 #: templates/base.html:36
 msgid "Toggle navigation"
@@ -1259,7 +1259,7 @@ msgid "Game master view"
 msgstr "Spielleitungsansicht"
 
 #: templates/gatherings/gathering_admin.html:13
-#: templates/gatherings/participate.html:23
+#: templates/gatherings/participate.html:19
 #, python-format
 msgid "A gathering by %(gm_name)s"
 msgstr "Eine Runde von %(gm_name)s"
@@ -1339,7 +1339,7 @@ msgid "Announce gathering on Discord"
 msgstr "Runde auf Discord ankündigen"
 
 #: templates/gatherings/gathering_admin.html:122
-#: templates/gatherings/participate.html:72
+#: templates/gatherings/participate.html:68
 #, python-format
 msgid "%(counter)s participant can attend"
 msgid_plural "%(counter)s participants can attend"
@@ -1429,98 +1429,92 @@ msgstr "Bislang ist kein Spieler beigetreten."
 
 #: templates/gatherings/participate.html:4
 #: templates/gatherings/participate.html:7
-#: templates/gatherings/participate.html:11
+#: templates/gatherings/participate.html:9
 #, python-format
 msgid "Join %(campaign)s - QuestBoard"
 msgstr "%(campaign)s beitreten - QuestBoard"
 
 #: templates/gatherings/participate.html:5
 #: templates/gatherings/participate.html:8
-#: templates/gatherings/participate.html:12
+#: templates/gatherings/participate.html:10
 #, python-format
 msgid "Join this %(game_system)s gathering by %(gm_name)s on QuestBoard."
 msgstr "Tritt dieser %(game_system)s-Runde von %(gm_name)s auf QuestBoard bei."
 
-#: templates/gatherings/participate.html:10
-#: templates/gatherings/participate.html:14
-#, python-format
-msgid "Image for %(campaign)s."
-msgstr "Bild für %(campaign)s."
-
-#: templates/gatherings/participate.html:26
+#: templates/gatherings/participate.html:22
 msgid "Date poll open"
 msgstr "Terminfindung offen"
 
-#: templates/gatherings/participate.html:28
+#: templates/gatherings/participate.html:24
 #, python-format
 msgid "Next session on %(gathering_date)s at %(gathering_time)s"
 msgstr "Nächste Runde am %(gathering_date)s um %(gathering_time)s"
 
-#: templates/gatherings/participate.html:30
+#: templates/gatherings/participate.html:26
 #, python-format
 msgid "Next session on %(gathering_date)s"
 msgstr "Nächste Runde am %(gathering_date)s"
 
-#: templates/gatherings/participate.html:41
+#: templates/gatherings/participate.html:37
 msgid "Deadline"
 msgstr "Anmeldeende"
 
-#: templates/gatherings/participate.html:45
+#: templates/gatherings/participate.html:41
 msgid "Minimum players"
 msgstr "Mindestspielerzahl"
 
-#: templates/gatherings/participate.html:49
+#: templates/gatherings/participate.html:45
 msgid "Maximum players"
 msgstr "Maximale Spielerzahl"
 
-#: templates/gatherings/participate.html:50
+#: templates/gatherings/participate.html:46
 msgid "No limit"
 msgstr "Keine Begrenzung"
 
-#: templates/gatherings/participate.html:58
+#: templates/gatherings/participate.html:54
 msgid "Location"
 msgstr "Ort"
 
-#: templates/gatherings/participate.html:66
+#: templates/gatherings/participate.html:62
 #: templates/gatherings/scheduling_form.html:22
 msgid "Date suggestions"
 msgstr "Terminvorschläge"
 
-#: templates/gatherings/participate.html:80
+#: templates/gatherings/participate.html:76
 msgid "Adventuring party"
 msgstr "Teilnehmende"
 
-#: templates/gatherings/participate.html:87
+#: templates/gatherings/participate.html:83
 msgid "You are signed up"
 msgstr "Du bist angemeldet"
 
-#: templates/gatherings/participate.html:88
+#: templates/gatherings/participate.html:84
 #, python-format
 msgid "You joined this gathering as %(nickname)s."
 msgstr "Du bist dieser Runde als %(nickname)s beigetreten."
 
-#: templates/gatherings/participate.html:91
+#: templates/gatherings/participate.html:87
 msgid "Leave gathering"
 msgstr "Runde verlassen"
 
-#: templates/gatherings/participate.html:94
+#: templates/gatherings/participate.html:90
 msgid "Participation closed"
 msgstr "Teilnahme geschlossen"
 
-#: templates/gatherings/participate.html:97
+#: templates/gatherings/participate.html:93
 msgid "Gathering full"
 msgstr "Runde voll"
 
-#: templates/gatherings/participate.html:98
+#: templates/gatherings/participate.html:94
 msgid "The maximum number of players has already joined."
 msgstr "Die maximale Anzahl an Spielern ist bereits beigetreten."
 
-#: templates/gatherings/participate.html:102
-#: templates/gatherings/participate.html:115
+#: templates/gatherings/participate.html:98
+#: templates/gatherings/participate.html:111
 msgid "Join gathering"
 msgstr "Runde beitreten"
 
-#: templates/gatherings/participate.html:107
+#: templates/gatherings/participate.html:103
 msgid "Select all dates"
 msgstr "Alle Termine auswählen"
 
@@ -1883,3 +1877,10 @@ msgstr "Link zum Zurücksetzen senden"
 #: templates/registration/password_reset_subject.txt:1
 msgid "Reset your QuestBoard password"
 msgstr "Setze dein QuestBoard-Passwort zurück"
+
+#~ msgid "Fantasy map for QuestBoard RPG scheduling."
+#~ msgstr "Fantasy-Karte für die QuestBoard-RPG-Terminplanung."
+
+#, python-format
+#~ msgid "Image for %(campaign)s."
+#~ msgstr "Bild für %(campaign)s."

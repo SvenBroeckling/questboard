@@ -7,7 +7,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}QuestBoard{% endblock %}</title>
-  {% static 'img/tirakan_map.jpg' as default_meta_image %}
+  {% static 'img/questboard-og.jpg' as default_meta_image %}
   <meta name="description" content="{% block meta_description %}{% translate 'Create lightweight gathering polls for your campaign, share one public link, and keep the private admin link for the game master.' %}{% endblock %}">
   <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
   {% block social_meta %}
@@ -17,12 +17,12 @@
     <meta property="og:description" content="{% block og_description %}{% translate 'Create lightweight gathering polls for your campaign, share one public link, and keep the private admin link for the game master.' %}{% endblock %}">
     <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
     <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{{ default_meta_image }}{% endblock %}">
-    <meta property="og:image:alt" content="{% block og_image_alt %}{% translate 'Fantasy map for QuestBoard RPG scheduling.' %}{% endblock %}">
+    <meta property="og:image:alt" content="{% block og_image_alt %}{% translate 'QuestBoard wordmark over a fantasy map.' %}{% endblock %}">
     <meta name="twitter:card" content="{% block twitter_card %}summary_large_image{% endblock %}">
     <meta name="twitter:title" content="{% block twitter_title %}QuestBoard{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_description %}{% translate 'Create lightweight gathering polls for your campaign, share one public link, and keep the private admin link for the game master.' %}{% endblock %}">
     <meta name="twitter:image" content="{% block twitter_image %}{{ request.scheme }}://{{ request.get_host }}{{ default_meta_image }}{% endblock %}">
-    <meta name="twitter:image:alt" content="{% block twitter_image_alt %}{% translate 'Fantasy map for QuestBoard RPG scheduling.' %}{% endblock %}">
+    <meta name="twitter:image:alt" content="{% block twitter_image_alt %}{% translate 'QuestBoard wordmark over a fantasy map.' %}{% endblock %}">
   {% endblock %}
   <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
