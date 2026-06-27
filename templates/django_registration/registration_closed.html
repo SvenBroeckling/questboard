@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{% block title %}{% translate "Registration closed - QuestBoard" %}{% endblock %}
+{% block meta_description %}{% translate "New account registration is currently disabled." %}{% endblock %}
+{% block og_title %}{% translate "Registration closed - QuestBoard" %}{% endblock %}
+{% block og_description %}{% translate "New account registration is currently disabled." %}{% endblock %}
+{% block twitter_title %}{% translate "Registration closed - QuestBoard" %}{% endblock %}
+{% block twitter_description %}{% translate "New account registration is currently disabled." %}{% endblock %}
+
 {% block hero %}
   {% translate "Registration closed" as hero_title %}
   {% translate "New account registration is currently disabled." as hero_subtitle %}

@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{% block title %}{% translate "Activation failed - QuestBoard" %}{% endblock %}
+{% block meta_description %}{% translate "The activation link is invalid or expired." %}{% endblock %}
+{% block og_title %}{% translate "Activation failed - QuestBoard" %}{% endblock %}
+{% block og_description %}{% translate "The activation link is invalid or expired." %}{% endblock %}
+{% block twitter_title %}{% translate "Activation failed - QuestBoard" %}{% endblock %}
+{% block twitter_description %}{% translate "The activation link is invalid or expired." %}{% endblock %}
+
 {% block hero %}
   {% translate "Activation failed" as hero_title %}
   {% translate "The activation link is invalid or expired." as hero_subtitle %}

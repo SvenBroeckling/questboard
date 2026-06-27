@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{% block title %}{% translate "Check your email - QuestBoard" %}{% endblock %}
+{% block meta_description %}{% translate "Your activation email has been sent." %}{% endblock %}
+{% block og_title %}{% translate "Check your email - QuestBoard" %}{% endblock %}
+{% block og_description %}{% translate "Your activation email has been sent." %}{% endblock %}
+{% block twitter_title %}{% translate "Check your email - QuestBoard" %}{% endblock %}
+{% block twitter_description %}{% translate "Your activation email has been sent." %}{% endblock %}
+
 {% block hero %}
   {% translate "Check your email" as hero_title %}
   {% translate "Your activation email has been sent." as hero_subtitle %}

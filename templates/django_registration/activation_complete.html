@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{% block title %}{% translate "Account activated - QuestBoard" %}{% endblock %}
+{% block meta_description %}{% translate "Your QuestBoard account is ready to use." %}{% endblock %}
+{% block og_title %}{% translate "Account activated - QuestBoard" %}{% endblock %}
+{% block og_description %}{% translate "Your QuestBoard account is ready to use." %}{% endblock %}
+{% block twitter_title %}{% translate "Account activated - QuestBoard" %}{% endblock %}
+{% block twitter_description %}{% translate "Your QuestBoard account is ready to use." %}{% endblock %}
+
 {% block hero %}
   {% translate "Account activated" as hero_title %}
   {% translate "Your QuestBoard account is ready to use." as hero_subtitle %}
