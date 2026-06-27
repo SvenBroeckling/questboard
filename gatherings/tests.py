@@ -4,6 +4,7 @@ import tempfile
 from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -47,6 +48,7 @@ class GatheringWorkflowTests(TestCase):
         data.update(overrides)
         return data
 
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_anonymous_creator_gets_public_and_admin_links(self):
         gathering_date = (timezone.localtime(timezone.now()) + timedelta(days=10)).replace(second=0, microsecond=0)
 
@@ -72,7 +74,14 @@ class GatheringWorkflowTests(TestCase):
         admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
         self.assertContains(admin_response, gathering.full_public_url(admin_response.wsgi_request))
         self.assertContains(admin_response, gathering.full_admin_url(admin_response.wsgi_request))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["sven@broeckling.de"])
+        self.assertIn("QuestBoard gathering created: Storm Keep", mail.outbox[0].subject)
+        self.assertIn("A gathering was created.", mail.outbox[0].body)
+        self.assertIn(gathering.full_public_url(admin_response.wsgi_request), mail.outbox[0].body)
+        self.assertIn(gathering.full_admin_url(admin_response.wsgi_request), mail.outbox[0].body)
 
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_admin_can_upload_gathering_image_for_pages_and_cards(self):
         media_root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, media_root)
@@ -117,6 +126,11 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(public_response, gathering.image.url)
         self.assertContains(profile_response, "qb-card-image")
         self.assertContains(profile_response, gathering.image.url)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["sven@broeckling.de"])
+        self.assertIn("QuestBoard gathering image uploaded: Misty Vale", mail.outbox[0].subject)
+        self.assertIn("A gathering image was uploaded.", mail.outbox[0].body)
+        self.assertIn(gathering.image.url, mail.outbox[0].body)
 
     def test_anonymous_admin_cannot_upload_gathering_image(self):
         media_root = tempfile.mkdtemp()
@@ -173,6 +187,7 @@ class GatheringWorkflowTests(TestCase):
         self.assertEqual(gathering.gm_name, "Mira Stone")
         self.assertNotIn("claimable_gathering_ids", self.client.session)
 
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_anonymous_creator_can_create_scheduling_poll(self):
         first_date = timezone.localdate() + timedelta(days=10)
         second_date = timezone.localdate() + timedelta(days=11)
@@ -200,6 +215,10 @@ class GatheringWorkflowTests(TestCase):
         self.assertIsNone(gathering.registration_deadline)
         self.assertEqual(gathering.date_suggestions.count(), 2)
         self.assertIn(gathering.pk, self.client.session["claimable_gathering_ids"])
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["sven@broeckling.de"])
+        self.assertIn("QuestBoard gathering created: Storm Keep", mail.outbox[0].subject)
+        self.assertIn("When: Date poll", mail.outbox[0].body)
 
     def test_scheduling_participant_selects_available_dates(self):
         gathering = Gathering.objects.create(

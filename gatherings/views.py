@@ -34,6 +34,7 @@ class GatheringCreateView(FormView):
             if self.request.user.discord_webhook:
                 gathering.discord_webhook = self.request.user.discord_webhook
         gathering.save()
+        notification_service.notify_admins_gathering_created(gathering, self.request)
         if not self.request.user.is_authenticated:
             Gathering.remember_in_session(self.request, gathering)
         if gathering.post_to_discord:
@@ -80,6 +81,7 @@ class SchedulingGatheringCreateView(FormView):
                 if self.request.user.discord_webhook:
                     gathering.discord_webhook = self.request.user.discord_webhook
             gathering.save()
+            notification_service.notify_admins_gathering_created(gathering, self.request)
             for suggestion_form in suggestion_formset:
                 if not suggestion_form.cleaned_data:
                     continue
@@ -135,7 +137,10 @@ class GatheringAdminView(UpdateView):
             form = self.get_form()
             if not form.is_valid():
                 return self.form_invalid(form)
+            image_uploaded = "image" in request.FILES
             self.object = form.save()
+            if image_uploaded:
+                notification_service.notify_admins_image_uploaded(self.object, request)
             if not self.object.post_to_discord or not self.object.discord_webhook:
                 messages.error(request, _("Enable Discord notifications and add a webhook before announcing."))
             else:
@@ -145,8 +150,12 @@ class GatheringAdminView(UpdateView):
         return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
+        image_uploaded = "image" in self.request.FILES
+        gathering = form.save()
+        if image_uploaded:
+            notification_service.notify_admins_image_uploaded(gathering, self.request)
         messages.success(self.request, _("Gathering settings saved."))
-        return super().form_valid(form)
+        return redirect(self.get_success_url())
 
 
 class ParticipateView(FormView):

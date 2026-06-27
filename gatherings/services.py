@@ -3,7 +3,7 @@ from urllib.parse import urljoin
 
 import requests
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import mail_admins, send_mail
 from django.utils import formats
 from django.templatetags.static import static
 from django.template.loader import render_to_string
@@ -23,6 +23,30 @@ DISCORD_COLOR_DEFAULT = 0xC99B3F
 
 
 class NotificationService:
+    def notify_admins_gathering_created(self, gathering, request):
+        self._mail_admins(
+            subject=f"QuestBoard gathering created: {gathering.campaign}",
+            message=self._admin_gathering_message(
+                gathering,
+                request,
+                heading="A gathering was created.",
+            ),
+        )
+
+    def notify_admins_image_uploaded(self, gathering, request):
+        image_url = request.build_absolute_uri(gathering.image.url) if gathering.image else ""
+        message = self._admin_gathering_message(
+            gathering,
+            request,
+            heading="A gathering image was uploaded.",
+        )
+        if image_url:
+            message = f"{message}\nImage: {image_url}\n"
+        self._mail_admins(
+            subject=f"QuestBoard gathering image uploaded: {gathering.campaign}",
+            message=message,
+        )
+
     def notify(self, gathering, event, request=None, participation=None):
         NotificationEvent.objects.create(
             gathering=gathering,
@@ -63,6 +87,30 @@ class NotificationService:
         recipients = [p.email for p in gathering.participations.all() if p.wants_email]
         if recipients:
             send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, recipients, fail_silently=True)
+
+    def _mail_admins(self, subject, message):
+        if not settings.ADMINS:
+            return
+        mail_admins(subject, message, fail_silently=True)
+
+    def _admin_gathering_message(self, gathering, request, heading):
+        public_url = request.build_absolute_uri(gathering.public_url())
+        admin_url = request.build_absolute_uri(gathering.admin_url())
+        creator = gathering.creator.get_username() if gathering.creator else "Anonymous"
+        return "\n".join(
+            [
+                heading,
+                "",
+                f"Campaign: {gathering.campaign}",
+                f"Game system: {gathering.game_system}",
+                f"Game master: {gathering.gm_name}",
+                f"Creator: {creator}",
+                f"Status: {gathering.get_status_display()}",
+                f"When: {self._format_gathering_when(gathering)}",
+                f"Public URL: {public_url}",
+                f"Admin URL: {admin_url}",
+            ]
+        )
 
     def _notify_discord(self, gathering, event, request=None, participation=None):
         if not gathering.post_to_discord or not gathering.discord_webhook:
