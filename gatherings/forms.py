@@ -12,11 +12,11 @@ from .models import Gathering, Participation, SchedulingDateSuggestion
 class GatheringCreateForm(forms.ModelForm):
     gathering_date_day = forms.DateField(
         label=_("Gathering date"),
-        widget=forms.DateInput(attrs={"type": "date"}),
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
     )
     gathering_time = forms.TimeField(
         label=_("Gathering time"),
-        widget=forms.TimeInput(attrs={"type": "time"}),
+        widget=forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
         required=False,
     )
 
@@ -96,7 +96,7 @@ class SchedulingDateSuggestionForm(forms.Form):
     time = forms.TimeField(
         label=_("Time"),
         required=False,
-        widget=forms.TimeInput(attrs={"type": "time"}),
+        widget=forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
     )
 
 
@@ -119,14 +119,13 @@ class GatheringAdminSettingsForm(forms.ModelForm):
             "minimum_players",
             "maximum_players",
             "image",
-            "status",
         ]
         labels = {
             "gm_name": _("Your name"),
         }
         widgets = {
-            "gathering_day": forms.DateInput(attrs={"type": "date"}),
-            "gathering_time": forms.TimeInput(attrs={"type": "time"}),
+            "gathering_day": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "gathering_time": forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
             "registration_deadline": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
             "image": forms.ClearableFileInput(attrs={"accept": "image/*"}),
         }
@@ -143,6 +142,8 @@ class GatheringAdminSettingsForm(forms.ModelForm):
         gathering_time = cleaned.get("gathering_time")
         deadline = cleaned.get("registration_deadline")
         status = cleaned.get("status")
+        if status is None:
+            status = self.instance.status
         if status != Gathering.Status.SCHEDULING and not gathering_day:
             self.add_error("gathering_day", _("A gathering date is required outside scheduling mode."))
         if gathering_day and deadline:
@@ -159,6 +160,24 @@ class GatheringAdminSettingsForm(forms.ModelForm):
         maximum_players = cleaned.get("maximum_players")
         if minimum_players and maximum_players and maximum_players < minimum_players:
             self.add_error("maximum_players", _("Maximum players must be at least the minimum players."))
+        return cleaned
+
+
+class GatheringAdminStatusForm(forms.ModelForm):
+    class Meta:
+        model = Gathering
+        fields = ["status"]
+        widgets = {
+            "status": forms.RadioSelect,
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        status = cleaned.get("status")
+        if status != Gathering.Status.SCHEDULING and not self.instance.gathering_day:
+            self.add_error("status", _("A gathering date is required before selecting this status."))
+        if status == Gathering.Status.OPEN and not self.instance.registration_deadline:
+            self.add_error("status", _("A registration deadline is required before reopening a fixed-date gathering."))
         return cleaned
 
 

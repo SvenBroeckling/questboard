@@ -8,8 +8,10 @@ from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import translation
 from django.utils import timezone
 
+from .forms import GatheringAdminSettingsForm
 from .models import Gathering, NotificationEvent, SchedulingDateSelection
 from .services import NotificationService
 from .tasks import process_registration_deadlines
@@ -70,7 +72,9 @@ class GatheringWorkflowTests(TestCase):
         self.assertEqual(gathering.gm_name, "Mira")
         self.assertEqual(gathering.game_system, "Custom RPG")
         self.assertEqual(gathering.minimum_players, 4)
-        self.assertEqual(gathering.registration_deadline, gathering.gathering_date - timedelta(days=3))
+        self.assertEqual(gathering.gathering_day, gathering_date.date())
+        self.assertEqual(gathering.gathering_time, gathering_date.time())
+        self.assertEqual(gathering.registration_deadline, gathering.starts_at - timedelta(days=3))
         admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
         self.assertContains(admin_response, gathering.full_public_url(admin_response.wsgi_request))
         self.assertContains(admin_response, gathering.full_admin_url(admin_response.wsgi_request))
@@ -162,6 +166,25 @@ class GatheringWorkflowTests(TestCase):
         admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
         self.assertNotContains(admin_response, 'name="image"')
 
+    def test_admin_settings_form_uses_distinct_german_date_and_time_labels(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            gathering_date=timezone.make_aware(timezone.datetime(2026, 8, 15, 19, 30)),
+            registration_deadline=timezone.make_aware(timezone.datetime(2026, 8, 12, 19, 30)),
+            minimum_players=2,
+        )
+
+        with translation.override("de"):
+            form = GatheringAdminSettingsForm(instance=gathering, user=None)
+
+            self.assertEqual(form.fields["gathering_day"].label, "Rundendatum")
+            self.assertEqual(form.fields["gathering_time"].label, "Rundenzeit")
+            self.assertEqual(form.fields["registration_deadline"].label, "Anmeldeende")
+            self.assertIn('name="gathering_day" value="2026-08-15"', str(form["gathering_day"]))
+            self.assertIn('name="gathering_time" value="19:30"', str(form["gathering_time"]))
+
     def test_admin_can_save_optional_gathering_information_separately(self):
         gathering = Gathering.objects.create(
             gm_name="Mira",
@@ -188,6 +211,35 @@ class GatheringWorkflowTests(TestCase):
         self.assertEqual(gathering.game_system, "Forbidden Lands")
         self.assertEqual(gathering.session_name, "Ravenland")
         self.assertEqual(gathering.location, "South Hall")
+
+    def test_admin_status_is_changed_from_modal_form_not_settings_form(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+        )
+
+        response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+
+        self.assertContains(response, "Change gathering status")
+        self.assertContains(response, 'name="action" value="save_status"')
+        self.assertContains(response, "Players vote on possible dates.")
+        self.assertNotContains(response, '<select name="status"')
+
+        save_response = self.client.post(
+            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+            {
+                "action": "save_status",
+                "status": Gathering.Status.SCHEDULING,
+            },
+        )
+
+        self.assertRedirects(save_response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        gathering.refresh_from_db()
+        self.assertEqual(gathering.status, Gathering.Status.SCHEDULING)
 
     def test_authenticated_creator_uses_profile_name(self):
         user = get_user_model().objects.create_user(
@@ -338,6 +390,56 @@ class GatheringWorkflowTests(TestCase):
         self.assertTrue(
             gathering.notification_events.filter(event=NotificationEvent.Event.CONFIRMED).exists()
         )
+
+    def test_admin_can_add_dates_after_switching_open_gathering_to_scheduling(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+        )
+        suggestion_date = timezone.localdate() + timedelta(days=12)
+
+        switch_response = self.client.post(
+            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+            {
+                "action": "save_status",
+                "status": Gathering.Status.SCHEDULING,
+            },
+        )
+
+        self.assertRedirects(switch_response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        gathering.refresh_from_db()
+        self.assertEqual(gathering.status, Gathering.Status.SCHEDULING)
+
+        admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        self.assertContains(admin_response, "No date suggestions have been added yet.")
+        self.assertContains(admin_response, 'name="action" value="add_date_suggestions"')
+
+        add_response = self.client.post(
+            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+            {
+                "action": "add_date_suggestions",
+                "admin_suggestions-TOTAL_FORMS": "3",
+                "admin_suggestions-INITIAL_FORMS": "0",
+                "admin_suggestions-MIN_NUM_FORMS": "1",
+                "admin_suggestions-MAX_NUM_FORMS": "1000",
+                "admin_suggestions-0-date": suggestion_date.strftime("%Y-%m-%d"),
+                "admin_suggestions-0-time": "19:30",
+                "admin_suggestions-1-date": "",
+                "admin_suggestions-1-time": "",
+                "admin_suggestions-2-date": "",
+                "admin_suggestions-2-time": "",
+            },
+        )
+
+        self.assertRedirects(add_response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        self.assertEqual(gathering.date_suggestions.count(), 1)
+        suggestion = gathering.date_suggestions.get()
+        self.assertEqual(suggestion.date, suggestion_date)
+        self.assertEqual(suggestion.time, time(19, 30))
 
     def test_anonymous_participant_requires_email_for_notifications(self):
         gathering = Gathering.objects.create(

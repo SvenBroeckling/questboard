@@ -139,7 +139,7 @@ msgstr "Rundenname"
 
 #: gatherings/models.py:38
 msgid "gathering date"
-msgstr "Rundenzeit"
+msgstr "Rundendatum"
 
 #: gatherings/models.py:39
 msgid "gathering time"
@@ -1893,6 +1893,74 @@ msgstr "Link zum Zurücksetzen senden"
 #: templates/registration/password_reset_subject.txt:1
 msgid "Reset your QuestBoard password"
 msgstr "Setze dein QuestBoard-Passwort zurück"
+
+#: gatherings/views.py:165
+msgid "Date suggestions can only be added while scheduling is active."
+msgstr ""
+"Terminvorschläge können nur hinzugefügt werden, solange die Terminfindung "
+"aktiv ist."
+
+#: gatherings/views.py:180
+msgid "Date suggestions added."
+msgstr "Terminvorschläge hinzugefügt."
+
+#: gatherings/views.py:182
+msgid "No new date suggestions were added."
+msgstr "Es wurden keine neuen Terminvorschläge hinzugefügt."
+
+#: templates/gatherings/gathering_admin.html:126
+msgid "Add date suggestions"
+msgstr "Terminvorschläge hinzufügen"
+
+#: templates/gatherings/gathering_admin.html:139
+msgid "Add dates"
+msgstr "Termine hinzufügen"
+
+#: gatherings/forms.py:178
+msgid "A gathering date is required before selecting this status."
+msgstr "Vor der Auswahl dieses Status ist ein Rundendatum erforderlich."
+
+#: gatherings/forms.py:180
+msgid "A registration deadline is required before reopening a fixed-date gathering."
+msgstr ""
+"Vor dem erneuten Öffnen einer Runde mit festem Termin ist ein Anmeldeende "
+"erforderlich."
+
+#: gatherings/views.py:152
+msgid "Players vote on possible dates. No fixed gathering date is required yet."
+msgstr ""
+"Spieler stimmen über mögliche Termine ab. Es ist noch kein festes "
+"Rundendatum erforderlich."
+
+#: gatherings/views.py:153
+msgid "The gathering has a fixed date and accepts participants until the registration deadline."
+msgstr ""
+"Die Runde hat einen festen Termin und nimmt bis zum Anmeldeende Teilnehmer "
+"an."
+
+#: gatherings/views.py:154
+msgid "The gathering is happening on the selected date."
+msgstr "Die Runde findet am ausgewählten Termin statt."
+
+#: gatherings/views.py:155
+msgid "The gathering is cancelled and no longer accepts participants."
+msgstr "Die Runde ist abgesagt und nimmt keine Teilnehmer mehr an."
+
+#: gatherings/views.py:212
+msgid "Gathering status saved."
+msgstr "Rundenstatus gespeichert."
+
+#: templates/gatherings/gathering_admin.html:56
+msgid "Change status"
+msgstr "Status ändern"
+
+#: templates/gatherings/gathering_admin.html:210
+msgid "Change gathering status"
+msgstr "Rundenstatus ändern"
+
+#: templates/gatherings/gathering_admin.html:238
+msgid "Save status"
+msgstr "Status speichern"
 
 #~ msgid "Campaign name"
 #~ msgstr "Kampagnenname"

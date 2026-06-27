@@ -22,20 +22,36 @@
       <a class="btn btn-outline-light" href="{{ object.public_url }}">{% translate "Public page" %}</a>
     </div>
 
-    <div class="qb-panel qb-hero-panel mb-4">
-      <h2 class="h4">{% translate "Gathering links" %}</h2>
-      <p class="text-muted">{% translate "Share the public link with players and keep the admin link private." %}</p>
-      <div class="row g-3">
-        <div class="col-lg-6">
-          <label class="form-label" for="public-link">{% translate "Public participation link" %}</label>
-          <div class="input-group">
+    <div class="qb-admin-toolbar mb-3">
+      <div class="qb-status-control">
+        <span class="qb-status-pill">{% translate "Status" %}: {{ object.get_status_display }}</span>
+        <button
+          class="btn btn-outline-light qb-status-button"
+          type="button"
+          data-bs-toggle="modal"
+          data-bs-target="#statusModal"
+        >
+          {% translate "Change status" %}
+        </button>
+      </div>
+    </div>
+
+    <div class="qb-panel qb-hero-panel qb-link-panel mb-4">
+      <div class="qb-link-panel-heading">
+        <h2 class="h5 mb-0">{% translate "Gathering links" %}</h2>
+        <p class="text-muted small mb-0">{% translate "Share the public link with players and keep the admin link private." %}</p>
+      </div>
+      <div class="qb-link-list">
+        <div class="qb-link-row">
+          <label class="form-label mb-0" for="public-link">{% translate "Public participation link" %}</label>
+          <div class="input-group input-group-sm">
             <input id="public-link" class="form-control" value="{{ public_link }}" readonly>
             <button class="btn btn-outline-primary" type="button" data-copy-target="public-link" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
           </div>
         </div>
-        <div class="col-lg-6">
-          <label class="form-label" for="admin-link">{% translate "Private administration link" %}</label>
-          <div class="input-group">
+        <div class="qb-link-row">
+          <label class="form-label mb-0" for="admin-link">{% translate "Private administration link" %}</label>
+          <div class="input-group input-group-sm">
             <input id="admin-link" class="form-control" value="{{ admin_link }}" readonly>
             <button class="btn btn-outline-primary" type="button" data-copy-target="admin-link" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
           </div>
@@ -68,7 +84,6 @@
               {% endif %}
               {% bootstrap_field form.image %}
             {% endif %}
-            {% bootstrap_field form.status layout="floating" %}
             <button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button>
           </div>
         </form>
@@ -116,8 +131,28 @@
                 {% endfor %}
               </div>
             {% else %}
-              <p class="text-muted mb-0">{% translate "No date suggestions have been added yet." %}</p>
+              <p class="text-muted mb-3">{% translate "No date suggestions have been added yet." %}</p>
             {% endif %}
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="add_date_suggestions">
+              {{ suggestion_formset.management_form }}
+              {{ suggestion_formset.non_form_errors }}
+              <h3 class="h6 mb-3">{% translate "Add date suggestions" %}</h3>
+              <div class="vstack gap-3 mb-3">
+                {% for suggestion_form in suggestion_formset %}
+                  <div class="row g-2">
+                    <div class="col-sm-7">
+                      {% bootstrap_field suggestion_form.date layout="floating" %}
+                    </div>
+                    <div class="col-sm-5">
+                      {% bootstrap_field suggestion_form.time layout="floating" %}
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+              <button class="btn btn-primary" type="submit">{% translate "Add dates" %}</button>
+            </form>
           </div>
         {% endif %}
         <div class="qb-panel qb-hero-panel mb-4">
@@ -170,6 +205,46 @@
     <input type="hidden" name="suggestion_id" value="{{ suggestion.pk }}">
   </form>
 {% endfor %}
+
+<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="post" class="modal-content text-dark">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_status">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="statusModalLabel">{% translate "Change gathering status" %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        {{ status_form.non_field_errors }}
+        {{ status_form.status.errors }}
+        <div class="list-group">
+          {% for choice in status_choices %}
+            <label class="list-group-item">
+              <span class="d-flex gap-2">
+                <input
+                  class="form-check-input mt-1"
+                  type="radio"
+                  name="{{ status_form.status.html_name }}"
+                  value="{{ choice.value }}"
+                  {% if choice.checked %}checked{% endif %}
+                >
+                <span>
+                  <strong>{{ choice.label }}</strong>
+                  <span class="d-block small text-muted">{{ choice.description }}</span>
+                </span>
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button type="submit" class="btn btn-primary">{% translate "Save status" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div class="modal fade" id="discordWebhookHelpModal" tabindex="-1" aria-labelledby="discordWebhookHelpModalLabel" aria-hidden="true">
   <div class="modal-dialog">

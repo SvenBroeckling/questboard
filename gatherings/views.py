@@ -11,6 +11,7 @@ from .forms import (
     GatheringAdminDiscordForm,
     GatheringAdminOptionalInfoForm,
     GatheringAdminSettingsForm,
+    GatheringAdminStatusForm,
     GatheringCreateForm,
     ParticipationForm,
     SchedulingDateSuggestionFormSet,
@@ -116,6 +117,12 @@ class GatheringAdminView(UpdateView):
             kwargs["data"] = self.request.POST
         return GatheringAdminOptionalInfoForm(**kwargs)
 
+    def get_status_form(self):
+        kwargs = {"instance": self.object}
+        if self.request.method == "POST" and self.request.POST.get("action") == "save_status":
+            kwargs["data"] = self.request.POST
+        return GatheringAdminStatusForm(**kwargs)
+
     def get_discord_form(self):
         kwargs = {"instance": self.object}
         if self.request.method == "POST" and self.request.POST.get("action") in {
@@ -125,14 +132,37 @@ class GatheringAdminView(UpdateView):
             kwargs["data"] = self.request.POST
         return GatheringAdminDiscordForm(**kwargs)
 
+    def get_suggestion_formset(self):
+        kwargs = {"prefix": "admin_suggestions"}
+        if self.request.method == "POST" and self.request.POST.get("action") == "add_date_suggestions":
+            kwargs["data"] = self.request.POST
+        return SchedulingDateSuggestionFormSet(**kwargs)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.setdefault("optional_info_form", self.get_optional_info_form())
+        context.setdefault("status_form", self.get_status_form())
         context.setdefault("discord_form", self.get_discord_form())
+        context.setdefault("suggestion_formset", self.get_suggestion_formset())
         context["public_link"] = self.object.full_public_url(self.request)
         context["admin_link"] = self.object.full_admin_url(self.request)
         context["can_upload_image"] = self.request.user.is_authenticated
         context["date_suggestions"] = self.object.date_suggestions.prefetch_related("selections__participation")
+        status_descriptions = {
+            Gathering.Status.SCHEDULING: _("Players vote on possible dates. No fixed gathering date is required yet."),
+            Gathering.Status.OPEN: _("The gathering has a fixed date and accepts participants until the registration deadline."),
+            Gathering.Status.CONFIRMED: _("The gathering is happening on the selected date."),
+            Gathering.Status.CANCELLED: _("The gathering is cancelled and no longer accepts participants."),
+        }
+        context["status_choices"] = [
+            {
+                "value": value,
+                "label": label,
+                "description": status_descriptions[value],
+                "checked": self.object.status == value,
+            }
+            for value, label in Gathering.Status.choices
+        ]
         return context
 
     def get_success_url(self):
@@ -151,6 +181,35 @@ class GatheringAdminView(UpdateView):
             self.object.save(update_fields=["gathering_day", "gathering_time", "status", "updated_at"])
             notification_service.notify(self.object, NotificationEvent.Event.CONFIRMED, request=request)
             messages.success(request, _("Gathering confirmed."))
+            return redirect(self.get_success_url())
+        if request.POST.get("action") == "add_date_suggestions":
+            suggestion_formset = self.get_suggestion_formset()
+            if not self.object.is_scheduling:
+                messages.error(request, _("Date suggestions can only be added while scheduling is active."))
+                return redirect(self.get_success_url())
+            if not suggestion_formset.is_valid():
+                return self.render_to_response(self.get_context_data(suggestion_formset=suggestion_formset))
+            created_count = 0
+            for suggestion_form in suggestion_formset:
+                if not suggestion_form.cleaned_data:
+                    continue
+                created = self.object.date_suggestions.get_or_create(
+                    date=suggestion_form.cleaned_data["date"],
+                    time=suggestion_form.cleaned_data.get("time"),
+                )[1]
+                if created:
+                    created_count += 1
+            if created_count:
+                messages.success(request, _("Date suggestions added."))
+            else:
+                messages.info(request, _("No new date suggestions were added."))
+            return redirect(self.get_success_url())
+        if request.POST.get("action") == "save_status":
+            status_form = self.get_status_form()
+            if not status_form.is_valid():
+                return self.render_to_response(self.get_context_data(status_form=status_form))
+            self.object = status_form.save()
+            messages.success(request, _("Gathering status saved."))
             return redirect(self.get_success_url())
         if request.POST.get("action") == "save_optional_info":
             optional_info_form = self.get_optional_info_form()
