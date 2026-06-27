@@ -28,6 +28,10 @@
               <strong>{{ gathering.minimum_players }}</strong>
             </div>
             <div>
+              <span>{% translate "Maximum players" %}</span>
+              <strong>{% if gathering.maximum_players %}{{ gathering.maximum_players }}{% else %}{% translate "No limit" %}{% endif %}</strong>
+            </div>
+            <div>
               <span>{% translate "Status" %}</span>
               <strong>{{ gathering.get_status_display }}</strong>
             </div>
@@ -45,16 +49,33 @@
         </div>
       </div>
       <div class="col-lg-5">
-        <form method="post" class="qb-panel qb-hero-panel">
-          {% csrf_token %}
-          <h2 class="h4">{% translate "Join anonymously" %}</h2>
-          {% bootstrap_field form.nickname layout="floating" %}
-          {% bootstrap_field form.notifications_enabled layout="floating" wrapper_class="mb-3" %}
-          <div id="notification-email-collapse" class="collapse{% if form.notifications_enabled.value %} show{% endif %}">
-            {% bootstrap_field form.email layout="floating" %}
-          </div>
-          <button class="btn btn-primary" type="submit" {% if gathering.status != "open" %}disabled{% endif %}>{% translate "Join gathering" %}</button>
-        </form>
+        <div class="qb-panel qb-hero-panel">
+          {% if current_participation %}
+            <h2 class="h4">{% translate "You are signed up" %}</h2>
+            <p>{% blocktranslate with nickname=current_participation.nickname %}You joined this gathering as {{ nickname }}.{% endblocktranslate %}</p>
+            <form method="post">
+              {% csrf_token %}
+              <button class="btn btn-outline-danger" type="submit" name="action" value="remove">{% translate "Leave gathering" %}</button>
+            </form>
+          {% elif gathering.status != "open" %}
+            <h2 class="h4">{% translate "Participation closed" %}</h2>
+            <p class="mb-0">{% translate "This gathering is no longer open for participation." %}</p>
+          {% elif is_full %}
+            <h2 class="h4">{% translate "Gathering full" %}</h2>
+            <p class="mb-0">{% translate "The maximum number of players has already joined." %}</p>
+          {% else %}
+            <form method="post">
+              {% csrf_token %}
+              <h2 class="h4">{% translate "Join gathering" %}</h2>
+              {% bootstrap_field form.nickname layout="floating" %}
+              {% bootstrap_field form.notifications_enabled layout="floating" wrapper_class="mb-3" %}
+              <div id="notification-email-collapse" class="collapse{% if form.notifications_enabled.value %} show{% endif %}">
+                {% bootstrap_field form.email layout="floating" %}
+              </div>
+              <button class="btn btn-primary" type="submit">{% translate "Join gathering" %}</button>
+            </form>
+          {% endif %}
+        </div>
       </div>
     </div>
   </div>

@@ -67,17 +67,24 @@ class GatheringAdminForm(forms.ModelForm):
             "gathering_date",
             "registration_deadline",
             "minimum_players",
+            "maximum_players",
             "location",
             "discord_webhook",
             "post_to_discord",
+            "discord_notify_participant_joined",
+            "discord_notify_participant_left",
+            "discord_notify_deadline",
+            "discord_notify_gathering",
             "status",
         ]
         labels = {
             "gm_name": _("Your name"),
+            "post_to_discord": _("Enabled"),
         }
         widgets = {
             "gathering_date": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
             "registration_deadline": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
+            "discord_webhook": forms.URLInput(attrs={"class": "form-control"}),
         }
 
     def clean(self):
@@ -86,6 +93,12 @@ class GatheringAdminForm(forms.ModelForm):
         deadline = cleaned.get("registration_deadline")
         if gathering_date and deadline and deadline >= gathering_date:
             self.add_error("registration_deadline", _("The registration deadline must be before the gathering date."))
+        minimum_players = cleaned.get("minimum_players")
+        maximum_players = cleaned.get("maximum_players")
+        if minimum_players and maximum_players and maximum_players < minimum_players:
+            self.add_error("maximum_players", _("Maximum players must be at least the minimum players."))
+        if cleaned.get("post_to_discord") and not cleaned.get("discord_webhook"):
+            self.add_error("discord_webhook", _("A Discord webhook URL is required when Discord notifications are enabled."))
         return cleaned
 
 

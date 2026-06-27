@@ -12,7 +12,11 @@
         <h1 class="display-5 fw-bold">{{ object.campaign }}</h1>
         <p class="mb-2">{% blocktranslate with gm_name=object.gm_name %}A gathering by {{ gm_name }}{% endblocktranslate %}</p>
         <p class="lead mb-0">
-          {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players count counter=object.participations.count %}{{ status }} · {{ current }} / {{ minimum }} player{% plural %}{{ status }} · {{ current }} / {{ minimum }} players{% endblocktranslate %}
+          {% if object.maximum_players %}
+            {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players maximum=object.maximum_players count counter=object.participations.count %}{{ status }} · {{ current }} / {{ maximum }} player · minimum {{ minimum }}{% plural %}{{ status }} · {{ current }} / {{ maximum }} players · minimum {{ minimum }}{% endblocktranslate %}
+          {% else %}
+            {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players count counter=object.participations.count %}{{ status }} · {{ current }} player · minimum {{ minimum }}{% plural %}{{ status }} · {{ current }} players · minimum {{ minimum }}{% endblocktranslate %}
+          {% endif %}
         </p>
       </div>
       <a class="btn btn-outline-light" href="{{ object.public_url }}">{% translate "Public page" %}</a>
@@ -41,11 +45,59 @@
 
     <div class="row g-4">
       <div class="col-lg-7">
-        <form method="post" class="qb-panel qb-hero-panel">
+        <form method="post" id="gathering-settings-form">
           {% csrf_token %}
-          <h2 class="h4 mb-3">{% translate "Gathering settings" %}</h2>
-          {% bootstrap_form form layout="floating" %}
-          <button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button>
+          {{ form.non_field_errors }}
+          <div class="qb-panel qb-hero-panel mb-4">
+            <h2 class="h4 mb-3">{% translate "Gathering settings" %}</h2>
+            {% bootstrap_field form.gm_name layout="floating" %}
+            {% bootstrap_field form.game_system layout="floating" %}
+            {% bootstrap_field form.campaign layout="floating" %}
+            {% bootstrap_field form.gathering_date layout="floating" %}
+            {% bootstrap_field form.registration_deadline layout="floating" %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                {% bootstrap_field form.minimum_players layout="floating" %}
+              </div>
+              <div class="col-md-6">
+                {% bootstrap_field form.maximum_players layout="floating" %}
+              </div>
+            </div>
+            {% bootstrap_field form.location layout="floating" %}
+            {% bootstrap_field form.status layout="floating" %}
+            <button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button>
+          </div>
+
+          <div class="qb-panel qb-hero-panel">
+            <h2 class="h4 mb-3">{% translate "Discord Notifications" %}</h2>
+            {% bootstrap_field form.post_to_discord %}
+            <div class="collapse{% if form.post_to_discord.value %} show{% endif %}" id="discord-settings-collapse">
+              <div class="pt-2">
+                <label class="form-label" for="{{ form.discord_webhook.id_for_label }}">{{ form.discord_webhook.label }}</label>
+                <div class="input-group mb-3">
+                  {{ form.discord_webhook }}
+                  <button
+                    class="btn btn-outline-primary"
+                    type="button"
+                    data-bs-toggle="modal"
+                    data-bs-target="#discordWebhookHelpModal"
+                    aria-label="{% translate 'How to create a Discord webhook' %}"
+                  >?</button>
+                </div>
+                {{ form.discord_webhook.errors }}
+                {% bootstrap_field form.discord_notify_participant_joined %}
+                {% bootstrap_field form.discord_notify_participant_left %}
+                {% bootstrap_field form.discord_notify_deadline %}
+                {% bootstrap_field form.discord_notify_gathering %}
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button>
+                  <button class="btn btn-outline-primary" type="submit" name="action" value="announce_discord">
+                    {% translate "Announce gathering on Discord" %}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </form>
       </div>
       <div class="col-lg-5">
@@ -57,4 +109,26 @@
     </div>
   </div>
 </section>
+
+<div class="modal fade" id="discordWebhookHelpModal" tabindex="-1" aria-labelledby="discordWebhookHelpModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content text-dark">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="discordWebhookHelpModalLabel">{% translate "Create a Discord webhook" %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        <ol class="mb-0">
+          <li>{% translate "Open Discord and go to the server channel that should receive QuestBoard posts." %}</li>
+          <li>{% translate "Open the channel settings, then Integrations, then Webhooks." %}</li>
+          <li>{% translate "Create a webhook, copy its URL, and paste it into the webhook URL field here." %}</li>
+          <li>{% translate "Save the gathering settings before sending the initial announcement." %}</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">{% translate "Got it" %}</button>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}

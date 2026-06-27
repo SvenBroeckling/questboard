@@ -10,7 +10,17 @@ class ParticipationInline(admin.TabularInline):
 
 @admin.register(Gathering)
 class GatheringAdmin(admin.ModelAdmin):
-    list_display = ("campaign", "gm_name", "game_system", "gathering_date", "registration_deadline", "status", "creator")
+    list_display = (
+        "campaign",
+        "gm_name",
+        "game_system",
+        "gathering_date",
+        "registration_deadline",
+        "minimum_players",
+        "maximum_players",
+        "status",
+        "creator",
+    )
     list_filter = ("status", "game_system")
     search_fields = ("campaign", "game_system", "location")
     inlines = [ParticipationInline]
@@ -18,8 +28,8 @@ class GatheringAdmin(admin.ModelAdmin):
 
 @admin.register(Participation)
 class ParticipationAdmin(admin.ModelAdmin):
-    list_display = ("nickname", "gathering", "email", "notifications_enabled", "created_at")
-    search_fields = ("nickname", "email", "gathering__campaign")
+    list_display = ("nickname", "gathering", "user", "email", "notifications_enabled", "created_at")
+    search_fields = ("nickname", "email", "gathering__campaign", "user__username")
 
 
 @admin.register(NotificationEvent)

@@ -35,4 +35,17 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
+  const discordToggle = document.getElementById("id_post_to_discord");
+  const discordSettings = document.getElementById("discord-settings-collapse");
+  if (discordToggle && discordSettings && window.bootstrap) {
+    const collapse = bootstrap.Collapse.getOrCreateInstance(discordSettings, { toggle: false });
+    discordToggle.addEventListener("change", () => {
+      if (discordToggle.checked) {
+        collapse.show();
+      } else {
+        collapse.hide();
+      }
+    });
+  }
 });

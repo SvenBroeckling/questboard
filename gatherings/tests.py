@@ -82,6 +82,81 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(response, "Email is required")
         self.assertEqual(gathering.participations.count(), 0)
 
+    def test_participant_cannot_join_when_maximum_players_reached(self):
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=1,
+            maximum_players=1,
+        )
+        gathering.participations.create(nickname="Mira")
+
+        response = self.client.post(
+            reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}),
+            {"nickname": "Ash"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "The maximum number of players has already joined.")
+        self.assertEqual(gathering.participations.count(), 1)
+
+    def test_existing_session_participant_can_leave_instead_of_joining_again(self):
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=1,
+            maximum_players=2,
+        )
+
+        join_response = self.client.post(
+            reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}),
+            {"nickname": "Mira"},
+        )
+
+        self.assertRedirects(join_response, reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+        participation = gathering.participations.get()
+        self.assertEqual(participation.session_key, self.client.session.session_key)
+
+        response = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+
+        self.assertContains(response, "You joined this gathering as Mira.")
+        self.assertContains(response, "Leave gathering")
+        self.assertNotContains(response, "Join gathering")
+
+        remove_response = self.client.post(
+            reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}),
+            {"action": "remove"},
+        )
+
+        self.assertRedirects(remove_response, reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+        self.assertEqual(gathering.participations.count(), 0)
+
+    def test_existing_user_participant_can_leave_instead_of_joining_again(self):
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=1,
+        )
+        gathering.participations.create(nickname="Mira", user=user)
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+
+        self.assertContains(response, "You joined this gathering as Mira.")
+        self.assertContains(response, "Leave gathering")
+        self.assertNotContains(response, "Join gathering")
+
     def test_deadline_task_confirms_when_minimum_is_met(self):
         gathering = Gathering.objects.create(
             game_system="Mothership",
@@ -108,6 +183,7 @@ class GatheringWorkflowTests(TestCase):
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
             discord_webhook="https://discord.example/webhook",
+            post_to_discord=True,
         )
 
         NotificationService()._post_discord(gathering.discord_webhook, "A message", gathering=gathering)
@@ -132,6 +208,7 @@ class GatheringWorkflowTests(TestCase):
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
             discord_webhook="https://discord.example/webhook",
+            post_to_discord=True,
         )
         request = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash})).wsgi_request
 
@@ -157,6 +234,7 @@ class GatheringWorkflowTests(TestCase):
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
             discord_webhook="https://discord.example/webhook",
+            post_to_discord=True,
         )
         participation = gathering.participations.create(nickname="Mira")
 
@@ -181,5 +259,92 @@ class GatheringWorkflowTests(TestCase):
         field_names = {field["name"] for field in embed["fields"]}
         self.assertIn("Campaign", field_names)
         self.assertIn("Join the gathering", field_names)
+
+    @override_settings(SITE_URL="https://questboard.example")
+    @patch("gatherings.services.requests.post")
+    def test_discord_notification_settings_gate_events(self, post):
+        post.return_value = Mock()
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+            discord_webhook="https://discord.example/webhook",
+            post_to_discord=True,
+            discord_notify_participant_joined=False,
+            discord_notify_participant_left=True,
+        )
+        participation = gathering.participations.create(nickname="Mira")
+
+        NotificationService().notify(
+            gathering,
+            NotificationEvent.Event.PARTICIPANT_JOINED,
+            participation=participation,
+        )
+        self.assertFalse(post.called)
+
+        NotificationService().notify(
+            gathering,
+            NotificationEvent.Event.PARTICIPANT_LEFT,
+            participation=participation,
+        )
+        self.assertEqual(post.call_count, 1)
+        embed = post.call_args.kwargs["json"]["embeds"][0]
+        self.assertEqual(embed["title"], "Participant left")
+
+    @patch("gatherings.services.requests.post")
+    def test_admin_can_manually_announce_gathering_on_discord(self, post):
+        post.return_value = Mock()
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+            discord_webhook="https://discord.example/webhook",
+            post_to_discord=True,
+        )
+
+        response = self.client.post(
+            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+            {
+                "action": "announce_discord",
+                "gm_name": gathering.gm_name,
+                "game_system": gathering.game_system,
+                "campaign": gathering.campaign,
+                "gathering_date": timezone.localtime(gathering.gathering_date).strftime("%Y-%m-%dT%H:%M"),
+                "registration_deadline": timezone.localtime(gathering.registration_deadline).strftime("%Y-%m-%dT%H:%M"),
+                "minimum_players": gathering.minimum_players,
+                "maximum_players": "",
+                "location": gathering.location,
+                "discord_webhook": gathering.discord_webhook,
+                "post_to_discord": "on",
+                "discord_notify_participant_joined": "on",
+                "discord_notify_deadline": "on",
+                "discord_notify_gathering": "on",
+                "status": gathering.status,
+            },
+        )
+
+        self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        self.assertEqual(post.call_count, 1)
+        embed = post.call_args.kwargs["json"]["embeds"][0]
+        self.assertEqual(embed["title"], "New QuestBoard gathering")
+
+    def test_admin_page_splits_discord_notifications_from_gathering_settings(self):
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+        )
+
+        response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+
+        self.assertContains(response, "Discord Notifications")
+        self.assertContains(response, "Announce gathering on Discord")
+        self.assertContains(response, "Create a Discord webhook")
 
 # Create your tests here.

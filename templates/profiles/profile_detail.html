@@ -17,7 +17,7 @@
     <form method="post" class="alert alert-warning d-flex flex-wrap gap-3 align-items-center justify-content-between">
       {% csrf_token %}
       <span>
-        {% blocktranslate count counter=claimable_count %}{{ counter }} anonymous gathering can be claimed from this browser session.{% plural %}{{ counter }} anonymous gatherings can be claimed from this browser session.{% endblocktranslate %}
+        {% blocktranslate count counter=claimable_count %}{{ counter }} gathering from this browser session can be claimed.{% plural %}{{ counter }} gatherings from this browser session can be claimed.{% endblocktranslate %}
       </span>
       <button class="btn btn-dark" type="submit">{% translate "Claim now" %}</button>
     </form>

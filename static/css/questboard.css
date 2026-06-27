@@ -260,6 +260,10 @@ a {
   min-height: auto;
 }
 
+.qb-page-hero::before {
+  background-attachment: fixed;
+}
+
 .qb-simple-hero {
   border-bottom: 1px solid rgba(201, 155, 63, 0.28);
 }

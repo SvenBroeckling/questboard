@@ -64,7 +64,9 @@ class NotificationService:
             send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, recipients, fail_silently=True)
 
     def _notify_discord(self, gathering, event, request=None, participation=None):
-        if not gathering.discord_webhook:
+        if not gathering.post_to_discord or not gathering.discord_webhook:
+            return
+        if not self._should_notify_discord(gathering, event):
             return
         public_url = self._absolute_url(
             reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}),
@@ -74,6 +76,8 @@ class NotificationService:
             NotificationEvent.Event.PARTICIPANT_JOINED: _(
                 "%(nickname)s joined %(campaign)s, a gathering by %(gm_name)s."
             )
+            % {"nickname": participation.nickname, "campaign": gathering.campaign, "gm_name": gathering.gm_name},
+            NotificationEvent.Event.PARTICIPANT_LEFT: _("%(nickname)s left %(campaign)s, a gathering by %(gm_name)s.")
             % {"nickname": participation.nickname, "campaign": gathering.campaign, "gm_name": gathering.gm_name},
             NotificationEvent.Event.CONFIRMED: _("%(campaign)s, a gathering by %(gm_name)s, is confirmed.")
             % {"campaign": gathering.campaign, "gm_name": gathering.gm_name},
@@ -90,6 +94,7 @@ class NotificationService:
         }
         titles = {
             NotificationEvent.Event.PARTICIPANT_JOINED: _("Participant joined"),
+            NotificationEvent.Event.PARTICIPANT_LEFT: _("Participant left"),
             NotificationEvent.Event.CONFIRMED: _("Gathering confirmed"),
             NotificationEvent.Event.CANCELLED: _("Gathering cancelled"),
             NotificationEvent.Event.DEADLINE_APPROACHING: _("Registration closes soon"),
@@ -108,6 +113,15 @@ class NotificationService:
             gathering=gathering,
             request=request,
         )
+
+    def _should_notify_discord(self, gathering, event):
+        settings_by_event = {
+            NotificationEvent.Event.PARTICIPANT_JOINED: gathering.discord_notify_participant_joined,
+            NotificationEvent.Event.PARTICIPANT_LEFT: gathering.discord_notify_participant_left,
+            NotificationEvent.Event.DEADLINE_APPROACHING: gathering.discord_notify_deadline,
+            NotificationEvent.Event.GATHERING_REMINDER: gathering.discord_notify_gathering,
+        }
+        return settings_by_event.get(event, True)
 
     def _post_discord(self, webhook, content="", gathering=None, request=None, embed=None):
         payload = {}

@@ -1,8 +1,10 @@
 import secrets
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -34,9 +36,19 @@ class Gathering(models.Model):
     gathering_date = models.DateTimeField(_("gathering date"))
     registration_deadline = models.DateTimeField(_("registration deadline"))
     minimum_players = models.PositiveSmallIntegerField(_("minimum players"), validators=[MinValueValidator(1)])
+    maximum_players = models.PositiveSmallIntegerField(
+        _("maximum players"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1)],
+    )
     location = models.CharField(_("location"), max_length=240, blank=True)
     discord_webhook = models.URLField(_("Discord webhook"), blank=True)
     post_to_discord = models.BooleanField(_("post to Discord"), default=False)
+    discord_notify_participant_joined = models.BooleanField(_("Notify when a participant enters"), default=True)
+    discord_notify_participant_left = models.BooleanField(_("Notify when a participant leaves"), default=False)
+    discord_notify_deadline = models.BooleanField(_("Notify before the deadline"), default=True)
+    discord_notify_gathering = models.BooleanField(_("Notify when the event starts"), default=True)
     status = models.CharField(_("status"), max_length=24, choices=Status.choices, default=Status.OPEN)
     deadline_reminder_sent_at = models.DateTimeField(_("deadline reminder sent at"), null=True, blank=True)
     gathering_reminder_sent_at = models.DateTimeField(_("gathering reminder sent at"), null=True, blank=True)
@@ -54,6 +66,14 @@ class Gathering(models.Model):
     @property
     def has_met_minimum(self):
         return self.participations.count() >= self.minimum_players
+
+    @property
+    def has_reached_maximum(self):
+        return self.maximum_players is not None and self.participations.count() >= self.maximum_players
+
+    def clean(self):
+        if self.maximum_players is not None and self.maximum_players < self.minimum_players:
+            raise ValidationError({"maximum_players": _("Maximum players must be at least the minimum players.")})
 
     def public_url(self):
         return reverse("gatherings:participate", kwargs={"public_hash": self.public_hash})
@@ -102,6 +122,15 @@ class Participation(models.Model):
         related_name="participations",
         on_delete=models.CASCADE,
     )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("user"),
+        related_name="participations",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
+    session_key = models.CharField(_("session key"), max_length=40, blank=True, db_index=True)
     nickname = models.CharField(_("nickname"), max_length=120)
     email = models.EmailField(_("email address"), blank=True)
     notifications_enabled = models.BooleanField(_("notifications enabled"), default=False)
@@ -115,6 +144,16 @@ class Participation(models.Model):
             models.UniqueConstraint(
                 fields=["gathering", "nickname"],
                 name="unique_participant_nickname_per_gathering",
+            ),
+            models.UniqueConstraint(
+                fields=["gathering", "user"],
+                condition=Q(user__isnull=False),
+                name="unique_participant_user_per_gathering",
+            ),
+            models.UniqueConstraint(
+                fields=["gathering", "session_key"],
+                condition=Q(session_key__gt=""),
+                name="unique_participant_session_per_gathering",
             )
         ]
 
@@ -122,8 +161,6 @@ class Participation(models.Model):
         return f"{self.nickname} for {self.gathering}"
 
     def clean(self):
-        from django.core.exceptions import ValidationError
-
         if self.notifications_enabled and not self.email:
             raise ValidationError({"email": _("Email is required when notifications are enabled.")})
 
@@ -135,6 +172,7 @@ class Participation(models.Model):
 class NotificationEvent(models.Model):
     class Event(models.TextChoices):
         PARTICIPANT_JOINED = "participant_joined", _("New participant joined")
+        PARTICIPANT_LEFT = "participant_left", _("Participant left")
         CONFIRMED = "confirmed", _("Gathering confirmed")
         CANCELLED = "cancelled", _("Gathering cancelled")
         DEADLINE_APPROACHING = "deadline_approaching", _("Registration deadline approaching")
