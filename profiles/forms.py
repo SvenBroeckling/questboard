@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from django_registration.forms import RegistrationForm
 
 from .models import User
@@ -16,7 +17,6 @@ class ProfileForm(forms.ModelForm):
         fields = [
             "name",
             "nickname",
-            "email",
             "discord_webhook",
             "avatar",
             "location",
@@ -29,3 +29,21 @@ class ProfileForm(forms.ModelForm):
         widgets = {
             "description": forms.Textarea(attrs={"rows": 4}),
         }
+
+
+class EmailChangeForm(forms.Form):
+    email = forms.EmailField(label=_("New email address"))
+
+    def __init__(self, *args, user, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_email(self):
+        email = self.cleaned_data["email"]
+        if email.lower() == self.user.email.lower():
+            raise forms.ValidationError(_("Enter a different email address."))
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                _("A user with that email address already exists.")
+            )
+        return email

@@ -17,7 +17,10 @@
         {% csrf_token %}
         {% bootstrap_form form layout="floating" %}
         <button class="btn btn-warning" type="submit">{% translate "Log in" %}</button>
-        <p class="mb-0 mt-4 text-muted">
+        <p class="mb-0 mt-4">
+          <a href="{% url 'password_reset' %}">{% translate "Forgot your password?" %}</a>
+        </p>
+        <p class="mb-0 mt-2 text-muted">
           {% translate "No account yet?" %}
           <a href="{% url 'django_registration_register' %}">{% translate "Create one here." %}</a>
         </p>

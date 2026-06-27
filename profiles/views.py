@@ -1,13 +1,22 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core import signing
+from django.core.mail import send_mail
+from django.http import Http404
 from django.shortcuts import redirect
-from django.urls import reverse_lazy
-from django.utils.translation import ngettext
-from django.views.generic import TemplateView, UpdateView
+from django.template.loader import render_to_string
+from django.urls import reverse, reverse_lazy
+from django.utils.encoding import force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.utils.translation import gettext_lazy as _, ngettext
+from django.views.generic import FormView, TemplateView, UpdateView, View
 
 from gatherings.models import Gathering
 
-from .forms import ProfileForm
+from .forms import EmailChangeForm, ProfileForm
+from .models import User
+from .tokens import email_change_token_generator
 
 
 class ProfiledetailView(LoginRequiredMixin, TemplateView):
@@ -41,4 +50,80 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
     def get_object(self, queryset=None):
         return self.request.user
 
-# Create your views here.
+
+class EmailChangeView(LoginRequiredMixin, FormView):
+    form_class = EmailChangeForm
+    template_name = "profiles/email_change_form.html"
+    success_url = reverse_lazy("profiles:detail")
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        user = self.request.user
+        new_email = form.cleaned_data["email"]
+        payload = signing.dumps(
+            {"user_pk": user.pk, "email": new_email},
+            salt="profiles.email_change",
+        )
+        uid = urlsafe_base64_encode(str(user.pk).encode())
+        token = email_change_token_generator.make_token(user)
+        confirmation_url = self.request.build_absolute_uri(
+            reverse(
+                "profiles:email_change_confirm",
+                kwargs={"uidb64": uid, "token": token, "payload": payload},
+            )
+        )
+        context = {
+            "user": user,
+            "new_email": new_email,
+            "confirmation_url": confirmation_url,
+            "expiration_days": settings.ACCOUNT_ACTIVATION_DAYS,
+        }
+        send_mail(
+            render_to_string("profiles/email_change_subject.txt", context).strip(),
+            render_to_string("profiles/email_change_body.txt", context),
+            settings.DEFAULT_FROM_EMAIL,
+            [new_email],
+        )
+        messages.success(
+            self.request,
+            _("Check your new email address for the confirmation link."),
+        )
+        return super().form_valid(form)
+
+
+class EmailChangeConfirmView(View):
+    def get(self, request, uidb64, token, payload):
+        try:
+            user_pk = force_str(urlsafe_base64_decode(uidb64))
+            signed_data = signing.loads(
+                payload,
+                salt="profiles.email_change",
+                max_age=settings.ACCOUNT_ACTIVATION_DAYS * 24 * 60 * 60,
+            )
+        except (signing.BadSignature, UnicodeDecodeError, ValueError):
+            raise Http404(_("Invalid email change link."))
+
+        if str(signed_data.get("user_pk")) != str(user_pk):
+            raise Http404(_("Invalid email change link."))
+
+        try:
+            user = User.objects.get(pk=user_pk)
+        except User.DoesNotExist:
+            raise Http404(_("Invalid email change link."))
+
+        if not email_change_token_generator.check_token(user, token):
+            raise Http404(_("Invalid email change link."))
+
+        new_email = signed_data["email"]
+        if User.objects.filter(email__iexact=new_email).exclude(pk=user.pk).exists():
+            messages.error(request, _("That email address is already in use."))
+            return redirect("profiles:detail")
+
+        user.email = new_email
+        user.save(update_fields=["email"])
+        messages.success(request, _("Your email address has been changed."))
+        return redirect("profiles:detail")

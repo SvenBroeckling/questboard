@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 i18n %}
+
+{% block title %}{% translate "Change email - QuestBoard" %}{% endblock %}
+
+{% block hero %}
+  {% translate "Change email" as hero_title %}
+  {% translate "Confirm the new address by clicking the link we send there." as hero_subtitle %}
+  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+      <form method="post" class="qb-panel">
+        {% csrf_token %}
+        {% bootstrap_form form layout="floating" %}
+        <button class="btn btn-warning" type="submit">{% translate "Send confirmation link" %}</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

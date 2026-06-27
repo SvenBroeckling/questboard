@@ -1,0 +1,6 @@
+{% load i18n %}{% blocktranslate with username=user.get_username %}Hello {{ username }},{% endblocktranslate %}
+
+{% blocktranslate with email=new_email %}Confirm {{ email }} as your new QuestBoard email address here:{% endblocktranslate %}
+{{ confirmation_url }}
+
+{% blocktranslate count days=expiration_days %}This link expires in {{ days }} day.{% plural %}This link expires in {{ days }} days.{% endblocktranslate %}

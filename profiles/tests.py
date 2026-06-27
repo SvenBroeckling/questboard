@@ -1,6 +1,9 @@
-from django.test import TestCase
+from django.core import mail
+from django.test import TestCase, override_settings
+from django.urls import reverse
 
-from .forms import ProfileForm, QuestBoardRegistrationForm
+from .forms import EmailChangeForm, ProfileForm, QuestBoardRegistrationForm
+from .models import User
 
 
 class ProfileFormTests(TestCase):
@@ -13,3 +16,112 @@ class ProfileFormTests(TestCase):
         form = ProfileForm()
 
         self.assertIn("nickname", form.fields)
+
+    def test_profile_form_does_not_include_email(self):
+        form = ProfileForm()
+
+        self.assertNotIn("email", form.fields)
+
+    def test_email_change_form_rejects_existing_email(self):
+        user = User.objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        User.objects.create_user(
+            username="ash",
+            email="ash@example.com",
+            password="secret-pass",
+        )
+
+        form = EmailChangeForm({"email": "ash@example.com"}, user=user)
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("email", form.errors)
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class ProfileAccountViewTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+
+    def test_login_page_links_to_password_reset(self):
+        response = self.client.get(reverse("login"))
+
+        self.assertContains(response, reverse("password_reset"))
+        self.assertContains(response, "Forgot your password?")
+
+    def test_profile_links_to_email_and_password_change(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("profiles:detail"))
+
+        self.assertContains(response, reverse("profiles:email_change"))
+        self.assertContains(response, reverse("profiles:password_change"))
+
+    def test_email_change_requires_confirmation_from_new_address(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("profiles:email_change"),
+            {"email": "new@example.com"},
+            follow=True,
+        )
+
+        self.assertRedirects(response, reverse("profiles:detail"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "mira@example.com")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["new@example.com"])
+
+        confirmation_url = next(
+            line
+            for line in mail.outbox[0].body.splitlines()
+            if "/profile/email/confirm/" in line
+        )
+        response = self.client.get(confirmation_url, follow=True)
+
+        self.assertRedirects(response, reverse("profiles:detail"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "new@example.com")
+
+    def test_email_change_confirmation_rejects_address_claimed_after_request(self):
+        self.client.force_login(self.user)
+        self.client.post(reverse("profiles:email_change"), {"email": "new@example.com"})
+        confirmation_url = next(
+            line
+            for line in mail.outbox[0].body.splitlines()
+            if "/profile/email/confirm/" in line
+        )
+        User.objects.create_user(
+            username="ash",
+            email="new@example.com",
+            password="secret-pass",
+        )
+
+        response = self.client.get(confirmation_url, follow=True)
+
+        self.assertRedirects(response, reverse("profiles:detail"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "mira@example.com")
+
+    def test_password_change_updates_password(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("profiles:password_change"),
+            {
+                "old_password": "secret-pass",
+                "new_password1": "better-secret-pass",
+                "new_password2": "better-secret-pass",
+            },
+            follow=True,
+        )
+
+        self.assertRedirects(response, reverse("profiles:password_change_done"))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("better-secret-pass"))
