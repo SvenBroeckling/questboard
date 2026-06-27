@@ -34,7 +34,7 @@ class Gathering(models.Model):
     )
     gm_name = models.CharField(_("Your name"), max_length=150, default="unknown")
     game_system = models.CharField(_("game system"), max_length=160)
-    campaign = models.CharField(_("campaign"), max_length=200)
+    session_name = models.CharField(_("session name"), max_length=200)
     gathering_day = models.DateField(_("gathering date"), null=True, blank=True)
     gathering_time = models.TimeField(_("gathering time"), null=True, blank=True)
     registration_deadline = models.DateTimeField(_("registration deadline"), null=True, blank=True)
@@ -65,7 +65,7 @@ class Gathering(models.Model):
         verbose_name_plural = _("gatherings")
 
     def __str__(self):
-        return f"{self.campaign} ({self.game_system})"
+        return f"{self.session_name} ({self.game_system})"
 
     @property
     def has_met_minimum(self):

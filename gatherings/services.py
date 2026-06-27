@@ -25,7 +25,7 @@ DISCORD_COLOR_DEFAULT = 0xC99B3F
 class NotificationService:
     def notify_admins_gathering_created(self, gathering, request):
         self._mail_admins(
-            subject=f"QuestBoard gathering created: {gathering.campaign}",
+            subject=f"QuestBoard gathering created: {gathering.session_name}",
             message=self._admin_gathering_message(
                 gathering,
                 request,
@@ -43,7 +43,7 @@ class NotificationService:
         if image_url:
             message = f"{message}\nImage: {image_url}\n"
         self._mail_admins(
-            subject=f"QuestBoard gathering image uploaded: {gathering.campaign}",
+            subject=f"QuestBoard gathering image uploaded: {gathering.session_name}",
             message=message,
         )
 
@@ -65,8 +65,8 @@ class NotificationService:
             embed=self._discord_embed(
                 gathering,
                 title=_("New QuestBoard gathering"),
-                description=_("%(gm_name)s has created a gathering for %(campaign)s.")
-                % {"gm_name": gathering.gm_name, "campaign": gathering.campaign},
+                description=_("%(gm_name)s has created a gathering for %(session_name)s.")
+                % {"gm_name": gathering.gm_name, "session_name": gathering.session_name},
                 public_url=public_url,
                 request=request,
             ),
@@ -75,9 +75,9 @@ class NotificationService:
         )
 
     def _notify_participants(self, gathering, event):
-        subject = _("QuestBoard: %(status)s - %(campaign)s by %(gm_name)s") % {
+        subject = _("QuestBoard: %(status)s - %(session_name)s by %(gm_name)s") % {
             "status": gathering.get_status_display(),
-            "campaign": gathering.campaign,
+            "session_name": gathering.session_name,
             "gm_name": gathering.gm_name,
         }
         message = render_to_string(
@@ -101,7 +101,7 @@ class NotificationService:
             [
                 heading,
                 "",
-                f"Campaign: {gathering.campaign}",
+                f"Session: {gathering.session_name}",
                 f"Game system: {gathering.game_system}",
                 f"Game master: {gathering.gm_name}",
                 f"Creator: {creator}",
@@ -123,23 +123,23 @@ class NotificationService:
         )
         messages = {
             NotificationEvent.Event.PARTICIPANT_JOINED: _(
-                "%(nickname)s joined %(campaign)s, a gathering by %(gm_name)s."
+                "%(nickname)s joined %(session_name)s, a gathering by %(gm_name)s."
             )
-            % {"nickname": participation.nickname, "campaign": gathering.campaign, "gm_name": gathering.gm_name},
-            NotificationEvent.Event.PARTICIPANT_LEFT: _("%(nickname)s left %(campaign)s, a gathering by %(gm_name)s.")
-            % {"nickname": participation.nickname, "campaign": gathering.campaign, "gm_name": gathering.gm_name},
-            NotificationEvent.Event.CONFIRMED: _("%(campaign)s, a gathering by %(gm_name)s, is confirmed.")
-            % {"campaign": gathering.campaign, "gm_name": gathering.gm_name},
-            NotificationEvent.Event.CANCELLED: _("%(campaign)s, a gathering by %(gm_name)s, is cancelled.")
-            % {"campaign": gathering.campaign, "gm_name": gathering.gm_name},
+            % {"nickname": participation.nickname, "session_name": gathering.session_name, "gm_name": gathering.gm_name},
+            NotificationEvent.Event.PARTICIPANT_LEFT: _("%(nickname)s left %(session_name)s, a gathering by %(gm_name)s.")
+            % {"nickname": participation.nickname, "session_name": gathering.session_name, "gm_name": gathering.gm_name},
+            NotificationEvent.Event.CONFIRMED: _("%(session_name)s, a gathering by %(gm_name)s, is confirmed.")
+            % {"session_name": gathering.session_name, "gm_name": gathering.gm_name},
+            NotificationEvent.Event.CANCELLED: _("%(session_name)s, a gathering by %(gm_name)s, is cancelled.")
+            % {"session_name": gathering.session_name, "gm_name": gathering.gm_name},
             NotificationEvent.Event.DEADLINE_APPROACHING: _(
-                "Registration closes soon for %(campaign)s, a gathering by %(gm_name)s."
+                "Registration closes soon for %(session_name)s, a gathering by %(gm_name)s."
             )
-            % {"campaign": gathering.campaign, "gm_name": gathering.gm_name},
+            % {"session_name": gathering.session_name, "gm_name": gathering.gm_name},
             NotificationEvent.Event.GATHERING_REMINDER: _(
-                "Reminder: %(campaign)s, a gathering by %(gm_name)s, is coming up."
+                "Reminder: %(session_name)s, a gathering by %(gm_name)s, is coming up."
             )
-            % {"campaign": gathering.campaign, "gm_name": gathering.gm_name},
+            % {"session_name": gathering.session_name, "gm_name": gathering.gm_name},
         }
         titles = {
             NotificationEvent.Event.PARTICIPANT_JOINED: _("Participant joined"),
@@ -190,7 +190,7 @@ class NotificationService:
             logger.exception("Discord webhook notification failed")
 
     def _discord_username(self, gathering):
-        username = f"QuestBoard - {gathering.campaign}"
+        username = f"QuestBoard - {gathering.session_name}"
         return username[:DISCORD_USERNAME_MAX_LENGTH]
 
     def _discord_avatar_url(self, request=None):
@@ -211,7 +211,7 @@ class NotificationService:
             "description": description,
             "color": self._discord_embed_color(event),
             "fields": [
-                {"name": _("Campaign"), "value": gathering.campaign, "inline": True},
+                {"name": _("Session"), "value": gathering.session_name, "inline": True},
                 {"name": _("Game system"), "value": gathering.game_system, "inline": True},
                 {"name": _("Game master"), "value": gathering.gm_name, "inline": True},
                 {"name": _("When"), "value": self._format_gathering_when(gathering), "inline": True},

@@ -22,10 +22,10 @@ class GatheringCreateForm(forms.ModelForm):
 
     class Meta:
         model = Gathering
-        fields = ["gm_name", "campaign"]
+        fields = ["gm_name", "session_name"]
         labels = {
             "gm_name": _("Your name"),
-            "campaign": _("Campaign name"),
+            "session_name": _("Session name"),
         }
 
     def __init__(self, *args, user=None, **kwargs):
@@ -61,10 +61,10 @@ class GatheringCreateForm(forms.ModelForm):
 class SchedulingGatheringCreateForm(forms.ModelForm):
     class Meta:
         model = Gathering
-        fields = ["gm_name", "campaign"]
+        fields = ["gm_name", "session_name"]
         labels = {
             "gm_name": _("Your name"),
-            "campaign": _("Campaign name"),
+            "session_name": _("Session name"),
         }
 
     def __init__(self, *args, user=None, **kwargs):
@@ -108,38 +108,27 @@ SchedulingDateSuggestionFormSet = formset_factory(
 )
 
 
-class GatheringAdminForm(forms.ModelForm):
+class GatheringAdminSettingsForm(forms.ModelForm):
     class Meta:
         model = Gathering
         fields = [
             "gm_name",
-            "game_system",
-            "campaign",
             "gathering_day",
             "gathering_time",
             "registration_deadline",
             "minimum_players",
             "maximum_players",
-            "location",
             "image",
-            "discord_webhook",
-            "post_to_discord",
-            "discord_notify_participant_joined",
-            "discord_notify_participant_left",
-            "discord_notify_deadline",
-            "discord_notify_gathering",
             "status",
         ]
         labels = {
             "gm_name": _("Your name"),
-            "post_to_discord": _("Enabled"),
         }
         widgets = {
             "gathering_day": forms.DateInput(attrs={"type": "date"}),
             "gathering_time": forms.TimeInput(attrs={"type": "time"}),
             "registration_deadline": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
             "image": forms.ClearableFileInput(attrs={"accept": "image/*"}),
-            "discord_webhook": forms.URLInput(attrs={"class": "form-control"}),
         }
 
     def __init__(self, *args, user=None, **kwargs):
@@ -170,6 +159,39 @@ class GatheringAdminForm(forms.ModelForm):
         maximum_players = cleaned.get("maximum_players")
         if minimum_players and maximum_players and maximum_players < minimum_players:
             self.add_error("maximum_players", _("Maximum players must be at least the minimum players."))
+        return cleaned
+
+
+class GatheringAdminOptionalInfoForm(forms.ModelForm):
+    class Meta:
+        model = Gathering
+        fields = [
+            "game_system",
+            "session_name",
+            "location",
+        ]
+
+
+class GatheringAdminDiscordForm(forms.ModelForm):
+    class Meta:
+        model = Gathering
+        fields = [
+            "discord_webhook",
+            "post_to_discord",
+            "discord_notify_participant_joined",
+            "discord_notify_participant_left",
+            "discord_notify_deadline",
+            "discord_notify_gathering",
+        ]
+        labels = {
+            "post_to_discord": _("Enabled"),
+        }
+        widgets = {
+            "discord_webhook": forms.URLInput(attrs={"class": "form-control"}),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
         if cleaned.get("post_to_discord") and not cleaned.get("discord_webhook"):
             self.add_error("discord_webhook", _("A Discord webhook URL is required when Discord notifications are enabled."))
         return cleaned

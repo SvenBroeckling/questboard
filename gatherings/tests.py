@@ -21,7 +21,7 @@ class GatheringWorkflowTests(TestCase):
         data = {
             "gm_name": gathering.gm_name,
             "game_system": gathering.game_system,
-            "campaign": gathering.campaign,
+            "session_name": gathering.session_name,
             "gathering_day": gathering.gathering_day.strftime("%Y-%m-%d"),
             "gathering_time": gathering.gathering_time.strftime("%H:%M") if gathering.gathering_time else "",
             "registration_deadline": (
@@ -56,7 +56,7 @@ class GatheringWorkflowTests(TestCase):
             reverse("gatherings:create"),
             {
                 "gm_name": "Mira",
-                "campaign": "Storm Keep",
+                "session_name": "Storm Keep",
                 "gathering_date_day": gathering_date.strftime("%Y-%m-%d"),
                 "gathering_time": gathering_date.strftime("%H:%M"),
             },
@@ -94,7 +94,7 @@ class GatheringWorkflowTests(TestCase):
             creator=user,
             gm_name="Mira",
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
@@ -138,7 +138,7 @@ class GatheringWorkflowTests(TestCase):
         gathering = Gathering.objects.create(
             gm_name="Mira",
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
@@ -162,6 +162,33 @@ class GatheringWorkflowTests(TestCase):
         admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
         self.assertNotContains(admin_response, 'name="image"')
 
+    def test_admin_can_save_optional_gathering_information_separately(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+        )
+
+        response = self.client.post(
+            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+            {
+                "action": "save_optional_info",
+                "game_system": "Forbidden Lands",
+                "session_name": "Ravenland",
+                "location": "South Hall",
+            },
+        )
+
+        self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        gathering.refresh_from_db()
+        self.assertEqual(gathering.gm_name, "Mira")
+        self.assertEqual(gathering.game_system, "Forbidden Lands")
+        self.assertEqual(gathering.session_name, "Ravenland")
+        self.assertEqual(gathering.location, "South Hall")
+
     def test_authenticated_creator_uses_profile_name(self):
         user = get_user_model().objects.create_user(
             username="mira",
@@ -175,7 +202,7 @@ class GatheringWorkflowTests(TestCase):
         response = self.client.post(
             reverse("gatherings:create"),
             {
-                "campaign": "Storm Keep",
+                "session_name": "Storm Keep",
                 "gathering_date_day": gathering_date.strftime("%Y-%m-%d"),
                 "gathering_time": gathering_date.strftime("%H:%M"),
             },
@@ -196,7 +223,7 @@ class GatheringWorkflowTests(TestCase):
             reverse("gatherings:schedule_create"),
             {
                 "gm_name": "Mira",
-                "campaign": "Storm Keep",
+                "session_name": "Storm Keep",
                 "suggestions-TOTAL_FORMS": "2",
                 "suggestions-INITIAL_FORMS": "0",
                 "suggestions-MIN_NUM_FORMS": "1",
@@ -223,7 +250,7 @@ class GatheringWorkflowTests(TestCase):
     def test_scheduling_participant_selects_available_dates(self):
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             status=Gathering.Status.SCHEDULING,
             minimum_players=2,
         )
@@ -252,7 +279,7 @@ class GatheringWorkflowTests(TestCase):
     def test_scheduling_join_form_shows_weekdays_and_select_all(self):
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             status=Gathering.Status.SCHEDULING,
             minimum_players=2,
         )
@@ -271,7 +298,7 @@ class GatheringWorkflowTests(TestCase):
     def test_scheduling_participant_must_select_at_least_one_date(self):
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             status=Gathering.Status.SCHEDULING,
             minimum_players=2,
         )
@@ -289,7 +316,7 @@ class GatheringWorkflowTests(TestCase):
     def test_admin_confirms_scheduling_poll_from_suggestion(self):
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             status=Gathering.Status.SCHEDULING,
             minimum_players=2,
         )
@@ -315,7 +342,7 @@ class GatheringWorkflowTests(TestCase):
     def test_anonymous_participant_requires_email_for_notifications(self):
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
@@ -333,7 +360,7 @@ class GatheringWorkflowTests(TestCase):
     def test_participant_cannot_join_when_maximum_players_reached(self):
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=1,
@@ -353,7 +380,7 @@ class GatheringWorkflowTests(TestCase):
     def test_existing_session_participant_can_leave_instead_of_joining_again(self):
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=1,
@@ -391,7 +418,7 @@ class GatheringWorkflowTests(TestCase):
         )
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=1,
@@ -414,7 +441,7 @@ class GatheringWorkflowTests(TestCase):
         )
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=1,
@@ -436,7 +463,7 @@ class GatheringWorkflowTests(TestCase):
         )
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=1,
@@ -450,7 +477,7 @@ class GatheringWorkflowTests(TestCase):
     def test_deadline_task_confirms_when_minimum_is_met(self):
         gathering = Gathering.objects.create(
             game_system="Mothership",
-            campaign="Cold Orbit",
+            session_name="Cold Orbit",
             gathering_date=timezone.now() + timedelta(days=5),
             registration_deadline=timezone.now() - timedelta(minutes=1),
             minimum_players=1,
@@ -465,7 +492,7 @@ class GatheringWorkflowTests(TestCase):
     def test_deadline_task_ignores_scheduling_polls(self):
         gathering = Gathering.objects.create(
             game_system="Mothership",
-            campaign="Cold Orbit",
+            session_name="Cold Orbit",
             status=Gathering.Status.SCHEDULING,
             registration_deadline=timezone.now() - timedelta(minutes=1),
             minimum_players=1,
@@ -483,7 +510,7 @@ class GatheringWorkflowTests(TestCase):
         post.return_value = Mock()
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
@@ -508,7 +535,7 @@ class GatheringWorkflowTests(TestCase):
         post.return_value = Mock()
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
@@ -534,7 +561,7 @@ class GatheringWorkflowTests(TestCase):
         post.return_value = Mock()
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
@@ -562,7 +589,7 @@ class GatheringWorkflowTests(TestCase):
         self.assertIn("Mira joined Misty Vale", embed["description"])
         self.assertIn("https://questboard.example/gatherings/", embed["url"])
         field_names = {field["name"] for field in embed["fields"]}
-        self.assertIn("Campaign", field_names)
+        self.assertIn("Session", field_names)
         self.assertIn("Join the gathering", field_names)
 
     @override_settings(SITE_URL="https://questboard.example")
@@ -571,7 +598,7 @@ class GatheringWorkflowTests(TestCase):
         post.return_value = Mock()
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
@@ -603,7 +630,7 @@ class GatheringWorkflowTests(TestCase):
         post.return_value = Mock()
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
@@ -627,7 +654,7 @@ class GatheringWorkflowTests(TestCase):
         post.return_value = Mock()
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
@@ -649,7 +676,7 @@ class GatheringWorkflowTests(TestCase):
     def test_admin_page_splits_discord_notifications_from_gathering_settings(self):
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,

@@ -16,7 +16,7 @@ class SchedulingDateSuggestionInline(admin.TabularInline):
 @admin.register(Gathering)
 class GatheringAdmin(admin.ModelAdmin):
     list_display = (
-        "campaign",
+        "session_name",
         "gm_name",
         "game_system",
         "gathering_day",
@@ -29,27 +29,27 @@ class GatheringAdmin(admin.ModelAdmin):
         "creator",
     )
     list_filter = ("status", "game_system")
-    search_fields = ("campaign", "game_system", "location")
+    search_fields = ("session_name", "game_system", "location")
     inlines = [SchedulingDateSuggestionInline, ParticipationInline]
 
 
 @admin.register(Participation)
 class ParticipationAdmin(admin.ModelAdmin):
     list_display = ("nickname", "gathering", "user", "email", "notifications_enabled", "created_at")
-    search_fields = ("nickname", "email", "gathering__campaign", "user__username")
+    search_fields = ("nickname", "email", "gathering__session_name", "user__username")
 
 
 @admin.register(SchedulingDateSuggestion)
 class SchedulingDateSuggestionAdmin(admin.ModelAdmin):
     list_display = ("gathering", "date", "time", "created_at")
     list_filter = ("date",)
-    search_fields = ("gathering__campaign",)
+    search_fields = ("gathering__session_name",)
 
 
 @admin.register(SchedulingDateSelection)
 class SchedulingDateSelectionAdmin(admin.ModelAdmin):
     list_display = ("participation", "suggestion", "created_at")
-    search_fields = ("participation__nickname", "suggestion__gathering__campaign")
+    search_fields = ("participation__nickname", "suggestion__gathering__session_name")
 
 
 @admin.register(NotificationEvent)

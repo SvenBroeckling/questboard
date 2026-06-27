@@ -8,7 +8,9 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView, UpdateView
 
 from .forms import (
-    GatheringAdminForm,
+    GatheringAdminDiscordForm,
+    GatheringAdminOptionalInfoForm,
+    GatheringAdminSettingsForm,
     GatheringCreateForm,
     ParticipationForm,
     SchedulingDateSuggestionFormSet,
@@ -98,7 +100,7 @@ class SchedulingGatheringCreateView(FormView):
 
 class GatheringAdminView(UpdateView):
     model = Gathering
-    form_class = GatheringAdminForm
+    form_class = GatheringAdminSettingsForm
     slug_field = "admin_hash"
     slug_url_kwarg = "admin_hash"
     template_name = "gatherings/gathering_admin.html"
@@ -108,8 +110,25 @@ class GatheringAdminView(UpdateView):
         kwargs["user"] = self.request.user
         return kwargs
 
+    def get_optional_info_form(self):
+        kwargs = {"instance": self.object}
+        if self.request.method == "POST" and self.request.POST.get("action") == "save_optional_info":
+            kwargs["data"] = self.request.POST
+        return GatheringAdminOptionalInfoForm(**kwargs)
+
+    def get_discord_form(self):
+        kwargs = {"instance": self.object}
+        if self.request.method == "POST" and self.request.POST.get("action") in {
+            "save_discord_settings",
+            "announce_discord",
+        }:
+            kwargs["data"] = self.request.POST
+        return GatheringAdminDiscordForm(**kwargs)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context.setdefault("optional_info_form", self.get_optional_info_form())
+        context.setdefault("discord_form", self.get_discord_form())
         context["public_link"] = self.object.full_public_url(self.request)
         context["admin_link"] = self.object.full_admin_url(self.request)
         context["can_upload_image"] = self.request.user.is_authenticated
@@ -133,14 +152,25 @@ class GatheringAdminView(UpdateView):
             notification_service.notify(self.object, NotificationEvent.Event.CONFIRMED, request=request)
             messages.success(request, _("Gathering confirmed."))
             return redirect(self.get_success_url())
+        if request.POST.get("action") == "save_optional_info":
+            optional_info_form = self.get_optional_info_form()
+            if not optional_info_form.is_valid():
+                return self.render_to_response(self.get_context_data(optional_info_form=optional_info_form))
+            self.object = optional_info_form.save()
+            messages.success(request, _("Gathering information saved."))
+            return redirect(self.get_success_url())
+        if request.POST.get("action") == "save_discord_settings":
+            discord_form = self.get_discord_form()
+            if not discord_form.is_valid():
+                return self.render_to_response(self.get_context_data(discord_form=discord_form))
+            self.object = discord_form.save()
+            messages.success(request, _("Discord notification settings saved."))
+            return redirect(self.get_success_url())
         if request.POST.get("action") == "announce_discord":
-            form = self.get_form()
-            if not form.is_valid():
-                return self.form_invalid(form)
-            image_uploaded = "image" in request.FILES
-            self.object = form.save()
-            if image_uploaded:
-                notification_service.notify_admins_image_uploaded(self.object, request)
+            discord_form = self.get_discord_form()
+            if not discord_form.is_valid():
+                return self.render_to_response(self.get_context_data(discord_form=discord_form))
+            self.object = discord_form.save()
             if not self.object.post_to_discord or not self.object.discord_webhook:
                 messages.error(request, _("Enable Discord notifications and add a webhook before announcing."))
             else:

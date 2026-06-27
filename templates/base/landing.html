@@ -11,7 +11,7 @@
                 </p>
                 <h1 class="display-3 fw-bold">QuestBoard</h1>
                 <p class="lead">
-                    {% translate "Create lightweight gathering polls for your campaign, share one public link, and keep the private admin link for the game master." %}
+                    {% translate "Create lightweight gathering polls for your sessions, share one public link, and keep the private admin link for the game master." %}
                 </p>
                 <div class="d-flex flex-wrap gap-2">
                     <a
@@ -35,7 +35,7 @@
                             <div class="qb-session-list">
                                 {% for session in next_sessions %}
                                     <a class="qb-session-link" href="{{ session.admin_url }}">
-                                        <span class="qb-session-title">{{ session.campaign }}</span>
+                                        <span class="qb-session-title">{{ session.session_name }}</span>
                                         <span class="qb-session-meta">
                                             {{ session.game_system }} · {{ session.gathering_day|date:"SHORT_DATE_FORMAT" }}{% if session.gathering_time %} {{ session.gathering_time|time:"TIME_FORMAT" }}{% endif %}
                                         </span>

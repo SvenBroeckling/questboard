@@ -29,7 +29,7 @@ class LandingViewTests(TestCase):
         visible_gathering = Gathering.objects.create(
             creator=user,
             game_system="Dragonbane",
-            campaign="Misty Vale",
+            session_name="Misty Vale",
             gathering_date=timezone.now() + timedelta(days=7),
             registration_deadline=timezone.now() + timedelta(days=3),
             minimum_players=2,
@@ -37,7 +37,7 @@ class LandingViewTests(TestCase):
         Gathering.objects.create(
             creator=other_user,
             game_system="Mothership",
-            campaign="Cold Orbit",
+            session_name="Cold Orbit",
             gathering_date=timezone.now() + timedelta(days=8),
             registration_deadline=timezone.now() + timedelta(days=4),
             minimum_players=2,
@@ -45,7 +45,7 @@ class LandingViewTests(TestCase):
         Gathering.objects.create(
             creator=user,
             game_system="Mausritter",
-            campaign="Old Session",
+            session_name="Old Session",
             gathering_date=timezone.now() - timedelta(days=1),
             registration_deadline=timezone.now() - timedelta(days=2),
             minimum_players=2,
@@ -54,7 +54,7 @@ class LandingViewTests(TestCase):
         self.client.force_login(user)
         response = self.client.get(reverse("base:landing"))
 
-        self.assertContains(response, visible_gathering.campaign)
+        self.assertContains(response, visible_gathering.session_name)
         self.assertContains(response, visible_gathering.admin_url())
         self.assertNotContains(response, "Cold Orbit")
         self.assertNotContains(response, "Old Session")
