@@ -8,6 +8,8 @@ x-app: &app
     DEBUG: "False"
     ALLOWED_HOSTS: questboard.phasesix.org
     SITE_URL: https://questboard.phasesix.org
+    CSRF_TRUSTED_ORIGINS: https://questboard.phasesix.org
+    USE_X_FORWARDED_PROTO: "True"
     POSTGRES_HOST: db
     POSTGRES_PORT: 5432
     POSTGRES_DB: ${POSTGRES_DB:-questboard}
@@ -53,6 +55,8 @@ services:
       DEBUG: "False"
       ALLOWED_HOSTS: questboard.phasesix.org
       SITE_URL: https://questboard.phasesix.org
+      CSRF_TRUSTED_ORIGINS: https://questboard.phasesix.org
+      USE_X_FORWARDED_PROTO: "True"
       POSTGRES_HOST: db
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-questboard}
