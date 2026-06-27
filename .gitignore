@@ -5,6 +5,9 @@ __pycache__/
 db.sqlite3
 AGENTS.md
 .env
+.env.*
+!.env.example
+!.env.docker.example
 staticfiles/
 media/*
 !media/.gitkeep
