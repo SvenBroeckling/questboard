@@ -11,7 +11,15 @@
         <p class="qb-kicker text-uppercase small fw-bold mb-2">{{ gathering.game_system }}</p>
         <h1 class="display-5 fw-bold">{{ gathering.campaign }}</h1>
         <p class="mb-2">{% blocktranslate with gm_name=gathering.gm_name %}A gathering by {{ gm_name }}{% endblocktranslate %}</p>
-        <p class="lead mb-0">{% blocktranslate with gathering_date=gathering.gathering_date|date:"SHORT_DATETIME_FORMAT" %}Next session on {{ gathering_date }}{% endblocktranslate %}</p>
+        <p class="lead mb-0">
+          {% if gathering.is_scheduling %}
+            {% translate "Date poll open" %}
+          {% elif gathering.gathering_time %}
+            {% blocktranslate with gathering_date=gathering.gathering_day|date:"SHORT_DATE_FORMAT" gathering_time=gathering.gathering_time|time:"TIME_FORMAT" %}Next session on {{ gathering_date }} at {{ gathering_time }}{% endblocktranslate %}
+          {% else %}
+            {% blocktranslate with gathering_date=gathering.gathering_day|date:"SHORT_DATE_FORMAT" %}Next session on {{ gathering_date }}{% endblocktranslate %}
+          {% endif %}
+        </p>
       </div>
     </div>
 
@@ -21,7 +29,7 @@
           <div class="qb-stat-grid">
             <div>
               <span>{% translate "Deadline" %}</span>
-              <strong>{{ gathering.registration_deadline|date:"SHORT_DATETIME_FORMAT" }}</strong>
+              <strong>{% if gathering.registration_deadline %}{{ gathering.registration_deadline|date:"SHORT_DATETIME_FORMAT" }}{% else %}{% translate "No deadline" %}{% endif %}</strong>
             </div>
             <div>
               <span>{% translate "Minimum players" %}</span>
@@ -43,6 +51,21 @@
             {% endif %}
           </div>
         </div>
+        {% if gathering.is_scheduling %}
+          <div class="qb-panel qb-hero-panel mb-4">
+            <h2 class="h4">{% translate "Date suggestions" %}</h2>
+            <div class="list-group list-group-flush">
+              {% for suggestion in gathering.date_suggestions.all %}
+                <div class="list-group-item px-0">
+                  <strong>{{ suggestion.date|date:"SHORT_DATE_FORMAT" }}{% if suggestion.time %} {{ suggestion.time|time:"TIME_FORMAT" }}{% endif %}</strong>
+                  <span class="small text-muted">
+                    {% blocktranslate count counter=suggestion.selections.count %}{{ counter }} participant can attend{% plural %}{{ counter }} participants can attend{% endblocktranslate %}
+                  </span>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
         <div id="participants" class="qb-panel qb-hero-panel">
           <h2 class="h4">{% translate "Adventuring party" %}</h2>
           {% include "gatherings/partials/participants.html" %}
@@ -57,7 +80,7 @@
               {% csrf_token %}
               <button class="btn btn-outline-danger" type="submit" name="action" value="remove">{% translate "Leave gathering" %}</button>
             </form>
-          {% elif gathering.status != "open" %}
+          {% elif gathering.status != "open" and gathering.status != "scheduling" %}
             <h2 class="h4">{% translate "Participation closed" %}</h2>
             <p class="mb-0">{% translate "This gathering is no longer open for participation." %}</p>
           {% elif is_full %}
@@ -68,6 +91,13 @@
               {% csrf_token %}
               <h2 class="h4">{% translate "Join gathering" %}</h2>
               {% bootstrap_field form.nickname layout="floating" %}
+              {% if gathering.is_scheduling %}
+                <div class="form-check mb-2">
+                  <input class="form-check-input" type="checkbox" id="select-all-date-suggestions" data-select-all-date-suggestions>
+                  <label class="form-check-label" for="select-all-date-suggestions">{% translate "Select all dates" %}</label>
+                </div>
+                {% bootstrap_field form.date_suggestions %}
+              {% endif %}
               {% bootstrap_field form.notifications_enabled layout="floating" wrapper_class="mb-3" %}
               <div id="notification-email-collapse" class="collapse{% if form.notifications_enabled.value %} show{% endif %}">
                 {% bootstrap_field form.email layout="floating" %}

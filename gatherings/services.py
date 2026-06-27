@@ -4,6 +4,7 @@ from urllib.parse import urljoin
 import requests
 from django.conf import settings
 from django.core.mail import send_mail
+from django.utils import formats
 from django.templatetags.static import static
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -155,8 +156,7 @@ class NotificationService:
     def _discord_embed(self, gathering, title, description, public_url, request=None, event=None):
         avatar_url = self._discord_avatar_url(request=request)
         image_url = self._discord_gathering_image_url(gathering, request=request)
-        local_date = timezone.localtime(gathering.gathering_date)
-        local_deadline = timezone.localtime(gathering.registration_deadline)
+        local_deadline = timezone.localtime(gathering.registration_deadline) if gathering.registration_deadline else None
         embed = {
             "title": title,
             "url": public_url,
@@ -166,8 +166,12 @@ class NotificationService:
                 {"name": _("Campaign"), "value": gathering.campaign, "inline": True},
                 {"name": _("Game system"), "value": gathering.game_system, "inline": True},
                 {"name": _("Game master"), "value": gathering.gm_name, "inline": True},
-                {"name": _("When"), "value": local_date.strftime("%Y-%m-%d %H:%M"), "inline": True},
-                {"name": _("Registration deadline"), "value": local_deadline.strftime("%Y-%m-%d %H:%M"), "inline": True},
+                {"name": _("When"), "value": self._format_gathering_when(gathering), "inline": True},
+                {
+                    "name": _("Registration deadline"),
+                    "value": local_deadline.strftime("%Y-%m-%d %H:%M") if local_deadline else _("No deadline"),
+                    "inline": True,
+                },
                 {"name": _("Status"), "value": gathering.get_status_display(), "inline": True},
                 {"name": _("Join the gathering"), "value": public_url, "inline": False},
             ],
@@ -179,6 +183,16 @@ class NotificationService:
         if image_url:
             embed["image"] = {"url": image_url}
         return embed
+
+    def _format_gathering_when(self, gathering):
+        if gathering.is_scheduling:
+            return _("Date poll")
+        if not gathering.gathering_day:
+            return _("No date set")
+        if gathering.gathering_time:
+            starts_at = timezone.localtime(gathering.starts_at)
+            return formats.date_format(starts_at, "SHORT_DATETIME_FORMAT")
+        return formats.date_format(gathering.gathering_day, "DATE_FORMAT")
 
     def _discord_embed_color(self, event=None):
         if event == NotificationEvent.Event.CONFIRMED:

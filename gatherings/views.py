@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.db import transaction
 from django.db import IntegrityError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
@@ -6,8 +7,14 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView, UpdateView
 
-from .forms import GatheringAdminForm, GatheringCreateForm, ParticipationForm
-from .models import Gathering, NotificationEvent
+from .forms import (
+    GatheringAdminForm,
+    GatheringCreateForm,
+    ParticipationForm,
+    SchedulingDateSuggestionFormSet,
+    SchedulingGatheringCreateForm,
+)
+from .models import Gathering, NotificationEvent, SchedulingDateSelection
 from .services import notification_service
 
 
@@ -34,6 +41,59 @@ class GatheringCreateView(FormView):
         return redirect("gatherings:admin", admin_hash=gathering.admin_hash)
 
 
+class SchedulingGatheringCreateView(FormView):
+    form_class = SchedulingGatheringCreateForm
+    template_name = "gatherings/scheduling_form.html"
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
+
+    def get_suggestion_formset(self):
+        if self.request.method == "POST":
+            return SchedulingDateSuggestionFormSet(self.request.POST, prefix="suggestions")
+        return SchedulingDateSuggestionFormSet(prefix="suggestions")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.setdefault("suggestion_formset", self.get_suggestion_formset())
+        return context
+
+    def post(self, request, *args, **kwargs):
+        form = self.get_form()
+        suggestion_formset = self.get_suggestion_formset()
+        if form.is_valid() and suggestion_formset.is_valid():
+            return self.form_valid(form, suggestion_formset)
+        return self.form_invalid(form, suggestion_formset)
+
+    def form_invalid(self, form, suggestion_formset=None):
+        return self.render_to_response(
+            self.get_context_data(form=form, suggestion_formset=suggestion_formset or self.get_suggestion_formset())
+        )
+
+    def form_valid(self, form, suggestion_formset):
+        with transaction.atomic():
+            gathering = form.save(commit=False)
+            if self.request.user.is_authenticated:
+                gathering.creator = self.request.user
+                if self.request.user.discord_webhook:
+                    gathering.discord_webhook = self.request.user.discord_webhook
+            gathering.save()
+            for suggestion_form in suggestion_formset:
+                if not suggestion_form.cleaned_data:
+                    continue
+                gathering.date_suggestions.create(
+                    date=suggestion_form.cleaned_data["date"],
+                    time=suggestion_form.cleaned_data.get("time"),
+                )
+        if not self.request.user.is_authenticated:
+            Gathering.remember_in_session(self.request, gathering)
+        if gathering.post_to_discord:
+            notification_service.announce_public_link(gathering, self.request)
+        return redirect("gatherings:admin", admin_hash=gathering.admin_hash)
+
+
 class GatheringAdminView(UpdateView):
     model = Gathering
     form_class = GatheringAdminForm
@@ -51,6 +111,7 @@ class GatheringAdminView(UpdateView):
         context["public_link"] = self.object.full_public_url(self.request)
         context["admin_link"] = self.object.full_admin_url(self.request)
         context["can_upload_image"] = self.request.user.is_authenticated
+        context["date_suggestions"] = self.object.date_suggestions.prefetch_related("selections__participation")
         return context
 
     def get_success_url(self):
@@ -58,6 +119,18 @@ class GatheringAdminView(UpdateView):
 
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
+        if request.POST.get("action") == "confirm_suggestion":
+            suggestion = get_object_or_404(
+                self.object.date_suggestions,
+                pk=request.POST.get("suggestion_id"),
+            )
+            self.object.gathering_day = suggestion.date
+            self.object.gathering_time = suggestion.time
+            self.object.status = Gathering.Status.CONFIRMED
+            self.object.save(update_fields=["gathering_day", "gathering_time", "status", "updated_at"])
+            notification_service.notify(self.object, NotificationEvent.Event.CONFIRMED, request=request)
+            messages.success(request, _("Gathering confirmed."))
+            return redirect(self.get_success_url())
         if request.POST.get("action") == "announce_discord":
             form = self.get_form()
             if not form.is_valid():
@@ -83,6 +156,13 @@ class ParticipateView(FormView):
     def dispatch(self, request, *args, **kwargs):
         self.gathering = get_object_or_404(Gathering, public_hash=kwargs["public_hash"])
         return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["gathering"] = self.gathering
+        if self.request.method == "GET" and self.request.user.is_authenticated:
+            kwargs.setdefault("initial", {})["nickname"] = self.request.user.participation_name
+        return kwargs
 
     def get_current_participation(self):
         filters = Q()
@@ -120,7 +200,7 @@ class ParticipateView(FormView):
         return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
-        if self.gathering.status != Gathering.Status.OPEN:
+        if self.gathering.status not in [Gathering.Status.OPEN, Gathering.Status.SCHEDULING]:
             form.add_error(None, _("This gathering is no longer open for participation."))
             return self.form_invalid(form)
         if self.get_current_participation():
@@ -137,7 +217,15 @@ class ParticipateView(FormView):
         if self.request.user.is_authenticated:
             participation.user = self.request.user
         try:
-            participation.save()
+            with transaction.atomic():
+                participation.save()
+                if self.gathering.is_scheduling:
+                    SchedulingDateSelection.objects.bulk_create(
+                        [
+                            SchedulingDateSelection(participation=participation, suggestion=suggestion)
+                            for suggestion in form.cleaned_data["date_suggestions"]
+                        ]
+                    )
         except IntegrityError:
             form.add_error(None, _("You or this nickname are already signed up for this gathering."))
             return self.form_invalid(form)

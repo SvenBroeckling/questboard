@@ -48,4 +48,209 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
+  const selectAllDateSuggestions = document.querySelector("[data-select-all-date-suggestions]");
+  const dateSuggestionCheckboxes = Array.from(document.querySelectorAll('input[name="date_suggestions"]'));
+  if (selectAllDateSuggestions && dateSuggestionCheckboxes.length > 0) {
+    const syncSelectAllDateSuggestions = () => {
+      const checkedCount = dateSuggestionCheckboxes.filter((checkbox) => checkbox.checked).length;
+      selectAllDateSuggestions.checked = checkedCount === dateSuggestionCheckboxes.length;
+      selectAllDateSuggestions.indeterminate = checkedCount > 0 && checkedCount < dateSuggestionCheckboxes.length;
+    };
+
+    selectAllDateSuggestions.addEventListener("change", () => {
+      dateSuggestionCheckboxes.forEach((checkbox) => {
+        checkbox.checked = selectAllDateSuggestions.checked;
+      });
+      syncSelectAllDateSuggestions();
+    });
+
+    dateSuggestionCheckboxes.forEach((checkbox) => {
+      checkbox.addEventListener("change", syncSelectAllDateSuggestions);
+    });
+    syncSelectAllDateSuggestions();
+  }
+
+  const suggestionRows = document.querySelector("[data-suggestion-rows]");
+  const suggestionTemplate = document.getElementById("date-suggestion-template");
+  const addSuggestionButton = document.querySelector("[data-add-suggestion]");
+  const totalSuggestionForms = document.getElementById("id_suggestions-TOTAL_FORMS");
+  const applySeriesButton = document.querySelector("[data-apply-series]");
+  const seriesStart = document.querySelector("[data-series-start]");
+  const seriesEnd = document.querySelector("[data-series-end]");
+  const seriesPattern = document.querySelector("[data-series-pattern]");
+  const seriesWeekday = document.querySelector("[data-series-weekday]");
+  const seriesTime = document.querySelector("[data-series-time]");
+  const seriesError = document.querySelector("[data-series-error]");
+
+  const formatDateValue = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
+  const parseDateValue = (value) => {
+    if (!value) {
+      return null;
+    }
+    const [year, month, day] = value.split("-").map((part) => Number.parseInt(part, 10));
+    if (!year || !month || !day) {
+      return null;
+    }
+    return new Date(year, month - 1, day);
+  };
+
+  const addDays = (date, days) => {
+    const nextDate = new Date(date);
+    nextDate.setDate(nextDate.getDate() + days);
+    return nextDate;
+  };
+
+  const renumberSuggestionRows = () => {
+    if (!suggestionRows || !totalSuggestionForms) {
+      return;
+    }
+    suggestionRows.querySelectorAll("[data-suggestion-row]").forEach((row, index) => {
+      row.querySelectorAll("input, label").forEach((element) => {
+        ["name", "id", "for"].forEach((attribute) => {
+          const value = element.getAttribute(attribute);
+          if (value) {
+            element.setAttribute(attribute, value.replace(/suggestions-\d+-/g, `suggestions-${index}-`));
+          }
+        });
+      });
+    });
+    totalSuggestionForms.value = suggestionRows.querySelectorAll("[data-suggestion-row]").length;
+  };
+
+  const addSuggestionRow = () => {
+    if (!suggestionRows || !suggestionTemplate || !totalSuggestionForms) {
+      return null;
+    }
+    const emptyRow = Array.from(suggestionRows.querySelectorAll("[data-suggestion-row]")).find((row) => {
+      const dateInput = row.querySelector('input[name$="-date"]');
+      const timeInput = row.querySelector('input[name$="-time"]');
+      return dateInput && timeInput && !dateInput.value && !timeInput.value;
+    });
+    if (emptyRow) {
+      return emptyRow;
+    }
+    const index = Number.parseInt(totalSuggestionForms.value, 10);
+    const html = suggestionTemplate.innerHTML.replaceAll("__prefix__", index);
+    suggestionRows.insertAdjacentHTML("beforeend", html);
+    totalSuggestionForms.value = index + 1;
+    return suggestionRows.querySelector("[data-suggestion-row]:last-child");
+  };
+
+  const setSuggestionRow = (row, date, time) => {
+    if (!row) {
+      return;
+    }
+    const dateInput = row.querySelector('input[name$="-date"]');
+    const timeInput = row.querySelector('input[name$="-time"]');
+    if (dateInput) {
+      dateInput.value = date;
+    }
+    if (timeInput) {
+      timeInput.value = time || "";
+    }
+  };
+
+  const buildSeriesDates = (start, end, pattern, weekday) => {
+    const dates = [];
+    let current = new Date(start);
+    while (current <= end) {
+      if (pattern === "daily") {
+        dates.push(new Date(current));
+        current = addDays(current, 1);
+      } else if (pattern === "every_second_day") {
+        dates.push(new Date(current));
+        current = addDays(current, 2);
+      } else if (pattern === "weekend_days") {
+        if ([5, 6].includes(current.getDay())) {
+          dates.push(new Date(current));
+        }
+        current = addDays(current, 1);
+      } else {
+        if (current.getDay() === weekday) {
+          dates.push(new Date(current));
+          current = addDays(current, pattern === "every_second_week_weekday" ? 14 : 7);
+        } else {
+          current = addDays(current, 1);
+        }
+      }
+    }
+    return dates;
+  };
+
+  const showSeriesError = (message) => {
+    if (!seriesError) {
+      return;
+    }
+    seriesError.textContent = message;
+    seriesError.classList.remove("d-none");
+  };
+
+  const clearSeriesError = () => {
+    if (!seriesError) {
+      return;
+    }
+    seriesError.textContent = "";
+    seriesError.classList.add("d-none");
+  };
+
+  if (suggestionRows && suggestionTemplate && addSuggestionButton && totalSuggestionForms) {
+    addSuggestionButton.addEventListener("click", () => {
+      const index = Number.parseInt(totalSuggestionForms.value, 10);
+      const html = suggestionTemplate.innerHTML.replaceAll("__prefix__", index);
+      suggestionRows.insertAdjacentHTML("beforeend", html);
+      totalSuggestionForms.value = index + 1;
+    });
+
+    suggestionRows.addEventListener("click", (event) => {
+      const removeButton = event.target.closest("[data-remove-suggestion]");
+      if (!removeButton) {
+        return;
+      }
+      const row = removeButton.closest("[data-suggestion-row]");
+      if (row && suggestionRows.querySelectorAll("[data-suggestion-row]").length > 1) {
+        row.remove();
+        renumberSuggestionRows();
+      }
+    });
+
+    if (applySeriesButton && seriesStart && seriesEnd && seriesPattern && seriesWeekday) {
+      applySeriesButton.addEventListener("click", () => {
+        clearSeriesError();
+        const start = parseDateValue(seriesStart.value);
+        const end = parseDateValue(seriesEnd.value);
+        if (!start || !end) {
+          showSeriesError(applySeriesButton.dataset.missingDatesError || "Choose a start and end date.");
+          return;
+        }
+        if (start > end) {
+          showSeriesError(applySeriesButton.dataset.invalidRangeError || "The end date must be after the start date.");
+          return;
+        }
+        const dates = buildSeriesDates(
+          start,
+          end,
+          seriesPattern.value,
+          Number.parseInt(seriesWeekday.value, 10),
+        );
+        if (dates.length === 0) {
+          showSeriesError(applySeriesButton.dataset.emptySeriesError || "No dates match this series.");
+          return;
+        }
+        dates.forEach((date) => {
+          setSuggestionRow(addSuggestionRow(), formatDateValue(date), seriesTime ? seriesTime.value : "");
+        });
+        const modalElement = document.getElementById("dateSeriesModal");
+        if (modalElement && window.bootstrap) {
+          bootstrap.Modal.getOrCreateInstance(modalElement).hide();
+        }
+      });
+    }
+  }
 });

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 i18n %}
+
+{% block title %}{% translate "Find a date - QuestBoard" %}{% endblock %}
+
+{% block content %}
+<section class="qb-hero qb-form-hero">
+  <div class="container py-5">
+    <div class="row justify-content-end align-items-center">
+      <div class="col-lg-7 col-xl-6">
+        <form method="post" class="qb-panel qb-form-panel">
+          {% csrf_token %}
+          <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "New date poll" %}</p>
+          <h1 class="h2 mb-4">{% translate "Find a date for the next session" %}</h1>
+          {% bootstrap_form form layout="floating" %}
+
+          <h2 class="h5 mt-4">{% translate "Date suggestions" %}</h2>
+          {{ suggestion_formset.non_form_errors }}
+          {{ suggestion_formset.management_form }}
+          <div id="date-suggestion-rows" class="d-grid gap-3 mb-3" data-suggestion-rows>
+            {% for suggestion_form in suggestion_formset %}
+              <div class="row g-2 align-items-start" data-suggestion-row>
+                <div class="col-md-7">
+                  {% bootstrap_field suggestion_form.date layout="floating" %}
+                </div>
+                <div class="col-md-4">
+                  {% bootstrap_field suggestion_form.time layout="floating" %}
+                </div>
+                <div class="col-md-1">
+                  <button class="btn btn-outline-danger w-100 qb-suggestion-remove" type="button" data-remove-suggestion aria-label="{% translate 'Remove date suggestion' %}">&times;</button>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            <button class="btn btn-outline-primary" type="button" data-add-suggestion>{% translate "Add date" %}</button>
+            <button class="btn btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#dateSeriesModal">
+              {% translate "Add series" %}
+            </button>
+          </div>
+          <template id="date-suggestion-template">
+            <div class="row g-2 align-items-start" data-suggestion-row>
+              <div class="col-md-7">
+                <div class="form-floating mb-3">
+                  <input type="date" name="suggestions-__prefix__-date" class="form-control" id="id_suggestions-__prefix__-date">
+                  <label for="id_suggestions-__prefix__-date">{% translate "Date" %}</label>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-floating mb-3">
+                  <input type="time" name="suggestions-__prefix__-time" class="form-control" id="id_suggestions-__prefix__-time">
+                  <label for="id_suggestions-__prefix__-time">{% translate "Time" %}</label>
+                </div>
+              </div>
+              <div class="col-md-1">
+                <button class="btn btn-outline-danger w-100 qb-suggestion-remove" type="button" data-remove-suggestion aria-label="{% translate 'Remove date suggestion' %}">&times;</button>
+              </div>
+            </div>
+          </template>
+          <div class="d-flex flex-wrap justify-content-end gap-2">
+            <button class="btn btn-primary" type="submit">{% translate "Create date poll" %}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal fade" id="dateSeriesModal" tabindex="-1" aria-labelledby="dateSeriesModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content text-dark">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="dateSeriesModalLabel">{% translate "Add date series" %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="form-floating">
+              <input class="form-control" type="date" id="series-start-date" data-series-start>
+              <label for="series-start-date">{% translate "Start date" %}</label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-floating">
+              <input class="form-control" type="date" id="series-end-date" data-series-end>
+              <label for="series-end-date">{% translate "End date" %}</label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-floating">
+              <select class="form-select" id="series-pattern" data-series-pattern>
+                <option value="daily">{% translate "Every day" %}</option>
+                <option value="every_second_day">{% translate "Every second day" %}</option>
+                <option value="weekly_weekday">{% translate "Every selected weekday" %}</option>
+                <option value="every_second_week_weekday">{% translate "Every second selected weekday" %}</option>
+                <option value="weekend_days">{% translate "Every weekend day" %}</option>
+              </select>
+              <label for="series-pattern">{% translate "Repeat" %}</label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-floating">
+              <select class="form-select" id="series-weekday" data-series-weekday>
+                <option value="1">{% translate "Monday" %}</option>
+                <option value="2">{% translate "Tuesday" %}</option>
+                <option value="3">{% translate "Wednesday" %}</option>
+                <option value="4">{% translate "Thursday" %}</option>
+                <option value="5">{% translate "Friday" %}</option>
+                <option value="6">{% translate "Saturday" %}</option>
+                <option value="0">{% translate "Sunday" %}</option>
+              </select>
+              <label for="series-weekday">{% translate "Weekday" %}</label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-floating">
+              <input class="form-control" type="time" id="series-time" data-series-time>
+              <label for="series-time">{% translate "Time" %}</label>
+            </div>
+          </div>
+        </div>
+        <p class="text-danger small mt-3 mb-0 d-none" data-series-error></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-apply-series
+          data-missing-dates-error="{% translate 'Choose a start and end date.' %}"
+          data-invalid-range-error="{% translate 'The end date must be after the start date.' %}"
+          data-empty-series-error="{% translate 'No dates match this series.' %}"
+        >{% translate "Add series" %}</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

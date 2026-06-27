@@ -1,10 +1,15 @@
 from django.contrib import admin
 
-from .models import Gathering, NotificationEvent, Participation
+from .models import Gathering, NotificationEvent, Participation, SchedulingDateSelection, SchedulingDateSuggestion
 
 
 class ParticipationInline(admin.TabularInline):
     model = Participation
+    extra = 0
+
+
+class SchedulingDateSuggestionInline(admin.TabularInline):
+    model = SchedulingDateSuggestion
     extra = 0
 
 
@@ -14,7 +19,8 @@ class GatheringAdmin(admin.ModelAdmin):
         "campaign",
         "gm_name",
         "game_system",
-        "gathering_date",
+        "gathering_day",
+        "gathering_time",
         "registration_deadline",
         "minimum_players",
         "maximum_players",
@@ -24,13 +30,26 @@ class GatheringAdmin(admin.ModelAdmin):
     )
     list_filter = ("status", "game_system")
     search_fields = ("campaign", "game_system", "location")
-    inlines = [ParticipationInline]
+    inlines = [SchedulingDateSuggestionInline, ParticipationInline]
 
 
 @admin.register(Participation)
 class ParticipationAdmin(admin.ModelAdmin):
     list_display = ("nickname", "gathering", "user", "email", "notifications_enabled", "created_at")
     search_fields = ("nickname", "email", "gathering__campaign", "user__username")
+
+
+@admin.register(SchedulingDateSuggestion)
+class SchedulingDateSuggestionAdmin(admin.ModelAdmin):
+    list_display = ("gathering", "date", "time", "created_at")
+    list_filter = ("date",)
+    search_fields = ("gathering__campaign",)
+
+
+@admin.register(SchedulingDateSelection)
+class SchedulingDateSelectionAdmin(admin.ModelAdmin):
+    list_display = ("participation", "suggestion", "created_at")
+    search_fields = ("participation__nickname", "suggestion__gathering__campaign")
 
 
 @admin.register(NotificationEvent)

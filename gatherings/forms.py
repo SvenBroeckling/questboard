@@ -1,10 +1,12 @@
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 
 from django import forms
+from django.forms import formset_factory
+from django.utils import formats
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .models import Gathering, Participation
+from .models import Gathering, Participation, SchedulingDateSuggestion
 
 
 class GatheringCreateForm(forms.ModelForm):
@@ -15,6 +17,7 @@ class GatheringCreateForm(forms.ModelForm):
     gathering_time = forms.TimeField(
         label=_("Gathering time"),
         widget=forms.TimeInput(attrs={"type": "time"}),
+        required=False,
     )
 
     class Meta:
@@ -35,26 +38,74 @@ class GatheringCreateForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        gathering_date_day = cleaned.get("gathering_date_day")
-        gathering_time = cleaned.get("gathering_time")
-        if gathering_date_day and gathering_time:
-            gathering_date = datetime.combine(gathering_date_day, gathering_time)
-            if timezone.is_naive(gathering_date):
-                gathering_date = timezone.make_aware(gathering_date, timezone.get_current_timezone())
-            cleaned["gathering_date"] = gathering_date
         return cleaned
 
     def save(self, commit=True):
         gathering = super().save(commit=False)
         if self.user and self.user.is_authenticated:
             gathering.gm_name = self.user.display_name
-        gathering.gathering_date = self.cleaned_data["gathering_date"]
-        gathering.registration_deadline = gathering.gathering_date - timedelta(days=3)
+        gathering.gathering_day = self.cleaned_data["gathering_date_day"]
+        gathering.gathering_time = self.cleaned_data.get("gathering_time")
+        starts_at = datetime.combine(gathering.gathering_day, gathering.gathering_time or time.min)
+        if timezone.is_naive(starts_at):
+            starts_at = timezone.make_aware(starts_at, timezone.get_current_timezone())
+        gathering.registration_deadline = starts_at - timedelta(days=3)
         gathering.minimum_players = 4
         gathering.game_system = "Custom RPG"
+        gathering.status = Gathering.Status.OPEN
         if commit:
             gathering.save()
         return gathering
+
+
+class SchedulingGatheringCreateForm(forms.ModelForm):
+    class Meta:
+        model = Gathering
+        fields = ["gm_name", "campaign"]
+        labels = {
+            "gm_name": _("Your name"),
+            "campaign": _("Campaign name"),
+        }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        if user and user.is_authenticated:
+            self.fields.pop("gm_name")
+        else:
+            self.fields["gm_name"].initial = _("Sir Unknown")
+
+    def save(self, commit=True):
+        gathering = super().save(commit=False)
+        if self.user and self.user.is_authenticated:
+            gathering.gm_name = self.user.display_name
+        gathering.minimum_players = 4
+        gathering.game_system = "Custom RPG"
+        gathering.status = Gathering.Status.SCHEDULING
+        gathering.registration_deadline = None
+        if commit:
+            gathering.save()
+        return gathering
+
+
+class SchedulingDateSuggestionForm(forms.Form):
+    date = forms.DateField(
+        label=_("Date"),
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+    time = forms.TimeField(
+        label=_("Time"),
+        required=False,
+        widget=forms.TimeInput(attrs={"type": "time"}),
+    )
+
+
+SchedulingDateSuggestionFormSet = formset_factory(
+    SchedulingDateSuggestionForm,
+    extra=3,
+    min_num=1,
+    validate_min=True,
+)
 
 
 class GatheringAdminForm(forms.ModelForm):
@@ -64,7 +115,8 @@ class GatheringAdminForm(forms.ModelForm):
             "gm_name",
             "game_system",
             "campaign",
-            "gathering_date",
+            "gathering_day",
+            "gathering_time",
             "registration_deadline",
             "minimum_players",
             "maximum_players",
@@ -83,7 +135,8 @@ class GatheringAdminForm(forms.ModelForm):
             "post_to_discord": _("Enabled"),
         }
         widgets = {
-            "gathering_date": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
+            "gathering_day": forms.DateInput(attrs={"type": "date"}),
+            "gathering_time": forms.TimeInput(attrs={"type": "time"}),
             "registration_deadline": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
             "image": forms.ClearableFileInput(attrs={"accept": "image/*"}),
             "discord_webhook": forms.URLInput(attrs={"class": "form-control"}),
@@ -97,10 +150,22 @@ class GatheringAdminForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        gathering_date = cleaned.get("gathering_date")
+        gathering_day = cleaned.get("gathering_day")
+        gathering_time = cleaned.get("gathering_time")
         deadline = cleaned.get("registration_deadline")
-        if gathering_date and deadline and deadline >= gathering_date:
+        status = cleaned.get("status")
+        if status != Gathering.Status.SCHEDULING and not gathering_day:
+            self.add_error("gathering_day", _("A gathering date is required outside scheduling mode."))
+        if gathering_day and deadline:
+            starts_at = datetime.combine(gathering_day, gathering_time or time.min)
+            if timezone.is_naive(starts_at):
+                starts_at = timezone.make_aware(starts_at, timezone.get_current_timezone())
+        else:
+            starts_at = None
+        if starts_at and deadline and deadline >= starts_at:
             self.add_error("registration_deadline", _("The registration deadline must be before the gathering date."))
+        if status == Gathering.Status.OPEN and not deadline:
+            self.add_error("registration_deadline", _("A registration deadline is required for open fixed-date gatherings."))
         minimum_players = cleaned.get("minimum_players")
         maximum_players = cleaned.get("maximum_players")
         if minimum_players and maximum_players and maximum_players < minimum_players:
@@ -111,6 +176,22 @@ class GatheringAdminForm(forms.ModelForm):
 
 
 class ParticipationForm(forms.ModelForm):
+    class SchedulingDateSuggestionChoiceField(forms.ModelMultipleChoiceField):
+        def label_from_instance(self, obj):
+            weekday = formats.date_format(obj.date, "l")
+            date_label = formats.date_format(obj.date, "SHORT_DATE_FORMAT")
+            date_label = f"{weekday}, {date_label}"
+            if obj.time:
+                return f"{date_label} {formats.time_format(obj.time, 'TIME_FORMAT')}"
+            return date_label
+
+    date_suggestions = forms.ModelMultipleChoiceField(
+        label=_("Dates that work for you"),
+        queryset=SchedulingDateSuggestion.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+    )
+
     class Meta:
         model = Participation
         fields = ["nickname", "email", "notifications_enabled"]
@@ -118,8 +199,23 @@ class ParticipationForm(forms.ModelForm):
             "notifications_enabled": _("Notify me about changes"),
         }
 
+    def __init__(self, *args, gathering=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.gathering = gathering
+        if gathering and gathering.is_scheduling:
+            self.fields["date_suggestions"] = self.SchedulingDateSuggestionChoiceField(
+                label=_("Dates that work for you"),
+                queryset=gathering.date_suggestions.all(),
+                widget=forms.CheckboxSelectMultiple,
+                required=False,
+            )
+        else:
+            self.fields.pop("date_suggestions")
+
     def clean(self):
         cleaned = super().clean()
         if cleaned.get("notifications_enabled") and not cleaned.get("email"):
             self.add_error("email", _("Email is required when notifications are enabled."))
+        if self.gathering and self.gathering.is_scheduling and not cleaned.get("date_suggestions"):
+            self.add_error("date_suggestions", _("Select at least one date."))
         return cleaned

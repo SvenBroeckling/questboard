@@ -7,7 +7,7 @@ from .models import User
 class QuestBoardRegistrationForm(RegistrationForm):
     class Meta(RegistrationForm.Meta):
         model = User
-        fields = ["username", "name", "email"]
+        fields = ["username", "name", "nickname", "email"]
 
 
 class ProfileForm(forms.ModelForm):
@@ -15,6 +15,7 @@ class ProfileForm(forms.ModelForm):
         model = User
         fields = [
             "name",
+            "nickname",
             "email",
             "discord_webhook",
             "avatar",

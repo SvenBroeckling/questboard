@@ -1,4 +1,5 @@
 import secrets
+from datetime import datetime, time
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -16,6 +17,7 @@ def secure_hash():
 
 class Gathering(models.Model):
     class Status(models.TextChoices):
+        SCHEDULING = "scheduling", _("Scheduling")
         OPEN = "open", _("Open")
         CONFIRMED = "confirmed", _("Confirmed")
         CANCELLED = "cancelled", _("Cancelled")
@@ -33,8 +35,9 @@ class Gathering(models.Model):
     gm_name = models.CharField(_("Your name"), max_length=150, default="unknown")
     game_system = models.CharField(_("game system"), max_length=160)
     campaign = models.CharField(_("campaign"), max_length=200)
-    gathering_date = models.DateTimeField(_("gathering date"))
-    registration_deadline = models.DateTimeField(_("registration deadline"))
+    gathering_day = models.DateField(_("gathering date"), null=True, blank=True)
+    gathering_time = models.TimeField(_("gathering time"), null=True, blank=True)
+    registration_deadline = models.DateTimeField(_("registration deadline"), null=True, blank=True)
     minimum_players = models.PositiveSmallIntegerField(_("minimum players"), validators=[MinValueValidator(1)])
     maximum_players = models.PositiveSmallIntegerField(
         _("maximum players"),
@@ -57,7 +60,7 @@ class Gathering(models.Model):
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
 
     class Meta:
-        ordering = ["registration_deadline", "gathering_date"]
+        ordering = ["registration_deadline", "gathering_day", "gathering_time"]
         verbose_name = _("gathering")
         verbose_name_plural = _("gatherings")
 
@@ -71,6 +74,38 @@ class Gathering(models.Model):
     @property
     def has_reached_maximum(self):
         return self.maximum_players is not None and self.participations.count() >= self.maximum_players
+
+    @property
+    def is_scheduling(self):
+        return self.status == self.Status.SCHEDULING
+
+    @property
+    def is_fixed_date(self):
+        return bool(self.gathering_day)
+
+    @property
+    def starts_at(self):
+        if not self.gathering_day:
+            return None
+        starts_at = datetime.combine(self.gathering_day, self.gathering_time or time.min)
+        if timezone.is_naive(starts_at):
+            starts_at = timezone.make_aware(starts_at, timezone.get_current_timezone())
+        return starts_at
+
+    @property
+    def gathering_date(self):
+        return self.starts_at
+
+    @gathering_date.setter
+    def gathering_date(self, value):
+        if value is None:
+            self.gathering_day = None
+            self.gathering_time = None
+            return
+        if timezone.is_aware(value):
+            value = timezone.localtime(value)
+        self.gathering_day = value.date()
+        self.gathering_time = value.time().replace(microsecond=0)
 
     def clean(self):
         if self.maximum_players is not None and self.maximum_players < self.minimum_players:
@@ -114,6 +149,34 @@ class Gathering(models.Model):
         request.session["claimable_gathering_ids"] = []
         request.session.modified = True
         return count
+
+
+class SchedulingDateSuggestion(models.Model):
+    gathering = models.ForeignKey(
+        Gathering,
+        verbose_name=_("gathering"),
+        related_name="date_suggestions",
+        on_delete=models.CASCADE,
+    )
+    date = models.DateField(_("date suggestion"))
+    time = models.TimeField(_("time suggestion"), null=True, blank=True)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        ordering = ["date", "time", "created_at"]
+        verbose_name = _("date suggestion")
+        verbose_name_plural = _("date suggestions")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["gathering", "date", "time"],
+                name="unique_suggestion_per_gathering",
+            )
+        ]
+
+    def __str__(self):
+        if self.time:
+            return f"{self.date} {self.time:%H:%M}"
+        return str(self.date)
 
 
 class Participation(models.Model):
@@ -168,6 +231,35 @@ class Participation(models.Model):
     @property
     def wants_email(self):
         return self.notifications_enabled and bool(self.email)
+
+
+class SchedulingDateSelection(models.Model):
+    participation = models.ForeignKey(
+        Participation,
+        verbose_name=_("participation"),
+        related_name="date_selections",
+        on_delete=models.CASCADE,
+    )
+    suggestion = models.ForeignKey(
+        SchedulingDateSuggestion,
+        verbose_name=_("date suggestion"),
+        related_name="selections",
+        on_delete=models.CASCADE,
+    )
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("date selection")
+        verbose_name_plural = _("date selections")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["participation", "suggestion"],
+                name="unique_scheduling_selection",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.participation} -> {self.suggestion}"
 
 
 class NotificationEvent(models.Model):

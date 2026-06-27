@@ -53,7 +53,8 @@
             {% bootstrap_field form.gm_name layout="floating" %}
             {% bootstrap_field form.game_system layout="floating" %}
             {% bootstrap_field form.campaign layout="floating" %}
-            {% bootstrap_field form.gathering_date layout="floating" %}
+            {% bootstrap_field form.gathering_day layout="floating" %}
+            {% bootstrap_field form.gathering_time layout="floating" %}
             {% bootstrap_field form.registration_deadline layout="floating" %}
             <div class="row g-3">
               <div class="col-md-6">
@@ -107,6 +108,39 @@
         </form>
       </div>
       <div class="col-lg-5">
+        {% if object.is_scheduling %}
+          <div class="qb-panel qb-hero-panel mb-4">
+            <h2 class="h4 mb-3">{% translate "Date poll" %}</h2>
+            {% if date_suggestions %}
+              <div class="list-group mb-3">
+                {% for suggestion in date_suggestions %}
+                  <div class="list-group-item">
+                    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-center">
+                      <div>
+                        <strong>{{ suggestion.date|date:"SHORT_DATE_FORMAT" }}{% if suggestion.time %} {{ suggestion.time|time:"TIME_FORMAT" }}{% endif %}</strong>
+                        <div class="small text-muted">
+                          {% blocktranslate count counter=suggestion.selections.count %}{{ counter }} participant can attend{% plural %}{{ counter }} participants can attend{% endblocktranslate %}
+                        </div>
+                      </div>
+                      <button class="btn btn-outline-primary" type="submit" name="action" value="confirm_suggestion" form="confirm-suggestion-{{ suggestion.pk }}">
+                        {% translate "Confirm this date" %}
+                      </button>
+                    </div>
+                    {% if suggestion.selections.all %}
+                      <div class="small mt-2">
+                        {% for selection in suggestion.selections.all %}
+                          <span class="badge text-bg-secondary">{{ selection.participation.nickname }}</span>
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="text-muted mb-0">{% translate "No date suggestions have been added yet." %}</p>
+            {% endif %}
+          </div>
+        {% endif %}
         <div class="qb-panel qb-hero-panel">
           <h2 class="h4">{% translate "Participants" %}</h2>
           {% include "gatherings/partials/participants.html" with participations=object.participations.all %}
@@ -115,6 +149,14 @@
     </div>
   </div>
 </section>
+
+{% for suggestion in date_suggestions %}
+  <form method="post" id="confirm-suggestion-{{ suggestion.pk }}" class="d-none">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="confirm_suggestion">
+    <input type="hidden" name="suggestion_id" value="{{ suggestion.pk }}">
+  </form>
+{% endfor %}
 
 <div class="modal fade" id="discordWebhookHelpModal" tabindex="-1" aria-labelledby="discordWebhookHelpModalLabel" aria-hidden="true">
   <div class="modal-dialog">

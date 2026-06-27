@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import time, timedelta
 import shutil
 import tempfile
 from unittest.mock import Mock, patch
@@ -9,7 +9,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Gathering, NotificationEvent
+from .models import Gathering, NotificationEvent, SchedulingDateSelection
 from .services import NotificationService
 from .tasks import process_registration_deadlines
 
@@ -21,8 +21,13 @@ class GatheringWorkflowTests(TestCase):
             "gm_name": gathering.gm_name,
             "game_system": gathering.game_system,
             "campaign": gathering.campaign,
-            "gathering_date": timezone.localtime(gathering.gathering_date).strftime("%Y-%m-%dT%H:%M"),
-            "registration_deadline": timezone.localtime(gathering.registration_deadline).strftime("%Y-%m-%dT%H:%M"),
+            "gathering_day": gathering.gathering_day.strftime("%Y-%m-%d"),
+            "gathering_time": gathering.gathering_time.strftime("%H:%M") if gathering.gathering_time else "",
+            "registration_deadline": (
+                timezone.localtime(gathering.registration_deadline).strftime("%Y-%m-%dT%H:%M")
+                if gathering.registration_deadline
+                else ""
+            ),
             "minimum_players": gathering.minimum_players,
             "maximum_players": gathering.maximum_players or "",
             "location": gathering.location,
@@ -168,6 +173,126 @@ class GatheringWorkflowTests(TestCase):
         self.assertEqual(gathering.gm_name, "Mira Stone")
         self.assertNotIn("claimable_gathering_ids", self.client.session)
 
+    def test_anonymous_creator_can_create_scheduling_poll(self):
+        first_date = timezone.localdate() + timedelta(days=10)
+        second_date = timezone.localdate() + timedelta(days=11)
+
+        response = self.client.post(
+            reverse("gatherings:schedule_create"),
+            {
+                "gm_name": "Mira",
+                "campaign": "Storm Keep",
+                "suggestions-TOTAL_FORMS": "2",
+                "suggestions-INITIAL_FORMS": "0",
+                "suggestions-MIN_NUM_FORMS": "1",
+                "suggestions-MAX_NUM_FORMS": "1000",
+                "suggestions-0-date": first_date.strftime("%Y-%m-%d"),
+                "suggestions-0-time": "18:30",
+                "suggestions-1-date": second_date.strftime("%Y-%m-%d"),
+                "suggestions-1-time": "",
+            },
+        )
+
+        gathering = Gathering.objects.get()
+        self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        self.assertEqual(gathering.status, Gathering.Status.SCHEDULING)
+        self.assertIsNone(gathering.gathering_day)
+        self.assertIsNone(gathering.registration_deadline)
+        self.assertEqual(gathering.date_suggestions.count(), 2)
+        self.assertIn(gathering.pk, self.client.session["claimable_gathering_ids"])
+
+    def test_scheduling_participant_selects_available_dates(self):
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            status=Gathering.Status.SCHEDULING,
+            minimum_players=2,
+        )
+        first = gathering.date_suggestions.create(date=timezone.localdate() + timedelta(days=10))
+        second = gathering.date_suggestions.create(
+            date=timezone.localdate() + timedelta(days=11),
+            time=time(19, 0),
+        )
+
+        response = self.client.post(
+            reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}),
+            {
+                "nickname": "Mira",
+                "date_suggestions": [str(first.pk), str(second.pk)],
+            },
+        )
+
+        self.assertRedirects(response, reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+        participation = gathering.participations.get()
+        self.assertEqual(participation.date_selections.count(), 2)
+        self.assertEqual(
+            set(SchedulingDateSelection.objects.values_list("suggestion_id", flat=True)),
+            {first.pk, second.pk},
+        )
+
+    def test_scheduling_join_form_shows_weekdays_and_select_all(self):
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            status=Gathering.Status.SCHEDULING,
+            minimum_players=2,
+        )
+        suggestion = gathering.date_suggestions.create(
+            date=timezone.datetime(2026, 6, 27).date(),
+            time=time(19, 0),
+        )
+
+        response = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+
+        self.assertContains(response, "Select all dates")
+        self.assertContains(response, 'data-select-all-date-suggestions')
+        self.assertContains(response, "Saturday")
+        self.assertContains(response, str(suggestion.date.year))
+
+    def test_scheduling_participant_must_select_at_least_one_date(self):
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            status=Gathering.Status.SCHEDULING,
+            minimum_players=2,
+        )
+        gathering.date_suggestions.create(date=timezone.localdate() + timedelta(days=10))
+
+        response = self.client.post(
+            reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}),
+            {"nickname": "Mira"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Select at least one date.")
+        self.assertEqual(gathering.participations.count(), 0)
+
+    def test_admin_confirms_scheduling_poll_from_suggestion(self):
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            status=Gathering.Status.SCHEDULING,
+            minimum_players=2,
+        )
+        suggestion = gathering.date_suggestions.create(
+            date=timezone.localdate() + timedelta(days=10),
+            time=time(19, 0),
+        )
+
+        response = self.client.post(
+            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+            {"action": "confirm_suggestion", "suggestion_id": suggestion.pk},
+        )
+
+        self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        gathering.refresh_from_db()
+        self.assertEqual(gathering.status, Gathering.Status.CONFIRMED)
+        self.assertEqual(gathering.gathering_day, suggestion.date)
+        self.assertEqual(gathering.gathering_time, suggestion.time)
+        self.assertTrue(
+            gathering.notification_events.filter(event=NotificationEvent.Event.CONFIRMED).exists()
+        )
+
     def test_anonymous_participant_requires_email_for_notifications(self):
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
@@ -261,6 +386,48 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(response, "Leave gathering")
         self.assertNotContains(response, "Join gathering")
 
+    def test_authenticated_user_gets_profile_name_as_default_nickname(self):
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+            name="Mira Stone",
+        )
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=1,
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+
+        self.assertContains(response, 'name="nickname"')
+        self.assertContains(response, 'value="Mira Stone"')
+
+    def test_authenticated_user_gets_nickname_as_default_nickname(self):
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+            name="Mira Stone",
+            nickname="Miri",
+        )
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=1,
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+
+        self.assertContains(response, 'value="Miri"')
+
     def test_deadline_task_confirms_when_minimum_is_met(self):
         gathering = Gathering.objects.create(
             game_system="Mothership",
@@ -275,6 +442,21 @@ class GatheringWorkflowTests(TestCase):
 
         gathering.refresh_from_db()
         self.assertEqual(gathering.status, Gathering.Status.CONFIRMED)
+
+    def test_deadline_task_ignores_scheduling_polls(self):
+        gathering = Gathering.objects.create(
+            game_system="Mothership",
+            campaign="Cold Orbit",
+            status=Gathering.Status.SCHEDULING,
+            registration_deadline=timezone.now() - timedelta(minutes=1),
+            minimum_players=1,
+        )
+        gathering.participations.create(nickname="Ash")
+
+        process_registration_deadlines()
+
+        gathering.refresh_from_db()
+        self.assertEqual(gathering.status, Gathering.Status.SCHEDULING)
 
     @override_settings(SITE_URL="https://questboard.example")
     @patch("gatherings.services.requests.post")

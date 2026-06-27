@@ -256,6 +256,10 @@ a {
   color: var(--qb-ink);
 }
 
+.qb-suggestion-remove {
+  min-height: calc(3.5rem + 2px);
+}
+
 .qb-page-hero {
   min-height: auto;
 }

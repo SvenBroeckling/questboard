@@ -29,10 +29,27 @@
           {% if gathering.image %}
             <img class="qb-card-image" src="{{ gathering.image.url }}" alt="">
           {% endif %}
-          <span class="badge text-bg-secondary mb-2">{{ gathering.get_status_display }}</span>
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            <span class="badge text-bg-secondary">{{ gathering.get_status_display }}</span>
+            <span class="badge text-bg-light">
+              {% if gathering.is_scheduling %}
+                {% translate "Date poll" %}
+              {% else %}
+                {% translate "Fixed date" %}
+              {% endif %}
+            </span>
+          </div>
           <h2 class="h5">{{ gathering.campaign }}</h2>
           <p class="mb-1">{{ gathering.game_system }}</p>
-          <p class="small text-muted mb-0">{{ gathering.gathering_date|date:"SHORT_DATETIME_FORMAT" }}</p>
+          <p class="small text-muted mb-0">
+            {% if gathering.is_scheduling %}
+              {% blocktranslate count counter=gathering.date_suggestions.count %}{{ counter }} date suggestion{% plural %}{{ counter }} date suggestions{% endblocktranslate %}
+            {% elif gathering.gathering_time %}
+              {{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }} {{ gathering.gathering_time|time:"TIME_FORMAT" }}
+            {% else %}
+              {{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}
+            {% endif %}
+          </p>
         </a>
       </div>
     {% empty %}

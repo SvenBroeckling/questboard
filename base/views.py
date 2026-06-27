@@ -12,8 +12,9 @@ class LandingView(TemplateView):
         if self.request.user.is_authenticated:
             context["next_sessions"] = (
                 self.request.user.gatherings.exclude(status=Gathering.Status.CANCELLED)
-                .filter(gathering_date__gte=timezone.now())
-                .order_by("gathering_date")[:3]
+                .filter(gathering_day__isnull=False)
+                .filter(gathering_day__gte=timezone.localdate())
+                .order_by("gathering_day", "gathering_time")[:3]
             )
         return context
 

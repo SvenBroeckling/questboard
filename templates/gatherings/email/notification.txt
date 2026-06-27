@@ -4,4 +4,4 @@
 {% translate "Status" %}: {{ gathering.get_status_display }}
 {% translate "Game master" %}: {{ gathering.gm_name }}
 {% translate "Game system" %}: {{ gathering.game_system }}
-{% translate "Gathering date" %}: {{ gathering.gathering_date }}
+{% translate "Gathering date" %}: {% if gathering.is_scheduling %}{% translate "Date poll" %}{% elif gathering.gathering_time %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }} {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% else %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}{% endif %}

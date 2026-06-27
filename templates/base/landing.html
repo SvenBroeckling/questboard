@@ -10,11 +10,18 @@
                 <p class="lead">
                     {% translate "Create lightweight gathering polls for your campaign, share one public link, and keep the private admin link for the game master." %}
                 </p>
-                <a
-                    class="btn btn-primary btn-lg"
-                    href="{% url 'gatherings:create' %}"
-                    >{% translate "Create a gathering" %}</a
-                >
+                <div class="d-flex flex-wrap gap-2">
+                    <a
+                        class="btn btn-primary btn-lg"
+                        href="{% url 'gatherings:create' %}"
+                        >{% translate "Create a gathering" %}</a
+                    >
+                    <a
+                        class="btn btn-light btn-outline-primary btn-lg"
+                        href="{% url 'gatherings:schedule_create' %}"
+                        >{% translate "Find a date" %}</a
+                    >
+                </div>
             </div>
             <div class="col-lg-5">
                 <div class="qb-table-scene">
@@ -27,7 +34,7 @@
                                     <a class="qb-session-link" href="{{ session.admin_url }}">
                                         <span class="qb-session-title">{{ session.campaign }}</span>
                                         <span class="qb-session-meta">
-                                            {{ session.game_system }} · {{ session.gathering_date|date:"SHORT_DATETIME_FORMAT" }}
+                                            {{ session.game_system }} · {{ session.gathering_day|date:"SHORT_DATE_FORMAT" }}{% if session.gathering_time %} {{ session.gathering_time|time:"TIME_FORMAT" }}{% endif %}
                                         </span>
                                     </a>
                                 {% endfor %}

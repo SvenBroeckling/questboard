@@ -3,7 +3,14 @@
   <ul class="list-group list-group-flush">
     {% for participation in participations %}
       <li class="list-group-item d-flex justify-content-between px-0">
-        <span>{{ participation.nickname }}</span>
+        <span>
+          {{ participation.nickname }}
+          {% if participation.date_selections.all %}
+            <span class="small text-muted">
+              ({% blocktranslate count counter=participation.date_selections.count %}{{ counter }} date{% plural %}{{ counter }} dates{% endblocktranslate %})
+            </span>
+          {% endif %}
+        </span>
         {% if participation.notifications_enabled %}<span class="badge text-bg-secondary">{% translate "notified" %}</span>{% endif %}
       </li>
     {% endfor %}

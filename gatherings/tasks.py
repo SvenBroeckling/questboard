@@ -10,7 +10,11 @@ from .services import notification_service
 @shared_task
 def process_registration_deadlines():
     now = timezone.now()
-    gatherings = Gathering.objects.filter(status=Gathering.Status.OPEN, registration_deadline__lte=now)
+    gatherings = Gathering.objects.filter(
+        status=Gathering.Status.OPEN,
+        registration_deadline__isnull=False,
+        registration_deadline__lte=now,
+    )
     for gathering in gatherings:
         if gathering.close_registration():
             event = (
@@ -29,6 +33,7 @@ def send_due_reminders():
     deadline_due = Gathering.objects.filter(
         status=Gathering.Status.OPEN,
         deadline_reminder_sent_at__isnull=True,
+        registration_deadline__isnull=False,
         registration_deadline__gt=now,
         registration_deadline__lte=deadline_window,
     )
@@ -40,10 +45,14 @@ def send_due_reminders():
     gathering_due = Gathering.objects.filter(
         status=Gathering.Status.CONFIRMED,
         gathering_reminder_sent_at__isnull=True,
-        gathering_date__gt=now,
-        gathering_date__lte=gathering_window,
+        gathering_day__isnull=False,
+        gathering_day__gte=now.date(),
+        gathering_day__lte=gathering_window.date(),
     )
     for gathering in gathering_due:
+        starts_at = gathering.starts_at
+        if not starts_at or not (now < starts_at <= gathering_window):
+            continue
         notification_service.notify(gathering, NotificationEvent.Event.GATHERING_REMINDER)
         gathering.gathering_reminder_sent_at = now
         gathering.save(update_fields=["gathering_reminder_sent_at", "updated_at"])
