@@ -41,10 +41,16 @@ class GatheringAdminView(UpdateView):
     slug_url_kwarg = "admin_hash"
     template_name = "gatherings/gathering_admin.html"
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["public_link"] = self.object.full_public_url(self.request)
         context["admin_link"] = self.object.full_admin_url(self.request)
+        context["can_upload_image"] = self.request.user.is_authenticated
         return context
 
     def get_success_url(self):

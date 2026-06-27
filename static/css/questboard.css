@@ -219,7 +219,7 @@ a {
 }
 
 .qb-hero::before {
-  background: url("../img/tirakan_map.jpg") center 38% / cover no-repeat;
+  background: var(--qb-hero-image, url("../img/tirakan_map.jpg")) center 38% / cover no-repeat;
   filter: blur(3px) saturate(0.9) sepia(0.12);
   transform: scale(1.035);
 }
@@ -380,7 +380,41 @@ a {
   color: inherit;
   display: block;
   height: 100%;
+  overflow: hidden;
+  padding: 0;
   text-decoration: none;
+}
+
+.qb-card > :not(.qb-card-image) {
+  margin-left: 1.5rem;
+  margin-right: 1.5rem;
+}
+
+.qb-card > :last-child {
+  margin-bottom: 1.5rem !important;
+}
+
+.qb-card > :not(.qb-card-image):first-child {
+  margin-top: 1.5rem;
+}
+
+.qb-card-image,
+.qb-gathering-image-preview {
+  aspect-ratio: 16 / 9;
+  display: block;
+  object-fit: cover;
+  width: 100%;
+}
+
+.qb-card-image {
+  border-bottom: 1px solid rgba(34, 24, 17, 0.12);
+  margin-bottom: 1rem;
+}
+
+.qb-gathering-image-preview {
+  border: 1px solid rgba(34, 24, 17, 0.15);
+  border-radius: 8px;
+  max-height: 18rem;
 }
 
 .qb-card:hover {

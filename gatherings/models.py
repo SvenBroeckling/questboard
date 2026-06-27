@@ -43,6 +43,7 @@ class Gathering(models.Model):
         validators=[MinValueValidator(1)],
     )
     location = models.CharField(_("location"), max_length=240, blank=True)
+    image = models.ImageField(_("gathering image"), upload_to="gatherings/", blank=True)
     discord_webhook = models.URLField(_("Discord webhook"), blank=True)
     post_to_discord = models.BooleanField(_("post to Discord"), default=False)
     discord_notify_participant_joined = models.BooleanField(_("Notify when a participant enters"), default=True)

@@ -1,7 +1,10 @@
 from datetime import timedelta
+import shutil
+import tempfile
 from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -13,6 +16,32 @@ from .tasks import process_registration_deadlines
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
 class GatheringWorkflowTests(TestCase):
+    def _admin_form_data(self, gathering, **overrides):
+        data = {
+            "gm_name": gathering.gm_name,
+            "game_system": gathering.game_system,
+            "campaign": gathering.campaign,
+            "gathering_date": timezone.localtime(gathering.gathering_date).strftime("%Y-%m-%dT%H:%M"),
+            "registration_deadline": timezone.localtime(gathering.registration_deadline).strftime("%Y-%m-%dT%H:%M"),
+            "minimum_players": gathering.minimum_players,
+            "maximum_players": gathering.maximum_players or "",
+            "location": gathering.location,
+            "discord_webhook": gathering.discord_webhook,
+            "status": gathering.status,
+        }
+        if gathering.post_to_discord:
+            data["post_to_discord"] = "on"
+        if gathering.discord_notify_participant_joined:
+            data["discord_notify_participant_joined"] = "on"
+        if gathering.discord_notify_participant_left:
+            data["discord_notify_participant_left"] = "on"
+        if gathering.discord_notify_deadline:
+            data["discord_notify_deadline"] = "on"
+        if gathering.discord_notify_gathering:
+            data["discord_notify_gathering"] = "on"
+        data.update(overrides)
+        return data
+
     def test_anonymous_creator_gets_public_and_admin_links(self):
         gathering_date = (timezone.localtime(timezone.now()) + timedelta(days=10)).replace(second=0, microsecond=0)
 
@@ -38,6 +67,81 @@ class GatheringWorkflowTests(TestCase):
         admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
         self.assertContains(admin_response, gathering.full_public_url(admin_response.wsgi_request))
         self.assertContains(admin_response, gathering.full_admin_url(admin_response.wsgi_request))
+
+    def test_admin_can_upload_gathering_image_for_pages_and_cards(self):
+        media_root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media_root)
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        gathering = Gathering.objects.create(
+            creator=user,
+            gm_name="Mira",
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+        )
+        image = SimpleUploadedFile(
+            "misty.gif",
+            b"GIF87a\x01\x00\x01\x00\x80\x01\x00\x00\x00\x00\xff\xff\xff,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;",
+            content_type="image/gif",
+        )
+        self.client.force_login(user)
+
+        with self.settings(MEDIA_ROOT=media_root):
+            response = self.client.post(
+                reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+                self._admin_form_data(gathering, image=image),
+            )
+
+            self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+            gathering.refresh_from_db()
+            self.assertTrue(gathering.image)
+
+            admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+            public_response = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+            self.client.force_login(user)
+            profile_response = self.client.get(reverse("profiles:detail"))
+
+        self.assertContains(admin_response, "multipart/form-data")
+        self.assertContains(admin_response, gathering.image.url)
+        self.assertContains(public_response, gathering.image.url)
+        self.assertContains(profile_response, "qb-card-image")
+        self.assertContains(profile_response, gathering.image.url)
+
+    def test_anonymous_admin_cannot_upload_gathering_image(self):
+        media_root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media_root)
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+        )
+        image = SimpleUploadedFile(
+            "misty.gif",
+            b"GIF87a\x01\x00\x01\x00\x80\x01\x00\x00\x00\x00\xff\xff\xff,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;",
+            content_type="image/gif",
+        )
+
+        with self.settings(MEDIA_ROOT=media_root):
+            response = self.client.post(
+                reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+                self._admin_form_data(gathering, image=image),
+            )
+
+        self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        gathering.refresh_from_db()
+        self.assertFalse(gathering.image)
+
+        admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        self.assertNotContains(admin_response, 'name="image"')
 
     def test_authenticated_creator_uses_profile_name(self):
         user = get_user_model().objects.create_user(
@@ -308,29 +412,38 @@ class GatheringWorkflowTests(TestCase):
 
         response = self.client.post(
             reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
-            {
-                "action": "announce_discord",
-                "gm_name": gathering.gm_name,
-                "game_system": gathering.game_system,
-                "campaign": gathering.campaign,
-                "gathering_date": timezone.localtime(gathering.gathering_date).strftime("%Y-%m-%dT%H:%M"),
-                "registration_deadline": timezone.localtime(gathering.registration_deadline).strftime("%Y-%m-%dT%H:%M"),
-                "minimum_players": gathering.minimum_players,
-                "maximum_players": "",
-                "location": gathering.location,
-                "discord_webhook": gathering.discord_webhook,
-                "post_to_discord": "on",
-                "discord_notify_participant_joined": "on",
-                "discord_notify_deadline": "on",
-                "discord_notify_gathering": "on",
-                "status": gathering.status,
-            },
+            self._admin_form_data(gathering, action="announce_discord"),
         )
 
         self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
         self.assertEqual(post.call_count, 1)
         embed = post.call_args.kwargs["json"]["embeds"][0]
         self.assertEqual(embed["title"], "New QuestBoard gathering")
+
+    @override_settings(SITE_URL="https://questboard.example")
+    @patch("gatherings.services.requests.post")
+    def test_discord_embed_includes_gathering_image(self, post):
+        post.return_value = Mock()
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            campaign="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+            discord_webhook="https://discord.example/webhook",
+            post_to_discord=True,
+            image="gatherings/misty.gif",
+        )
+        participation = gathering.participations.create(nickname="Mira")
+
+        NotificationService().notify(
+            gathering,
+            NotificationEvent.Event.PARTICIPANT_JOINED,
+            participation=participation,
+        )
+
+        embed = post.call_args.kwargs["json"]["embeds"][0]
+        self.assertEqual(embed["image"]["url"], "https://questboard.example/media/gatherings/misty.gif")
 
     def test_admin_page_splits_discord_notifications_from_gathering_settings(self):
         gathering = Gathering.objects.create(

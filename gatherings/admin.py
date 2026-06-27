@@ -18,6 +18,7 @@ class GatheringAdmin(admin.ModelAdmin):
         "registration_deadline",
         "minimum_players",
         "maximum_players",
+        "image",
         "status",
         "creator",
     )

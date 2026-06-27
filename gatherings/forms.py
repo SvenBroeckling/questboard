@@ -69,6 +69,7 @@ class GatheringAdminForm(forms.ModelForm):
             "minimum_players",
             "maximum_players",
             "location",
+            "image",
             "discord_webhook",
             "post_to_discord",
             "discord_notify_participant_joined",
@@ -84,8 +85,15 @@ class GatheringAdminForm(forms.ModelForm):
         widgets = {
             "gathering_date": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
             "registration_deadline": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
+            "image": forms.ClearableFileInput(attrs={"accept": "image/*"}),
             "discord_webhook": forms.URLInput(attrs={"class": "form-control"}),
         }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        if not (user and user.is_authenticated):
+            self.fields.pop("image")
 
     def clean(self):
         cleaned = super().clean()

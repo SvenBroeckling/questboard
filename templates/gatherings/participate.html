@@ -4,7 +4,7 @@
 {% block title %}{% blocktranslate with campaign=gathering.campaign %}Join {{ campaign }} - QuestBoard{% endblocktranslate %}{% endblock %}
 
 {% block content %}
-<section class="qb-hero qb-page-hero">
+<section class="qb-hero qb-page-hero"{% if gathering.image %} style="--qb-hero-image: url('{{ gathering.image.url }}');"{% endif %}>
   <div class="container py-5">
     <div class="qb-page-heading">
       <div>

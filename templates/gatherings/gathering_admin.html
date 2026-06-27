@@ -4,7 +4,7 @@
 {% block title %}{% translate "Manage gathering - QuestBoard" %}{% endblock %}
 
 {% block content %}
-<section class="qb-hero qb-page-hero">
+<section class="qb-hero qb-page-hero"{% if object.image %} style="--qb-hero-image: url('{{ object.image.url }}');"{% endif %}>
   <div class="container py-5">
     <div class="qb-page-heading">
       <div>
@@ -45,7 +45,7 @@
 
     <div class="row g-4">
       <div class="col-lg-7">
-        <form method="post" id="gathering-settings-form">
+        <form method="post" enctype="multipart/form-data" id="gathering-settings-form">
           {% csrf_token %}
           {{ form.non_field_errors }}
           <div class="qb-panel qb-hero-panel mb-4">
@@ -64,6 +64,12 @@
               </div>
             </div>
             {% bootstrap_field form.location layout="floating" %}
+            {% if can_upload_image %}
+              {% if object.image %}
+                <img class="qb-gathering-image-preview mb-3" src="{{ object.image.url }}" alt="{% translate 'Current gathering image' %}">
+              {% endif %}
+              {% bootstrap_field form.image %}
+            {% endif %}
             {% bootstrap_field form.status layout="floating" %}
             <button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button>
           </div>

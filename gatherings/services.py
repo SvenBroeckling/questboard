@@ -147,8 +147,14 @@ class NotificationService:
     def _discord_avatar_url(self, request=None):
         return self._absolute_url(static(DISCORD_AVATAR_PATH), request=request)
 
+    def _discord_gathering_image_url(self, gathering, request=None):
+        if not gathering.image:
+            return ""
+        return self._absolute_url(gathering.image.url, request=request)
+
     def _discord_embed(self, gathering, title, description, public_url, request=None, event=None):
         avatar_url = self._discord_avatar_url(request=request)
+        image_url = self._discord_gathering_image_url(gathering, request=request)
         local_date = timezone.localtime(gathering.gathering_date)
         local_deadline = timezone.localtime(gathering.registration_deadline)
         embed = {
@@ -170,6 +176,8 @@ class NotificationService:
         if avatar_url:
             embed["thumbnail"] = {"url": avatar_url}
             embed["footer"]["icon_url"] = avatar_url
+        if image_url:
+            embed["image"] = {"url": image_url}
         return embed
 
     def _discord_embed_color(self, event=None):

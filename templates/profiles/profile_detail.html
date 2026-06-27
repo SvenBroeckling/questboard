@@ -26,6 +26,9 @@
     {% for gathering in gatherings %}
       <div class="col-md-6 col-xl-4">
         <a class="qb-card" href="{{ gathering.admin_url }}">
+          {% if gathering.image %}
+            <img class="qb-card-image" src="{{ gathering.image.url }}" alt="">
+          {% endif %}
           <span class="badge text-bg-secondary mb-2">{{ gathering.get_status_display }}</span>
           <h2 class="h5">{{ gathering.campaign }}</h2>
           <p class="mb-1">{{ gathering.game_system }}</p>
