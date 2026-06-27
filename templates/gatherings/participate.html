@@ -2,12 +2,16 @@
 {% load django_bootstrap5 i18n %}
 
 {% block title %}{% blocktranslate with session_name=gathering.session_name %}Join {{ session_name }} - QuestBoard{% endblocktranslate %}{% endblock %}
-{% block meta_description %}{% blocktranslate with gm_name=gathering.gm_name game_system=gathering.game_system %}Join this {{ game_system }} gathering by {{ gm_name }} on QuestBoard.{% endblocktranslate %}{% endblock %}
+{% block meta_description %}{{ social_description }}{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block og_title %}{% blocktranslate with session_name=gathering.session_name %}Join {{ session_name }} - QuestBoard{% endblocktranslate %}{% endblock %}
-{% block og_description %}{% blocktranslate with gm_name=gathering.gm_name game_system=gathering.game_system %}Join this {{ game_system }} gathering by {{ gm_name }} on QuestBoard.{% endblocktranslate %}{% endblock %}
-{% block twitter_title %}{% blocktranslate with session_name=gathering.session_name %}Join {{ session_name }} - QuestBoard{% endblocktranslate %}{% endblock %}
-{% block twitter_description %}{% blocktranslate with gm_name=gathering.gm_name game_system=gathering.game_system %}Join this {{ game_system }} gathering by {{ gm_name }} on QuestBoard.{% endblocktranslate %}{% endblock %}
+{% block og_title %}{{ gathering.session_name }}{% endblock %}
+{% block og_description %}{{ social_description }}{% endblock %}
+{% block og_image %}{% if social_image_url %}{{ social_image_url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image_alt %}{% if social_image_url %}{% blocktranslate with session_name=gathering.session_name %}Image for {{ session_name }}.{% endblocktranslate %}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_title %}{{ gathering.session_name }}{% endblock %}
+{% block twitter_description %}{{ social_description }}{% endblock %}
+{% block twitter_image %}{% if social_image_url %}{{ social_image_url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_image_alt %}{% if social_image_url %}{% blocktranslate with session_name=gathering.session_name %}Image for {{ session_name }}.{% endblocktranslate %}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block content %}
 <section class="qb-hero qb-page-hero"{% if gathering.image %} style="--qb-hero-image: url('{{ gathering.image.url }}');"{% endif %}>

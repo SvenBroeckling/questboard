@@ -4,6 +4,8 @@ from django.db import IntegrityError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils.formats import date_format
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView, UpdateView
 
@@ -272,12 +274,47 @@ class ParticipateView(FormView):
             return None
         return self.gathering.participations.filter(filters).first()
 
+    def get_social_description(self):
+        if self.gathering.is_scheduling:
+            description = _("Date poll for %(session_name)s, a %(game_system)s gathering by %(gm_name)s.") % {
+                "session_name": self.gathering.session_name,
+                "game_system": self.gathering.game_system,
+                "gm_name": self.gathering.gm_name,
+            }
+        elif self.gathering.starts_at:
+            starts_at = timezone.localtime(self.gathering.starts_at)
+            if self.gathering.gathering_time:
+                starts_at_display = date_format(starts_at, "SHORT_DATETIME_FORMAT")
+            else:
+                starts_at_display = date_format(starts_at, "SHORT_DATE_FORMAT")
+            description = _("Join %(session_name)s, a %(game_system)s gathering by %(gm_name)s on %(starts_at)s.") % {
+                "session_name": self.gathering.session_name,
+                "game_system": self.gathering.game_system,
+                "gm_name": self.gathering.gm_name,
+                "starts_at": starts_at_display,
+            }
+        else:
+            description = _("Join %(session_name)s, a %(game_system)s gathering by %(gm_name)s.") % {
+                "session_name": self.gathering.session_name,
+                "game_system": self.gathering.game_system,
+                "gm_name": self.gathering.gm_name,
+            }
+        if self.gathering.location:
+            description = _("%(description)s Location: %(location)s") % {
+                "description": description,
+                "location": self.gathering.location,
+            }
+        return description
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["gathering"] = self.gathering
         context["participations"] = self.gathering.participations.all()
         context["current_participation"] = self.get_current_participation()
         context["is_full"] = self.gathering.has_reached_maximum
+        context["social_description"] = self.get_social_description()
+        if self.gathering.image:
+            context["social_image_url"] = self.request.build_absolute_uri(self.gathering.image.url)
         return context
 
     def post(self, request, *args, **kwargs):

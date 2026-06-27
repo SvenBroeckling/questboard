@@ -135,6 +135,29 @@ class GatheringWorkflowTests(TestCase):
         self.assertIn("QuestBoard gathering image uploaded: Misty Vale", mail.outbox[0].subject)
         self.assertIn("A gathering image was uploaded.", mail.outbox[0].body)
         self.assertIn(gathering.image.url, mail.outbox[0].body)
+        public_image_url = public_response.wsgi_request.build_absolute_uri(gathering.image.url)
+        self.assertContains(public_response, f'<meta property="og:image" content="{public_image_url}">')
+        self.assertContains(public_response, f'<meta name="twitter:image" content="{public_image_url}">')
+        self.assertContains(public_response, '<meta property="og:image:alt" content="Image for Misty Vale.">')
+
+    def test_public_join_page_uses_gathering_social_metadata(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+            location="Old Tower",
+        )
+
+        response = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+
+        self.assertContains(response, '<meta property="og:title" content="Misty Vale">')
+        self.assertContains(response, '<meta name="twitter:title" content="Misty Vale">')
+        self.assertContains(response, "Misty Vale, a Dragonbane gathering by Mira")
+        self.assertContains(response, "Location: Old Tower")
+        self.assertNotContains(response, '<meta property="og:title" content="QuestBoard">')
 
     def test_anonymous_admin_cannot_upload_gathering_image(self):
         media_root = tempfile.mkdtemp()
