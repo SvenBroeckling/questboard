@@ -6,7 +6,7 @@ QuestBoard is a lightweight Django scheduling app for tabletop RPG gatherings. I
 
 - Python 3.12 managed with `uv`
 - Django 6
-- PostgreSQL via `DATABASE_URL`
+- PostgreSQL via `POSTGRES_*` environment variables
 - Celery with Redis
 - HTMX, vanilla JavaScript, Bootstrap CSS
 - Local static assets only, no CDN references in templates
@@ -56,6 +56,6 @@ The configured periodic tasks are:
 
 ## Notes
 
-- Production should set a real `SECRET_KEY`, `ALLOWED_HOSTS`, email backend, PostgreSQL URL, and Redis URL.
+- Production should set a real `SECRET_KEY`, `ALLOWED_HOSTS`, email backend, PostgreSQL settings, and Redis URL.
 - The imprint and privacy templates are placeholders and must be replaced before public deployment.
 - Discord webhook calls are isolated in `gatherings.services.NotificationService` so additional providers can be added without changing views.

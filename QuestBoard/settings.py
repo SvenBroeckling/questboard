@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+from urllib.parse import quote
 
 from environs import Env
 from django.utils.translation import gettext_lazy as _
@@ -87,6 +88,16 @@ WSGI_APPLICATION = 'QuestBoard.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+POSTGRES_DB = env.str("POSTGRES_DB", "questboard")
+POSTGRES_USER = env.str("POSTGRES_USER", "questboard")
+POSTGRES_PASSWORD = env.str("POSTGRES_PASSWORD", "questboard")
+POSTGRES_HOST = env.str("POSTGRES_HOST", "localhost")
+POSTGRES_PORT = env.int("POSTGRES_PORT", 5432)
+DEFAULT_DATABASE_URL = (
+    f"postgres://{quote(POSTGRES_USER, safe='')}:{quote(POSTGRES_PASSWORD, safe='')}"
+    f"@{POSTGRES_HOST}:{POSTGRES_PORT}/{quote(POSTGRES_DB, safe='')}"
+)
+
 if env.bool("USE_SQLITE", False):
     DATABASES = {
         'default': {
@@ -98,7 +109,7 @@ else:
     DATABASES = {
         'default': env.dj_db_url(
             "DATABASE_URL",
-            default="postgres://questboard:questboard@localhost:5432/questboard",
+            default=DEFAULT_DATABASE_URL,
         )
     }
 
