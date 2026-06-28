@@ -11,3 +11,4 @@ AGENTS.md
 staticfiles/
 media/*
 !media/.gitkeep
+questboard.sql.bz2
