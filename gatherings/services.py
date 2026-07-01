@@ -121,26 +121,38 @@ class NotificationService:
             reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}),
             request=request,
         )
-        messages = {
-            NotificationEvent.Event.PARTICIPANT_JOINED: _(
-                "%(nickname)s joined %(session_name)s, a gathering by %(gm_name)s."
-            )
-            % {"nickname": participation.nickname, "session_name": gathering.session_name, "gm_name": gathering.gm_name},
-            NotificationEvent.Event.PARTICIPANT_LEFT: _("%(nickname)s left %(session_name)s, a gathering by %(gm_name)s.")
-            % {"nickname": participation.nickname, "session_name": gathering.session_name, "gm_name": gathering.gm_name},
-            NotificationEvent.Event.CONFIRMED: _("%(session_name)s, a gathering by %(gm_name)s, is confirmed.")
-            % {"session_name": gathering.session_name, "gm_name": gathering.gm_name},
-            NotificationEvent.Event.CANCELLED: _("%(session_name)s, a gathering by %(gm_name)s, is cancelled.")
-            % {"session_name": gathering.session_name, "gm_name": gathering.gm_name},
-            NotificationEvent.Event.DEADLINE_APPROACHING: _(
-                "Registration closes soon for %(session_name)s, a gathering by %(gm_name)s."
-            )
-            % {"session_name": gathering.session_name, "gm_name": gathering.gm_name},
-            NotificationEvent.Event.GATHERING_REMINDER: _(
-                "Reminder: %(session_name)s, a gathering by %(gm_name)s, is coming up."
-            )
-            % {"session_name": gathering.session_name, "gm_name": gathering.gm_name},
-        }
+        if event == NotificationEvent.Event.PARTICIPANT_JOINED:
+            message = _("%(nickname)s joined %(session_name)s, a gathering by %(gm_name)s.") % {
+                "nickname": participation.nickname,
+                "session_name": gathering.session_name,
+                "gm_name": gathering.gm_name,
+            }
+        elif event == NotificationEvent.Event.PARTICIPANT_LEFT:
+            message = _("%(nickname)s left %(session_name)s, a gathering by %(gm_name)s.") % {
+                "nickname": participation.nickname,
+                "session_name": gathering.session_name,
+                "gm_name": gathering.gm_name,
+            }
+        elif event == NotificationEvent.Event.CONFIRMED:
+            message = _("%(session_name)s, a gathering by %(gm_name)s, is confirmed.") % {
+                "session_name": gathering.session_name,
+                "gm_name": gathering.gm_name,
+            }
+        elif event == NotificationEvent.Event.CANCELLED:
+            message = _("%(session_name)s, a gathering by %(gm_name)s, is cancelled.") % {
+                "session_name": gathering.session_name,
+                "gm_name": gathering.gm_name,
+            }
+        elif event == NotificationEvent.Event.DEADLINE_APPROACHING:
+            message = _("Registration closes soon for %(session_name)s, a gathering by %(gm_name)s.") % {
+                "session_name": gathering.session_name,
+                "gm_name": gathering.gm_name,
+            }
+        else:
+            message = _("Reminder: %(session_name)s, a gathering by %(gm_name)s, is coming up.") % {
+                "session_name": gathering.session_name,
+                "gm_name": gathering.gm_name,
+            }
         titles = {
             NotificationEvent.Event.PARTICIPANT_JOINED: _("Participant joined"),
             NotificationEvent.Event.PARTICIPANT_LEFT: _("Participant left"),
@@ -154,7 +166,7 @@ class NotificationService:
             embed=self._discord_embed(
                 gathering,
                 title=titles[event],
-                description=messages[event],
+                description=message,
                 public_url=public_url,
                 request=request,
                 event=event,

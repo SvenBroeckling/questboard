@@ -414,6 +414,34 @@ class GatheringWorkflowTests(TestCase):
             gathering.notification_events.filter(event=NotificationEvent.Event.CONFIRMED).exists()
         )
 
+    @patch("gatherings.services.requests.post")
+    def test_admin_confirms_scheduling_poll_with_discord_enabled(self, post):
+        post.return_value = Mock()
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            status=Gathering.Status.SCHEDULING,
+            minimum_players=2,
+            discord_webhook="https://discord.example/webhook",
+            post_to_discord=True,
+        )
+        suggestion = gathering.date_suggestions.create(
+            date=timezone.localdate() + timedelta(days=10),
+            time=time(19, 0),
+        )
+
+        response = self.client.post(
+            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+            {"action": "confirm_suggestion", "suggestion_id": suggestion.pk},
+        )
+
+        self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        gathering.refresh_from_db()
+        self.assertEqual(gathering.status, Gathering.Status.CONFIRMED)
+        self.assertEqual(post.call_count, 1)
+        embed = post.call_args.kwargs["json"]["embeds"][0]
+        self.assertEqual(embed["title"], "Gathering confirmed")
+
     def test_admin_can_add_dates_after_switching_open_gathering_to_scheduling(self):
         gathering = Gathering.objects.create(
             gm_name="Mira",
@@ -812,5 +840,34 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(response, "Discord Notifications")
         self.assertContains(response, "Announce gathering on Discord")
         self.assertContains(response, "Create a Discord webhook")
+
+    def test_invalid_discord_settings_do_not_bind_gathering_settings_form(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+            discord_webhook="https://discord.example/webhook",
+            post_to_discord=True,
+        )
+
+        response = self.client.post(
+            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+            {
+                "action": "save_discord_settings",
+                "post_to_discord": "on",
+                "discord_webhook": "",
+                "discord_notify_participant_joined": "on",
+                "discord_notify_deadline": "on",
+                "discord_notify_gathering": "on",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["form"].is_bound)
+        self.assertContains(response, "A Discord webhook URL is required when Discord notifications are enabled.")
+        self.assertNotContains(response, "This field is required.")
 
 # Create your tests here.

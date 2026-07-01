@@ -110,6 +110,9 @@ class GatheringAdminView(UpdateView):
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
+        if self.request.method in {"POST", "PUT"} and self.request.POST.get("action"):
+            kwargs.pop("data", None)
+            kwargs.pop("files", None)
         kwargs["user"] = self.request.user
         return kwargs
 
