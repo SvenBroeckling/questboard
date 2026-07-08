@@ -14,7 +14,7 @@ from django.utils import timezone
 from .forms import GatheringAdminSettingsForm
 from .models import Gathering, NotificationEvent, SchedulingDateSelection
 from .services import NotificationService
-from .tasks import process_registration_deadlines
+from .tasks import process_registration_deadlines, send_due_reminders
 
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
@@ -656,6 +656,112 @@ class GatheringWorkflowTests(TestCase):
 
         gathering.refresh_from_db()
         self.assertEqual(gathering.status, Gathering.Status.SCHEDULING)
+
+    @patch("gatherings.tasks.notification_service.notify")
+    def test_gathering_reminder_task_sends_once(self, notify):
+        starts_at = timezone.localtime(timezone.now() + timedelta(days=1)).replace(second=0, microsecond=0)
+        gathering = Gathering.objects.create(
+            game_system="Mothership",
+            session_name="Cold Orbit",
+            gathering_date=starts_at,
+            registration_deadline=timezone.now() - timedelta(days=1),
+            minimum_players=1,
+            status=Gathering.Status.CONFIRMED,
+        )
+        gathering.participations.create(
+            nickname="Ash",
+            email="ash@example.com",
+            notifications_enabled=True,
+        )
+
+        send_due_reminders()
+        send_due_reminders()
+
+        self.assertEqual(notify.call_count, 1)
+        notify.assert_called_once_with(gathering, NotificationEvent.Event.GATHERING_REMINDER)
+        gathering.refresh_from_db()
+        self.assertIsNotNone(gathering.gathering_reminder_sent_at)
+
+    @patch("gatherings.tasks.notification_service.notify")
+    def test_gathering_reminder_task_marks_sent_before_notifying(self, notify):
+        starts_at = timezone.localtime(timezone.now() + timedelta(days=1)).replace(second=0, microsecond=0)
+        gathering = Gathering.objects.create(
+            game_system="Mothership",
+            session_name="Cold Orbit",
+            gathering_date=starts_at,
+            registration_deadline=timezone.now() - timedelta(days=1),
+            minimum_players=1,
+            status=Gathering.Status.CONFIRMED,
+        )
+
+        def assert_marked_sent(gathering, event):
+            gathering.refresh_from_db()
+            self.assertEqual(event, NotificationEvent.Event.GATHERING_REMINDER)
+            self.assertIsNotNone(gathering.gathering_reminder_sent_at)
+
+        notify.side_effect = assert_marked_sent
+
+        send_due_reminders()
+
+        notify.assert_called_once()
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_gathering_reminder_task_does_not_resend_existing_reminder_event(self):
+        starts_at = timezone.localtime(timezone.now() + timedelta(days=1)).replace(second=0, microsecond=0)
+        gathering = Gathering.objects.create(
+            game_system="Tirakans Reiche",
+            session_name="Die Ewigkeit des Todes",
+            gathering_date=starts_at,
+            registration_deadline=timezone.now() - timedelta(days=1),
+            minimum_players=1,
+            status=Gathering.Status.CONFIRMED,
+        )
+        gathering.participations.create(
+            nickname="Ela",
+            email="ela@example.com",
+            notifications_enabled=True,
+        )
+        NotificationEvent.objects.create(
+            gathering=gathering,
+            event=NotificationEvent.Event.GATHERING_REMINDER,
+        )
+
+        send_due_reminders()
+
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(
+            gathering.notification_events.filter(event=NotificationEvent.Event.GATHERING_REMINDER).count(),
+            1,
+        )
+        gathering.refresh_from_db()
+        self.assertIsNotNone(gathering.gathering_reminder_sent_at)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_one_shot_notifications_are_not_emailed_twice(self):
+        gathering = Gathering.objects.create(
+            game_system="Mothership",
+            session_name="Cold Orbit",
+            gathering_date=timezone.now() + timedelta(days=5),
+            registration_deadline=timezone.now() - timedelta(days=1),
+            minimum_players=1,
+            status=Gathering.Status.CONFIRMED,
+        )
+        gathering.participations.create(
+            nickname="Ash",
+            email="ash@example.com",
+            notifications_enabled=True,
+        )
+
+        first_sent = NotificationService().notify(gathering, NotificationEvent.Event.CONFIRMED)
+        second_sent = NotificationService().notify(gathering, NotificationEvent.Event.CONFIRMED)
+
+        self.assertTrue(first_sent)
+        self.assertFalse(second_sent)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(
+            gathering.notification_events.filter(event=NotificationEvent.Event.CONFIRMED).count(),
+            1,
+        )
 
     @override_settings(SITE_URL="https://questboard.example")
     @patch("gatherings.services.requests.post")

@@ -4,6 +4,7 @@ from urllib.parse import urljoin
 import requests
 from django.conf import settings
 from django.core.mail import mail_admins, send_mail
+from django.db import transaction
 from django.utils import formats
 from django.templatetags.static import static
 from django.template.loader import render_to_string
@@ -20,6 +21,13 @@ DISCORD_USERNAME_MAX_LENGTH = 80
 DISCORD_COLOR_CANCELLED = 0xA03A2D
 DISCORD_COLOR_CONFIRMED = 0x263F2F
 DISCORD_COLOR_DEFAULT = 0xC99B3F
+
+ONE_SHOT_EVENTS = {
+    NotificationEvent.Event.CONFIRMED,
+    NotificationEvent.Event.CANCELLED,
+    NotificationEvent.Event.DEADLINE_APPROACHING,
+    NotificationEvent.Event.GATHERING_REMINDER,
+}
 
 
 class NotificationService:
@@ -48,13 +56,25 @@ class NotificationService:
         )
 
     def notify(self, gathering, event, request=None, participation=None):
-        NotificationEvent.objects.create(
-            gathering=gathering,
-            event=event,
-            payload={"participation_id": participation.pk if participation else None},
-        )
+        if event in ONE_SHOT_EVENTS:
+            with transaction.atomic():
+                Gathering.objects.select_for_update().get(pk=gathering.pk)
+                if NotificationEvent.objects.filter(gathering=gathering, event=event).exists():
+                    return False
+                NotificationEvent.objects.create(
+                    gathering=gathering,
+                    event=event,
+                    payload={"participation_id": participation.pk if participation else None},
+                )
+        else:
+            NotificationEvent.objects.create(
+                gathering=gathering,
+                event=event,
+                payload={"participation_id": participation.pk if participation else None},
+            )
         self._notify_participants(gathering, event)
         self._notify_discord(gathering, event, request=request, participation=participation)
+        return True
 
     def announce_public_link(self, gathering, request):
         if not gathering.discord_webhook:
