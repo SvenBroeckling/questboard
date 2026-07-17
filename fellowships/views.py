@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.mail import EmailMultiAlternatives
+from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
@@ -55,7 +56,9 @@ class FellowshipDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["memberships"] = self.object.memberships.select_related("user")
-        context["gatherings"] = self.object.gatherings.select_related("creator")
+        context["gatherings"] = self.object.gatherings.select_related("creator").annotate(
+            participant_count=Count("participations")
+        )
         context["activities"] = self.object.activities.select_related("actor", "gathering")[:10]
         context["is_admin"] = self.request.user.is_authenticated and FellowshipMembership.objects.filter(
             fellowship=self.object,
@@ -165,7 +168,7 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
             self.object.save(update_fields=["closed_at"])
             self.object.record_activity(FellowshipActivity.Event.CLOSED, actor=request.user)
             messages.success(request, _("Fellowship closed."))
-            return redirect("fellowships:detail", pk=self.object.pk)
+            return redirect(self.object)
         raise Http404
 
     def create_email_invitation(self):

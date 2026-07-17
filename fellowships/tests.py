@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlparse
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -49,6 +50,29 @@ class FellowshipWorkflowTests(TestCase):
                 membership_type=FellowshipMembership.Type.ADMIN,
             ).exists()
         )
+
+    def test_slug_is_unique_and_immutable_after_creation(self):
+        duplicate = Fellowship.create_for_user(user=self.member, name=self.fellowship.name)
+
+        self.assertEqual(self.fellowship.slug, "lantern-company")
+        self.assertEqual(duplicate.slug, "lantern-company-2")
+
+        self.fellowship.name = "Renamed Company"
+        self.fellowship.save()
+        self.fellowship.refresh_from_db()
+        self.assertEqual(self.fellowship.slug, "lantern-company")
+
+        self.fellowship.slug = "renamed-company"
+        with self.assertRaises(ValidationError):
+            self.fellowship.save()
+
+    def test_detail_url_uses_slug(self):
+        self.fellowship.is_public = True
+        self.fellowship.save(update_fields=["is_public"])
+
+        self.assertEqual(self.fellowship.get_absolute_url(), "/fellowships/lantern-company/")
+        self.assertEqual(self.client.get(self.fellowship.get_absolute_url()).status_code, 200)
+        self.assertEqual(self.client.get(f"/fellowships/{self.fellowship.pk}/").status_code, 404)
 
     def test_public_fellowship_is_visible_without_membership(self):
         response = self.client.get(self.fellowship.get_absolute_url())
@@ -295,6 +319,31 @@ class FellowshipWorkflowTests(TestCase):
         response = self.client.get(reverse("profiles:detail"))
         self.assertContains(response, "Fellowship activity")
         self.assertContains(response, "Misty Vale")
+
+    def test_gathering_cards_show_details_without_an_image(self):
+        self.fellowship.is_public = True
+        self.fellowship.save(update_fields=["is_public"])
+        gathering = Gathering.objects.create(
+            creator=self.admin,
+            fellowship=self.fellowship,
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+            maximum_players=4,
+            location="The Green Dragon",
+        )
+        Participation.objects.create(gathering=gathering, user=self.member, nickname="Ash")
+
+        response = self.client.get(self.fellowship.get_absolute_url())
+
+        self.assertContains(response, 'class="qb-gathering-card"')
+        self.assertContains(response, 'class="qb-gathering-card-visual"')
+        self.assertContains(response, "Dragonbane · Mira")
+        self.assertContains(response, "1 / 4 players")
+        self.assertContains(response, "The Green Dragon")
 
     def test_authenticated_creator_can_associate_a_joined_fellowship(self):
         self.client.force_login(self.admin)

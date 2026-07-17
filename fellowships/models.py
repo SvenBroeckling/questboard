@@ -2,10 +2,13 @@ import secrets
 from datetime import timedelta
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
+from .utils import unique_slugify
 
 
 def secure_invitation_token():
@@ -18,6 +21,7 @@ def invitation_expiry():
 
 class Fellowship(models.Model):
     name = models.CharField(_("name"), max_length=160)
+    slug = models.SlugField(_("slug"), max_length=160, unique=True, editable=False)
     description = models.TextField(_("description"), blank=True)
     image = models.ImageField(_("fellowship image"), upload_to="fellowships/", blank=True)
     is_public = models.BooleanField(_("public fellowship"), default=False)
@@ -32,12 +36,19 @@ class Fellowship(models.Model):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        if self._state.adding:
+            unique_slugify(self, self.name)
+        elif self.slug != type(self).objects.only("slug").get(pk=self.pk).slug:
+            raise ValidationError({"slug": _("The fellowship slug cannot be changed.")})
+        return super().save(*args, **kwargs)
+
     @property
     def is_closed(self):
         return self.closed_at is not None
 
     def get_absolute_url(self):
-        return reverse("fellowships:detail", kwargs={"pk": self.pk})
+        return reverse("fellowships:detail", kwargs={"slug": self.slug})
 
     @classmethod
     def create_for_user(cls, *, user, **kwargs):

@@ -8,6 +8,7 @@ app_name = "profiles"
 urlpatterns = [
     path("", views.ProfiledetailView.as_view(), name="detail"),
     path("edit/", views.ProfileUpdateView.as_view(), name="edit"),
+    path("publish/", views.ProfilePublishView.as_view(), name="publish"),
     path("email/", views.EmailChangeView.as_view(), name="email_change"),
     path(
         "email/confirm/<uidb64>/<token>/<path:payload>/",

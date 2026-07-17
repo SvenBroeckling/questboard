@@ -29,13 +29,32 @@
     <div class="row g-4">
       <section class="col-lg-7">
         <h2 class="h4">{% translate "Gatherings" %}</h2>
-        {% for gathering in gatherings %}
-          <a class="qb-card mb-2" href="{{ gathering.public_url }}">
-            <strong>{{ gathering.session_name }}</strong><span class="text-muted ms-2">{{ gathering.get_status_display }}</span>
-          </a>
-        {% empty %}
+        {% if gatherings %}
+          <div class="qb-gathering-card-list">
+            {% for gathering in gatherings %}
+            <a class="qb-gathering-card" href="{{ gathering.public_url }}">
+              <span class="qb-gathering-card-visual" aria-hidden="true">
+                {% if gathering.image %}{% thumbnail gathering.image "224x224" crop="center" as image %}<img src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% else %}<span>{{ gathering.game_system|slice:":1" }}</span>{% endif %}
+              </span>
+              <span class="qb-gathering-card-content">
+                <span class="d-flex align-items-start justify-content-between gap-2">
+                  <span class="qb-gathering-card-title">{{ gathering.session_name }}</span>
+                  <span class="badge text-bg-secondary">{{ gathering.get_status_display }}</span>
+                </span>
+                <span class="qb-gathering-card-system">{{ gathering.game_system }} · {{ gathering.gm_name }}</span>
+                <span class="qb-gathering-card-meta">
+                  {% if gathering.is_scheduling %}{% translate "Date poll open" %}{% elif gathering.gathering_time %}{% blocktranslate with gathering_date=gathering.gathering_day|date:"SHORT_DATE_FORMAT" gathering_time=gathering.gathering_time|time:"TIME_FORMAT" %}Next session on {{ gathering_date }} at {{ gathering_time }}{% endblocktranslate %}{% else %}{% blocktranslate with gathering_date=gathering.gathering_day|date:"SHORT_DATE_FORMAT" %}Next session on {{ gathering_date }}{% endblocktranslate %}{% endif %}
+                </span>
+                <span class="qb-gathering-card-meta">
+                  {% if gathering.maximum_players %}{% blocktranslate with current=gathering.participant_count maximum=gathering.maximum_players %}{{ current }} / {{ maximum }} players{% endblocktranslate %}{% else %}{% blocktranslate count counter=gathering.participant_count %}{{ counter }} participant{% plural %}{{ counter }} participants{% endblocktranslate %}{% endif %}{% if gathering.location %} · {{ gathering.location }}{% endif %}
+                </span>
+              </span>
+            </a>
+            {% endfor %}
+          </div>
+        {% else %}
           <p class="text-muted">{% translate "No Fellowship gatherings yet." %}</p>
-        {% endfor %}
+        {% endif %}
       </section>
 
       <section class="col-lg-5">

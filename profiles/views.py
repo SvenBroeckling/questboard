@@ -70,6 +70,13 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
         return self.request.user
 
 
+class ProfilePublishView(LoginRequiredMixin, View):
+    def post(self, request, *args, **kwargs):
+        request.user.is_public = True
+        request.user.save(update_fields=["is_public"])
+        return redirect(request.user.public_url())
+
+
 class PublicProfileDetailView(TemplateView):
     template_name = "profiles/public_profile_detail.html"
 

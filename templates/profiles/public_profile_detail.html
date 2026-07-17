@@ -7,6 +7,12 @@
   <section class="container py-5">
     <div class="row justify-content-center">
       <div class="col-lg-7">
+        {% if request.user == profile_user %}
+          <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2" role="status">
+            <span>{% translate "You're viewing your public profile." %}</span>
+            <a class="alert-link" href="{% url 'profiles:detail' %}">{% translate "Profile settings" %}</a>
+          </div>
+        {% endif %}
         <div class="qb-panel text-center">
           {% if profile_user.avatar %}{% thumbnail profile_user.avatar "256x256" crop="center" as avatar %}<img class="qb-avatar qb-avatar-lg mb-3" src="{{ avatar.url }}" width="{{ avatar.width }}" height="{{ avatar.height }}" alt="">{% endthumbnail %}{% endif %}
           <h1 class="h2 mb-1">{{ profile_user.display_name }}</h1>

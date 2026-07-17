@@ -33,6 +33,11 @@ class ProfileFormTests(TestCase):
 
         self.assertNotIn("nickname", form.fields)
 
+    def test_profile_form_does_not_include_discord_webhook(self):
+        form = ProfileForm()
+
+        self.assertNotIn("discord_webhook", form.fields)
+
     def test_profile_form_includes_public_visibility(self):
         form = ProfileForm()
 
@@ -96,6 +101,16 @@ class ProfileAccountViewTests(TestCase):
         self.assertContains(response, self.user.display_name)
         self.assertContains(response, self.user.description)
 
+    def test_public_profile_shows_settings_hint_to_its_owner(self):
+        self.user.is_public = True
+        self.user.save(update_fields=["is_public"])
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("profiles:public_detail", kwargs={"username": self.user.username}))
+
+        self.assertContains(response, "You're viewing your public profile.")
+        self.assertContains(response, reverse("profiles:detail"))
+
     def test_profile_owner_can_enable_public_visibility(self):
         self.client.force_login(self.user)
         response = self.client.post(
@@ -114,6 +129,27 @@ class ProfileAccountViewTests(TestCase):
         self.assertRedirects(response, reverse("profiles:detail"))
         self.user.refresh_from_db()
         self.assertTrue(self.user.is_public)
+
+    def test_private_profile_link_opens_publish_confirmation(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("profiles:detail"))
+
+        self.assertContains(response, 'data-bs-target="#publishProfileModal"')
+        self.assertContains(response, reverse("profiles:publish"))
+        self.assertContains(response, "Your profile is private")
+
+    def test_publish_private_profile_redirects_to_public_profile(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(reverse("profiles:publish"))
+
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.is_public)
+        self.assertRedirects(
+            response,
+            reverse("profiles:public_detail", kwargs={"username": self.user.username}),
+        )
 
     def test_profile_lists_attending_gatherings_separately(self):
         creator = User.objects.create_user(username="ash", password="secret-pass")

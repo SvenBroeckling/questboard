@@ -7,7 +7,6 @@ from django.utils.translation import gettext_lazy as _
 class User(AbstractUser):
     name = models.CharField(_("Your name"), max_length=150, default="unknown")
     email = models.EmailField(_("email address"), unique=True)
-    discord_webhook = models.URLField(_("Discord webhook"), blank=True)
     avatar = models.ImageField(_("avatar"), upload_to="avatars/", blank=True)
     location = models.CharField(_("location"), max_length=160, blank=True)
     description = models.TextField(_("description"), blank=True)

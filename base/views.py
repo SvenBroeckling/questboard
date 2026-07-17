@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils import timezone
 from django.views.generic import TemplateView
 
@@ -29,6 +29,16 @@ class LandingView(TemplateView):
                 .select_related("fellowship", "gathering", "actor")
                 .distinct()
                 .order_by("-created_at")[:8]
+            )
+            context["open_fellowship_gatherings"] = (
+                Gathering.objects.filter(
+                    fellowship__memberships__user=self.request.user,
+                    status__in=[Gathering.Status.OPEN, Gathering.Status.SCHEDULING],
+                )
+                .filter(Q(gathering_day__isnull=True) | Q(gathering_day__gte=timezone.localdate()))
+                .select_related("fellowship")
+                .annotate(participant_count=Count("participations"))
+                .order_by("gathering_day", "gathering_time")[:5]
             )
         context["public_fellowships"] = Fellowship.objects.filter(is_public=True).prefetch_related("memberships")[:6]
         context["public_profiles"] = User.objects.filter(is_public=True).order_by("username")[:6]

@@ -30,7 +30,11 @@
         </div>
         <div class="d-flex flex-wrap gap-2">
           <a class="btn btn-dark" href="{% url 'profiles:edit' %}">{% translate "Edit profile" %}</a>
-          {% if request.user.is_public %}<a class="btn btn-outline-secondary" href="{{ request.user.public_url }}">{% translate "View public profile" %}</a>{% endif %}
+          {% if request.user.is_public %}
+            <a class="btn btn-outline-secondary" href="{{ request.user.public_url }}">{% translate "View public profile" %}</a>
+          {% else %}
+            <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#publishProfileModal">{% translate "View public profile" %}</button>
+          {% endif %}
           <a class="btn btn-outline-secondary" href="{% url 'profiles:email_change' %}">{% translate "Change email" %}</a>
           <a class="btn btn-outline-secondary" href="{% url 'profiles:password_change' %}">{% translate "Change password" %}</a>
         </div>
@@ -98,4 +102,25 @@
     </div>
   </div>
 </div>
+
+{% if not request.user.is_public %}
+  <div class="modal fade" id="publishProfileModal" tabindex="-1" aria-labelledby="publishProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <form method="post" action="{% url 'profiles:publish' %}" class="modal-content text-dark">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="publishProfileModalLabel">{% translate "Your profile is private" %}</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">{% translate "Would you like to make it public and view it?" %}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+          <button type="submit" class="btn btn-dark">{% translate "Make profile public" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
 {% endblock %}

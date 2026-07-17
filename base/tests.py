@@ -140,6 +140,41 @@ class LandingViewTests(TestCase):
         self.assertContains(response, first_fellowship.get_absolute_url())
         self.assertContains(response, gathering.public_url())
 
+    def test_authenticated_user_sees_current_open_fellowship_gatherings(self):
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        fellowship = Fellowship.create_for_user(user=user, name="Lantern Company")
+        open_gathering = Gathering.objects.create(
+            creator=user,
+            fellowship=fellowship,
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=7),
+            registration_deadline=timezone.now() + timedelta(days=3),
+            minimum_players=2,
+        )
+        Gathering.objects.create(
+            creator=user,
+            fellowship=fellowship,
+            game_system="Dragonbane",
+            session_name="Cancelled Quest",
+            gathering_date=timezone.now() + timedelta(days=7),
+            registration_deadline=timezone.now() + timedelta(days=3),
+            minimum_players=2,
+            status=Gathering.Status.CANCELLED,
+        )
+
+        self.client.force_login(user)
+        response = self.client.get(reverse("base:landing"))
+
+        self.assertContains(response, "Open Fellowship gatherings")
+        self.assertContains(response, open_gathering.session_name)
+        self.assertContains(response, open_gathering.public_url())
+        self.assertNotContains(response, "Cancelled Quest")
+
     def test_landing_lists_public_fellowships_and_profiles(self):
         public_user = get_user_model().objects.create_user(
             username="mira",

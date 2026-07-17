@@ -38,8 +38,6 @@ class GatheringCreateView(FormView):
         gathering = form.save(commit=False)
         if self.request.user.is_authenticated:
             gathering.creator = self.request.user
-            if self.request.user.discord_webhook:
-                gathering.discord_webhook = self.request.user.discord_webhook
         gathering.save()
         if gathering.fellowship_id:
             gathering.fellowship.record_activity(
@@ -91,8 +89,6 @@ class SchedulingGatheringCreateView(FormView):
             gathering = form.save(commit=False)
             if self.request.user.is_authenticated:
                 gathering.creator = self.request.user
-                if self.request.user.discord_webhook:
-                    gathering.discord_webhook = self.request.user.discord_webhook
             gathering.save()
             if gathering.fellowship_id:
                 gathering.fellowship.record_activity(

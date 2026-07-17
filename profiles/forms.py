@@ -29,7 +29,6 @@ class ProfileForm(forms.ModelForm):
         model = User
         fields = [
             "name",
-            "discord_webhook",
             "avatar",
             "location",
             "description",
