@@ -1,3 +1,4 @@
+from django.db.models import Q
 from django.utils import timezone
 from django.views.generic import TemplateView
 
@@ -11,9 +12,13 @@ class LandingView(TemplateView):
         context = super().get_context_data(**kwargs)
         if self.request.user.is_authenticated:
             context["next_sessions"] = (
-                self.request.user.gatherings.exclude(status=Gathering.Status.CANCELLED)
+                Gathering.objects.filter(
+                    Q(creator=self.request.user) | Q(participations__user=self.request.user)
+                )
+                .exclude(status=Gathering.Status.CANCELLED)
                 .filter(gathering_day__isnull=False)
                 .filter(gathering_day__gte=timezone.localdate())
+                .distinct()
                 .order_by("gathering_day", "gathering_time")[:3]
             )
         return context

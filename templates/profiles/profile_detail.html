@@ -35,6 +35,9 @@
         </div>
       </div>
     </div>
+    <div class="col-12 mt-4">
+      <h2 class="h4 mb-0">{% translate "My gatherings" %}</h2>
+    </div>
     {% for gathering in gatherings %}
       <div class="col-md-6 col-xl-4">
         <a class="qb-card" href="{{ gathering.admin_url }}">
@@ -43,29 +46,36 @@
           {% endif %}
           <div class="d-flex flex-wrap gap-2 mb-2">
             <span class="badge text-bg-secondary">{{ gathering.get_status_display }}</span>
-            <span class="badge text-bg-light">
-              {% if gathering.is_scheduling %}
-                {% translate "Date poll" %}
-              {% else %}
-                {% translate "Fixed date" %}
-              {% endif %}
-            </span>
+            <span class="badge text-bg-light">{% if gathering.is_scheduling %}{% translate "Date poll" %}{% else %}{% translate "Fixed date" %}{% endif %}</span>
           </div>
-          <h2 class="h5">{{ gathering.session_name }}</h2>
+          <h3 class="h5">{{ gathering.session_name }}</h3>
           <p class="mb-1">{{ gathering.game_system }}</p>
-          <p class="small text-muted mb-0">
-            {% if gathering.is_scheduling %}
-              {% blocktranslate count counter=gathering.date_suggestions.count %}{{ counter }} date suggestion{% plural %}{{ counter }} date suggestions{% endblocktranslate %}
-            {% elif gathering.gathering_time %}
-              {{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }} {{ gathering.gathering_time|time:"TIME_FORMAT" }}
-            {% else %}
-              {{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}
-            {% endif %}
-          </p>
+          <p class="small text-muted mb-0">{% if gathering.is_scheduling %}{% blocktranslate count counter=gathering.date_suggestions.count %}{{ counter }} date suggestion{% plural %}{{ counter }} date suggestions{% endblocktranslate %}{% elif gathering.gathering_time %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }} {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% else %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}{% endif %}</p>
         </a>
       </div>
     {% empty %}
-      <p class="text-muted">{% translate "No gatherings claimed yet." %}</p>
+      <p class="text-muted mb-0">{% translate "No gatherings created yet." %}</p>
+    {% endfor %}
+    <div class="col-12 mt-4">
+      <h2 class="h4 mb-0">{% translate "Gatherings I am attending" %}</h2>
+    </div>
+    {% for gathering in attending_gatherings %}
+      <div class="col-md-6 col-xl-4">
+        <a class="qb-card" href="{{ gathering.public_url }}">
+          {% if gathering.image %}
+            <img class="qb-card-image" src="{{ gathering.image.url }}" alt="">
+          {% endif %}
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            <span class="badge text-bg-secondary">{{ gathering.get_status_display }}</span>
+            <span class="badge text-bg-light">{% if gathering.is_scheduling %}{% translate "Date poll" %}{% else %}{% translate "Fixed date" %}{% endif %}</span>
+          </div>
+          <h3 class="h5">{{ gathering.session_name }}</h3>
+          <p class="mb-1">{{ gathering.game_system }}</p>
+          <p class="small text-muted mb-0">{% if gathering.is_scheduling %}{% blocktranslate count counter=gathering.date_suggestions.count %}{{ counter }} date suggestion{% plural %}{{ counter }} date suggestions{% endblocktranslate %}{% elif gathering.gathering_time %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }} {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% else %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}{% endif %}</p>
+        </a>
+      </div>
+    {% empty %}
+      <p class="text-muted mb-0">{% translate "You are not attending any gatherings yet." %}</p>
     {% endfor %}
   </div>
 </div>

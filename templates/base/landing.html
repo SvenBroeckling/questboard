@@ -34,8 +34,15 @@
                         {% if next_sessions %}
                             <div class="qb-session-list">
                                 {% for session in next_sessions %}
-                                    <a class="qb-session-link" href="{{ session.admin_url }}">
-                                        <span class="qb-session-title">{{ session.session_name }}</span>
+                                    <a class="qb-session-link" href="{% if session.creator_id == user.id %}{{ session.admin_url }}{% else %}{{ session.public_url }}{% endif %}">
+                                        <span class="qb-session-title">
+                                            {{ session.session_name }}
+                                            {% if session.creator_id == user.id %}
+                                                <span class="badge text-bg-primary">{% translate "Organizing" %}</span>
+                                            {% else %}
+                                                <span class="badge text-bg-secondary">{% translate "Attending" %}</span>
+                                            {% endif %}
+                                        </span>
                                         <span class="qb-session-meta">
                                             {{ session.game_system }} · {{ session.gathering_day|date:"SHORT_DATE_FORMAT" }}{% if session.gathering_time %} {{ session.gathering_time|time:"TIME_FORMAT" }}{% endif %}
                                         </span>

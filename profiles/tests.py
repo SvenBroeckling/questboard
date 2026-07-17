@@ -2,6 +2,8 @@ from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from gatherings.models import Gathering, Participation
+
 from .forms import EmailChangeForm, ProfileForm, QuestBoardRegistrationForm
 from .models import User
 
@@ -62,6 +64,35 @@ class ProfileAccountViewTests(TestCase):
 
         self.assertContains(response, reverse("profiles:email_change"))
         self.assertContains(response, reverse("profiles:password_change"))
+
+    def test_profile_lists_attending_gatherings_separately(self):
+        creator = User.objects.create_user(username="ash", password="secret-pass")
+        own_gathering = Gathering.objects.create(
+            creator=self.user,
+            game_system="Dragonbane",
+            session_name="My Gathering",
+            minimum_players=2,
+        )
+        attending_gathering = Gathering.objects.create(
+            creator=creator,
+            game_system="Mothership",
+            session_name="Attending Gathering",
+            minimum_players=2,
+        )
+        Participation.objects.create(
+            gathering=attending_gathering,
+            user=self.user,
+            nickname="Mira",
+        )
+
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("profiles:detail"))
+
+        self.assertContains(response, "My gatherings")
+        self.assertContains(response, "Gatherings I am attending")
+        self.assertContains(response, own_gathering.admin_url())
+        self.assertContains(response, attending_gathering.public_url())
+        self.assertNotContains(response, attending_gathering.admin_url())
 
     def test_email_change_requires_confirmation_from_new_address(self):
         self.client.force_login(self.user)

@@ -25,6 +25,12 @@ class ProfiledetailView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["gatherings"] = self.request.user.gatherings.order_by("-created_at")
+        context["attending_gatherings"] = (
+            Gathering.objects.filter(participations__user=self.request.user)
+            .exclude(creator=self.request.user)
+            .distinct()
+            .order_by("-created_at")
+        )
         context["claimable_count"] = Gathering.claimable_for_session(self.request).count()
         return context
 
