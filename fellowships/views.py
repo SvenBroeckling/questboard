@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.mail import EmailMultiAlternatives
+from django.db import transaction
 from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
@@ -18,7 +19,7 @@ from .forms import (
     FellowshipMembershipTypeForm,
     FellowshipVisibilityForm,
 )
-from .models import Fellowship, FellowshipActivity, FellowshipInvitation, FellowshipMembership
+from .models import Fellowship, FellowshipAccessRequest, FellowshipActivity, FellowshipInvitation, FellowshipMembership
 
 
 class FellowshipListView(LoginRequiredMixin, ListView):
@@ -44,17 +45,32 @@ class FellowshipDetailView(DetailView):
     template_name = "fellowships/fellowship_detail.html"
 
     def get_object(self, queryset=None):
-        fellowship = super().get_object(queryset)
+        return super().get_object(queryset)
+
+    def get_template_names(self):
         is_member = self.request.user.is_authenticated and FellowshipMembership.objects.filter(
-            fellowship=fellowship,
+            fellowship=self.object,
             user=self.request.user,
         ).exists()
-        if not fellowship.is_public and not is_member:
-            raise Http404
-        return fellowship
+        if not self.object.is_public and not is_member:
+            return ["fellowships/fellowship_private.html"]
+        return [self.template_name]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        is_member = self.request.user.is_authenticated and FellowshipMembership.objects.filter(
+            fellowship=self.object,
+            user=self.request.user,
+        ).exists()
+        context["is_member"] = is_member
+        context["can_view_fellowship"] = self.object.is_public or is_member
+        if not context["can_view_fellowship"]:
+            if self.request.user.is_authenticated:
+                context["access_request"] = FellowshipAccessRequest.objects.filter(
+                    fellowship=self.object,
+                    user=self.request.user,
+                ).first()
+            return context
         context["memberships"] = self.object.memberships.select_related("user")
         context["gatherings"] = self.object.gatherings.select_related("creator").annotate(
             participant_count=Count("participations")
@@ -65,7 +81,56 @@ class FellowshipDetailView(DetailView):
             user=self.request.user,
             membership_type=FellowshipMembership.Type.ADMIN,
         ).exists()
+        context["can_create_gathering"] = self.request.user.is_authenticated and FellowshipMembership.objects.filter(
+            fellowship=self.object,
+            user=self.request.user,
+            membership_type__in=[FellowshipMembership.Type.ADMIN, FellowshipMembership.Type.GM],
+        ).exists()
         return context
+
+
+class FellowshipAccessRequestView(LoginRequiredMixin, View):
+    def dispatch(self, request, *args, **kwargs):
+        self.fellowship = get_object_or_404(Fellowship, slug=kwargs["slug"])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request, *args, **kwargs):
+        if self.fellowship.is_public or FellowshipMembership.objects.filter(
+            fellowship=self.fellowship,
+            user=request.user,
+        ).exists():
+            return redirect(self.fellowship)
+        access_request = FellowshipAccessRequest.objects.filter(
+            fellowship=self.fellowship,
+            user=request.user,
+        ).first()
+        return self.render_confirm(access_request)
+
+    def post(self, request, *args, **kwargs):
+        if self.fellowship.is_public or FellowshipMembership.objects.filter(
+            fellowship=self.fellowship,
+            user=request.user,
+        ).exists():
+            return redirect(self.fellowship)
+        if self.fellowship.is_closed:
+            messages.error(request, _("This Fellowship is closed."))
+            return redirect(self.fellowship)
+        access_request, created = FellowshipAccessRequest.objects.get_or_create(
+            fellowship=self.fellowship,
+            user=request.user,
+        )
+        if created:
+            messages.success(request, _("Your access request has been sent."))
+        return redirect(self.fellowship)
+
+    def render_confirm(self, access_request):
+        from django.shortcuts import render
+
+        return render(
+            self.request,
+            "fellowships/access_request_confirm.html",
+            {"fellowship": self.fellowship, "access_request": access_request},
+        )
 
 
 class FellowshipManageView(LoginRequiredMixin, DetailView):
@@ -87,6 +152,9 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
         context["memberships"] = self.object.memberships.select_related("user")
         context["membership_types"] = FellowshipMembership.Type.choices
         context["invitations"] = self.object.invitations.select_related("invited_by", "accepted_by")
+        context["access_requests"] = self.object.access_requests.filter(
+            status=FellowshipAccessRequest.Status.PENDING
+        ).select_related("user")
         context.setdefault("email_form", EmailInvitationForm())
         context.setdefault("image_form", FellowshipImageForm(instance=self.object))
         context.setdefault("visibility_form", FellowshipVisibilityForm(instance=self.object))
@@ -123,6 +191,32 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
                 invitation.save(update_fields=["revoked_at"])
                 self.object.record_activity(FellowshipActivity.Event.INVITATION_REVOKED, actor=request.user)
                 messages.success(request, _("Invitation revoked."))
+            return redirect("fellowships:manage", pk=self.object.pk)
+        if action in {"approve_access_request", "reject_access_request"}:
+            access_request = get_object_or_404(
+                self.object.access_requests.filter(status=FellowshipAccessRequest.Status.PENDING),
+                pk=request.POST.get("access_request_id"),
+            )
+            with transaction.atomic():
+                access_request.status = (
+                    FellowshipAccessRequest.Status.APPROVED
+                    if action == "approve_access_request"
+                    else FellowshipAccessRequest.Status.REJECTED
+                )
+                access_request.resolved_at = timezone.now()
+                access_request.resolved_by = request.user
+                access_request.save(update_fields=["status", "resolved_at", "resolved_by"])
+                if access_request.status == FellowshipAccessRequest.Status.APPROVED:
+                    membership, created = FellowshipMembership.objects.get_or_create(
+                        fellowship=self.object,
+                        user=access_request.user,
+                    )
+                    if created:
+                        self.object.record_activity(FellowshipActivity.Event.MEMBER_JOINED, actor=access_request.user)
+            messages.success(
+                request,
+                _("Access request approved.") if access_request.status == FellowshipAccessRequest.Status.APPROVED else _("Access request rejected."),
+            )
             return redirect("fellowships:manage", pk=self.object.pk)
         if action == "remove_member":
             membership = get_object_or_404(self.object.memberships, pk=request.POST.get("membership_id"))

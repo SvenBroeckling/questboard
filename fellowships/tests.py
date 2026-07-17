@@ -14,7 +14,7 @@ from django.utils import timezone
 from gatherings.models import Gathering, Participation
 from gatherings.services import notification_service
 
-from .models import Fellowship, FellowshipActivity, FellowshipInvitation, FellowshipMembership
+from .models import Fellowship, FellowshipAccessRequest, FellowshipActivity, FellowshipInvitation, FellowshipMembership
 
 
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
@@ -74,14 +74,55 @@ class FellowshipWorkflowTests(TestCase):
         self.assertEqual(self.client.get(self.fellowship.get_absolute_url()).status_code, 200)
         self.assertEqual(self.client.get(f"/fellowships/{self.fellowship.pk}/").status_code, 404)
 
+    def test_gm_can_create_a_prefilled_fellowship_gathering(self):
+        FellowshipMembership.objects.create(
+            fellowship=self.fellowship,
+            user=self.member,
+            membership_type=FellowshipMembership.Type.GM,
+        )
+        self.client.force_login(self.member)
+
+        response = self.client.get(self.fellowship.get_absolute_url())
+
+        self.assertContains(
+            response,
+            f'{reverse("gatherings:create")}?fellowship={self.fellowship.pk}',
+        )
+
     def test_public_fellowship_is_visible_without_membership(self):
         response = self.client.get(self.fellowship.get_absolute_url())
-        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "This Fellowship is private")
+        self.assertContains(response, "Log in")
+        self.assertContains(response, "Request access")
 
         self.fellowship.is_public = True
         self.fellowship.save(update_fields=["is_public"])
         response = self.client.get(self.fellowship.get_absolute_url())
         self.assertContains(response, self.fellowship.name)
+
+    def test_member_can_request_and_admin_can_approve_access(self):
+        self.client.force_login(self.member)
+        request_url = reverse("fellowships:request_access", kwargs={"slug": self.fellowship.slug})
+
+        response = self.client.get(request_url)
+        self.assertContains(response, "Request access to Lantern Company")
+
+        response = self.client.post(request_url)
+        self.assertRedirects(response, self.fellowship.get_absolute_url())
+        access_request = FellowshipAccessRequest.objects.get(fellowship=self.fellowship, user=self.member)
+        self.assertEqual(access_request.status, FellowshipAccessRequest.Status.PENDING)
+
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}),
+            {"action": "approve_access_request", "access_request_id": access_request.pk},
+        )
+
+        self.assertRedirects(response, reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}))
+        access_request.refresh_from_db()
+        self.assertEqual(access_request.status, FellowshipAccessRequest.Status.APPROVED)
+        self.assertEqual(access_request.resolved_by, self.admin)
+        self.assertTrue(FellowshipMembership.objects.filter(fellowship=self.fellowship, user=self.member).exists())
 
     def test_admin_can_change_fellowship_visibility(self):
         self.client.force_login(self.admin)

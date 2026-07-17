@@ -115,6 +115,45 @@ class FellowshipMembership(models.Model):
         return self.membership_type == self.Type.ADMIN
 
 
+class FellowshipAccessRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Pending")
+        APPROVED = "approved", _("Approved")
+        REJECTED = "rejected", _("Rejected")
+
+    fellowship = models.ForeignKey(
+        Fellowship,
+        verbose_name=_("fellowship"),
+        related_name="access_requests",
+        on_delete=models.CASCADE,
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("user"),
+        related_name="fellowship_access_requests",
+        on_delete=models.CASCADE,
+    )
+    status = models.CharField(_("status"), max_length=16, choices=Status.choices, default=Status.PENDING)
+    requested_at = models.DateTimeField(_("requested at"), auto_now_add=True)
+    resolved_at = models.DateTimeField(_("resolved at"), null=True, blank=True)
+    resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("resolved by"),
+        related_name="resolved_fellowship_access_requests",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
+
+    class Meta:
+        ordering = ["-requested_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["fellowship", "user"], name="unique_fellowship_access_request")
+        ]
+        verbose_name = _("fellowship access request")
+        verbose_name_plural = _("fellowship access requests")
+
+
 class FellowshipInvitation(models.Model):
     fellowship = models.ForeignKey(
         Fellowship,

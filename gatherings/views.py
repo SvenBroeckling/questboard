@@ -29,6 +29,12 @@ class GatheringCreateView(FormView):
     form_class = GatheringCreateForm
     template_name = "gatherings/gathering_form.html"
 
+    def get_initial(self):
+        initial = super().get_initial()
+        if fellowship_id := self.request.GET.get("fellowship"):
+            initial["fellowship"] = fellowship_id
+        return initial
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["user"] = self.request.user

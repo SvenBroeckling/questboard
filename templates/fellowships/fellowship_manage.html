@@ -70,6 +70,21 @@
       </ul>
 
       <div class="qb-panel">
+        <h2 class="h5">{% translate "Access requests" %}</h2>
+        <ul class="list-group list-group-flush mb-4">
+          {% for access_request in access_requests %}
+            <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <span>{{ access_request.user.display_name }}</span>
+              <div class="d-flex gap-2">
+                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="approve_access_request"><input type="hidden" name="access_request_id" value="{{ access_request.pk }}"><button class="btn btn-sm btn-outline-success">{% translate "Approve" %}</button></form>
+                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="reject_access_request"><input type="hidden" name="access_request_id" value="{{ access_request.pk }}"><button class="btn btn-sm btn-outline-danger">{% translate "Reject" %}</button></form>
+              </div>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-muted">{% translate "No access requests yet." %}</li>
+          {% endfor %}
+        </ul>
+
         <h2 class="h5">{% translate "Invitations" %}</h2>
         <form method="post" class="mb-4">
           {% csrf_token %}

@@ -11,7 +11,9 @@ from django.urls import reverse
 from django.utils import translation
 from django.utils import timezone
 
-from .forms import GatheringAdminSettingsForm
+from fellowships.models import Fellowship, FellowshipMembership
+
+from .forms import GatheringAdminSettingsForm, GatheringCreateForm
 from .models import Gathering, NotificationEvent, SchedulingDateSelection
 from .services import NotificationService
 from .tasks import process_registration_deadlines, send_due_reminders
@@ -49,6 +51,48 @@ class GatheringWorkflowTests(TestCase):
             data["discord_notify_gathering"] = "on"
         data.update(overrides)
         return data
+
+    def test_authenticated_creator_can_select_only_gm_or_admin_fellowships(self):
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        admin_fellowship = Fellowship.objects.create(name="Admin Fellowship")
+        gm_fellowship = Fellowship.objects.create(name="GM Fellowship")
+        player_fellowship = Fellowship.objects.create(name="Player Fellowship")
+        FellowshipMembership.objects.bulk_create(
+            [
+                FellowshipMembership(
+                    fellowship=admin_fellowship,
+                    user=user,
+                    membership_type=FellowshipMembership.Type.ADMIN,
+                ),
+                FellowshipMembership(
+                    fellowship=gm_fellowship,
+                    user=user,
+                    membership_type=FellowshipMembership.Type.GM,
+                ),
+                FellowshipMembership(
+                    fellowship=player_fellowship,
+                    user=user,
+                    membership_type=FellowshipMembership.Type.PLAYER,
+                ),
+            ]
+        )
+
+        form = GatheringCreateForm(user=user)
+
+        self.assertEqual(form.fields["fellowship"].empty_label, "No Fellowship")
+        self.assertQuerySetEqual(
+            form.fields["fellowship"].queryset.order_by("name"),
+            [admin_fellowship, gm_fellowship],
+        )
+
+        self.client.force_login(user)
+        response = self.client.get(f"{reverse('gatherings:create')}?fellowship={gm_fellowship.pk}")
+
+        self.assertContains(response, f'<option value="{gm_fellowship.pk}" selected>')
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_anonymous_creator_gets_public_and_admin_links(self):

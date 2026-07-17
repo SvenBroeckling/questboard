@@ -15,8 +15,13 @@
             {% if fellowship.description %}<p class="lead mb-0">{{ fellowship.description }}</p>{% endif %}
           </div>
         </div>
-        {% if is_admin and not fellowship.is_closed %}
-          <a class="btn btn-outline-light" href="{% url 'fellowships:manage' fellowship.pk %}">{% translate "Manage Fellowship" %}</a>
+        {% if not fellowship.is_closed %}
+          {% if can_create_gathering or is_admin %}
+            <div class="d-flex flex-wrap gap-2">
+              {% if can_create_gathering %}<a class="btn btn-primary" href="{% url 'gatherings:create' %}?fellowship={{ fellowship.pk }}">{% translate "Create gathering" %}</a>{% endif %}
+              {% if is_admin %}<a class="btn btn-outline-light" href="{% url 'fellowships:manage' fellowship.pk %}">{% translate "Manage Fellowship" %}</a>{% endif %}
+            </div>
+          {% endif %}
         {% endif %}
       </div>
     </div>

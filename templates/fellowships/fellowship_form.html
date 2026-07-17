@@ -1,4 +1,21 @@
 {% extends "base.html" %}
 {% load django_bootstrap5 i18n %}
 {% block title %}{% translate "Create Fellowship - QuestBoard" %}{% endblock %}
-{% block content %}<div class="container py-5"><div class="row justify-content-center"><div class="col-lg-7 qb-panel"><h1 class="h3">{% translate "Create a Fellowship" %}</h1><form method="post" enctype="multipart/form-data">{% csrf_token %}{% bootstrap_form form %}<button class="btn btn-dark" type="submit">{% translate "Create Fellowship" %}</button></form></div></div></div>{% endblock %}
+{% block content %}
+  <section class="qb-hero qb-form-hero">
+    <div class="container py-5">
+      <div class="row justify-content-end align-items-center">
+        <div class="col-lg-7 col-xl-6">
+          <form method="post" enctype="multipart/form-data" class="qb-panel qb-form-panel">
+            {% csrf_token %}
+            <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "New Fellowship" %}</p>
+            <h1 class="h2 mb-2">{% translate "Create a Fellowship" %}</h1>
+            <p class="text-muted mb-4">{% translate "A Fellowship is a regular group that makes plans and plays together." %}</p>
+            {% bootstrap_form form layout="floating" %}
+            <button class="btn btn-primary" type="submit">{% translate "Create Fellowship" %}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -6,7 +6,7 @@ from django.utils import formats
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from fellowships.models import Fellowship
+from fellowships.models import Fellowship, FellowshipMembership
 
 from .models import Gathering, Participation, SchedulingDateSuggestion
 
@@ -37,8 +37,13 @@ class GatheringCreateForm(forms.ModelForm):
             self.fields.pop("gm_name")
             self.fields["fellowship"].queryset = Fellowship.objects.filter(
                 memberships__user=user,
+                memberships__membership_type__in=[
+                    FellowshipMembership.Type.ADMIN,
+                    FellowshipMembership.Type.GM,
+                ],
                 closed_at__isnull=True,
             ).distinct()
+            self.fields["fellowship"].empty_label = _("No Fellowship")
         else:
             self.fields["gm_name"].initial = _("Sir Unknown")
             self.fields.pop("fellowship")
@@ -81,8 +86,13 @@ class SchedulingGatheringCreateForm(forms.ModelForm):
             self.fields.pop("gm_name")
             self.fields["fellowship"].queryset = Fellowship.objects.filter(
                 memberships__user=user,
+                memberships__membership_type__in=[
+                    FellowshipMembership.Type.ADMIN,
+                    FellowshipMembership.Type.GM,
+                ],
                 closed_at__isnull=True,
             ).distinct()
+            self.fields["fellowship"].empty_label = _("No Fellowship")
         else:
             self.fields["gm_name"].initial = _("Sir Unknown")
             self.fields.pop("fellowship")

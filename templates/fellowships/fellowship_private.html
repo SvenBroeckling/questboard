@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Private Fellowship - QuestBoard" %}{% endblock %}
+
+{% block hero %}
+  {% translate "This Fellowship is private" as hero_title %}
+  {% translate "Only members can view its gatherings and activity." as hero_subtitle %}
+  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
+{% endblock %}
+
+{% block content %}
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-6">
+        <div class="qb-panel">
+          {% if fellowship.is_closed %}
+            <p class="mb-0 text-muted">{% translate "This Fellowship is closed." %}</p>
+          {% elif request.user.is_authenticated %}
+            {% if access_request %}
+              <p class="mb-0 text-muted">{% translate "Your request to join this Fellowship is pending." %}</p>
+            {% else %}
+              <p>{% translate "Ask the Fellowship admins for access." %}</p>
+              <a class="btn btn-primary" href="{% url 'fellowships:request_access' fellowship.slug %}">{% translate "Request access" %}</a>
+            {% endif %}
+          {% else %}
+            <p>{% translate "Log in to request access from the Fellowship admins." %}</p>
+            <div class="d-flex flex-wrap gap-2">
+              <a class="btn btn-primary" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">{% translate "Log in" %}</a>
+              <a class="btn btn-outline-dark" href="{% url 'login' %}?next={% url 'fellowships:request_access' fellowship.slug %}">{% translate "Request access" %}</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
