@@ -18,7 +18,7 @@
           {% csrf_token %}
           <input type="hidden" name="action" value="save_image">
           {% if fellowship.image %}
-            {% thumbnail fellowship.image "960x960" crop="center" as image %}<img class="qb-entity-image-preview mb-3" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="{% translate 'Current Fellowship image' %}">{% endthumbnail %}
+            {% thumbnail fellowship.image "960" as image %}<div class="mb-3"><img src="{{ image.url }}" class="img-fluid" alt="{% translate 'Current Fellowship image' %}"></div>{% endthumbnail %}
           {% endif %}
           {% bootstrap_field image_form.image layout="floating" %}
           <button class="btn btn-outline-dark">{% translate "Save image" %}</button>
