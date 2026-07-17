@@ -74,7 +74,38 @@ class NotificationService:
             )
         self._notify_participants(gathering, event)
         self._notify_discord(gathering, event, request=request, participation=participation)
+        self._record_fellowship_activity(gathering, event, participation=participation)
         return True
+
+    def _record_fellowship_activity(self, gathering, event, participation=None):
+        if not gathering.fellowship_id:
+            return
+        from fellowships.models import FellowshipActivity
+
+        activity_event = {
+            NotificationEvent.Event.PARTICIPANT_JOINED: FellowshipActivity.Event.PARTICIPANT_JOINED,
+            NotificationEvent.Event.PARTICIPANT_LEFT: FellowshipActivity.Event.PARTICIPANT_LEFT,
+            NotificationEvent.Event.CONFIRMED: FellowshipActivity.Event.GATHERING_CONFIRMED,
+            NotificationEvent.Event.CANCELLED: FellowshipActivity.Event.GATHERING_CANCELLED,
+        }.get(event)
+        if not activity_event:
+            return
+        if participation and participation.user_id:
+            from fellowships.models import FellowshipMembership
+
+            if not FellowshipMembership.objects.filter(
+                fellowship=gathering.fellowship,
+                user_id=participation.user_id,
+            ).exists():
+                return
+        elif participation:
+            return
+        gathering.fellowship.record_activity(
+            activity_event,
+            actor=participation.user if participation and participation.user_id else None,
+            gathering=gathering,
+            payload={"nickname": participation.nickname} if participation else {},
+        )
 
     def announce_public_link(self, gathering, request):
         if not gathering.discord_webhook:

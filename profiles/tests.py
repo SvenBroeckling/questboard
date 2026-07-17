@@ -9,15 +9,29 @@ from .models import User
 
 
 class ProfileFormTests(TestCase):
-    def test_registration_form_includes_nickname(self):
+    def test_display_name_falls_back_from_legacy_placeholder(self):
+        user = User.objects.create_user(
+            username="comradin",
+            email="comradin@example.com",
+            password="secret-pass",
+        )
+
+        self.assertEqual(user.display_name, "comradin")
+
+    def test_registration_form_includes_name(self):
         form = QuestBoardRegistrationForm()
 
-        self.assertIn("nickname", form.fields)
+        self.assertIn("name", form.fields)
 
-    def test_profile_form_includes_nickname(self):
+    def test_profile_form_includes_name(self):
         form = ProfileForm()
 
-        self.assertIn("nickname", form.fields)
+        self.assertIn("name", form.fields)
+
+    def test_profile_form_does_not_include_nickname(self):
+        form = ProfileForm()
+
+        self.assertNotIn("nickname", form.fields)
 
     def test_profile_form_does_not_include_email(self):
         form = ProfileForm()

@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from gatherings.models import Gathering, Participation
+from fellowships.models import Fellowship, FellowshipActivity, FellowshipMembership
 
 
 class LandingViewTests(TestCase):
@@ -88,5 +89,55 @@ class LandingViewTests(TestCase):
         self.assertContains(response, gathering.public_url())
         self.assertContains(response, "Attending")
         self.assertNotContains(response, gathering.admin_url())
+
+    def test_authenticated_user_sees_clickable_activity_from_all_fellowships(self):
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        other_user = get_user_model().objects.create_user(
+            username="ash",
+            email="ash@example.com",
+            password="secret-pass",
+        )
+        first_fellowship = Fellowship.create_for_user(user=other_user, name="Lantern Company")
+        second_fellowship = Fellowship.create_for_user(user=other_user, name="Silver Stag")
+        unrelated_fellowship = Fellowship.create_for_user(user=other_user, name="Hidden Hand")
+        FellowshipMembership.objects.create(fellowship=first_fellowship, user=user)
+        FellowshipMembership.objects.create(fellowship=second_fellowship, user=user)
+        gathering = Gathering.objects.create(
+            creator=other_user,
+            fellowship=second_fellowship,
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            minimum_players=2,
+        )
+        FellowshipActivity.objects.create(
+            fellowship=first_fellowship,
+            actor=other_user,
+            event=FellowshipActivity.Event.MEMBER_JOINED,
+        )
+        FellowshipActivity.objects.create(
+            fellowship=second_fellowship,
+            gathering=gathering,
+            actor=other_user,
+            event=FellowshipActivity.Event.GATHERING_CREATED,
+        )
+        FellowshipActivity.objects.create(
+            fellowship=unrelated_fellowship,
+            actor=other_user,
+            event=FellowshipActivity.Event.MEMBER_JOINED,
+        )
+
+        self.client.force_login(user)
+        response = self.client.get(reverse("base:landing"))
+
+        self.assertContains(response, "Fellowship activity")
+        self.assertContains(response, first_fellowship.name)
+        self.assertContains(response, second_fellowship.name)
+        self.assertNotContains(response, unrelated_fellowship.name)
+        self.assertContains(response, first_fellowship.get_absolute_url())
+        self.assertContains(response, gathering.public_url())
 
 # Create your tests here.

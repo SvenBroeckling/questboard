@@ -585,7 +585,7 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(response, "Leave gathering")
         self.assertNotContains(response, "Join gathering")
 
-    def test_authenticated_user_gets_profile_name_as_default_nickname(self):
+    def test_authenticated_user_gets_profile_name_as_default_participation_name(self):
         user = get_user_model().objects.create_user(
             username="mira",
             email="mira@example.com",
@@ -605,27 +605,6 @@ class GatheringWorkflowTests(TestCase):
 
         self.assertContains(response, 'name="nickname"')
         self.assertContains(response, 'value="Mira Stone"')
-
-    def test_authenticated_user_gets_nickname_as_default_nickname(self):
-        user = get_user_model().objects.create_user(
-            username="mira",
-            email="mira@example.com",
-            password="secret-pass",
-            name="Mira Stone",
-            nickname="Miri",
-        )
-        gathering = Gathering.objects.create(
-            game_system="Dragonbane",
-            session_name="Misty Vale",
-            gathering_date=timezone.now() + timedelta(days=10),
-            registration_deadline=timezone.now() + timedelta(days=5),
-            minimum_players=1,
-        )
-        self.client.force_login(user)
-
-        response = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
-
-        self.assertContains(response, 'value="Miri"')
 
     def test_deadline_task_confirms_when_minimum_is_met(self):
         gathering = Gathering.objects.create(

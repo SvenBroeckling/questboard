@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "profiles",
     "base",
     "gatherings",
+    "fellowships",
     "django_extensions",
     "django_bootstrap5",
     "django_htmx",

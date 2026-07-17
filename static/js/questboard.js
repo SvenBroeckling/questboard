@@ -3,24 +3,34 @@ document.addEventListener("DOMContentLoaded", () => {
     input.addEventListener("focus", () => input.select());
   });
 
-  document.querySelectorAll("[data-copy-target]").forEach((button) => {
+  document.querySelectorAll("[data-copy-target], [data-copy-value]").forEach((button) => {
     const originalText = button.textContent;
     button.addEventListener("click", async () => {
       const target = document.getElementById(button.dataset.copyTarget);
-      if (!target) {
+      const value = button.dataset.copyValue || target?.value;
+      if (!value) {
         return;
       }
-      target.select();
+      target?.select();
       try {
-        await navigator.clipboard.writeText(target.value);
+        await navigator.clipboard.writeText(value);
       } catch {
+        if (!target) {
+          return;
+        }
         document.execCommand("copy");
       }
       button.textContent = button.dataset.copyDoneText || "Copied";
       window.setTimeout(() => {
         button.textContent = originalText;
-      }, 1600);
+      }, 2000);
     });
+  });
+
+  document.querySelectorAll(".qb-messages .alert").forEach((alert) => {
+    window.setTimeout(() => {
+      alert.remove();
+    }, 2000);
   });
 
   const notificationToggle = document.getElementById("id_notifications_enabled");

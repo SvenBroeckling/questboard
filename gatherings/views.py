@@ -9,6 +9,8 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView, UpdateView
 
+from fellowships.models import FellowshipActivity
+
 from .forms import (
     GatheringAdminDiscordForm,
     GatheringAdminOptionalInfoForm,
@@ -39,6 +41,12 @@ class GatheringCreateView(FormView):
             if self.request.user.discord_webhook:
                 gathering.discord_webhook = self.request.user.discord_webhook
         gathering.save()
+        if gathering.fellowship_id:
+            gathering.fellowship.record_activity(
+                FellowshipActivity.Event.GATHERING_CREATED,
+                actor=self.request.user,
+                gathering=gathering,
+            )
         notification_service.notify_admins_gathering_created(gathering, self.request)
         if not self.request.user.is_authenticated:
             Gathering.remember_in_session(self.request, gathering)
@@ -86,6 +94,12 @@ class SchedulingGatheringCreateView(FormView):
                 if self.request.user.discord_webhook:
                     gathering.discord_webhook = self.request.user.discord_webhook
             gathering.save()
+            if gathering.fellowship_id:
+                gathering.fellowship.record_activity(
+                    FellowshipActivity.Event.GATHERING_CREATED,
+                    actor=self.request.user,
+                    gathering=gathering,
+                )
             notification_service.notify_admins_gathering_created(gathering, self.request)
             for suggestion_form in suggestion_formset:
                 if not suggestion_form.cleaned_data:
@@ -213,7 +227,19 @@ class GatheringAdminView(UpdateView):
             status_form = self.get_status_form()
             if not status_form.is_valid():
                 return self.render_to_response(self.get_context_data(status_form=status_form))
+            previous_status = self.object.status
             self.object = status_form.save()
+            if self.object.fellowship_id and self.object.status != previous_status:
+                event = {
+                    Gathering.Status.CONFIRMED: FellowshipActivity.Event.GATHERING_CONFIRMED,
+                    Gathering.Status.CANCELLED: FellowshipActivity.Event.GATHERING_CANCELLED,
+                }.get(self.object.status)
+                if event:
+                    self.object.fellowship.record_activity(
+                        event,
+                        actor=request.user if request.user.is_authenticated else None,
+                        gathering=self.object,
+                    )
             messages.success(request, _("Gathering status saved."))
             return redirect(self.get_success_url())
         if request.POST.get("action") == "save_optional_info":
@@ -264,7 +290,7 @@ class ParticipateView(FormView):
         kwargs = super().get_form_kwargs()
         kwargs["gathering"] = self.gathering
         if self.request.method == "GET" and self.request.user.is_authenticated:
-            kwargs.setdefault("initial", {})["nickname"] = self.request.user.participation_name
+            kwargs.setdefault("initial", {})["nickname"] = self.request.user.display_name
         return kwargs
 
     def get_current_participation(self):

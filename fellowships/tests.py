@@ -1,0 +1,255 @@
+from datetime import timedelta
+import shutil
+import tempfile
+
+from django.contrib.auth import get_user_model
+from django.core import mail
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from gatherings.models import Gathering, Participation
+from gatherings.services import notification_service
+
+from .models import Fellowship, FellowshipActivity, FellowshipInvitation, FellowshipMembership
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class FellowshipWorkflowTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.admin = user_model.objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        self.member = user_model.objects.create_user(
+            username="ash",
+            email="ash@example.com",
+            password="secret-pass",
+        )
+        self.other_user = user_model.objects.create_user(
+            username="vale",
+            email="vale@example.com",
+            password="secret-pass",
+        )
+        self.fellowship = Fellowship.create_for_user(
+            user=self.admin,
+            name="Lantern Company",
+            description="Regular explorers",
+        )
+
+    def test_creation_adds_admin_and_activity(self):
+        self.assertTrue(
+            FellowshipMembership.objects.filter(
+                fellowship=self.fellowship,
+                user=self.admin,
+                membership_type=FellowshipMembership.Type.ADMIN,
+            ).exists()
+        )
+        self.assertTrue(
+            FellowshipActivity.objects.filter(
+                fellowship=self.fellowship,
+                event=FellowshipActivity.Event.CREATED,
+                actor=self.admin,
+            ).exists()
+        )
+
+    def test_email_invitation_is_delivered_and_email_bound(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}),
+            {"action": "email_invite", "email": self.member.email},
+        )
+
+        self.assertRedirects(response, reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}))
+        invitation = FellowshipInvitation.objects.get(fellowship=self.fellowship)
+        self.assertEqual(mail.outbox[0].to, [self.member.email])
+
+        self.client.force_login(self.other_user)
+        response = self.client.get(reverse("fellowships:accept", kwargs={"token": invitation.token}))
+        self.assertRedirects(response, reverse("fellowships:list"))
+        self.assertFalse(FellowshipMembership.objects.filter(fellowship=self.fellowship, user=self.other_user).exists())
+
+        self.client.force_login(self.member)
+        response = self.client.post(reverse("fellowships:accept", kwargs={"token": invitation.token}))
+        self.assertRedirects(response, self.fellowship.get_absolute_url())
+        self.assertTrue(
+            FellowshipMembership.objects.filter(
+                fellowship=self.fellowship,
+                user=self.member,
+                membership_type=FellowshipMembership.Type.VISITOR,
+            ).exists()
+        )
+        invitation.refresh_from_db()
+        self.assertEqual(invitation.accepted_by, self.member)
+
+    def test_share_link_can_be_revoked_and_closed_fellowship_rejects_it(self):
+        self.client.force_login(self.admin)
+        self.client.post(
+            reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}),
+            {"action": "link_invite"},
+        )
+        invitation = FellowshipInvitation.objects.get(fellowship=self.fellowship)
+        self.client.post(
+            reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}),
+            {"action": "revoke_invite", "invitation_id": invitation.pk},
+        )
+        invitation.refresh_from_db()
+        self.assertFalse(invitation.is_valid)
+
+        invitation = FellowshipInvitation.objects.create(fellowship=self.fellowship, invited_by=self.admin)
+        self.client.post(reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}), {"action": "close"})
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("fellowships:accept", kwargs={"token": invitation.token}))
+        self.assertRedirects(response, reverse("fellowships:list"))
+
+    def test_manage_page_shows_compact_share_link_with_creator_copy_and_revocation(self):
+        invitation = FellowshipInvitation.objects.create(fellowship=self.fellowship, invited_by=self.admin)
+        self.client.force_login(self.admin)
+
+        response = self.client.get(reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}))
+
+        self.assertContains(response, f"/fellowships/invite/{invitation.token[:12]}...")
+        self.assertContains(response, "data-copy-value")
+        self.assertContains(response, "Created by mira")
+        self.assertContains(response, "form-floating")
+
+        self.client.post(
+            reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}),
+            {"action": "revoke_invite", "invitation_id": invitation.pk},
+        )
+        response = self.client.get(reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}))
+        self.assertContains(response, "Revoked")
+
+    def test_only_admin_can_manage_and_last_admin_must_remain_admin(self):
+        FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
+        self.client.force_login(self.member)
+        self.assertEqual(self.client.get(reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk})).status_code, 404)
+
+        self.client.force_login(self.admin)
+        admin_membership = FellowshipMembership.objects.get(fellowship=self.fellowship, user=self.admin)
+        self.client.post(
+            reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}),
+            {
+                "action": "change_member_type",
+                "membership_id": admin_membership.pk,
+                "membership_type": FellowshipMembership.Type.PLAYER,
+            },
+        )
+        admin_membership.refresh_from_db()
+        self.assertEqual(admin_membership.membership_type, FellowshipMembership.Type.ADMIN)
+
+        member_membership = FellowshipMembership.objects.get(fellowship=self.fellowship, user=self.member)
+        self.client.post(
+            reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}),
+            {
+                "action": "change_member_type",
+                "membership_id": member_membership.pk,
+                "membership_type": FellowshipMembership.Type.GM,
+            },
+        )
+        member_membership.refresh_from_db()
+        self.assertEqual(member_membership.membership_type, FellowshipMembership.Type.GM)
+
+        self.client.post(
+            reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}),
+            {
+                "action": "change_member_type",
+                "membership_id": member_membership.pk,
+                "membership_type": FellowshipMembership.Type.ADMIN,
+            },
+        )
+        self.client.post(
+            reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}),
+            {
+                "action": "change_member_type",
+                "membership_id": admin_membership.pk,
+                "membership_type": FellowshipMembership.Type.PLAYER,
+            },
+        )
+        admin_membership.refresh_from_db()
+        self.assertEqual(admin_membership.membership_type, FellowshipMembership.Type.PLAYER)
+
+        response = self.client.get(self.fellowship.get_absolute_url())
+        self.assertContains(response, "Player")
+        self.assertContains(response, "Admin")
+
+    def test_fellowship_gathering_activity_is_visible_in_profile_feed(self):
+        FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
+        gathering = Gathering.objects.create(
+            creator=self.admin,
+            fellowship=self.fellowship,
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+        )
+        participation = Participation.objects.create(gathering=gathering, user=self.member, nickname="Ash")
+        notification_service.notify(gathering, "participant_joined", participation=participation)
+
+        self.assertTrue(
+            FellowshipActivity.objects.filter(
+                fellowship=self.fellowship,
+                gathering=gathering,
+                event=FellowshipActivity.Event.PARTICIPANT_JOINED,
+                actor=self.member,
+            ).exists()
+        )
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("profiles:detail"))
+        self.assertContains(response, "Fellowship activity")
+        self.assertContains(response, "Misty Vale")
+
+    def test_authenticated_creator_can_associate_a_joined_fellowship(self):
+        self.client.force_login(self.admin)
+        gathering_date = timezone.localtime(timezone.now() + timedelta(days=10))
+        response = self.client.post(
+            reverse("gatherings:create"),
+            {
+                "session_name": "Ravenland",
+                "fellowship": self.fellowship.pk,
+                "gathering_date_day": gathering_date.strftime("%Y-%m-%d"),
+                "gathering_time": gathering_date.strftime("%H:%M"),
+            },
+        )
+        gathering = Gathering.objects.get(session_name="Ravenland")
+        self.assertRedirects(response, gathering.admin_url())
+        self.assertEqual(gathering.fellowship, self.fellowship)
+        self.assertTrue(
+            FellowshipActivity.objects.filter(
+                fellowship=self.fellowship,
+                gathering=gathering,
+                event=FellowshipActivity.Event.GATHERING_CREATED,
+            ).exists()
+        )
+
+    def test_admin_can_upload_image_shown_on_card_and_detail_hero(self):
+        media_root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media_root)
+        image = SimpleUploadedFile(
+            "lantern-company.gif",
+            b"GIF87a\x01\x00\x01\x00\x80\x01\x00\x00\x00\x00\xff\xff\xff,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;",
+            content_type="image/gif",
+        )
+        self.client.force_login(self.admin)
+
+        with self.settings(MEDIA_ROOT=media_root):
+            response = self.client.post(
+                reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}),
+                {"action": "save_image", "image": image},
+            )
+            self.assertRedirects(response, reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}))
+            self.fellowship.refresh_from_db()
+            self.assertTrue(self.fellowship.image)
+
+            list_response = self.client.get(reverse("fellowships:list"))
+            detail_response = self.client.get(self.fellowship.get_absolute_url())
+
+        self.assertContains(list_response, self.fellowship.image.url)
+        self.assertContains(list_response, "qb-fellowship-card")
+        self.assertContains(detail_response, self.fellowship.image.url)
+        self.assertContains(detail_response, "--qb-hero-image")

@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate with name=fellowship.name %}Invitation to {{ name }} on QuestBoard{% endblocktranslate %}

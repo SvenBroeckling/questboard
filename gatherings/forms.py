@@ -6,6 +6,8 @@ from django.utils import formats
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from fellowships.models import Fellowship
+
 from .models import Gathering, Participation, SchedulingDateSuggestion
 
 
@@ -22,7 +24,7 @@ class GatheringCreateForm(forms.ModelForm):
 
     class Meta:
         model = Gathering
-        fields = ["gm_name", "session_name"]
+        fields = ["gm_name", "session_name", "fellowship"]
         labels = {
             "gm_name": _("Your name"),
             "session_name": _("Session name"),
@@ -33,8 +35,13 @@ class GatheringCreateForm(forms.ModelForm):
         self.user = user
         if user and user.is_authenticated:
             self.fields.pop("gm_name")
+            self.fields["fellowship"].queryset = Fellowship.objects.filter(
+                memberships__user=user,
+                closed_at__isnull=True,
+            ).distinct()
         else:
             self.fields["gm_name"].initial = _("Sir Unknown")
+            self.fields.pop("fellowship")
 
     def clean(self):
         cleaned = super().clean()
@@ -61,7 +68,7 @@ class GatheringCreateForm(forms.ModelForm):
 class SchedulingGatheringCreateForm(forms.ModelForm):
     class Meta:
         model = Gathering
-        fields = ["gm_name", "session_name"]
+        fields = ["gm_name", "session_name", "fellowship"]
         labels = {
             "gm_name": _("Your name"),
             "session_name": _("Session name"),
@@ -72,8 +79,13 @@ class SchedulingGatheringCreateForm(forms.ModelForm):
         self.user = user
         if user and user.is_authenticated:
             self.fields.pop("gm_name")
+            self.fields["fellowship"].queryset = Fellowship.objects.filter(
+                memberships__user=user,
+                closed_at__isnull=True,
+            ).distinct()
         else:
             self.fields["gm_name"].initial = _("Sir Unknown")
+            self.fields.pop("fellowship")
 
     def save(self, commit=True):
         gathering = super().save(commit=False)

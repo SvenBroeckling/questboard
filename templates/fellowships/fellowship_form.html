@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 i18n %}
+{% block title %}{% translate "Create Fellowship - QuestBoard" %}{% endblock %}
+{% block content %}<div class="container py-5"><div class="row justify-content-center"><div class="col-lg-7 qb-panel"><h1 class="h3">{% translate "Create a Fellowship" %}</h1><form method="post" enctype="multipart/form-data">{% csrf_token %}{% bootstrap_form form %}<button class="btn btn-dark" type="submit">{% translate "Create Fellowship" %}</button></form></div></div></div>{% endblock %}

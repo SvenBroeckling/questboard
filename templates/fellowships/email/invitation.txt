@@ -1,0 +1,6 @@
+{% load i18n %}{% blocktranslate with name=fellowship.name %}You have been invited to join {{ name }} on QuestBoard.{% endblocktranslate %}
+
+{% translate "Accept the invitation:" %}
+{{ invitation_url }}
+
+{% translate "This invitation expires:" %} {{ expires_at }}

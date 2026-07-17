@@ -3,6 +3,7 @@ from django.utils import timezone
 from django.views.generic import TemplateView
 
 from gatherings.models import Gathering
+from fellowships.models import FellowshipActivity
 
 
 class LandingView(TemplateView):
@@ -20,6 +21,12 @@ class LandingView(TemplateView):
                 .filter(gathering_day__gte=timezone.localdate())
                 .distinct()
                 .order_by("gathering_day", "gathering_time")[:3]
+            )
+            context["fellowship_activities"] = (
+                FellowshipActivity.objects.filter(fellowship__memberships__user=self.request.user)
+                .select_related("fellowship", "gathering", "actor")
+                .distinct()
+                .order_by("-created_at")[:8]
             )
         return context
 

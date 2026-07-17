@@ -27,6 +27,7 @@ class GatheringAdmin(admin.ModelAdmin):
         "image",
         "status",
         "creator",
+        "fellowship",
     )
     list_filter = ("status", "game_system")
     search_fields = ("session_name", "game_system", "location")

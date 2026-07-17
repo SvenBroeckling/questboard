@@ -74,4 +74,35 @@
         </div>
     </div>
 </section>
+{% if user.is_authenticated %}
+    <section class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+                    <h2 class="h3 mb-0">{% translate "Fellowship activity" %}</h2>
+                    <a href="{% url 'fellowships:list' %}">{% translate "My Fellowships" %}</a>
+                </div>
+                <div class="qb-panel">
+                    {% if fellowship_activities %}
+                        <div class="qb-session-list">
+                            {% for activity in fellowship_activities %}
+                                <a class="qb-session-link" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
+                                    <span class="qb-session-title">{{ activity.get_event_display }}</span>
+                                    <span class="qb-session-meta">
+                                        {{ activity.fellowship.name }}
+                                        {% if activity.actor %} · {% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %}{% endif %}
+                                        {% if activity.gathering %} · {{ activity.gathering.session_name }}{% endif %}
+                                        · {{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}
+                                    </span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="mb-0 text-muted">{% translate "No Fellowship activity yet." %}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endif %}
 {% endblock %}

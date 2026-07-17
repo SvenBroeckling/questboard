@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 i18n %}
+
+{% block title %}{% translate "Manage Fellowship - QuestBoard" %}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{% blocktranslate with name=fellowship.name %}Manage {{ name }}{% endblocktranslate %}</h1>
+    <a href="{{ fellowship.get_absolute_url }}">{% translate "Back to Fellowship" %}</a>
+  </div>
+
+  <div class="row g-4">
+    <section class="col-lg-6">
+      <div class="qb-panel mb-3">
+        <h2 class="h5">{% translate "Fellowship image" %}</h2>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save_image">
+          {% if fellowship.image %}
+            <img class="qb-gathering-image-preview mb-3" src="{{ fellowship.image.url }}" alt="{% translate 'Current Fellowship image' %}">
+          {% endif %}
+          {% bootstrap_field image_form.image layout="floating" %}
+          <button class="btn btn-outline-dark">{% translate "Save image" %}</button>
+        </form>
+      </div>
+
+      <div class="qb-panel">
+        <h2 class="h5">{% translate "Invite by email" %}</h2>
+        <form method="post">
+          {% csrf_token %}
+          {% bootstrap_field email_form.email layout="floating" %}
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-dark" type="submit" name="action" value="email_invite">{% translate "Send invitation" %}</button>
+            <button class="btn btn-outline-dark" type="submit" name="action" value="link_invite">{% translate "Create share link" %}</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="col-lg-6">
+      <h2 class="h5">{% translate "Members" %}</h2>
+      <ul class="list-group mb-4">
+        {% for membership in memberships %}
+          <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>{{ membership.user.display_name }}</span>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <form method="post" class="d-flex align-items-center gap-2">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_member_type">
+                <input type="hidden" name="membership_id" value="{{ membership.pk }}">
+                <div class="form-floating">
+                  <select class="form-select form-select-sm" id="membership-type-{{ membership.pk }}" name="membership_type">
+                    {% for value, label in membership_types %}
+                      <option value="{{ value }}"{% if membership.membership_type == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <label for="membership-type-{{ membership.pk }}">{% translate "Membership type" %}</label>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary">{% translate "Save" %}</button>
+              </form>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="remove_member">
+                <input type="hidden" name="membership_id" value="{{ membership.pk }}">
+                <button class="btn btn-sm btn-outline-danger">{% translate "Remove" %}</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <h2 class="h5">{% translate "Invitations" %}</h2>
+      <ul class="list-group">
+        {% for invitation in invitations %}
+          <li class="list-group-item">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <div class="min-w-0">
+                {% if invitation.email %}
+                  <strong>{{ invitation.email }}</strong>
+                {% else %}
+                  <code class="text-break">/fellowships/invite/{{ invitation.token|slice:":12" }}...</code>
+                {% endif %}
+                {% if invitation.revoked_at %}<span class="badge text-bg-secondary ms-2">{% translate "Revoked" %}</span>{% endif %}
+              </div>
+              <div class="d-flex gap-2">
+                {% if not invitation.email %}
+                  {% url 'fellowships:accept' invitation.token as invitation_path %}
+                  <button class="btn btn-sm btn-outline-secondary" type="button" data-copy-value="{{ request.scheme }}://{{ request.get_host }}{{ invitation_path }}" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
+                {% endif %}
+                {% if invitation.is_valid %}
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="revoke_invite">
+                    <input type="hidden" name="invitation_id" value="{{ invitation.pk }}">
+                    <button class="btn btn-sm btn-outline-danger">{% translate "Revoke" %}</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+            <small class="text-muted d-block mt-1">
+              {% blocktranslate with name=invitation.invited_by.display_name %}Created by {{ name }}{% endblocktranslate %}
+              · {% translate "Expires" %}: {{ invitation.expires_at|date:"SHORT_DATETIME_FORMAT" }}
+            </small>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">{% translate "No invitations yet." %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <form method="post" class="mt-5 border-top pt-4">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="close">
+    <button class="btn btn-outline-danger" onclick="return confirm('{% translate "Close this Fellowship?" %}')">{% translate "Close Fellowship" %}</button>
+  </form>
+</div>
+{% endblock %}

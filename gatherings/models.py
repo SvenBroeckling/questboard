@@ -32,6 +32,14 @@ class Gathering(models.Model):
         blank=True,
         on_delete=models.SET_NULL,
     )
+    fellowship = models.ForeignKey(
+        "fellowships.Fellowship",
+        verbose_name=_("fellowship"),
+        related_name="gatherings",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
     gm_name = models.CharField(_("Your name"), max_length=150, default="unknown")
     game_system = models.CharField(_("game system"), max_length=160)
     session_name = models.CharField(_("session name"), max_length=200)

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ fellowship.name }} - QuestBoard{% endblock %}
+
+{% block hero %}
+  <section class="qb-hero qb-page-hero"{% if fellowship.image %} style="--qb-hero-image: url('{{ fellowship.image.url }}');"{% endif %}>
+    <div class="container py-5">
+      <div class="qb-page-heading">
+        <div>
+          <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "Fellowship" %}</p>
+          <h1 class="display-5 fw-bold">{{ fellowship.name }}</h1>
+          {% if fellowship.description %}<p class="lead mb-0">{{ fellowship.description }}</p>{% endif %}
+        </div>
+        {% if is_admin and not fellowship.is_closed %}
+          <a class="btn btn-outline-light" href="{% url 'fellowships:manage' fellowship.pk %}">{% translate "Manage Fellowship" %}</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block content %}
+  <div class="container py-5">
+    {% if fellowship.is_closed %}<div class="alert alert-secondary">{% translate "This Fellowship is closed." %}</div>{% endif %}
+    <div class="row g-4">
+      <section class="col-lg-7">
+        <h2 class="h4">{% translate "Gatherings" %}</h2>
+        {% for gathering in gatherings %}
+          <a class="qb-card mb-2" href="{{ gathering.public_url }}">
+            <strong>{{ gathering.session_name }}</strong><span class="text-muted ms-2">{{ gathering.get_status_display }}</span>
+          </a>
+        {% empty %}
+          <p class="text-muted">{% translate "No Fellowship gatherings yet." %}</p>
+        {% endfor %}
+      </section>
+
+      <section class="col-lg-5">
+        <h2 class="h4">{% translate "Members" %}</h2>
+        <ul class="list-group mb-4">
+          {% for membership in memberships %}
+            <li class="list-group-item d-flex justify-content-between gap-2"><span>{{ membership.user.display_name }}</span><span class="badge text-bg-secondary">{{ membership.get_membership_type_display }}</span></li>
+          {% endfor %}
+        </ul>
+
+        <h2 class="h4">{% translate "Recent activity" %}</h2>
+        <div class="qb-panel">
+          {% if activities %}
+            <div class="qb-session-list">
+              {% for activity in activities %}
+                <a class="qb-session-link" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
+                  <span class="qb-session-title">{{ activity.get_event_display }}</span>
+                  <span class="qb-session-meta">
+                    {% if activity.actor %}{% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %} · {% endif %}
+                    {% if activity.gathering %}{{ activity.gathering.session_name }} · {% endif %}{{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}
+                  </span>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="mb-0 text-muted">{% translate "No activity yet." %}</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+{% endblock %}

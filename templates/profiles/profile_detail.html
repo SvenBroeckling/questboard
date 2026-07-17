@@ -77,6 +77,27 @@
     {% empty %}
       <p class="text-muted mb-0">{% translate "You are not attending any gatherings yet." %}</p>
     {% endfor %}
+    <div class="col-12 mt-4">
+      <div class="d-flex justify-content-between align-items-center">
+        <h2 class="h4 mb-0">{% translate "Fellowship activity" %}</h2>
+        <a href="{% url 'fellowships:list' %}">{% translate "My Fellowships" %}</a>
+      </div>
+    </div>
+    <div class="col-12">
+      <ul class="list-group">
+        {% for activity in fellowship_activities %}
+          <li class="list-group-item">
+            <strong>{{ activity.get_event_display }}</strong>
+            {% if activity.actor %}<span class="text-muted">{% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %}</span>{% endif %}
+            <span class="text-muted">{% blocktranslate with fellowship_name=activity.fellowship.name %}in {{ fellowship_name }}{% endblocktranslate %}</span>
+            {% if activity.gathering %}<div><a href="{{ activity.gathering.public_url }}">{{ activity.gathering.session_name }}</a></div>{% endif %}
+            <small class="text-muted d-block">{{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}</small>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">{% translate "No Fellowship activity yet." %}</li>
+        {% endfor %}
+      </ul>
+    </div>
   </div>
 </div>
 {% endblock %}

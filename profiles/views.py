@@ -13,6 +13,7 @@ from django.utils.translation import gettext_lazy as _, ngettext
 from django.views.generic import FormView, TemplateView, UpdateView, View
 
 from gatherings.models import Gathering
+from fellowships.models import FellowshipActivity
 
 from .forms import EmailChangeForm, ProfileForm
 from .models import User
@@ -32,6 +33,12 @@ class ProfiledetailView(LoginRequiredMixin, TemplateView):
             .order_by("-created_at")
         )
         context["claimable_count"] = Gathering.claimable_for_session(self.request).count()
+        context["fellowship_activities"] = (
+            FellowshipActivity.objects.filter(fellowship__memberships__user=self.request.user)
+            .select_related("fellowship", "gathering", "actor")
+            .distinct()
+            .order_by("-created_at")[:10]
+        )
         return context
 
     def post(self, request, *args, **kwargs):

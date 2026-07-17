@@ -24,6 +24,7 @@ urlpatterns = [
     path('i18n/', include('django.conf.urls.i18n')),
     path('', include('base.urls')),
     path('gatherings/', include('gatherings.urls')),
+    path('fellowships/', include('fellowships.urls')),
     path('accounts/', include('django.contrib.auth.urls')),
     path('accounts/', include('django_registration.backends.activation.urls')),
     path('profile/', include('profiles.urls')),

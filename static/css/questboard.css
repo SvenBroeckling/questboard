@@ -461,6 +461,26 @@ a {
   margin-bottom: 1rem;
 }
 
+.qb-fellowship-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.qb-fellowship-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.qb-fellowship-description {
+  display: -webkit-box;
+  line-clamp: 3;
+  min-height: 4.5rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
 .qb-gathering-image-preview {
   border: 1px solid rgba(34, 24, 17, 0.15);
   border-radius: 8px;
