@@ -1,4 +1,4 @@
-FROM python:3.12-slim AS builder
+FROM python:3.14-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
@@ -19,7 +19,7 @@ ARG GIT_COMMIT_HASH=unknown
 RUN echo "$GIT_COMMIT_HASH" > /app/git_commit_hash.txt
 
 
-FROM python:3.12-slim
+FROM python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
@@ -34,6 +34,10 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY --from=builder /app/git_commit_hash.txt /app/git_commit_hash.txt
 COPY . /app
+
+RUN sed -i '/sourceMappingURL=bootstrap/d' \
+    /app/static/vendor/bootstrap/css/bootstrap.min.css \
+    /app/static/vendor/bootstrap/js/bootstrap.bundle.min.js
 
 RUN chmod +x /app/docker-entrypoint.sh
 

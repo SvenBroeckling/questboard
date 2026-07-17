@@ -64,7 +64,6 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-questboard}
       CELERY_BROKER_URL: redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/0
-      RUN_STARTUP_TASKS: "true"
     volumes:
       - media-files:/app/media
       - static-files:/app/staticfiles
