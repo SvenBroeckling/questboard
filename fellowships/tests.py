@@ -1,6 +1,7 @@
 from datetime import timedelta
 import shutil
 import tempfile
+from urllib.parse import parse_qs, urlparse
 
 from django.contrib.auth import get_user_model
 from django.core import mail
@@ -104,6 +105,73 @@ class FellowshipWorkflowTests(TestCase):
         )
         invitation.refresh_from_db()
         self.assertEqual(invitation.accepted_by, self.member)
+
+    def test_email_invitation_registers_activates_and_joins_the_recipient(self):
+        invitation = FellowshipInvitation.objects.create(
+            fellowship=self.fellowship,
+            invited_by=self.admin,
+            email="invitee@example.com",
+        )
+        registration_url = f"{reverse('django_registration_register')}?invitation={invitation.token}"
+
+        response = self.client.get(reverse("fellowships:accept", kwargs={"token": invitation.token}))
+        self.assertRedirects(response, registration_url)
+        response = self.client.get(registration_url)
+        self.assertContains(response, "You have been invited to join Lantern Company")
+        self.assertContains(response, "invitee@example.com")
+        self.assertContains(response, f"/accounts/login/?next=/fellowships/invite/{invitation.token}/")
+
+        response = self.client.post(
+            registration_url,
+            {
+                "username": "new-invitee",
+                "name": "New Invitee",
+                "email": "different@example.com",
+                "password1": "strong-invite-password",
+                "password2": "strong-invite-password",
+            },
+        )
+        self.assertRedirects(response, reverse("django_registration_complete"))
+        invited_user = get_user_model().objects.get(username="new-invitee")
+        self.assertEqual(invited_user.email, invitation.email)
+        self.assertFalse(invited_user.is_active)
+        invitation.refresh_from_db()
+        self.assertEqual(invitation.registration_user, invited_user)
+
+        activation_url = next(line for line in mail.outbox[-1].body.splitlines() if "/accounts/activate/" in line)
+        activation_key = parse_qs(urlparse(activation_url).query)["activation_key"][0]
+        response = self.client.post(reverse("django_registration_activate"), {"activation_key": activation_key})
+
+        self.assertRedirects(response, self.fellowship.get_absolute_url())
+        invited_user.refresh_from_db()
+        invitation.refresh_from_db()
+        self.assertTrue(invited_user.is_active)
+        self.assertEqual(invitation.accepted_by, invited_user)
+        self.assertIsNone(invitation.registration_user)
+        self.assertTrue(FellowshipMembership.objects.filter(fellowship=self.fellowship, user=invited_user).exists())
+        self.assertEqual(self.client.get(self.fellowship.get_absolute_url()).status_code, 200)
+
+    def test_share_link_registers_activates_and_joins_the_new_user(self):
+        invitation = FellowshipInvitation.objects.create(fellowship=self.fellowship, invited_by=self.admin)
+        registration_url = f"{reverse('django_registration_register')}?invitation={invitation.token}"
+
+        self.client.post(
+            registration_url,
+            {
+                "username": "linked-invitee",
+                "name": "Linked Invitee",
+                "email": "linked@example.com",
+                "password1": "strong-invite-password",
+                "password2": "strong-invite-password",
+            },
+        )
+        activation_url = next(line for line in mail.outbox[-1].body.splitlines() if "/accounts/activate/" in line)
+        activation_key = parse_qs(urlparse(activation_url).query)["activation_key"][0]
+        response = self.client.post(reverse("django_registration_activate"), {"activation_key": activation_key})
+
+        linked_user = get_user_model().objects.get(username="linked-invitee")
+        self.assertRedirects(response, self.fellowship.get_absolute_url())
+        self.assertTrue(FellowshipMembership.objects.filter(fellowship=self.fellowship, user=linked_user).exists())
 
     def test_share_link_can_be_revoked_and_closed_fellowship_rejects_it(self):
         self.client.force_login(self.admin)

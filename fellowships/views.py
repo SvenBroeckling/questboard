@@ -1,7 +1,6 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth.views import redirect_to_login
 from django.core.mail import send_mail
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
@@ -207,11 +206,11 @@ class FellowshipInvitationAcceptView(View):
     def dispatch(self, request, *args, **kwargs):
         self.invitation = get_object_or_404(FellowshipInvitation.objects.select_related("fellowship"), token=kwargs["token"])
         if not request.user.is_authenticated:
-            return redirect_to_login(request.get_full_path())
+            return redirect(f"{reverse('django_registration_register')}?invitation={self.invitation.token}")
         return super().dispatch(request, *args, **kwargs)
 
     def get(self, request, *args, **kwargs):
-        if not self.invitation.is_valid:
+        if not self.invitation.can_be_accepted_by(request.user):
             messages.error(request, _("This invitation is no longer valid."))
             return redirect("fellowships:list")
         if self.invitation.email and self.invitation.email.casefold() != request.user.email.casefold():
@@ -220,24 +219,18 @@ class FellowshipInvitationAcceptView(View):
         return self.render_confirm()
 
     def post(self, request, *args, **kwargs):
-        if not self.invitation.is_valid:
+        if not self.invitation.can_be_accepted_by(request.user):
             messages.error(request, _("This invitation is no longer valid."))
             return redirect("fellowships:list")
         if self.invitation.email and self.invitation.email.casefold() != request.user.email.casefold():
             messages.error(request, _("This invitation was sent to a different email address."))
             return redirect("fellowships:list")
-        membership, created = FellowshipMembership.objects.get_or_create(
-            fellowship=self.invitation.fellowship,
-            user=request.user,
-        )
-        self.invitation.accepted_by = request.user
-        self.invitation.accepted_at = timezone.now()
-        self.invitation.save(update_fields=["accepted_by", "accepted_at"])
-        if created:
-            self.invitation.fellowship.record_activity(FellowshipActivity.Event.MEMBER_JOINED, actor=request.user)
-        self.invitation.fellowship.record_activity(FellowshipActivity.Event.INVITATION_ACCEPTED, actor=request.user)
-        messages.success(request, _("You joined %(fellowship)s.") % {"fellowship": self.invitation.fellowship.name})
-        return redirect(self.invitation.fellowship)
+        fellowship, created = self.invitation.accept_for_user(request.user)
+        if not fellowship:
+            messages.error(request, _("This invitation is no longer valid."))
+            return redirect("fellowships:list")
+        messages.success(request, _("You joined %(fellowship)s.") % {"fellowship": fellowship.name})
+        return redirect(fellowship)
 
     def render_confirm(self):
         from django.shortcuts import render

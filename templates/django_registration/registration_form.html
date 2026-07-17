@@ -18,8 +18,14 @@
 <div class="container py-5">
   <div class="row justify-content-center">
     <div class="col-md-7">
-      <form method="post" class="qb-panel">
+      <form method="post" class="qb-panel"{% if invitation %} action="{{ request.path }}?invitation={{ invitation.token }}"{% endif %}>
         {% csrf_token %}
+        {% if invitation %}
+          <div class="alert alert-info" role="status">
+            {% blocktranslate with name=invitation.fellowship.name %}You have been invited to join {{ name }}. Create an account to join the Fellowship after activating it.{% endblocktranslate %}
+          </div>
+          <p>{% url 'fellowships:accept' invitation.token as invitation_url %}{% blocktranslate %}Already have an account? <a href="/accounts/login/?next={{ invitation_url }}">Log in to accept the invitation.</a>{% endblocktranslate %}</p>
+        {% endif %}
         {% bootstrap_form form layout="floating" %}
         <button class="btn btn-warning" type="submit">{% translate "Create account" %}</button>
       </form>

@@ -6,6 +6,19 @@ from .models import User
 
 
 class QuestBoardRegistrationForm(RegistrationForm):
+    def __init__(self, *args, invitation=None, **kwargs):
+        self.invitation = invitation
+        super().__init__(*args, **kwargs)
+        if invitation and invitation.email:
+            self.fields["email"].initial = invitation.email
+            self.fields["email"].disabled = True
+
+    def clean_email(self):
+        email = self.cleaned_data["email"]
+        if self.invitation and self.invitation.email and email.casefold() != self.invitation.email.casefold():
+            raise forms.ValidationError(_("Use the email address this invitation was sent to."))
+        return email
+
     class Meta(RegistrationForm.Meta):
         model = User
         fields = ["username", "name", "email"]

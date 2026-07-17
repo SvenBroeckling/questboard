@@ -26,7 +26,7 @@ urlpatterns = [
     path('gatherings/', include('gatherings.urls')),
     path('fellowships/', include('fellowships.urls')),
     path('accounts/', include('django.contrib.auth.urls')),
-    path('accounts/', include('django_registration.backends.activation.urls')),
+    path('accounts/', include('profiles.registration_urls')),
     path('profile/', include('profiles.urls')),
 ]
 

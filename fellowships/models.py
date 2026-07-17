@@ -130,6 +130,14 @@ class FellowshipInvitation(models.Model):
     )
     accepted_at = models.DateTimeField(_("accepted at"), null=True, blank=True)
     revoked_at = models.DateTimeField(_("revoked at"), null=True, blank=True)
+    registration_user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("pending registration user"),
+        related_name="pending_fellowship_invitation",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
 
     class Meta:
@@ -147,6 +155,29 @@ class FellowshipInvitation(models.Model):
     @property
     def is_link_invitation(self):
         return not self.email
+
+    def can_be_accepted_by(self, user):
+        return self.is_valid and (
+            not self.registration_user_id or self.registration_user_id == user.pk
+        )
+
+    def accept_for_user(self, user):
+        with transaction.atomic():
+            invitation = type(self).objects.select_for_update().select_related("fellowship").get(pk=self.pk)
+            if not invitation.can_be_accepted_by(user):
+                return None, False
+            membership, created = FellowshipMembership.objects.get_or_create(
+                fellowship=invitation.fellowship,
+                user=user,
+            )
+            invitation.accepted_by = user
+            invitation.accepted_at = timezone.now()
+            invitation.registration_user = None
+            invitation.save(update_fields=["accepted_by", "accepted_at", "registration_user"])
+            if created:
+                invitation.fellowship.record_activity(FellowshipActivity.Event.MEMBER_JOINED, actor=user)
+            invitation.fellowship.record_activity(FellowshipActivity.Event.INVITATION_ACCEPTED, actor=user)
+        return invitation.fellowship, created
 
 
 class FellowshipActivity(models.Model):
