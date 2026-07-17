@@ -1,23 +1,26 @@
 {% extends "base.html" %}
-{% load django_bootstrap5 i18n %}
+{% load django_bootstrap5 i18n thumbnail %}
 
 {% block title %}{% translate "Manage gathering - QuestBoard" %}{% endblock %}
 
 {% block content %}
-<section class="qb-hero qb-page-hero"{% if object.image %} style="--qb-hero-image: url('{{ object.image.url }}');"{% endif %}>
+<section class="qb-hero qb-page-hero">
   <div class="container py-5">
     <div class="qb-page-heading">
-      <div>
-        <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "Game master view" %}</p>
-        <h1 class="display-5 fw-bold">{{ object.session_name }}</h1>
-        <p class="mb-2">{% blocktranslate with gm_name=object.gm_name %}A gathering by {{ gm_name }}{% endblocktranslate %}</p>
-        <p class="lead mb-0">
-          {% if object.maximum_players %}
-            {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players maximum=object.maximum_players count counter=object.participations.count %}{{ status }} · {{ current }} / {{ maximum }} player · minimum {{ minimum }}{% plural %}{{ status }} · {{ current }} / {{ maximum }} players · minimum {{ minimum }}{% endblocktranslate %}
-          {% else %}
-            {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players count counter=object.participations.count %}{{ status }} · {{ current }} player · minimum {{ minimum }}{% plural %}{{ status }} · {{ current }} players · minimum {{ minimum }}{% endblocktranslate %}
-          {% endif %}
-        </p>
+      <div class="qb-page-heading-content">
+        {% if object.image %}{% thumbnail object.image "176x176" crop="center" as image %}<img class="qb-feature-image" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% endif %}
+        <div>
+          <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "Game master view" %}</p>
+          <h1 class="display-5 fw-bold">{{ object.session_name }}</h1>
+          <p class="mb-2">{% blocktranslate with gm_name=object.gm_name %}A gathering by {{ gm_name }}{% endblocktranslate %}</p>
+          <p class="lead mb-0">
+            {% if object.maximum_players %}
+              {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players maximum=object.maximum_players count counter=object.participations.count %}{{ status }} · {{ current }} / {{ maximum }} player · minimum {{ minimum }}{% plural %}{{ status }} · {{ current }} / {{ maximum }} players · minimum {{ minimum }}{% endblocktranslate %}
+            {% else %}
+              {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players count counter=object.participations.count %}{{ status }} · {{ current }} player · minimum {{ minimum }}{% plural %}{{ status }} · {{ current }} players · minimum {{ minimum }}{% endblocktranslate %}
+            {% endif %}
+          </p>
+        </div>
       </div>
       <a class="btn btn-outline-light" href="{{ object.public_url }}">{% translate "Public page" %}</a>
     </div>
@@ -80,7 +83,7 @@
             </div>
             {% if can_upload_image %}
               {% if object.image %}
-                <img class="qb-gathering-image-preview mb-3" src="{{ object.image.url }}" alt="{% translate 'Current gathering image' %}">
+                {% thumbnail object.image "960x960" crop="center" as image %}<img class="qb-entity-image-preview mb-3" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="{% translate 'Current gathering image' %}">{% endthumbnail %}
               {% endif %}
               {% bootstrap_field form.image %}
             {% endif %}
@@ -195,6 +198,14 @@
         </form>
       </div>
     </div>
+
+    <section class="qb-panel qb-hero-panel qb-danger-zone mt-4">
+      <div>
+        <h2 class="h4 mb-1">{% translate "Danger zone" %}</h2>
+        <p class="mb-0 text-muted">{% translate "Permanently remove this gathering, including its participants, date suggestions, and notification history." %}</p>
+      </div>
+      <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteGatheringModal">{% translate "Delete gathering" %}</button>
+    </section>
   </div>
 </section>
 
@@ -241,6 +252,27 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
         <button type="submit" class="btn btn-primary">{% translate "Save status" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="deleteGatheringModal" tabindex="-1" aria-labelledby="deleteGatheringModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="post" class="modal-content text-dark">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="delete">
+      <input type="hidden" name="confirmation" value="delete">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="deleteGatheringModalLabel">{% translate "Delete gathering?" %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0">{% translate "This permanently removes the gathering and all of its related data. This cannot be undone." %}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button type="submit" class="btn btn-danger">{% translate "Delete permanently" %}</button>
       </div>
     </form>
   </div>

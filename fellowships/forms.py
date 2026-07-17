@@ -5,7 +5,7 @@ from .models import Fellowship, FellowshipInvitation, FellowshipMembership
 class FellowshipForm(forms.ModelForm):
     class Meta:
         model = Fellowship
-        fields = ["name", "description", "image"]
+        fields = ["name", "description", "image", "is_public"]
         widgets = {
             "description": forms.Textarea(attrs={"rows": 3}),
             "image": forms.ClearableFileInput(attrs={"accept": "image/*"}),
@@ -17,6 +17,12 @@ class FellowshipImageForm(forms.ModelForm):
         model = Fellowship
         fields = ["image"]
         widgets = {"image": forms.ClearableFileInput(attrs={"accept": "image/*"})}
+
+
+class FellowshipVisibilityForm(forms.ModelForm):
+    class Meta:
+        model = Fellowship
+        fields = ["is_public"]
 
 
 class FellowshipMembershipTypeForm(forms.ModelForm):

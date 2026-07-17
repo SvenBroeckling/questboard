@@ -1,9 +1,10 @@
-{% load i18n %}
+{% load i18n thumbnail %}
 {% if participations %}
   <ul class="list-group list-group-flush">
     {% for participation in participations %}
       <li class="list-group-item d-flex justify-content-between px-0">
-        <span>
+        <span class="d-flex align-items-center gap-2">
+          {% if participation.user.avatar %}{% thumbnail participation.user.avatar "64x64" crop="center" as avatar %}<img class="qb-avatar" src="{{ avatar.url }}" width="{{ avatar.width }}" height="{{ avatar.height }}" alt="">{% endthumbnail %}{% endif %}
           {{ participation.nickname }}
           {% if participation.date_selections.all %}
             <span class="small text-muted">

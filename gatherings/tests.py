@@ -126,10 +126,10 @@ class GatheringWorkflowTests(TestCase):
             profile_response = self.client.get(reverse("profiles:detail"))
 
         self.assertContains(admin_response, "multipart/form-data")
-        self.assertContains(admin_response, gathering.image.url)
-        self.assertContains(public_response, gathering.image.url)
+        self.assertContains(admin_response, "/media/cache/")
+        self.assertContains(public_response, "/media/cache/")
         self.assertContains(profile_response, "qb-card-image")
-        self.assertContains(profile_response, gathering.image.url)
+        self.assertContains(profile_response, "/media/cache/")
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, ["sven@broeckling.de"])
         self.assertIn("QuestBoard gathering image uploaded: Misty Vale", mail.outbox[0].subject)
@@ -263,6 +263,31 @@ class GatheringWorkflowTests(TestCase):
         self.assertRedirects(save_response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
         gathering.refresh_from_db()
         self.assertEqual(gathering.status, Gathering.Status.SCHEDULING)
+
+    def test_admin_can_delete_gathering_after_confirmation(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            minimum_players=2,
+        )
+        session = self.client.session
+        session["claimable_gathering_ids"] = [gathering.pk]
+        session.save()
+        admin_url = reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash})
+
+        page_response = self.client.get(admin_url)
+        self.assertContains(page_response, "Danger zone")
+        self.assertContains(page_response, 'name="confirmation" value="delete"')
+
+        unconfirmed_response = self.client.post(admin_url, {"action": "delete"})
+        self.assertRedirects(unconfirmed_response, admin_url)
+        self.assertTrue(Gathering.objects.filter(pk=gathering.pk).exists())
+
+        response = self.client.post(admin_url, {"action": "delete", "confirmation": "delete"})
+        self.assertRedirects(response, reverse("base:landing"))
+        self.assertFalse(Gathering.objects.filter(pk=gathering.pk).exists())
+        self.assertNotIn(gathering.pk, self.client.session.get("claimable_gathering_ids", []))
 
     def test_authenticated_creator_uses_profile_name(self):
         user = get_user_model().objects.create_user(

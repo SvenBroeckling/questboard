@@ -20,6 +20,7 @@ class ProfileForm(forms.ModelForm):
             "avatar",
             "location",
             "description",
+            "is_public",
             "notify_by_email",
             "notify_by_discord",
             "remind_before_deadline",

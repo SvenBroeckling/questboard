@@ -64,6 +64,21 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
         return self.request.user
 
 
+class PublicProfileDetailView(TemplateView):
+    template_name = "profiles/public_profile_detail.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.profile_user = User.objects.filter(username=kwargs["username"], is_public=True).first()
+        if not self.profile_user:
+            raise Http404
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["profile_user"] = self.profile_user
+        return context
+
+
 class EmailChangeView(LoginRequiredMixin, FormView):
     form_class = EmailChangeForm
     template_name = "profiles/email_change_form.html"

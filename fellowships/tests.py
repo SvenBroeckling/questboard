@@ -48,6 +48,26 @@ class FellowshipWorkflowTests(TestCase):
                 membership_type=FellowshipMembership.Type.ADMIN,
             ).exists()
         )
+
+    def test_public_fellowship_is_visible_without_membership(self):
+        response = self.client.get(self.fellowship.get_absolute_url())
+        self.assertEqual(response.status_code, 404)
+
+        self.fellowship.is_public = True
+        self.fellowship.save(update_fields=["is_public"])
+        response = self.client.get(self.fellowship.get_absolute_url())
+        self.assertContains(response, self.fellowship.name)
+
+    def test_admin_can_change_fellowship_visibility(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}),
+            {"action": "save_visibility", "is_public": "on"},
+        )
+
+        self.assertRedirects(response, reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}))
+        self.fellowship.refresh_from_db()
+        self.assertTrue(self.fellowship.is_public)
         self.assertTrue(
             FellowshipActivity.objects.filter(
                 fellowship=self.fellowship,
@@ -227,7 +247,7 @@ class FellowshipWorkflowTests(TestCase):
             ).exists()
         )
 
-    def test_admin_can_upload_image_shown_on_card_and_detail_hero(self):
+    def test_admin_can_upload_image_shown_on_card_and_detail_heading(self):
         media_root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, media_root)
         image = SimpleUploadedFile(
@@ -249,7 +269,7 @@ class FellowshipWorkflowTests(TestCase):
             list_response = self.client.get(reverse("fellowships:list"))
             detail_response = self.client.get(self.fellowship.get_absolute_url())
 
-        self.assertContains(list_response, self.fellowship.image.url)
+        self.assertContains(list_response, "/media/cache/")
         self.assertContains(list_response, "qb-fellowship-card")
-        self.assertContains(detail_response, self.fellowship.image.url)
-        self.assertContains(detail_response, "--qb-hero-image")
+        self.assertContains(detail_response, "/media/cache/")
+        self.assertContains(detail_response, "qb-feature-image")

@@ -189,6 +189,18 @@ class GatheringAdminView(UpdateView):
 
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
+        if request.POST.get("action") == "delete":
+            if request.POST.get("confirmation") != "delete":
+                messages.error(request, _("Please confirm that you want to permanently delete this gathering."))
+                return redirect(self.get_success_url())
+            gathering_id = self.object.pk
+            self.object.delete()
+            request.session["claimable_gathering_ids"] = [
+                pk for pk in request.session.get("claimable_gathering_ids", []) if pk != gathering_id
+            ]
+            request.session.modified = True
+            messages.success(request, _("Gathering deleted."))
+            return redirect("base:landing")
         if request.POST.get("action") == "confirm_suggestion":
             suggestion = get_object_or_404(
                 self.object.date_suggestions,

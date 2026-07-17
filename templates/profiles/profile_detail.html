@@ -1,14 +1,12 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n thumbnail %}
 
 {% block title %}{% translate "Profile - QuestBoard" %}{% endblock %}
 
 {% block hero %}
   {% translate "Profile" as hero_title %}
-  {% translate "Manage gatherings created from your account." as hero_subtitle %}
-  {% url 'profiles:edit' as edit_profile_url %}
-  {% translate "Edit profile" as edit_profile_label %}
-  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle action_url=edit_profile_url action_label=edit_profile_label %}
+  {% translate "Manage your profile, gatherings, and Fellowship activity." as hero_subtitle %}
+  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
 {% endblock %}
 
 {% block content %}
@@ -26,10 +24,13 @@
     <div class="col-12">
       <div class="qb-panel d-flex flex-wrap gap-3 align-items-center justify-content-between">
         <div>
+          {% if request.user.avatar %}{% thumbnail request.user.avatar "80x80" crop="center" as avatar %}<img class="qb-avatar mb-2" src="{{ avatar.url }}" width="{{ avatar.width }}" height="{{ avatar.height }}" alt="">{% endthumbnail %}{% endif %}
           <h2 class="h5 mb-1">{% translate "Account settings" %}</h2>
           <p class="mb-0 text-muted">{{ request.user.email }}</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-dark" href="{% url 'profiles:edit' %}">{% translate "Edit profile" %}</a>
+          {% if request.user.is_public %}<a class="btn btn-outline-secondary" href="{{ request.user.public_url }}">{% translate "View public profile" %}</a>{% endif %}
           <a class="btn btn-outline-secondary" href="{% url 'profiles:email_change' %}">{% translate "Change email" %}</a>
           <a class="btn btn-outline-secondary" href="{% url 'profiles:password_change' %}">{% translate "Change password" %}</a>
         </div>
@@ -42,7 +43,7 @@
       <div class="col-md-6 col-xl-4">
         <a class="qb-card" href="{{ gathering.admin_url }}">
           {% if gathering.image %}
-            <img class="qb-card-image" src="{{ gathering.image.url }}" alt="">
+            {% thumbnail gathering.image "480x480" crop="center" as image %}<img class="qb-card-image" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}
           {% endif %}
           <div class="d-flex flex-wrap gap-2 mb-2">
             <span class="badge text-bg-secondary">{{ gathering.get_status_display }}</span>
@@ -63,7 +64,7 @@
       <div class="col-md-6 col-xl-4">
         <a class="qb-card" href="{{ gathering.public_url }}">
           {% if gathering.image %}
-            <img class="qb-card-image" src="{{ gathering.image.url }}" alt="">
+            {% thumbnail gathering.image "480x480" crop="center" as image %}<img class="qb-card-image" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}
           {% endif %}
           <div class="d-flex flex-wrap gap-2 mb-2">
             <span class="badge text-bg-secondary">{{ gathering.get_status_display }}</span>
@@ -84,19 +85,16 @@
       </div>
     </div>
     <div class="col-12">
-      <ul class="list-group">
+      <div class="qb-session-list">
         {% for activity in fellowship_activities %}
-          <li class="list-group-item">
-            <strong>{{ activity.get_event_display }}</strong>
-            {% if activity.actor %}<span class="text-muted">{% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %}</span>{% endif %}
-            <span class="text-muted">{% blocktranslate with fellowship_name=activity.fellowship.name %}in {{ fellowship_name }}{% endblocktranslate %}</span>
-            {% if activity.gathering %}<div><a href="{{ activity.gathering.public_url }}">{{ activity.gathering.session_name }}</a></div>{% endif %}
-            <small class="text-muted d-block">{{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}</small>
-          </li>
+          <a class="qb-session-link qb-session-link-media" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
+            {% if activity.gathering.image %}{% thumbnail activity.gathering.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.fellowship.image %}{% thumbnail activity.fellowship.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.actor.avatar %}{% thumbnail activity.actor.avatar "112x112" crop="center" as avatar %}<img class="qb-avatar qb-avatar-md" src="{{ avatar.url }}" width="{{ avatar.width }}" height="{{ avatar.height }}" alt="">{% endthumbnail %}{% endif %}
+            <span class="qb-session-content"><span class="qb-session-title">{{ activity.get_event_display }}</span><span class="qb-session-meta">{% if activity.actor %}{% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %} · {% endif %}{{ activity.fellowship.name }}{% if activity.gathering %} · {{ activity.gathering.session_name }}{% endif %} · {{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}</span></span>
+          </a>
         {% empty %}
-          <li class="list-group-item text-muted">{% translate "No Fellowship activity yet." %}</li>
+          <p class="mb-0 text-muted">{% translate "No Fellowship activity yet." %}</p>
         {% endfor %}
-      </ul>
+      </div>
     </div>
   </div>
 </div>

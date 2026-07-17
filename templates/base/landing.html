@@ -1,4 +1,4 @@
-{% extends "base.html" %} {% load i18n %} {% block title %}{% translate "QuestBoard - RPG scheduling" %}{% endblock %}
+{% extends "base.html" %} {% load i18n thumbnail %} {% block title %}{% translate "QuestBoard - RPG scheduling" %}{% endblock %}
 {% block og_title %}{% translate "QuestBoard - RPG scheduling" %}{% endblock %}
 {% block twitter_title %}{% translate "QuestBoard - RPG scheduling" %}{% endblock %}
 {% block content %}
@@ -34,8 +34,9 @@
                         {% if next_sessions %}
                             <div class="qb-session-list">
                                 {% for session in next_sessions %}
-                                    <a class="qb-session-link" href="{% if session.creator_id == user.id %}{{ session.admin_url }}{% else %}{{ session.public_url }}{% endif %}">
-                                        <span class="qb-session-title">
+                                    <a class="qb-session-link{% if session.image %} qb-session-link-media{% endif %}" href="{% if session.creator_id == user.id %}{{ session.admin_url }}{% else %}{{ session.public_url }}{% endif %}">
+                                        {% if session.image %}{% thumbnail session.image "112x112" crop="center" as image %}<img class="qb-session-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% endif %}
+                                        <span{% if session.image %} class="qb-session-content"{% endif %}><span class="qb-session-title">
                                             {{ session.session_name }}
                                             {% if session.creator_id == user.id %}
                                                 <span class="badge text-bg-primary">{% translate "Organizing" %}</span>
@@ -45,7 +46,7 @@
                                         </span>
                                         <span class="qb-session-meta">
                                             {{ session.game_system }} · {{ session.gathering_day|date:"SHORT_DATE_FORMAT" }}{% if session.gathering_time %} {{ session.gathering_time|time:"TIME_FORMAT" }}{% endif %}
-                                        </span>
+                                        </span></span>
                                     </a>
                                 {% endfor %}
                             </div>
@@ -74,26 +75,65 @@
         </div>
     </div>
 </section>
+{% if public_fellowships or public_profiles %}
+<section class="container py-5">
+    <div class="row g-4">
+        {% if public_fellowships %}
+        <div class="{% if public_profiles %}col-lg-6{% else %}col-lg-8 mx-auto{% endif %}">
+            <div class="d-flex justify-content-between align-items-baseline mb-3">
+                <h2 class="h3 mb-0">{% translate "Public Fellowships" %}</h2>
+                {% if user.is_authenticated %}<a class="btn btn-sm btn-outline-primary qb-section-action" href="{% url 'fellowships:list' %}">{% translate "My Fellowships" %}</a>{% endif %}
+            </div>
+            <div class="row g-3">
+                {% for fellowship in public_fellowships %}
+                    <div class="col-sm-6 d-flex">
+                        <a class="qb-card qb-fellowship-card w-100" href="{{ fellowship.get_absolute_url }}">
+                            {% if fellowship.image %}{% thumbnail fellowship.image "176x176" crop="center" as image %}<img class="qb-card-image" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% endif %}
+                            <div class="qb-fellowship-card-content"><h3 class="h5">{{ fellowship.name }}</h3><small class="text-muted mt-auto">{{ fellowship.memberships.count }} {% translate "members" %}</small></div>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% if public_profiles %}
+        <div class="{% if public_fellowships %}col-lg-6{% else %}col-lg-8 mx-auto{% endif %}">
+            <h2 class="h3 mb-3">{% translate "Public profiles" %}</h2>
+            <div class="qb-panel">
+                <div class="qb-session-list">
+                    {% for profile in public_profiles %}
+                        <a class="qb-session-link{% if profile.avatar %} qb-session-link-media{% endif %}" href="{{ profile.public_url }}">
+                            {% if profile.avatar %}{% thumbnail profile.avatar "112x112" crop="center" as avatar %}<img class="qb-avatar qb-avatar-md" src="{{ avatar.url }}" width="{{ avatar.width }}" height="{{ avatar.height }}" alt="">{% endthumbnail %}{% endif %}
+                            <span{% if profile.avatar %} class="qb-session-content"{% endif %}><span class="qb-session-title">{{ profile.display_name }}</span><span class="qb-session-meta">@{{ profile.username }}{% if profile.location %} · {{ profile.location }}{% endif %}</span></span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
 {% if user.is_authenticated %}
-    <section class="container py-5">
+    <section class="container pb-5">
         <div class="row justify-content-center">
             <div class="col-lg-8">
                 <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
                     <h2 class="h3 mb-0">{% translate "Fellowship activity" %}</h2>
-                    <a href="{% url 'fellowships:list' %}">{% translate "My Fellowships" %}</a>
+                    <a class="btn btn-sm btn-outline-primary qb-section-action" href="{% url 'fellowships:list' %}">{% translate "My Fellowships" %}</a>
                 </div>
                 <div class="qb-panel">
                     {% if fellowship_activities %}
                         <div class="qb-session-list">
                             {% for activity in fellowship_activities %}
-                                <a class="qb-session-link" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
-                                    <span class="qb-session-title">{{ activity.get_event_display }}</span>
-                                    <span class="qb-session-meta">
+                                <a class="qb-session-link qb-session-link-media" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
+                                    {% if activity.gathering.image %}{% thumbnail activity.gathering.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.fellowship.image %}{% thumbnail activity.fellowship.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.actor.avatar %}{% thumbnail activity.actor.avatar "112x112" crop="center" as avatar %}<img class="qb-avatar qb-avatar-md" src="{{ avatar.url }}" width="{{ avatar.width }}" height="{{ avatar.height }}" alt="">{% endthumbnail %}{% endif %}
+                                    <span class="qb-session-content"><span class="qb-session-title">{{ activity.get_event_display }}</span><span class="qb-session-meta">
                                         {{ activity.fellowship.name }}
                                         {% if activity.actor %} · {% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %}{% endif %}
                                         {% if activity.gathering %} · {{ activity.gathering.session_name }}{% endif %}
                                         · {{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}
-                                    </span>
+                                    </span></span>
                                 </a>
                             {% endfor %}
                         </div>

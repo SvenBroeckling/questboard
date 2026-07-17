@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load django_bootstrap5 i18n %}
+{% load django_bootstrap5 i18n thumbnail %}
 
 {% block title %}{% blocktranslate with session_name=gathering.session_name %}Join {{ session_name }} - QuestBoard{% endblocktranslate %}{% endblock %}
 {% block meta_description %}{{ social_description }}{% endblock %}
@@ -14,22 +14,25 @@
 {% block twitter_image_alt %}{% if social_image_url %}{% blocktranslate with session_name=gathering.session_name %}Image for {{ session_name }}.{% endblocktranslate %}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block content %}
-<section class="qb-hero qb-page-hero"{% if gathering.image %} style="--qb-hero-image: url('{{ gathering.image.url }}');"{% endif %}>
+<section class="qb-hero qb-page-hero">
   <div class="container py-5">
     <div class="qb-page-heading">
-      <div>
-        <p class="qb-kicker text-uppercase small fw-bold mb-2">{{ gathering.game_system }}</p>
-        <h1 class="display-5 fw-bold">{{ gathering.session_name }}</h1>
-        <p class="mb-2">{% blocktranslate with gm_name=gathering.gm_name %}A gathering by {{ gm_name }}{% endblocktranslate %}</p>
-        <p class="lead mb-0">
-          {% if gathering.is_scheduling %}
-            {% translate "Date poll open" %}
-          {% elif gathering.gathering_time %}
-            {% blocktranslate with gathering_date=gathering.gathering_day|date:"SHORT_DATE_FORMAT" gathering_time=gathering.gathering_time|time:"TIME_FORMAT" %}Next session on {{ gathering_date }} at {{ gathering_time }}{% endblocktranslate %}
-          {% else %}
-            {% blocktranslate with gathering_date=gathering.gathering_day|date:"SHORT_DATE_FORMAT" %}Next session on {{ gathering_date }}{% endblocktranslate %}
-          {% endif %}
-        </p>
+      <div class="qb-page-heading-content">
+        {% if gathering.image %}{% thumbnail gathering.image "176x176" crop="center" as image %}<img class="qb-feature-image" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% endif %}
+        <div>
+          <p class="qb-kicker text-uppercase small fw-bold mb-2">{{ gathering.game_system }}</p>
+          <h1 class="display-5 fw-bold">{{ gathering.session_name }}</h1>
+          <p class="mb-2">{% blocktranslate with gm_name=gathering.gm_name %}A gathering by {{ gm_name }}{% endblocktranslate %}</p>
+          <p class="lead mb-0">
+            {% if gathering.is_scheduling %}
+              {% translate "Date poll open" %}
+            {% elif gathering.gathering_time %}
+              {% blocktranslate with gathering_date=gathering.gathering_day|date:"SHORT_DATE_FORMAT" gathering_time=gathering.gathering_time|time:"TIME_FORMAT" %}Next session on {{ gathering_date }} at {{ gathering_time }}{% endblocktranslate %}
+            {% else %}
+              {% blocktranslate with gathering_date=gathering.gathering_day|date:"SHORT_DATE_FORMAT" %}Next session on {{ gathering_date }}{% endblocktranslate %}
+            {% endif %}
+          </p>
+        </div>
       </div>
     </div>
 

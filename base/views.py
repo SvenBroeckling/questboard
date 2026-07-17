@@ -4,6 +4,8 @@ from django.views.generic import TemplateView
 
 from gatherings.models import Gathering
 from fellowships.models import FellowshipActivity
+from fellowships.models import Fellowship
+from profiles.models import User
 
 
 class LandingView(TemplateView):
@@ -28,6 +30,8 @@ class LandingView(TemplateView):
                 .distinct()
                 .order_by("-created_at")[:8]
             )
+        context["public_fellowships"] = Fellowship.objects.filter(is_public=True).prefetch_related("memberships")[:6]
+        context["public_profiles"] = User.objects.filter(is_public=True).order_by("username")[:6]
         return context
 
 

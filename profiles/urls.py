@@ -29,4 +29,5 @@ urlpatterns = [
         ),
         name="password_change_done",
     ),
+    path("<str:username>/", views.PublicProfileDetailView.as_view(), name="public_detail"),
 ]

@@ -11,7 +11,13 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DetailView, ListView, View
 
-from .forms import EmailInvitationForm, FellowshipForm, FellowshipImageForm, FellowshipMembershipTypeForm
+from .forms import (
+    EmailInvitationForm,
+    FellowshipForm,
+    FellowshipImageForm,
+    FellowshipMembershipTypeForm,
+    FellowshipVisibilityForm,
+)
 from .models import Fellowship, FellowshipActivity, FellowshipInvitation, FellowshipMembership
 
 
@@ -33,13 +39,17 @@ class FellowshipCreateView(LoginRequiredMixin, CreateView):
         return redirect(self.object)
 
 
-class FellowshipDetailView(LoginRequiredMixin, DetailView):
+class FellowshipDetailView(DetailView):
     model = Fellowship
     template_name = "fellowships/fellowship_detail.html"
 
     def get_object(self, queryset=None):
         fellowship = super().get_object(queryset)
-        if not FellowshipMembership.objects.filter(fellowship=fellowship, user=self.request.user).exists():
+        is_member = self.request.user.is_authenticated and FellowshipMembership.objects.filter(
+            fellowship=fellowship,
+            user=self.request.user,
+        ).exists()
+        if not fellowship.is_public and not is_member:
             raise Http404
         return fellowship
 
@@ -48,7 +58,7 @@ class FellowshipDetailView(LoginRequiredMixin, DetailView):
         context["memberships"] = self.object.memberships.select_related("user")
         context["gatherings"] = self.object.gatherings.select_related("creator")
         context["activities"] = self.object.activities.select_related("actor", "gathering")[:10]
-        context["is_admin"] = FellowshipMembership.objects.filter(
+        context["is_admin"] = self.request.user.is_authenticated and FellowshipMembership.objects.filter(
             fellowship=self.object,
             user=self.request.user,
             membership_type=FellowshipMembership.Type.ADMIN,
@@ -77,11 +87,19 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
         context["invitations"] = self.object.invitations.select_related("invited_by", "accepted_by")
         context.setdefault("email_form", EmailInvitationForm())
         context.setdefault("image_form", FellowshipImageForm(instance=self.object))
+        context.setdefault("visibility_form", FellowshipVisibilityForm(instance=self.object))
         return context
 
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
         action = request.POST.get("action")
+        if action == "save_visibility":
+            visibility_form = FellowshipVisibilityForm(request.POST, instance=self.object)
+            if not visibility_form.is_valid():
+                return self.render_to_response(self.get_context_data(visibility_form=visibility_form))
+            visibility_form.save()
+            messages.success(request, _("Fellowship visibility saved."))
+            return redirect("fellowships:manage", pk=self.object.pk)
         if self.object.is_closed:
             messages.error(request, _("This Fellowship is closed."))
             return redirect("fellowships:manage", pk=self.object.pk)

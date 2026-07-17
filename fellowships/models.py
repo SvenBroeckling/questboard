@@ -20,6 +20,7 @@ class Fellowship(models.Model):
     name = models.CharField(_("name"), max_length=160)
     description = models.TextField(_("description"), blank=True)
     image = models.ImageField(_("fellowship image"), upload_to="fellowships/", blank=True)
+    is_public = models.BooleanField(_("public fellowship"), default=False)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     closed_at = models.DateTimeField(_("closed at"), null=True, blank=True)
 

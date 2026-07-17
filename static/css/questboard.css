@@ -297,6 +297,23 @@ a {
   margin-bottom: 2rem;
 }
 
+.qb-page-heading-content {
+  align-items: center;
+  display: flex;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.qb-feature-image,
+.qb-fellowship-card .qb-card-image {
+  border: 1px solid rgba(255, 248, 232, 0.42);
+  border-radius: 8px;
+  flex: 0 0 auto;
+  height: 6rem;
+  object-fit: cover;
+  width: 6rem;
+}
+
 .qb-page-heading .lead {
   color: rgba(255, 248, 232, 0.86);
 }
@@ -410,6 +427,43 @@ a {
   text-decoration: none;
 }
 
+.qb-session-link-media {
+  align-items: center;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+}
+
+.qb-session-thumbnail,
+.qb-activity-thumbnail {
+  border-radius: 6px;
+  height: 3.5rem;
+  object-fit: cover;
+  width: 3.5rem;
+}
+
+.qb-session-content {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.qb-avatar {
+  border: 2px solid rgba(201, 155, 63, 0.5);
+  border-radius: 50%;
+  height: 2.5rem;
+  object-fit: cover;
+  width: 2.5rem;
+}
+
+.qb-avatar-lg {
+  height: 8rem;
+  width: 8rem;
+}
+
+.qb-avatar-md {
+  height: 3.5rem;
+  width: 3.5rem;
+}
+
 .qb-session-link:hover,
 .qb-session-link:focus {
   border-color: rgba(201, 155, 63, 0.82);
@@ -424,6 +478,12 @@ a {
 .qb-session-meta {
   color: rgba(34, 24, 17, 0.68);
   font-size: 0.9rem;
+}
+
+.qb-section-action {
+  border-radius: 999px;
+  font-weight: 700;
+  padding-inline: 0.8rem;
 }
 
 .qb-card {
@@ -449,8 +509,8 @@ a {
 }
 
 .qb-card-image,
-.qb-gathering-image-preview {
-  aspect-ratio: 16 / 9;
+.qb-entity-image-preview {
+  aspect-ratio: 1;
   display: block;
   object-fit: cover;
   width: 100%;
@@ -458,18 +518,35 @@ a {
 
 .qb-card-image {
   border-bottom: 1px solid rgba(34, 24, 17, 0.12);
+  border-radius: 7px 7px 0 0;
   margin-bottom: 1rem;
 }
 
 .qb-fellowship-card {
+  align-items: center;
   display: flex;
-  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
 }
 
 .qb-fellowship-card-content {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
+}
+
+.qb-fellowship-card .qb-card-image {
+  border-color: rgba(34, 24, 17, 0.15);
+  margin: 0;
+}
+
+.qb-fellowship-card .qb-fellowship-card-content {
+  margin: 0;
+}
+
+.qb-fellowship-card .qb-fellowship-card-content:last-child {
+  margin-bottom: 0 !important;
 }
 
 .qb-fellowship-description {
@@ -481,10 +558,10 @@ a {
   -webkit-line-clamp: 3;
 }
 
-.qb-gathering-image-preview {
+.qb-entity-image-preview {
   border: 1px solid rgba(34, 24, 17, 0.15);
   border-radius: 8px;
-  max-height: 18rem;
+  max-width: 18rem;
 }
 
 .qb-status-control {
@@ -512,6 +589,15 @@ a {
   padding-inline: 0.75rem;
 }
 
+.qb-danger-zone {
+  align-items: center;
+  border-color: rgba(160, 58, 45, 0.45);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
 @media (max-width: 991.98px) {
   .qb-admin-toolbar {
     justify-content: flex-start;
@@ -523,6 +609,16 @@ a {
 }
 
 @media (max-width: 575.98px) {
+  .qb-page-heading-content {
+    align-items: flex-start;
+  }
+
+  .qb-feature-image,
+  .qb-fellowship-card .qb-card-image {
+    height: 4.5rem;
+    width: 4.5rem;
+  }
+
   .qb-link-row {
     align-items: stretch;
     grid-template-columns: 1fr;

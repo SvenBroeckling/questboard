@@ -33,6 +33,11 @@ class ProfileFormTests(TestCase):
 
         self.assertNotIn("nickname", form.fields)
 
+    def test_profile_form_includes_public_visibility(self):
+        form = ProfileForm()
+
+        self.assertIn("is_public", form.fields)
+
     def test_profile_form_does_not_include_email(self):
         form = ProfileForm()
 
@@ -78,6 +83,37 @@ class ProfileAccountViewTests(TestCase):
 
         self.assertContains(response, reverse("profiles:email_change"))
         self.assertContains(response, reverse("profiles:password_change"))
+
+    def test_public_profile_is_only_available_when_enabled(self):
+        private_response = self.client.get(reverse("profiles:public_detail", kwargs={"username": self.user.username}))
+        self.assertEqual(private_response.status_code, 404)
+
+        self.user.is_public = True
+        self.user.description = "Game master and map collector"
+        self.user.save(update_fields=["is_public", "description"])
+        response = self.client.get(reverse("profiles:public_detail", kwargs={"username": self.user.username}))
+
+        self.assertContains(response, self.user.display_name)
+        self.assertContains(response, self.user.description)
+
+    def test_profile_owner_can_enable_public_visibility(self):
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("profiles:edit"),
+            {
+                "name": self.user.name,
+                "location": self.user.location,
+                "description": self.user.description,
+                "is_public": "on",
+                "notify_by_email": "on",
+                "remind_before_deadline": "on",
+                "remind_before_gathering": "on",
+            },
+        )
+
+        self.assertRedirects(response, reverse("profiles:detail"))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.is_public)
 
     def test_profile_lists_attending_gatherings_separately(self):
         creator = User.objects.create_user(username="ash", password="secret-pass")

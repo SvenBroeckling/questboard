@@ -140,4 +140,46 @@ class LandingViewTests(TestCase):
         self.assertContains(response, first_fellowship.get_absolute_url())
         self.assertContains(response, gathering.public_url())
 
+    def test_landing_lists_public_fellowships_and_profiles(self):
+        public_user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+            is_public=True,
+        )
+        private_user = get_user_model().objects.create_user(
+            username="ash",
+            email="ash@example.com",
+            password="secret-pass",
+        )
+        public_fellowship = Fellowship.create_for_user(user=public_user, name="Lantern Company", is_public=True)
+        private_fellowship = Fellowship.create_for_user(user=private_user, name="Hidden Hand")
+
+        response = self.client.get(reverse("base:landing"))
+
+        self.assertContains(response, "Public Fellowships")
+        self.assertContains(response, public_fellowship.name)
+        self.assertContains(response, public_fellowship.get_absolute_url())
+        self.assertNotContains(response, private_fellowship.name)
+        self.assertContains(response, public_user.public_url())
+        self.assertNotContains(response, private_user.public_url())
+
+    def test_landing_hides_empty_public_directories(self):
+        response = self.client.get(reverse("base:landing"))
+
+        self.assertNotContains(response, "Public Fellowships")
+        self.assertNotContains(response, "Public profiles")
+
+    def test_landing_centers_a_single_public_directory(self):
+        get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+            is_public=True,
+        )
+
+        response = self.client.get(reverse("base:landing"))
+
+        self.assertContains(response, 'class="col-lg-8 mx-auto"')
+
 # Create your tests here.
