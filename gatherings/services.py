@@ -159,7 +159,15 @@ class NotificationService:
     def _mail_admins(self, subject, message):
         if not settings.ADMINS:
             return
-        mail_admins(subject, message, fail_silently=True)
+        mail_admins(
+            subject,
+            message,
+            html_message=render_to_string(
+                "gatherings/email/admin_notification.html",
+                {"subject": subject, "message": message},
+            ),
+            fail_silently=True,
+        )
 
     def _admin_gathering_message(self, gathering, request, heading):
         public_url = request.build_absolute_uri(gathering.public_url())

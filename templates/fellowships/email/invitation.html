@@ -1,0 +1,8 @@
+{% extends "email/base.html" %}
+{% load i18n %}
+{% block heading %}{% translate "You are invited" %}{% endblock %}
+{% block content %}
+  <p style="margin: 0 0 28px;">{% blocktranslate with name=fellowship.name %}You have been invited to join {{ name }} on QuestBoard.{% endblocktranslate %}</p>
+  <p style="margin: 0 0 28px;"><a href="{{ invitation_url }}" style="display: inline-block; padding: 12px 20px; background: #c99b3f; border-radius: 4px; color: #1f1a12; font-weight: bold; text-decoration: none;">{% translate "Accept invitation" %}</a></p>
+  <p style="margin: 0; color: #665f55;">{% translate "This invitation expires:" %} {{ expires_at }}</p>
+{% endblock %}

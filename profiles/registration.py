@@ -1,7 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth import login
+from django.conf import settings
 from django.db import transaction
+from django.core.mail import EmailMultiAlternatives
 from django.shortcuts import redirect
+from django.template.loader import render_to_string
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django_registration.backends.activation.views import ActivationView, RegistrationView
@@ -53,6 +56,21 @@ class InvitationRegistrationView(RegistrationView):
             self.invitation.save(update_fields=["registration_user"])
         self.send_activation_email(user)
         return user
+
+    def send_activation_email(self, user):
+        activation_key = self.get_activation_key(user)
+        context = self.get_email_context(activation_key)
+        context["user"] = user
+        subject = "".join(
+            render_to_string(self.email_subject_template, context, request=self.request).splitlines()
+        )
+        message = render_to_string(self.email_body_template, context, request=self.request)
+        email = EmailMultiAlternatives(subject, message, settings.DEFAULT_FROM_EMAIL, [user.email])
+        email.attach_alternative(
+            render_to_string("django_registration/activation_email_body.html", context, request=self.request),
+            "text/html",
+        )
+        email.send()
 
 
 class InvitationActivationView(ActivationView):

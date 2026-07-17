@@ -1,8 +1,9 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import PasswordResetView
 from django.core import signing
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
 from django.http import Http404
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
@@ -18,6 +19,11 @@ from fellowships.models import FellowshipActivity
 from .forms import EmailChangeForm, ProfileForm
 from .models import User
 from .tokens import email_change_token_generator
+
+
+class QuestBoardPasswordResetView(PasswordResetView):
+    email_template_name = "registration/password_reset_email.txt"
+    html_email_template_name = "registration/password_reset_email.html"
 
 
 class ProfiledetailView(LoginRequiredMixin, TemplateView):
@@ -110,12 +116,14 @@ class EmailChangeView(LoginRequiredMixin, FormView):
             "confirmation_url": confirmation_url,
             "expiration_days": settings.ACCOUNT_ACTIVATION_DAYS,
         }
-        send_mail(
+        email = EmailMultiAlternatives(
             render_to_string("profiles/email_change_subject.txt", context).strip(),
             render_to_string("profiles/email_change_body.txt", context),
             settings.DEFAULT_FROM_EMAIL,
             [new_email],
         )
+        email.attach_alternative(render_to_string("profiles/email_change_body.html", context), "text/html")
+        email.send()
         messages.success(
             self.request,
             _("Check your new email address for the confirmation link."),

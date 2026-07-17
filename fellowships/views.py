@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
@@ -185,13 +185,14 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
             reverse("fellowships:accept", kwargs={"token": invitation.token})
         )
         context = {"fellowship": self.object, "invitation_url": invitation_url, "expires_at": invitation.expires_at}
-        send_mail(
+        email = EmailMultiAlternatives(
             render_to_string("fellowships/email/invitation_subject.txt", context).strip(),
             render_to_string("fellowships/email/invitation.txt", context),
             settings.DEFAULT_FROM_EMAIL,
             [invitation.email],
-            fail_silently=True,
         )
+        email.attach_alternative(render_to_string("fellowships/email/invitation.html", context), "text/html")
+        email.send(fail_silently=True)
         messages.success(self.request, _("Email invitation sent."))
         return redirect("fellowships:manage", pk=self.object.pk)
 

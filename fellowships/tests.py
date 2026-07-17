@@ -87,6 +87,8 @@ class FellowshipWorkflowTests(TestCase):
         self.assertRedirects(response, reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}))
         invitation = FellowshipInvitation.objects.get(fellowship=self.fellowship)
         self.assertEqual(mail.outbox[0].to, [self.member.email])
+        self.assertEqual(mail.outbox[0].alternatives[0].mimetype, "text/html")
+        self.assertIn("Accept invitation", mail.outbox[0].alternatives[0].content)
 
         self.client.force_login(self.other_user)
         response = self.client.get(reverse("fellowships:accept", kwargs={"token": invitation.token}))
@@ -139,6 +141,8 @@ class FellowshipWorkflowTests(TestCase):
         self.assertEqual(invitation.registration_user, invited_user)
 
         activation_url = next(line for line in mail.outbox[-1].body.splitlines() if "/accounts/activate/" in line)
+        self.assertEqual(mail.outbox[-1].alternatives[0].mimetype, "text/html")
+        self.assertIn("Activate account", mail.outbox[-1].alternatives[0].content)
         activation_key = parse_qs(urlparse(activation_url).query)["activation_key"][0]
         response = self.client.post(reverse("django_registration_activate"), {"activation_key": activation_key})
 

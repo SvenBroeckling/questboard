@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-17 18:29+0200\n"
+"POT-Creation-Date: 2026-07-17 18:40+0200\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Gtranslator 50.0\n"
 
-#: QuestBoard/settings.py:150
+#: QuestBoard/settings.py:151
 msgid "English"
 msgstr "Englisch"
 
-#: QuestBoard/settings.py:151
+#: QuestBoard/settings.py:152
 msgid "German"
 msgstr "Deutsch"
 
@@ -62,7 +62,7 @@ msgstr "Gemeinschaft"
 msgid "fellowships"
 msgstr "Gemeinschaften"
 
-#: fellowships/models.py:66 templates/base.html:52
+#: fellowships/models.py:66 templates/base.html:54
 msgid "Admin"
 msgstr "Administration"
 
@@ -262,24 +262,24 @@ msgstr "Mitgliedschaftstyp aktualisiert."
 msgid "Fellowship closed."
 msgstr "Gemeinschaft geschlossen."
 
-#: fellowships/views.py:195
+#: fellowships/views.py:196
 msgid "Email invitation sent."
 msgstr "E-Mail-Einladung gesendet."
 
-#: fellowships/views.py:201
+#: fellowships/views.py:202
 msgid "Shareable invitation link created."
 msgstr "Teilbarer Einladungslink erstellt."
 
-#: fellowships/views.py:214 fellowships/views.py:223 fellowships/views.py:230
-#: profiles/registration.py:23 profiles/registration.py:43
+#: fellowships/views.py:215 fellowships/views.py:224 fellowships/views.py:231
+#: profiles/registration.py:26 profiles/registration.py:46
 msgid "This invitation is no longer valid."
 msgstr "Diese Einladung ist nicht mehr gültig."
 
-#: fellowships/views.py:217 fellowships/views.py:226
+#: fellowships/views.py:218 fellowships/views.py:227
 msgid "This invitation was sent to a different email address."
 msgstr "Diese Einladung wurde an eine andere E-Mail-Adresse gesendet."
 
-#: fellowships/views.py:232
+#: fellowships/views.py:233
 #, python-format
 msgid "You joined %(fellowship)s."
 msgstr "Du bist %(fellowship)s beigetreten."
@@ -556,82 +556,82 @@ msgstr "QuestBoard: %(event)s - %(session_name)s"
 msgid "Registration closes soon"
 msgstr "Anmeldung endet bald"
 
-#: gatherings/services.py:193
+#: gatherings/services.py:201
 #, python-format
 msgid "%(nickname)s joined %(session_name)s, a gathering by %(gm_name)s."
 msgstr ""
 "%(nickname)s ist %(session_name)s, einer Runde von %(gm_name)s, beigetreten."
 
-#: gatherings/services.py:199
+#: gatherings/services.py:207
 #, python-format
 msgid "%(nickname)s left %(session_name)s, a gathering by %(gm_name)s."
 msgstr ""
 "%(nickname)s hat %(session_name)s, eine Runde von %(gm_name)s, verlassen."
 
-#: gatherings/services.py:205
+#: gatherings/services.py:213
 #, python-format
 msgid "%(session_name)s, a gathering by %(gm_name)s, is confirmed."
 msgstr "%(session_name)s, eine Runde von %(gm_name)s, ist bestätigt."
 
-#: gatherings/services.py:210
+#: gatherings/services.py:218
 #, python-format
 msgid "%(session_name)s, a gathering by %(gm_name)s, is cancelled."
 msgstr "%(session_name)s, eine Runde von %(gm_name)s, wurde abgesagt."
 
-#: gatherings/services.py:215
+#: gatherings/services.py:223
 #, python-format
 msgid ""
 "Registration closes soon for %(session_name)s, a gathering by %(gm_name)s."
 msgstr ""
 "Die Anmeldung endet bald für %(session_name)s, eine Runde von %(gm_name)s."
 
-#: gatherings/services.py:220
+#: gatherings/services.py:228
 #, python-format
 msgid "Reminder: %(session_name)s, a gathering by %(gm_name)s, is coming up."
 msgstr ""
 "Erinnerung: %(session_name)s, eine Runde von %(gm_name)s, beginnt bald."
 
-#: gatherings/services.py:286
+#: gatherings/services.py:294
 msgid "Session"
 msgstr "Runde"
 
-#: gatherings/services.py:287 templates/gatherings/email/notification.html:13
+#: gatherings/services.py:295 templates/gatherings/email/notification.html:13
 #: templates/gatherings/email/notification.txt:6
 msgid "Game system"
 msgstr "Spielsystem"
 
-#: gatherings/services.py:288 templates/gatherings/email/notification.html:12
+#: gatherings/services.py:296 templates/gatherings/email/notification.html:12
 #: templates/gatherings/email/notification.txt:5
 msgid "Game master"
 msgstr "Spielleitung"
 
-#: gatherings/services.py:289
+#: gatherings/services.py:297
 msgid "When"
 msgstr "Wann"
 
-#: gatherings/services.py:291
+#: gatherings/services.py:299
 msgid "Registration deadline"
 msgstr "Anmeldeende"
 
-#: gatherings/services.py:292 templates/gatherings/participate.html:45
+#: gatherings/services.py:300 templates/gatherings/participate.html:45
 msgid "No deadline"
 msgstr "Kein Anmeldeende"
 
-#: gatherings/services.py:295 templates/gatherings/email/notification.txt:4
+#: gatherings/services.py:303 templates/gatherings/email/notification.txt:4
 #: templates/gatherings/gathering_admin.html:30
 #: templates/gatherings/participate.html:56
 msgid "Status"
 msgstr "Status"
 
-#: gatherings/services.py:296
+#: gatherings/services.py:304
 msgid "Join the gathering"
 msgstr "Der Runde beitreten"
 
-#: gatherings/services.py:298 templates/includes/page_hero.html:6
+#: gatherings/services.py:306 templates/includes/page_hero.html:6
 msgid "QuestBoard"
 msgstr "QuestBoard"
 
-#: gatherings/services.py:309 templates/gatherings/email/notification.html:14
+#: gatherings/services.py:317 templates/gatherings/email/notification.html:14
 #: templates/gatherings/email/notification.txt:7
 #: templates/gatherings/gathering_admin.html:110
 #: templates/profiles/profile_detail.html:50
@@ -639,7 +639,7 @@ msgstr "QuestBoard"
 msgid "Date poll"
 msgstr "Terminfindung"
 
-#: gatherings/services.py:311
+#: gatherings/services.py:319
 msgid "No date set"
 msgstr "Kein Termin festgelegt"
 
@@ -814,39 +814,39 @@ msgstr "Vor Rundenbeginn benachrichtigen"
 msgid "users"
 msgstr "Benutzer"
 
-#: profiles/registration.py:68
+#: profiles/registration.py:86
 #, python-format
 msgid "Your account is active and you joined %(fellowship)s."
 msgstr "Dein Konto ist aktiv und du bist %(fellowship)s beigetreten."
 
-#: profiles/registration.py:71
+#: profiles/registration.py:89
 msgid ""
 "Your account is active, but the Fellowship invitation is no longer valid."
 msgstr ""
 "Dein Konto ist aktiv, aber die Einladung in die Gemeinschaft ist nicht mehr "
 "gültig."
 
-#: profiles/views.py:49
+#: profiles/views.py:55
 #, python-format
 msgid "Claimed %(count)d gathering."
 msgid_plural "Claimed %(count)d gatherings."
 msgstr[0] "%(count)d Runde übernommen."
 msgstr[1] "%(count)d Runden übernommen."
 
-#: profiles/views.py:121
+#: profiles/views.py:127
 msgid "Check your new email address for the confirmation link."
 msgstr "Prüfe deine neue E-Mail-Adresse auf den Bestätigungslink."
 
-#: profiles/views.py:136 profiles/views.py:139 profiles/views.py:144
-#: profiles/views.py:147
+#: profiles/views.py:142 profiles/views.py:145 profiles/views.py:150
+#: profiles/views.py:153
 msgid "Invalid email change link."
 msgstr "Ungültiger Link zum Ändern der E-Mail-Adresse."
 
-#: profiles/views.py:151
+#: profiles/views.py:157
 msgid "That email address is already in use."
 msgstr "Diese E-Mail-Adresse wird bereits verwendet."
 
-#: profiles/views.py:156
+#: profiles/views.py:162
 msgid "Your email address has been changed."
 msgstr "Deine E-Mail-Adresse wurde geändert."
 
@@ -863,48 +863,48 @@ msgstr ""
 msgid "QuestBoard wordmark over a fantasy map."
 msgstr "QuestBoard-Schriftzug über einer Fantasy-Karte."
 
-#: templates/base.html:36
+#: templates/base.html:38
 msgid "Toggle navigation"
 msgstr "Navigation umschalten"
 
-#: templates/base.html:41 templates/gatherings/gathering_form.html:21
+#: templates/base.html:43 templates/gatherings/gathering_form.html:21
 msgid "Create gathering"
 msgstr "Runde erstellen"
 
-#: templates/base.html:43 templates/fellowships/fellowship_form.html:4
+#: templates/base.html:45 templates/fellowships/fellowship_form.html:4
 #: templates/fellowships/fellowship_list.html:8
 msgid "Create Fellowship"
 msgstr "Gemeinschaft erstellen"
 
-#: templates/base.html:49 templates/profiles/profile_detail.html:7
+#: templates/base.html:51 templates/profiles/profile_detail.html:7
 msgid "Profile"
 msgstr "Profil"
 
-#: templates/base.html:50 templates/fellowships/fellowship_list.html:5
+#: templates/base.html:52 templates/fellowships/fellowship_list.html:5
 msgid "Fellowships"
 msgstr "Gemeinschaften"
 
-#: templates/base.html:58
+#: templates/base.html:60
 msgid "Log out"
 msgstr "Abmelden"
 
-#: templates/base.html:64
+#: templates/base.html:66
 msgid "Log in / Register"
 msgstr "Anmelden / Registrieren"
 
-#: templates/base.html:69
+#: templates/base.html:71
 msgid "Language"
 msgstr "Sprache"
 
-#: templates/base.html:76
+#: templates/base.html:78
 msgid "Change"
 msgstr "Ändern"
 
-#: templates/base.html:98 templates/base/imprint.html:12
+#: templates/base.html:100 templates/base/imprint.html:12
 msgid "Imprint"
 msgstr "Impressum"
 
-#: templates/base.html:100
+#: templates/base.html:102
 msgid "Privacy"
 msgstr "Privatsphäre"
 
@@ -1484,24 +1484,42 @@ msgstr "Anmelden"
 msgid "You can now log in and manage your gatherings from the profile."
 msgstr "Du kannst dich jetzt anmelden und deine Runden im Profil verwalten."
 
+#: templates/django_registration/activation_email_body.html:3
+msgid "Activate your account"
+msgstr "Aktiviere dein Konto"
+
+#: templates/django_registration/activation_email_body.html:5
 #: templates/django_registration/activation_email_body.txt:1
+#: templates/profiles/email_change_body.html:5
 #: templates/profiles/email_change_body.txt:1
-#: templates/registration/password_reset_email.html:1
+#: templates/registration/password_reset_email.html:5
+#: templates/registration/password_reset_email.txt:1
 #, python-format
 msgid "Hello %(username)s,"
 msgstr "Hallo %(username)s,"
 
-#: templates/django_registration/activation_email_body.txt:3
-msgid "Activate your QuestBoard account here:"
-msgstr "Aktiviere dein QuestBoard-Konto hier:"
+#: templates/django_registration/activation_email_body.html:6
+msgid "Confirm your email address to activate your QuestBoard account."
+msgstr "Bestätige deine E-Mail-Adresse, um dein QuestBoard-Konto zu aktivieren."
 
+#: templates/django_registration/activation_email_body.html:7
+#: templates/django_registration/activation_form.html:12
+msgid "Activate account"
+msgstr "Aktiviere Konto"
+
+#: templates/django_registration/activation_email_body.html:8
 #: templates/django_registration/activation_email_body.txt:6
+#: templates/profiles/email_change_body.html:8
 #: templates/profiles/email_change_body.txt:6
 #, python-format
 msgid "This link expires in %(days)s day."
 msgid_plural "This link expires in %(days)s days."
 msgstr[0] "Dieser Link läuft in %(days)s Tag ab."
 msgstr[1] "Dieser Link läuft in %(days)s Tagen ab."
+
+#: templates/django_registration/activation_email_body.txt:3
+msgid "Activate your QuestBoard account here:"
+msgstr "Aktiviere dein QuestBoard-Konto hier:"
 
 #: templates/django_registration/activation_email_subject.txt:1
 msgid "Activate your QuestBoard account"
@@ -1544,10 +1562,6 @@ msgid "Enter your activation key to finish setting up your QuestBoard account."
 msgstr ""
 "Gib deinen Aktivierungsschlüssel ein, um dein QuestBoard-Konto fertig "
 "einzurichten."
-
-#: templates/django_registration/activation_form.html:12
-msgid "Activate account"
-msgstr "Aktiviere Konto"
 
 #: templates/django_registration/activation_form.html:24
 msgid "Activate"
@@ -1637,18 +1651,28 @@ msgstr ""
 msgid "Create account"
 msgstr "Konto erstellen"
 
+#: templates/fellowships/email/invitation.html:3
+msgid "You are invited"
+msgstr "Du bist eingeladen"
+
+#: templates/fellowships/email/invitation.html:5
 #: templates/fellowships/email/invitation.txt:1
 #, python-format
 msgid "You have been invited to join %(name)s on QuestBoard."
 msgstr "Du wurdest eingeladen, %(name)s auf QuestBoard beizutreten."
 
-#: templates/fellowships/email/invitation.txt:3
-msgid "Accept the invitation:"
-msgstr "Einladung annehmen:"
+#: templates/fellowships/email/invitation.html:6
+msgid "Accept invitation"
+msgstr "Einladung annehmen"
 
+#: templates/fellowships/email/invitation.html:7
 #: templates/fellowships/email/invitation.txt:6
 msgid "This invitation expires:"
 msgstr "Diese Einladung läuft ab:"
+
+#: templates/fellowships/email/invitation.txt:3
+msgid "Accept the invitation:"
+msgstr "Einladung annehmen:"
 
 #: templates/fellowships/email/invitation_subject.txt:1
 #, python-format
@@ -2326,6 +2350,19 @@ msgstr "Das Enddatum muss nach dem Startdatum liegen."
 msgid "No dates match this series."
 msgstr "Keine Termine passen zu dieser Serie."
 
+#: templates/profiles/email_change_body.html:3
+msgid "Confirm your new email address"
+msgstr "Bestätige deine neue E-Mail-Adresse"
+
+#: templates/profiles/email_change_body.html:6
+#, python-format
+msgid "Confirm %(email)s as your new QuestBoard email address."
+msgstr "Bestätige %(email)s als deine neue QuestBoard-E-Mail-Adresse."
+
+#: templates/profiles/email_change_body.html:7
+msgid "Confirm email address"
+msgstr "E-Mail-Adresse bestätigen"
+
 #: templates/profiles/email_change_body.txt:3
 #, python-format
 msgid "Confirm %(email)s as your new QuestBoard email address here:"
@@ -2552,12 +2589,26 @@ msgid "Follow the link in your inbox to choose a new password."
 msgstr "Folge dem Link in deinem Posteingang, um ein neues Passwort zu wählen."
 
 #: templates/registration/password_reset_email.html:3
-msgid "Reset your QuestBoard password here:"
-msgstr "Setze dein QuestBoard-Passwort hier zurück:"
+msgid "Reset your password"
+msgstr "Setze dein Passwort zurück"
 
 #: templates/registration/password_reset_email.html:6
+msgid "Use the link below to choose a new QuestBoard password."
+msgstr "Nutze den folgenden Link, um ein neues QuestBoard-Passwort zu wählen."
+
+#: templates/registration/password_reset_email.html:7
+#: templates/registration/password_reset_form.html:12
+msgid "Reset password"
+msgstr "Passwort zurücksetzen"
+
+#: templates/registration/password_reset_email.html:8
+#: templates/registration/password_reset_email.txt:6
 msgid "If you did not request this, you can ignore this email."
 msgstr "Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren."
+
+#: templates/registration/password_reset_email.txt:3
+msgid "Reset your QuestBoard password here:"
+msgstr "Setze dein QuestBoard-Passwort hier zurück:"
 
 #: templates/registration/password_reset_form.html:4
 #: templates/registration/password_reset_form.html:6
@@ -2572,10 +2623,6 @@ msgstr "Passwort zurücksetzen - QuestBoard"
 msgid "Enter your email address and we will send a reset link."
 msgstr ""
 "Gib deine E-Mail-Adresse ein und wir senden dir einen Link zum Zurücksetzen."
-
-#: templates/registration/password_reset_form.html:12
-msgid "Reset password"
-msgstr "Passwort zurücksetzen"
 
 #: templates/registration/password_reset_form.html:24
 msgid "Send reset link"
