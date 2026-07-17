@@ -1,0 +1,22 @@
+{% load i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+  <body style="margin: 0; padding: 0; background: #f4f1ea; color: #2e2a24; font-family: Arial, sans-serif; line-height: 1.5;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding: 32px 16px;">
+      <tr><td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width: 600px; width: 100%; background: #ffffff; border: 1px solid #ded7c8; border-radius: 8px; overflow: hidden;">
+          <tr><td style="padding: 24px 32px; background: #263f2f; color: #ffffff;"><strong style="font-size: 22px;">QuestBoard</strong></td></tr>
+          <tr><td style="padding: 32px;">
+            <h1 style="margin: 0 0 16px; font-size: 24px; color: #263f2f;">{{ gathering.session_name }}</h1>
+            {% if event == "participant_joined" %}<p style="margin: 0 0 24px;">{% translate "A participant has joined this gathering." %}</p>{% elif event == "participant_left" %}<p style="margin: 0 0 24px;">{% translate "A participant has left this gathering." %}</p>{% elif event == "confirmed" %}<p style="margin: 0 0 24px;">{% translate "This gathering has been confirmed. We look forward to seeing you there." %}</p>{% elif event == "cancelled" %}<p style="margin: 0 0 24px;">{% translate "This gathering has been cancelled." %}</p>{% elif event == "deadline_approaching" %}<p style="margin: 0 0 24px;">{% translate "Registration closes soon. Make sure your participation is up to date." %}</p>{% else %}<p style="margin: 0 0 24px;">{% translate "This gathering is coming up soon. Here are the details." %}</p>{% endif %}
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin: 0 0 28px; border-collapse: collapse;">
+              <tr><td style="padding: 8px 0; border-bottom: 1px solid #e7e2d8;"><strong>{% translate "Game master" %}</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e7e2d8;">{{ gathering.gm_name }}</td></tr>
+              <tr><td style="padding: 8px 0; border-bottom: 1px solid #e7e2d8;"><strong>{% translate "Game system" %}</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e7e2d8;">{{ gathering.game_system }}</td></tr>
+              <tr><td style="padding: 8px 0;"><strong>{% translate "Gathering date" %}</strong></td><td style="padding: 8px 0;">{% if gathering.is_scheduling %}{% translate "Date poll" %}{% elif gathering.gathering_time %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }} {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% else %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}{% endif %}</td></tr>
+            </table>
+            {% if public_url %}<a href="{{ public_url }}" style="display: inline-block; padding: 12px 20px; background: #c99b3f; border-radius: 4px; color: #1f1a12; font-weight: bold; text-decoration: none;">{% translate "View the gathering" %}</a>{% endif %}
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </body>
+</html>

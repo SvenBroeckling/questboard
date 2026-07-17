@@ -3,7 +3,7 @@ from urllib.parse import urljoin
 
 import requests
 from django.conf import settings
-from django.core.mail import mail_admins, send_mail
+from django.core.mail import EmailMultiAlternatives, mail_admins
 from django.db import transaction
 from django.utils import formats
 from django.templatetags.static import static
@@ -95,18 +95,35 @@ class NotificationService:
         )
 
     def _notify_participants(self, gathering, event):
-        subject = _("QuestBoard: %(status)s - %(session_name)s by %(gm_name)s") % {
-            "status": gathering.get_status_display(),
+        subject = _("QuestBoard: %(event)s - %(session_name)s") % {
+            "event": self._notification_title(event),
             "session_name": gathering.session_name,
-            "gm_name": gathering.gm_name,
         }
+        public_url = urljoin(f"{settings.BASE_URL}/", gathering.public_url().lstrip("/"))
+        context = {"gathering": gathering, "event": event, "public_url": public_url}
         message = render_to_string(
             "gatherings/email/notification.txt",
-            {"gathering": gathering, "event": event},
+            context,
         )
+        html_message = render_to_string("gatherings/email/notification.html", context)
         recipients = [p.email for p in gathering.participations.all() if p.wants_email]
         if recipients:
-            send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, recipients, fail_silently=True)
+            email = EmailMultiAlternatives(
+                subject, message, settings.DEFAULT_FROM_EMAIL, recipients
+            )
+            email.attach_alternative(html_message, "text/html")
+            email.send(fail_silently=True)
+
+    def _notification_title(self, event):
+        titles = {
+            NotificationEvent.Event.PARTICIPANT_JOINED: _("Participant joined"),
+            NotificationEvent.Event.PARTICIPANT_LEFT: _("Participant left"),
+            NotificationEvent.Event.CONFIRMED: _("Gathering confirmed"),
+            NotificationEvent.Event.CANCELLED: _("Gathering cancelled"),
+            NotificationEvent.Event.DEADLINE_APPROACHING: _("Registration closes soon"),
+            NotificationEvent.Event.GATHERING_REMINDER: _("Gathering reminder"),
+        }
+        return titles[event]
 
     def _mail_admins(self, subject, message):
         if not settings.ADMINS:
@@ -173,19 +190,11 @@ class NotificationService:
                 "session_name": gathering.session_name,
                 "gm_name": gathering.gm_name,
             }
-        titles = {
-            NotificationEvent.Event.PARTICIPANT_JOINED: _("Participant joined"),
-            NotificationEvent.Event.PARTICIPANT_LEFT: _("Participant left"),
-            NotificationEvent.Event.CONFIRMED: _("Gathering confirmed"),
-            NotificationEvent.Event.CANCELLED: _("Gathering cancelled"),
-            NotificationEvent.Event.DEADLINE_APPROACHING: _("Registration closes soon"),
-            NotificationEvent.Event.GATHERING_REMINDER: _("Gathering reminder"),
-        }
         self._post_discord(
             gathering.discord_webhook,
             embed=self._discord_embed(
                 gathering,
-                title=titles[event],
+                title=self._notification_title(event),
                 description=message,
                 public_url=public_url,
                 request=request,

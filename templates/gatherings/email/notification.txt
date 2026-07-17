@@ -1,7 +1,9 @@
-{% load i18n %}{% blocktranslate with session_name=gathering.session_name %}QuestBoard notification for {{ session_name }}{% endblocktranslate %}
+{% load i18n %}{% if event == "participant_joined" %}{% blocktranslate with session_name=gathering.session_name %}A participant joined {{ session_name }}.{% endblocktranslate %}{% elif event == "participant_left" %}{% blocktranslate with session_name=gathering.session_name %}A participant left {{ session_name }}.{% endblocktranslate %}{% elif event == "confirmed" %}{% blocktranslate with session_name=gathering.session_name %}{{ session_name }} has been confirmed.{% endblocktranslate %}{% elif event == "cancelled" %}{% blocktranslate with session_name=gathering.session_name %}{{ session_name }} has been cancelled.{% endblocktranslate %}{% elif event == "deadline_approaching" %}{% blocktranslate with session_name=gathering.session_name %}Registration for {{ session_name }} closes soon.{% endblocktranslate %}{% else %}{% blocktranslate with session_name=gathering.session_name %}{{ session_name }} is coming up soon.{% endblocktranslate %}{% endif %}
 
 {% translate "Event" %}: {{ event }}
 {% translate "Status" %}: {{ gathering.get_status_display }}
 {% translate "Game master" %}: {{ gathering.gm_name }}
 {% translate "Game system" %}: {{ gathering.game_system }}
 {% translate "Gathering date" %}: {% if gathering.is_scheduling %}{% translate "Date poll" %}{% elif gathering.gathering_time %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }} {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% else %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}{% endif %}
+
+{% if public_url %}{% translate "View the gathering" %}: {{ public_url }}{% endif %}

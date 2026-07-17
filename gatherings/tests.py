@@ -736,7 +736,10 @@ class GatheringWorkflowTests(TestCase):
         gathering.refresh_from_db()
         self.assertIsNotNone(gathering.gathering_reminder_sent_at)
 
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        BASE_URL="https://questboard.example",
+    )
     def test_one_shot_notifications_are_not_emailed_twice(self):
         gathering = Gathering.objects.create(
             game_system="Mothership",
@@ -758,6 +761,15 @@ class GatheringWorkflowTests(TestCase):
         self.assertTrue(first_sent)
         self.assertFalse(second_sent)
         self.assertEqual(len(mail.outbox), 1)
+        email = mail.outbox[0]
+        self.assertEqual(email.subject, "QuestBoard: Gathering confirmed - Cold Orbit")
+        self.assertIn("Cold Orbit has been confirmed.", email.body)
+        self.assertEqual(email.alternatives[0].mimetype, "text/html")
+        self.assertIn("This gathering has been confirmed.", email.alternatives[0].content)
+        self.assertIn(
+            f"https://questboard.example{gathering.public_url()}",
+            email.alternatives[0].content,
+        )
         self.assertEqual(
             gathering.notification_events.filter(event=NotificationEvent.Event.CONFIRMED).count(),
             1,
