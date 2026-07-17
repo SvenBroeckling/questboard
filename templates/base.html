@@ -1,4 +1,4 @@
-{% load static django_bootstrap5 i18n %}
+{% load static django_bootstrap5 i18n compress %}
 {% get_current_language as LANGUAGE_CODE %}
 {% get_available_languages as LANGUAGES %}
 <!doctype html>
@@ -25,8 +25,10 @@
     <meta name="twitter:image:alt" content="{% block twitter_image_alt %}{% translate 'QuestBoard wordmark over a fantasy map.' %}{% endblock %}">
   {% endblock %}
   <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
-  <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/questboard.css' %}">
+  {% compress css %}
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/questboard.css' %}">
+  {% endcompress %}
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -101,8 +103,10 @@
       </span>
     </div>
   </footer>
-  <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
-  <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
-  <script src="{% static 'js/questboard.js' %}"></script>
+  {% compress js %}
+    <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+    <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/questboard.js' %}"></script>
+  {% endcompress %}
 </body>
 </html>
