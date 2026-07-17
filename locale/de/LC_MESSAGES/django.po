@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-17 21:41+0200\n"
+"POT-Creation-Date: 2026-07-17 21:51+0200\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -267,77 +267,78 @@ msgstr "Aktivitäten einer Gemeinschaft"
 msgid "Fellowship created."
 msgstr "Gemeinschaft erstellt."
 
-#: fellowships/views.py:116 fellowships/views.py:174
+#: fellowships/views.py:120 fellowships/views.py:208
 #: templates/fellowships/fellowship_detail.html:33
+#: templates/fellowships/fellowship_private.html:18
 msgid "This Fellowship is closed."
 msgstr "Diese Gemeinschaft ist geschlossen."
 
-#: fellowships/views.py:123
+#: fellowships/views.py:128
 msgid "Your access request has been sent."
 msgstr "Deine Zugriffsanfrage wurde gesendet."
 
-#: fellowships/views.py:171
+#: fellowships/views.py:205
 msgid "Fellowship visibility saved."
 msgstr "Sichtbarkeit der Gemeinschaft gespeichert."
 
-#: fellowships/views.py:183
+#: fellowships/views.py:217
 msgid "Fellowship image saved."
 msgstr "Bild der Gemeinschaft gespeichert."
 
-#: fellowships/views.py:193
+#: fellowships/views.py:227
 msgid "Invitation revoked."
 msgstr "Einladung widerrufen."
 
-#: fellowships/views.py:218
+#: fellowships/views.py:252
 msgid "Access request approved."
 msgstr "Zugriffsanfrage genehmigt."
 
-#: fellowships/views.py:218
+#: fellowships/views.py:252
 msgid "Access request rejected."
 msgstr "Zugriffsanfrage abgelehnt."
 
-#: fellowships/views.py:226
+#: fellowships/views.py:260
 msgid "The last Fellowship admin cannot be removed."
 msgstr "Der letzte Administrator der Gemeinschaft kann nicht entfernt werden."
 
-#: fellowships/views.py:235
+#: fellowships/views.py:269
 msgid "Member removed."
 msgstr "Mitglied entfernt."
 
-#: fellowships/views.py:242
+#: fellowships/views.py:276
 msgid "Choose a valid membership type."
 msgstr "Wähle einen gültigen Mitgliedschaftstyp."
 
-#: fellowships/views.py:248
+#: fellowships/views.py:282
 msgid "The last Fellowship admin must remain an admin."
 msgstr "Der letzte Administrator der Gemeinschaft muss Administrator bleiben."
 
-#: fellowships/views.py:258
+#: fellowships/views.py:292
 msgid "Membership type updated."
 msgstr "Mitgliedschaftstyp aktualisiert."
 
-#: fellowships/views.py:264
+#: fellowships/views.py:298
 msgid "Fellowship closed."
 msgstr "Gemeinschaft geschlossen."
 
-#: fellowships/views.py:293
+#: fellowships/views.py:327
 msgid "Email invitation sent."
 msgstr "E-Mail-Einladung gesendet."
 
-#: fellowships/views.py:299
+#: fellowships/views.py:333
 msgid "Shareable invitation link created."
 msgstr "Teilbarer Einladungslink erstellt."
 
-#: fellowships/views.py:312 fellowships/views.py:321 fellowships/views.py:328
+#: fellowships/views.py:346 fellowships/views.py:355 fellowships/views.py:362
 #: profiles/registration.py:26 profiles/registration.py:46
 msgid "This invitation is no longer valid."
 msgstr "Diese Einladung ist nicht mehr gültig."
 
-#: fellowships/views.py:315 fellowships/views.py:324
+#: fellowships/views.py:349 fellowships/views.py:358
 msgid "This invitation was sent to a different email address."
 msgstr "Diese Einladung wurde an eine andere E-Mail-Adresse gesendet."
 
-#: fellowships/views.py:330
+#: fellowships/views.py:364
 #, python-format
 msgid "You joined %(fellowship)s."
 msgstr "Du bist %(fellowship)s beigetreten."
@@ -1037,7 +1038,7 @@ msgid "Open Fellowship gatherings"
 msgstr "Offene Runden der Gemeinschaft"
 
 #: templates/base/landing.html:86
-#: templates/fellowships/fellowship_detail.html:51
+#: templates/fellowships/fellowship_detail.html:57
 #: templates/gatherings/participate.html:28
 msgid "Date poll open"
 msgstr "Terminfindung offen"
@@ -1047,12 +1048,12 @@ msgid "No open Fellowship gatherings."
 msgstr "Keine offenen Runden der Gemeinschaft."
 
 #: templates/base/landing.html:94
-#: templates/fellowships/fellowship_detail.html:73
+#: templates/fellowships/fellowship_detail.html:79
 msgid "Recent activity"
 msgstr "Letzte Aktivitäten"
 
 #: templates/base/landing.html:102
-#: templates/fellowships/fellowship_detail.html:81
+#: templates/fellowships/fellowship_detail.html:87
 #: templates/profiles/profile_detail.html:96
 #, python-format
 msgid "by %(name)s"
@@ -1554,7 +1555,7 @@ msgid "Account activated"
 msgstr "Konto aktiviert"
 
 #: templates/django_registration/activation_complete.html:15
-#: templates/fellowships/fellowship_private.html:27
+#: templates/fellowships/fellowship_private.html:29
 #: templates/registration/login.html:12 templates/registration/login.html:24
 #: templates/registration/password_reset_complete.html:15
 msgid "Log in"
@@ -1742,7 +1743,7 @@ msgid "Request access to %(name)s"
 msgstr "Zugang zu %(name)s anfragen"
 
 #: templates/fellowships/access_request_confirm.html:14
-#: templates/fellowships/fellowship_private.html:19
+#: templates/fellowships/fellowship_private.html:21
 msgid "Your request to join this Fellowship is pending."
 msgstr "Deine Anfrage zum Beitritt zu dieser Gemeinschaft ist ausstehend."
 
@@ -1751,10 +1752,33 @@ msgid "The Fellowship admins will review your request."
 msgstr "Die Administratoren der Gemeinschaft werden deine Anfrage prüfen."
 
 #: templates/fellowships/access_request_confirm.html:17
-#: templates/fellowships/fellowship_private.html:22
-#: templates/fellowships/fellowship_private.html:28
+#: templates/fellowships/fellowship_private.html:24
+#: templates/fellowships/fellowship_private.html:30
 msgid "Request access"
 msgstr "Zugang anfragen"
+
+#: templates/fellowships/email/access_request.html:3
+msgid "New access request"
+msgstr "Neue Zugriffsanfrage"
+
+#: templates/fellowships/email/access_request.html:5
+#: templates/fellowships/email/access_request.txt:1
+#, python-format
+msgid "%(name)s has requested access to %(fellowship_name)s on QuestBoard."
+msgstr "%(name)s hat Zugang zu %(fellowship_name)s auf QuestBoard angefragt."
+
+#: templates/fellowships/email/access_request.html:6
+msgid "Review request"
+msgstr "Anfrage prüfen"
+
+#: templates/fellowships/email/access_request.txt:3
+msgid "Review the request:"
+msgstr "Anfrage prüfen:"
+
+#: templates/fellowships/email/access_request_subject.txt:1
+#, python-format
+msgid "New access request for %(name)s on QuestBoard"
+msgstr "Neue Zugriffsanfrage für %(name)s auf QuestBoard"
 
 #: templates/fellowships/email/invitation.html:3
 msgid "You are invited"
@@ -1793,43 +1817,54 @@ msgid "Manage Fellowship"
 msgstr "Gemeinschaft verwalten"
 
 #: templates/fellowships/fellowship_detail.html:36
+#, python-format
+msgid "%(counter)s new access request"
+msgid_plural "%(counter)s new access requests"
+msgstr[0] "%(counter)s neue Zugriffsanfrage"
+msgstr[1] "%(counter)s neue Zugriffsanfragen"
+
+#: templates/fellowships/fellowship_detail.html:37
+msgid "Review requests"
+msgstr "Anfragen prüfen"
+
+#: templates/fellowships/fellowship_detail.html:42
 msgid "Gatherings"
 msgstr "Runden"
 
-#: templates/fellowships/fellowship_detail.html:51
+#: templates/fellowships/fellowship_detail.html:57
 #: templates/gatherings/participate.html:30
 #, python-format
 msgid "Next session on %(gathering_date)s at %(gathering_time)s"
 msgstr "Nächste Runde am %(gathering_date)s um %(gathering_time)s"
 
-#: templates/fellowships/fellowship_detail.html:51
+#: templates/fellowships/fellowship_detail.html:57
 #: templates/gatherings/participate.html:32
 #, python-format
 msgid "Next session on %(gathering_date)s"
 msgstr "Nächste Runde am %(gathering_date)s"
 
-#: templates/fellowships/fellowship_detail.html:54
+#: templates/fellowships/fellowship_detail.html:60
 #, python-format
 msgid "%(current)s / %(maximum)s players"
 msgstr "%(current)s / %(maximum)s Spieler"
 
-#: templates/fellowships/fellowship_detail.html:54
+#: templates/fellowships/fellowship_detail.html:60
 #, python-format
 msgid "%(counter)s participant"
 msgid_plural "%(counter)s participants"
 msgstr[0] "%(counter)s Teilnehmer"
 msgstr[1] "%(counter)s Teilnehmer"
 
-#: templates/fellowships/fellowship_detail.html:61
+#: templates/fellowships/fellowship_detail.html:67
 msgid "No Fellowship gatherings yet."
 msgstr "Noch keine Runden dieser Gemeinschaft."
 
-#: templates/fellowships/fellowship_detail.html:66
+#: templates/fellowships/fellowship_detail.html:72
 #: templates/fellowships/fellowship_manage.html:41
 msgid "Members"
 msgstr "Mitglieder"
 
-#: templates/fellowships/fellowship_detail.html:88
+#: templates/fellowships/fellowship_detail.html:94
 msgid "No activity yet."
 msgstr "Noch keine Aktivitäten."
 
@@ -1993,13 +2028,14 @@ msgstr "Diese Gemeinschaft ist privat"
 msgid "Only members can view its gatherings and activity."
 msgstr "Nur Mitglieder können ihre Runden und Aktivitäten sehen."
 
-#: templates/fellowships/fellowship_private.html:21
+#: templates/fellowships/fellowship_private.html:23
 msgid "Ask the Fellowship admins for access."
 msgstr "Bitte die Administratoren der Gemeinschaft um Zugang."
 
-#: templates/fellowships/fellowship_private.html:25
+#: templates/fellowships/fellowship_private.html:27
 msgid "Log in to request access from the Fellowship admins."
-msgstr "Melde dich an, um Zugang bei den Administratoren der Gemeinschaft anzufragen."
+msgstr ""
+"Melde dich an, um Zugang bei den Administratoren der Gemeinschaft anzufragen."
 
 #: templates/fellowships/invitation_confirm.html:3
 msgid "Join Fellowship - QuestBoard"

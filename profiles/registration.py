@@ -22,7 +22,11 @@ class InvitationRegistrationView(RegistrationView):
         token = request.GET.get("invitation")
         if token:
             self.invitation = FellowshipInvitation.objects.select_related("fellowship").filter(token=token).first()
-            if not self.invitation or not self.invitation.is_valid or self.invitation.registration_user_id:
+            if (
+                not self.invitation
+                or not self.invitation.is_valid
+                or (self.invitation.email and self.invitation.registration_user_id)
+            ):
                 messages.error(request, _("This invitation is no longer valid."))
                 return redirect("base:landing")
         return super().dispatch(request, *args, **kwargs)
@@ -42,7 +46,7 @@ class InvitationRegistrationView(RegistrationView):
             return super().form_valid(form)
         with transaction.atomic():
             self.invitation = FellowshipInvitation.objects.select_for_update().select_related("fellowship").get(pk=self.invitation.pk)
-            if not self.invitation.is_valid or self.invitation.registration_user_id:
+            if not self.invitation.is_valid or (self.invitation.email and self.invitation.registration_user_id):
                 form.add_error(None, _("This invitation is no longer valid."))
                 return self.form_invalid(form)
             return super().form_valid(form)

@@ -1,0 +1,4 @@
+{% load i18n %}{% blocktranslate with name=requester.display_name fellowship_name=fellowship.name %}{{ name }} has requested access to {{ fellowship_name }} on QuestBoard.{% endblocktranslate %}
+
+{% translate "Review the request:" %}
+{{ management_url }}

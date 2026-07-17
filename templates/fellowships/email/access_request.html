@@ -1,0 +1,7 @@
+{% extends "email/base.html" %}
+{% load i18n %}
+{% block heading %}{% translate "New access request" %}{% endblock %}
+{% block content %}
+  <p style="margin: 0 0 28px;">{% blocktranslate with name=requester.display_name fellowship_name=fellowship.name %}{{ name }} has requested access to {{ fellowship_name }} on QuestBoard.{% endblocktranslate %}</p>
+  <p style="margin: 0;"><a href="{{ management_url }}" style="display: inline-block; padding: 12px 20px; background: #c99b3f; border-radius: 4px; color: #1f1a12; font-weight: bold; text-decoration: none;">{% translate "Review request" %}</a></p>
+{% endblock %}

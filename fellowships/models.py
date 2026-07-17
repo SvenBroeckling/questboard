@@ -180,10 +180,10 @@ class FellowshipInvitation(models.Model):
     )
     accepted_at = models.DateTimeField(_("accepted at"), null=True, blank=True)
     revoked_at = models.DateTimeField(_("revoked at"), null=True, blank=True)
-    registration_user = models.OneToOneField(
+    registration_user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         verbose_name=_("pending registration user"),
-        related_name="pending_fellowship_invitation",
+        related_name="pending_fellowship_invitations",
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
@@ -200,7 +200,12 @@ class FellowshipInvitation(models.Model):
 
     @property
     def is_valid(self):
-        return not self.accepted_at and not self.revoked_at and self.expires_at > timezone.now() and not self.fellowship.is_closed
+        return (
+            (self.is_link_invitation or not self.accepted_at)
+            and not self.revoked_at
+            and self.expires_at > timezone.now()
+            and not self.fellowship.is_closed
+        )
 
     @property
     def is_link_invitation(self):
@@ -208,7 +213,7 @@ class FellowshipInvitation(models.Model):
 
     def can_be_accepted_by(self, user):
         return self.is_valid and (
-            not self.registration_user_id or self.registration_user_id == user.pk
+            self.is_link_invitation or not self.registration_user_id or self.registration_user_id == user.pk
         )
 
     def accept_for_user(self, user):
@@ -220,10 +225,11 @@ class FellowshipInvitation(models.Model):
                 fellowship=invitation.fellowship,
                 user=user,
             )
-            invitation.accepted_by = user
-            invitation.accepted_at = timezone.now()
-            invitation.registration_user = None
-            invitation.save(update_fields=["accepted_by", "accepted_at", "registration_user"])
+            if not invitation.is_link_invitation:
+                invitation.accepted_by = user
+                invitation.accepted_at = timezone.now()
+                invitation.registration_user = None
+                invitation.save(update_fields=["accepted_by", "accepted_at", "registration_user"])
             if created:
                 invitation.fellowship.record_activity(FellowshipActivity.Event.MEMBER_JOINED, actor=user)
             invitation.fellowship.record_activity(FellowshipActivity.Event.INVITATION_ACCEPTED, actor=user)

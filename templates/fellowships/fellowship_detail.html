@@ -31,6 +31,12 @@
 {% block content %}
   <div class="container py-5">
     {% if fellowship.is_closed %}<div class="alert alert-secondary">{% translate "This Fellowship is closed." %}</div>{% endif %}
+    {% if is_admin and pending_access_request_count %}
+      <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <span>{% blocktranslate count counter=pending_access_request_count %}{{ counter }} new access request{% plural %}{{ counter }} new access requests{% endblocktranslate %}</span>
+        <a class="btn btn-sm btn-outline-dark" href="{% url 'fellowships:manage' fellowship.pk %}">{% translate "Review requests" %}</a>
+      </div>
+    {% endif %}
     <div class="row g-4">
       <section class="col-lg-7">
         <h2 class="h4">{% translate "Gatherings" %}</h2>

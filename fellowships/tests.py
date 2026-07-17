@@ -111,8 +111,15 @@ class FellowshipWorkflowTests(TestCase):
         self.assertRedirects(response, self.fellowship.get_absolute_url())
         access_request = FellowshipAccessRequest.objects.get(fellowship=self.fellowship, user=self.member)
         self.assertEqual(access_request.status, FellowshipAccessRequest.Status.PENDING)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.admin.email])
+        self.assertIn("New access request for Lantern Company", mail.outbox[0].subject)
 
         self.client.force_login(self.admin)
+        response = self.client.get(self.fellowship.get_absolute_url())
+        self.assertContains(response, "1 new access request")
+        self.assertContains(response, reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}))
+
         response = self.client.post(
             reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}),
             {"action": "approve_access_request", "access_request_id": access_request.pk},
@@ -241,6 +248,24 @@ class FellowshipWorkflowTests(TestCase):
         linked_user = get_user_model().objects.get(username="linked-invitee")
         self.assertRedirects(response, self.fellowship.get_absolute_url())
         self.assertTrue(FellowshipMembership.objects.filter(fellowship=self.fellowship, user=linked_user).exists())
+
+    def test_share_link_can_be_accepted_by_multiple_users(self):
+        invitation = FellowshipInvitation.objects.create(fellowship=self.fellowship, invited_by=self.admin)
+        invitation_url = reverse("fellowships:accept", kwargs={"token": invitation.token})
+
+        self.client.force_login(self.member)
+        response = self.client.post(invitation_url)
+        self.assertRedirects(response, self.fellowship.get_absolute_url())
+
+        self.client.force_login(self.other_user)
+        response = self.client.post(invitation_url)
+        self.assertRedirects(response, self.fellowship.get_absolute_url())
+
+        invitation.refresh_from_db()
+        self.assertTrue(invitation.is_valid)
+        self.assertIsNone(invitation.accepted_at)
+        self.assertTrue(FellowshipMembership.objects.filter(fellowship=self.fellowship, user=self.member).exists())
+        self.assertTrue(FellowshipMembership.objects.filter(fellowship=self.fellowship, user=self.other_user).exists())
 
     def test_share_link_can_be_revoked_and_closed_fellowship_rejects_it(self):
         self.client.force_login(self.admin)

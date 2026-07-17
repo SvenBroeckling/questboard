@@ -81,6 +81,10 @@ class FellowshipDetailView(DetailView):
             user=self.request.user,
             membership_type=FellowshipMembership.Type.ADMIN,
         ).exists()
+        if context["is_admin"]:
+            context["pending_access_request_count"] = self.object.access_requests.filter(
+                status=FellowshipAccessRequest.Status.PENDING
+            ).count()
         context["can_create_gathering"] = self.request.user.is_authenticated and FellowshipMembership.objects.filter(
             fellowship=self.object,
             user=self.request.user,
@@ -120,6 +124,7 @@ class FellowshipAccessRequestView(LoginRequiredMixin, View):
             user=request.user,
         )
         if created:
+            self.notify_admins(access_request)
             messages.success(request, _("Your access request has been sent."))
         return redirect(self.fellowship)
 
@@ -131,6 +136,35 @@ class FellowshipAccessRequestView(LoginRequiredMixin, View):
             "fellowships/access_request_confirm.html",
             {"fellowship": self.fellowship, "access_request": access_request},
         )
+
+    def notify_admins(self, access_request):
+        recipients = list(
+            self.fellowship.memberships.filter(
+                membership_type=FellowshipMembership.Type.ADMIN,
+                user__email__gt="",
+            ).values_list("user__email", flat=True)
+        )
+        if not recipients:
+            return
+        management_url = self.request.build_absolute_uri(
+            reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk})
+        )
+        context = {
+            "fellowship": self.fellowship,
+            "requester": access_request.user,
+            "management_url": management_url,
+        }
+        email = EmailMultiAlternatives(
+            render_to_string("fellowships/email/access_request_subject.txt", context).strip(),
+            render_to_string("fellowships/email/access_request.txt", context),
+            settings.DEFAULT_FROM_EMAIL,
+            recipients,
+        )
+        email.attach_alternative(
+            render_to_string("fellowships/email/access_request.html", context),
+            "text/html",
+        )
+        email.send(fail_silently=True)
 
 
 class FellowshipManageView(LoginRequiredMixin, DetailView):
