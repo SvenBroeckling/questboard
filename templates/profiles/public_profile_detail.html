@@ -14,7 +14,7 @@
           </div>
         {% endif %}
         <div class="qb-panel text-center">
-          {% if profile_user.avatar %}{% thumbnail profile_user.avatar "256x256" crop="center" as avatar %}<img class="qb-avatar qb-avatar-lg mb-3" src="{{ avatar.url }}" width="{{ avatar.width }}" height="{{ avatar.height }}" alt="">{% endthumbnail %}{% endif %}
+          {% include "includes/avatar.html" with user=profile_user thumbnail_size="256x256" avatar_class="qb-avatar-lg mb-3" avatar_size="128" %}
           <h1 class="h2 mb-1">{{ profile_user.display_name }}</h1>
           <p class="text-muted">@{{ profile_user.username }}</p>
           {% if profile_user.location %}<p>{{ profile_user.location }}</p>{% endif %}

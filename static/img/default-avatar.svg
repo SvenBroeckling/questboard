@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Generic adventurer silhouette">
+  <rect width="160" height="160" fill="#e8dfcd"/>
+  <path d="M21 151c4-30 22-53 43-63l-10-31c-2-8 4-28 26-35 22 7 28 27 26 35L96 88c21 10 39 33 43 63" fill="#5e574e"/>
+  <path d="M58 62c0-18 10-31 22-36 12 5 22 18 22 36 0 20-10 34-22 34S58 82 58 62Z" fill="#d3c5a9"/>
+  <path d="M50 62c0-27 14-43 30-48 16 5 30 21 30 48l-10 2c-1-20-9-34-20-39-11 5-19 19-20 39Z" fill="#5e574e"/>
+  <path d="M31 151c6-29 23-47 49-47s43 18 49 47" fill="#5e574e"/>
+  <path d="m110 106 14 45h-9l-13-38Z" fill="#c99b3f" opacity=".72"/>
+</svg>

@@ -95,9 +95,9 @@
                         {% if fellowship_activities %}
                             <div class="qb-session-list">
                                 {% for activity in fellowship_activities %}
-                                    <a class="qb-session-link{% if activity.gathering.image or activity.fellowship.image or activity.actor.avatar %} qb-session-link-media{% endif %}" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
-                                        {% if activity.gathering.image %}{% thumbnail activity.gathering.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.fellowship.image %}{% thumbnail activity.fellowship.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.actor.avatar %}{% thumbnail activity.actor.avatar "112x112" crop="center" as avatar %}<img class="qb-avatar qb-avatar-md" src="{{ avatar.url }}" width="{{ avatar.width }}" height="{{ avatar.height }}" alt="">{% endthumbnail %}{% endif %}
-                                        <span{% if activity.gathering.image or activity.fellowship.image or activity.actor.avatar %} class="qb-session-content"{% endif %}><span class="qb-session-title">{{ activity.get_event_display }}</span><span class="qb-session-meta">
+                                    <a class="qb-session-link{% if activity.gathering.image or activity.fellowship.image or activity.actor %} qb-session-link-media{% endif %}" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
+                                        {% if activity.gathering.image %}{% thumbnail activity.gathering.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.fellowship.image %}{% thumbnail activity.fellowship.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.actor %}{% include "includes/avatar.html" with user=activity.actor thumbnail_size="112x112" avatar_class="qb-avatar-md" avatar_size="56" %}{% endif %}
+                                        <span{% if activity.gathering.image or activity.fellowship.image or activity.actor %} class="qb-session-content"{% endif %}><span class="qb-session-title">{{ activity.get_event_display }}</span><span class="qb-session-meta">
                                             {{ activity.fellowship.name }}
                                             {% if activity.actor %} · {% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %}{% endif %}
                                             {% if activity.gathering %} · {{ activity.gathering.session_name }}{% endif %}
@@ -142,9 +142,9 @@
             <div class="qb-panel">
                 <div class="qb-session-list">
                     {% for profile in public_profiles %}
-                        <a class="qb-session-link{% if profile.avatar %} qb-session-link-media{% endif %}" href="{{ profile.public_url }}">
-                            {% if profile.avatar %}{% thumbnail profile.avatar "112x112" crop="center" as avatar %}<img class="qb-avatar qb-avatar-md" src="{{ avatar.url }}" width="{{ avatar.width }}" height="{{ avatar.height }}" alt="">{% endthumbnail %}{% endif %}
-                            <span{% if profile.avatar %} class="qb-session-content"{% endif %}><span class="qb-session-title">{{ profile.display_name }}</span><span class="qb-session-meta">@{{ profile.username }}{% if profile.location %} · {{ profile.location }}{% endif %}</span></span>
+                        <a class="qb-session-link qb-session-link-media" href="{{ profile.public_url }}">
+                            {% include "includes/avatar.html" with user=profile thumbnail_size="112x112" avatar_class="qb-avatar-md" avatar_size="56" %}
+                            <span class="qb-session-content"><span class="qb-session-title">{{ profile.display_name }}</span><span class="qb-session-meta">@{{ profile.username }}{% if profile.location %} · {{ profile.location }}{% endif %}</span></span>
                         </a>
                     {% endfor %}
                 </div>

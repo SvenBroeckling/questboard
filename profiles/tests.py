@@ -102,6 +102,14 @@ class ProfileAccountViewTests(TestCase):
         self.assertContains(response, self.user.display_name)
         self.assertContains(response, self.user.description)
 
+    def test_public_profile_uses_generic_avatar_when_none_is_uploaded(self):
+        self.user.is_public = True
+        self.user.save(update_fields=["is_public"])
+
+        response = self.client.get(reverse("profiles:public_detail", kwargs={"username": self.user.username}))
+
+        self.assertContains(response, "/static/img/default-avatar.svg")
+
     def test_public_profile_shows_settings_hint_to_its_owner(self):
         self.user.is_public = True
         self.user.save(update_fields=["is_public"])

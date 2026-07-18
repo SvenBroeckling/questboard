@@ -24,7 +24,7 @@
     <div class="col-12">
       <div class="qb-panel d-flex flex-wrap gap-3 align-items-center justify-content-between">
         <div>
-          {% if request.user.avatar %}{% thumbnail request.user.avatar "80x80" crop="center" as avatar %}<img class="qb-avatar mb-2" src="{{ avatar.url }}" width="{{ avatar.width }}" height="{{ avatar.height }}" alt="">{% endthumbnail %}{% endif %}
+          {% include "includes/avatar.html" with user=request.user thumbnail_size="80x80" avatar_class="mb-2" avatar_size="40" %}
           <h2 class="h5 mb-1">{% translate "Account settings" %}</h2>
           <p class="mb-0 text-muted">{{ request.user.email }}</p>
         </div>
@@ -92,7 +92,7 @@
       <div class="qb-session-list">
         {% for activity in fellowship_activities %}
           <a class="qb-session-link qb-session-link-media" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
-            {% if activity.gathering.image %}{% thumbnail activity.gathering.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.fellowship.image %}{% thumbnail activity.fellowship.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.actor.avatar %}{% thumbnail activity.actor.avatar "112x112" crop="center" as avatar %}<img class="qb-avatar qb-avatar-md" src="{{ avatar.url }}" width="{{ avatar.width }}" height="{{ avatar.height }}" alt="">{% endthumbnail %}{% endif %}
+            {% if activity.gathering.image %}{% thumbnail activity.gathering.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.fellowship.image %}{% thumbnail activity.fellowship.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.actor %}{% include "includes/avatar.html" with user=activity.actor thumbnail_size="112x112" avatar_class="qb-avatar-md" avatar_size="56" %}{% endif %}
             <span class="qb-session-content"><span class="qb-session-title">{{ activity.get_event_display }}</span><span class="qb-session-meta">{% if activity.actor %}{% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %} · {% endif %}{{ activity.fellowship.name }}{% if activity.gathering %} · {{ activity.gathering.session_name }}{% endif %} · {{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}</span></span>
           </a>
         {% empty %}

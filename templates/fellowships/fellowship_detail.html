@@ -72,7 +72,7 @@
         <h2 class="h4">{% translate "Members" %}</h2>
         <ul class="list-group mb-4">
           {% for membership in memberships %}
-            <li class="list-group-item d-flex align-items-center justify-content-between gap-2"><span class="d-flex align-items-center gap-2">{% if membership.user.avatar %}{% thumbnail membership.user.avatar "80x80" crop="center" as avatar %}<img class="qb-avatar" src="{{ avatar.url }}" width="{{ avatar.width }}" height="{{ avatar.height }}" alt="">{% endthumbnail %}{% endif %}{{ membership.user.display_name }}</span><span class="badge text-bg-secondary">{{ membership.get_membership_type_display }}</span></li>
+            <li class="list-group-item d-flex align-items-center justify-content-between gap-2"><span class="d-flex align-items-center gap-2">{% include "includes/avatar.html" with user=membership.user thumbnail_size="80x80" avatar_size="40" %}{{ membership.user.display_name }}</span><span class="badge text-bg-secondary">{{ membership.get_membership_type_display }}</span></li>
           {% endfor %}
         </ul>
 
@@ -81,8 +81,8 @@
           {% if activities %}
             <div class="qb-session-list">
               {% for activity in activities %}
-                <a class="qb-session-link{% if activity.actor.avatar %} qb-session-link-media{% endif %}" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
-                  {% if activity.actor.avatar %}{% thumbnail activity.actor.avatar "112x112" crop="center" as avatar %}<img class="qb-avatar qb-avatar-md" src="{{ avatar.url }}" width="{{ avatar.width }}" height="{{ avatar.height }}" alt="">{% endthumbnail %}{% endif %}
+                <a class="qb-session-link{% if activity.actor %} qb-session-link-media{% endif %}" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
+                  {% if activity.actor %}{% include "includes/avatar.html" with user=activity.actor thumbnail_size="112x112" avatar_class="qb-avatar-md" avatar_size="56" %}{% endif %}
                   <span class="qb-session-content"><span class="qb-session-title">{{ activity.get_event_display }}</span><span class="qb-session-meta">
                     {% if activity.actor %}{% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %} · {% endif %}
                     {% if activity.gathering %}{{ activity.gathering.session_name }} · {% endif %}{{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}
