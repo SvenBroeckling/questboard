@@ -4,6 +4,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordResetView
 from django.core import signing
 from django.core.mail import EmailMultiAlternatives
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
@@ -31,10 +32,8 @@ class ProfiledetailView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["gatherings"] = self.request.user.gatherings.order_by("-created_at")
-        context["attending_gatherings"] = (
-            Gathering.objects.filter(participations__user=self.request.user)
-            .exclude(creator=self.request.user)
+        context["gatherings"] = (
+            Gathering.objects.filter(Q(creator=self.request.user) | Q(participations__user=self.request.user))
             .distinct()
             .order_by("-created_at")
         )
@@ -44,6 +43,9 @@ class ProfiledetailView(LoginRequiredMixin, TemplateView):
             .select_related("fellowship", "gathering", "actor")
             .distinct()
             .order_by("-created_at")[:10]
+        )
+        context["fellowship_memberships"] = self.request.user.fellowship_memberships.select_related(
+            "fellowship"
         )
         return context
 

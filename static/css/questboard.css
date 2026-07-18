@@ -73,24 +73,74 @@ a {
   color: #fff;
 }
 
-.qb-user-menu .dropdown-menu {
-  background: rgba(255, 248, 232, 0.98);
-  border: 1px solid rgba(201, 155, 63, 0.34);
-  border-radius: 8px;
-  box-shadow: 0 18px 38px rgba(18, 13, 10, 0.22);
-  min-width: 12rem;
-  padding: 0.45rem;
+.qb-user-dropdown {
+  background:
+    linear-gradient(135deg, rgba(255, 252, 243, 0.99), rgba(242, 234, 216, 0.99)),
+    var(--qb-paper);
+  border: 1px solid rgba(201, 155, 63, 0.55);
+  border-radius: 12px;
+  box-shadow: 0 18px 38px rgba(18, 13, 10, 0.3);
+  min-width: 16rem;
+  overflow: hidden;
+  padding: 0.4rem;
 }
 
-.qb-user-menu .dropdown-item {
+.qb-user-dropdown .dropdown-item {
   border-radius: 6px;
   color: var(--qb-ink);
+  font-weight: 600;
+  padding: 0.6rem 0.75rem;
 }
 
-.qb-user-menu .dropdown-item:hover,
-.qb-user-menu .dropdown-item:focus {
+.qb-user-dropdown .dropdown-item:hover,
+.qb-user-dropdown .dropdown-item:focus {
   background: rgba(160, 58, 45, 0.12);
   color: var(--qb-ink);
+}
+
+.qb-user-dropdown .qb-profile-menu-link {
+  background: linear-gradient(135deg, rgba(160, 58, 45, 0.14), rgba(201, 155, 63, 0.18));
+  border: 1px solid rgba(160, 58, 45, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.35rem;
+  padding: 0.8rem;
+}
+
+.qb-user-dropdown .qb-profile-menu-link:hover,
+.qb-user-dropdown .qb-profile-menu-link:focus {
+  background: linear-gradient(135deg, rgba(160, 58, 45, 0.22), rgba(201, 155, 63, 0.28));
+  border-color: rgba(160, 58, 45, 0.36);
+}
+
+.qb-profile-menu-avatar {
+  flex: 0 0 auto;
+  height: 3rem;
+  width: 3rem;
+}
+
+.qb-profile-menu-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.qb-profile-menu-label {
+  color: var(--qb-ember);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.qb-profile-menu-username {
+  color: rgba(34, 24, 17, 0.7);
+  font-size: 0.875rem;
+}
+
+.qb-user-dropdown .dropdown-divider {
+  border-color: rgba(34, 24, 17, 0.14);
+  margin: 0.4rem 0;
 }
 
 .btn-primary {
@@ -495,6 +545,35 @@ a {
 .qb-gathering-card-list {
   display: grid;
   gap: 0.85rem;
+}
+
+.qb-profile-gathering-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+
+.qb-profile-gathering-grid .qb-gathering-card {
+  align-items: stretch;
+  height: 100%;
+  min-height: 7rem;
+}
+
+.qb-profile-gathering-grid .qb-gathering-card-visual {
+  min-height: 100%;
+}
+
+.qb-profile-gathering-grid .qb-gathering-card-content {
+  padding: 0.9rem 1rem;
+}
+
+.qb-profile-gathering-grid .qb-gathering-card-content > .d-flex {
+  min-width: 0;
+}
+
+.qb-profile-gathering-grid .qb-gathering-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .qb-gathering-card {

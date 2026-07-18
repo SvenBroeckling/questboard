@@ -47,9 +47,16 @@
               <button class="nav-link dropdown-toggle btn btn-link" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                 {{ user.get_username|capfirst }}
               </button>
-              <ul class="dropdown-menu dropdown-menu-lg-end">
-                <li><a class="dropdown-item" href="{% url 'profiles:detail' %}">{% translate "Profile" %}</a></li>
-                <li><a class="dropdown-item" href="{% url 'fellowships:list' %}">{% translate "Fellowships" %}</a></li>
+              <ul class="dropdown-menu dropdown-menu-lg-end qb-user-dropdown">
+                <li>
+                  <a class="dropdown-item qb-profile-menu-link" href="{% url 'profiles:detail' %}">
+                    {% include "includes/avatar.html" with user=user thumbnail_size="96x96" avatar_class="qb-profile-menu-avatar" avatar_size="48" %}
+                    <span class="qb-profile-menu-copy">
+                      <span class="qb-profile-menu-label">{% translate "Show your profile" %}</span>
+                      <span class="qb-profile-menu-username">{{ user.get_username }}</span>
+                    </span>
+                  </a>
+                </li>
                 {% if user.is_staff %}
                   <li><a class="dropdown-item" href="{% url 'admin:index' %}">{% translate "Admin" %}</a></li>
                 {% endif %}

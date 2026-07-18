@@ -74,6 +74,11 @@ class FellowshipWorkflowTests(TestCase):
         self.assertEqual(self.client.get(self.fellowship.get_absolute_url()).status_code, 200)
         self.assertEqual(self.client.get(f"/fellowships/{self.fellowship.pk}/").status_code, 404)
 
+    def test_fellowship_list_route_is_not_available(self):
+        self.client.force_login(self.admin)
+
+        self.assertEqual(self.client.get("/fellowships/").status_code, 404)
+
     def test_gm_can_create_a_prefilled_fellowship_gathering(self):
         FellowshipMembership.objects.create(
             fellowship=self.fellowship,
@@ -164,7 +169,7 @@ class FellowshipWorkflowTests(TestCase):
 
         self.client.force_login(self.other_user)
         response = self.client.get(reverse("fellowships:accept", kwargs={"token": invitation.token}))
-        self.assertRedirects(response, reverse("fellowships:list"))
+        self.assertRedirects(response, reverse("profiles:detail"))
         self.assertFalse(FellowshipMembership.objects.filter(fellowship=self.fellowship, user=self.other_user).exists())
 
         self.client.force_login(self.member)
@@ -285,7 +290,7 @@ class FellowshipWorkflowTests(TestCase):
         self.client.post(reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}), {"action": "close"})
         self.client.force_login(self.member)
         response = self.client.get(reverse("fellowships:accept", kwargs={"token": invitation.token}))
-        self.assertRedirects(response, reverse("fellowships:list"))
+        self.assertRedirects(response, reverse("profiles:detail"))
 
     def test_manage_page_shows_compact_share_link_with_creator_copy_and_revocation(self):
         invitation = FellowshipInvitation.objects.create(fellowship=self.fellowship, invited_by=self.admin)
@@ -453,10 +458,10 @@ class FellowshipWorkflowTests(TestCase):
             self.fellowship.refresh_from_db()
             self.assertTrue(self.fellowship.image)
 
-            list_response = self.client.get(reverse("fellowships:list"))
+            profile_response = self.client.get(reverse("profiles:detail"))
             detail_response = self.client.get(self.fellowship.get_absolute_url())
 
-        self.assertContains(list_response, "/media/cache/")
-        self.assertContains(list_response, "qb-fellowship-card")
+        self.assertContains(profile_response, "/media/cache/")
+        self.assertContains(profile_response, "qb-session-thumbnail")
         self.assertContains(detail_response, "/media/cache/")
         self.assertContains(detail_response, "qb-feature-image")

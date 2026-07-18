@@ -75,7 +75,7 @@
                     <div class="qb-panel mt-4">
                         <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
                             <h2 class="h4 mb-0">{% translate "Fellowship activity" %}</h2>
-                            <a class="btn btn-sm btn-outline-primary qb-section-action" href="{% url 'fellowships:list' %}">{% translate "My Fellowships" %}</a>
+                            <a class="btn btn-sm btn-outline-primary qb-section-action" href="{% url 'profiles:detail' %}">{% translate "My Fellowships" %}</a>
                         </div>
                         <h3 class="h6 text-uppercase qb-kicker mb-2">{% translate "Open Fellowship gatherings" %}</h3>
                         {% if open_fellowship_gatherings %}
@@ -122,7 +122,7 @@
         <div class="{% if public_profiles %}col-lg-6{% else %}col-lg-8 mx-auto{% endif %}">
             <div class="d-flex justify-content-between align-items-baseline mb-3">
                 <h2 class="h3 mb-0">{% translate "Public Fellowships" %}</h2>
-                {% if user.is_authenticated %}<a class="btn btn-sm btn-outline-primary qb-section-action" href="{% url 'fellowships:list' %}">{% translate "My Fellowships" %}</a>{% endif %}
+                {% if user.is_authenticated %}<a class="btn btn-sm btn-outline-primary qb-section-action" href="{% url 'profiles:detail' %}">{% translate "My Fellowships" %}</a>{% endif %}
             </div>
             <div class="row g-3">
                 {% for fellowship in public_fellowships %}

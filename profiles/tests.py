@@ -4,6 +4,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from gatherings.models import Gathering, Participation
+from fellowships.models import Fellowship
 
 from .forms import EmailChangeForm, ProfileForm, QuestBoardRegistrationForm
 from .models import User
@@ -160,7 +161,7 @@ class ProfileAccountViewTests(TestCase):
             reverse("profiles:public_detail", kwargs={"username": self.user.username}),
         )
 
-    def test_profile_lists_attending_gatherings_separately(self):
+    def test_profile_lists_owned_and_attending_gatherings_together(self):
         creator = User.objects.create_user(username="ash", password="secret-pass")
         own_gathering = Gathering.objects.create(
             creator=self.user,
@@ -197,15 +198,30 @@ class ProfileAccountViewTests(TestCase):
         response = self.client.get(reverse("profiles:detail"))
 
         self.assertContains(response, "My gatherings")
-        self.assertContains(response, "Gatherings I am attending")
         self.assertContains(response, own_gathering.admin_url())
         self.assertContains(response, attending_gathering.public_url())
         self.assertNotContains(response, attending_gathering.admin_url())
+        self.assertContains(response, "Created by you")
+        self.assertContains(response, "You are attending")
         self.assertContains(response, scheduling_gathering.public_url())
         self.assertContains(response, "Confirmed")
         self.assertContains(response, "Scheduling")
         self.assertContains(response, "text-bg-success")
         self.assertContains(response, "text-bg-info")
+
+    def test_profile_lists_the_users_fellowships(self):
+        fellowship = Fellowship.create_for_user(user=self.user, name="The Silver Compass")
+        other_user = User.objects.create_user(username="ash", password="secret-pass")
+        other_fellowship = Fellowship.create_for_user(user=other_user, name="The Obsidian Lantern")
+
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("profiles:detail"))
+
+        self.assertContains(response, "My Fellowships")
+        self.assertContains(response, fellowship.name)
+        self.assertContains(response, fellowship.get_absolute_url())
+        self.assertContains(response, "Admin")
+        self.assertNotContains(response, other_fellowship.name)
 
     def test_email_change_requires_confirmation_from_new_address(self):
         self.client.force_login(self.user)

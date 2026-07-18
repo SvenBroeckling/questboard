@@ -10,7 +10,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from django.views.generic import CreateView, DetailView, ListView, View
+from django.views.generic import CreateView, DetailView, View
 
 from .forms import (
     EmailInvitationForm,
@@ -20,14 +20,6 @@ from .forms import (
     FellowshipVisibilityForm,
 )
 from .models import Fellowship, FellowshipAccessRequest, FellowshipActivity, FellowshipInvitation, FellowshipMembership
-
-
-class FellowshipListView(LoginRequiredMixin, ListView):
-    template_name = "fellowships/fellowship_list.html"
-    context_object_name = "fellowships"
-
-    def get_queryset(self):
-        return Fellowship.objects.filter(memberships__user=self.request.user).distinct()
 
 
 class FellowshipCreateView(LoginRequiredMixin, CreateView):
@@ -344,23 +336,23 @@ class FellowshipInvitationAcceptView(View):
     def get(self, request, *args, **kwargs):
         if not self.invitation.can_be_accepted_by(request.user):
             messages.error(request, _("This invitation is no longer valid."))
-            return redirect("fellowships:list")
+            return redirect("profiles:detail")
         if self.invitation.email and self.invitation.email.casefold() != request.user.email.casefold():
             messages.error(request, _("This invitation was sent to a different email address."))
-            return redirect("fellowships:list")
+            return redirect("profiles:detail")
         return self.render_confirm()
 
     def post(self, request, *args, **kwargs):
         if not self.invitation.can_be_accepted_by(request.user):
             messages.error(request, _("This invitation is no longer valid."))
-            return redirect("fellowships:list")
+            return redirect("profiles:detail")
         if self.invitation.email and self.invitation.email.casefold() != request.user.email.casefold():
             messages.error(request, _("This invitation was sent to a different email address."))
-            return redirect("fellowships:list")
+            return redirect("profiles:detail")
         fellowship, created = self.invitation.accept_for_user(request.user)
         if not fellowship:
             messages.error(request, _("This invitation is no longer valid."))
-            return redirect("fellowships:list")
+            return redirect("profiles:detail")
         messages.success(request, _("You joined %(fellowship)s.") % {"fellowship": fellowship.name})
         return redirect(fellowship)
 
