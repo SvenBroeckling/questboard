@@ -123,7 +123,7 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(admin_response, gathering.full_public_url(admin_response.wsgi_request))
         self.assertContains(admin_response, gathering.full_admin_url(admin_response.wsgi_request))
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, ["sven@broeckling.de"])
+        self.assertEqual(mail.outbox[0].to, ["sven@nimbostratus.de"])
         self.assertIn("QuestBoard gathering created: Storm Keep", mail.outbox[0].subject)
         self.assertIn("A gathering was created.", mail.outbox[0].body)
         self.assertIn(gathering.full_public_url(admin_response.wsgi_request), mail.outbox[0].body)
@@ -175,7 +175,7 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(profile_response, "qb-card-image")
         self.assertContains(profile_response, "/media/cache/")
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, ["sven@broeckling.de"])
+        self.assertEqual(mail.outbox[0].to, ["sven@nimbostratus.de"])
         self.assertIn("QuestBoard gathering image uploaded: Misty Vale", mail.outbox[0].subject)
         self.assertIn("A gathering image was uploaded.", mail.outbox[0].body)
         self.assertIn(gathering.image.url, mail.outbox[0].body)
@@ -333,6 +333,25 @@ class GatheringWorkflowTests(TestCase):
         self.assertFalse(Gathering.objects.filter(pk=gathering.pk).exists())
         self.assertNotIn(gathering.pk, self.client.session.get("claimable_gathering_ids", []))
 
+    def test_fixed_date_gathering_can_be_downloaded_as_ical(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            gathering_day=timezone.localdate() + timedelta(days=10),
+            gathering_time=time(18, 0),
+            location="South Hall",
+            minimum_players=2,
+        )
+
+        response = self.client.get(reverse("gatherings:calendar", kwargs={"public_hash": gathering.public_hash}))
+
+        self.assertEqual(response["Content-Type"], "text/calendar; charset=utf-8")
+        self.assertEqual(response["Content-Disposition"], 'attachment; filename="questboard.ics"')
+        self.assertContains(response, "BEGIN:VCALENDAR")
+        self.assertContains(response, gathering.session_name)
+        self.assertContains(response, "LOCATION:South Hall")
+
     def test_authenticated_creator_uses_profile_name(self):
         user = get_user_model().objects.create_user(
             username="mira",
@@ -387,7 +406,7 @@ class GatheringWorkflowTests(TestCase):
         self.assertEqual(gathering.date_suggestions.count(), 2)
         self.assertIn(gathering.pk, self.client.session["claimable_gathering_ids"])
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, ["sven@broeckling.de"])
+        self.assertEqual(mail.outbox[0].to, ["sven@nimbostratus.de"])
         self.assertIn("QuestBoard gathering created: Storm Keep", mail.outbox[0].subject)
         self.assertIn("When: Date poll", mail.outbox[0].body)
 

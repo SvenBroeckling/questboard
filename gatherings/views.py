@@ -1,13 +1,16 @@
+from datetime import timedelta, timezone as datetime_timezone
+
 from django.contrib import messages
 from django.db import transaction
 from django.db import IntegrityError
 from django.db.models import Q
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from django.views.generic import FormView, UpdateView
+from django.views.generic import FormView, UpdateView, View
 
 from fellowships.models import FellowshipActivity
 
@@ -290,6 +293,51 @@ class GatheringAdminView(UpdateView):
             notification_service.notify_admins_image_uploaded(gathering, self.request)
         messages.success(self.request, _("Gathering settings saved."))
         return redirect(self.get_success_url())
+
+
+class GatheringCalendarView(View):
+    def get(self, request, public_hash, *args, **kwargs):
+        gathering = get_object_or_404(Gathering, public_hash=public_hash)
+        if not gathering.is_fixed_date or gathering.status == Gathering.Status.CANCELLED:
+            raise Http404
+
+        timestamp = timezone.now().astimezone(datetime_timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        event = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//QuestBoard//EN",
+            "CALSCALE:GREGORIAN",
+            "BEGIN:VEVENT",
+            f"UID:gathering-{gathering.pk}@questboard",
+            f"DTSTAMP:{timestamp}",
+            f"SUMMARY:{self.escape_ical(gathering.session_name)}",
+            f"DESCRIPTION:{self.escape_ical(f'{gathering.game_system} with {gathering.gm_name}\\n{request.build_absolute_uri(gathering.public_url())}')}",
+        ]
+        if gathering.location:
+            event.append(f"LOCATION:{self.escape_ical(gathering.location)}")
+        if gathering.gathering_time:
+            starts_at = gathering.starts_at.astimezone(datetime_timezone.utc)
+            event.extend(
+                [
+                    f"DTSTART:{starts_at:%Y%m%dT%H%M%SZ}",
+                    f"DTEND:{starts_at + timedelta(hours=4):%Y%m%dT%H%M%SZ}",
+                ]
+            )
+        else:
+            event.extend(
+                [
+                    f"DTSTART;VALUE=DATE:{gathering.gathering_day:%Y%m%d}",
+                    f"DTEND;VALUE=DATE:{gathering.gathering_day + timedelta(days=1):%Y%m%d}",
+                ]
+            )
+        event.extend(["END:VEVENT", "END:VCALENDAR"])
+        response = HttpResponse("\r\n".join(event) + "\r\n", content_type="text/calendar; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="questboard.ics"'
+        return response
+
+    @staticmethod
+    def escape_ical(value):
+        return value.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
 
 class ParticipateView(FormView):

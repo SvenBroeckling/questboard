@@ -32,6 +32,9 @@
               {% blocktranslate with gathering_date=gathering.gathering_day|date:"SHORT_DATE_FORMAT" %}Next session on {{ gathering_date }}{% endblocktranslate %}
             {% endif %}
           </p>
+          {% if gathering.is_fixed_date and gathering.status != "cancelled" %}
+            <a class="btn btn-outline-light mt-3" href="{% url 'gatherings:calendar' gathering.public_hash %}">{% translate "Download calendar" %}</a>
+          {% endif %}
         </div>
       </div>
     </div>
