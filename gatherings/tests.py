@@ -694,6 +694,29 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(response, 'name="nickname"')
         self.assertContains(response, 'value="Mira Stone"')
 
+    def test_authenticated_participation_is_linked_to_user(self):
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=1,
+        )
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}),
+            {"nickname": "Mira"},
+        )
+
+        self.assertRedirects(response, gathering.public_url())
+        self.assertEqual(gathering.participations.get().user, user)
+
     def test_deadline_task_confirms_when_minimum_is_met(self):
         gathering = Gathering.objects.create(
             game_system="Mothership",

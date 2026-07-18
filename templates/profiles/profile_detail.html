@@ -50,7 +50,7 @@
             {% thumbnail gathering.image "480x480" crop="center" as image %}<img class="qb-card-image" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}
           {% endif %}
           <div class="d-flex flex-wrap gap-2 mb-2">
-            <span class="badge text-bg-secondary">{{ gathering.get_status_display }}</span>
+            <span class="badge {% if gathering.status == gathering.Status.CONFIRMED %}text-bg-success{% elif gathering.status == gathering.Status.CANCELLED %}text-bg-danger{% elif gathering.status == gathering.Status.SCHEDULING %}text-bg-info{% else %}text-bg-warning{% endif %}">{{ gathering.get_status_display }}</span>
             <span class="badge text-bg-light">{% if gathering.is_scheduling %}{% translate "Date poll" %}{% else %}{% translate "Fixed date" %}{% endif %}</span>
           </div>
           <h3 class="h5">{{ gathering.session_name }}</h3>
@@ -71,7 +71,7 @@
             {% thumbnail gathering.image "480x480" crop="center" as image %}<img class="qb-card-image" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}
           {% endif %}
           <div class="d-flex flex-wrap gap-2 mb-2">
-            <span class="badge text-bg-secondary">{{ gathering.get_status_display }}</span>
+            <span class="badge {% if gathering.status == gathering.Status.CONFIRMED %}text-bg-success{% elif gathering.status == gathering.Status.CANCELLED %}text-bg-danger{% elif gathering.status == gathering.Status.SCHEDULING %}text-bg-info{% else %}text-bg-warning{% endif %}">{{ gathering.get_status_display }}</span>
             <span class="badge text-bg-light">{% if gathering.is_scheduling %}{% translate "Date poll" %}{% else %}{% translate "Fixed date" %}{% endif %}</span>
           </div>
           <h3 class="h5">{{ gathering.session_name }}</h3>

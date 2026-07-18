@@ -165,11 +165,24 @@ class ProfileAccountViewTests(TestCase):
             game_system="Mothership",
             session_name="Attending Gathering",
             minimum_players=2,
+            status=Gathering.Status.CONFIRMED,
+        )
+        scheduling_gathering = Gathering.objects.create(
+            creator=creator,
+            game_system="Mothership",
+            session_name="Scheduling Gathering",
+            minimum_players=2,
+            status=Gathering.Status.SCHEDULING,
         )
         Participation.objects.create(
             gathering=attending_gathering,
             user=self.user,
             nickname="Mira",
+        )
+        Participation.objects.create(
+            gathering=scheduling_gathering,
+            user=self.user,
+            nickname="Mira the Second",
         )
 
         self.client.force_login(self.user)
@@ -180,6 +193,11 @@ class ProfileAccountViewTests(TestCase):
         self.assertContains(response, own_gathering.admin_url())
         self.assertContains(response, attending_gathering.public_url())
         self.assertNotContains(response, attending_gathering.admin_url())
+        self.assertContains(response, scheduling_gathering.public_url())
+        self.assertContains(response, "Confirmed")
+        self.assertContains(response, "Scheduling")
+        self.assertContains(response, "text-bg-success")
+        self.assertContains(response, "text-bg-info")
 
     def test_email_change_requires_confirmation_from_new_address(self):
         self.client.force_login(self.user)
