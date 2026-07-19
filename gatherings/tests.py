@@ -347,10 +347,12 @@ class GatheringWorkflowTests(TestCase):
         response = self.client.get(reverse("gatherings:calendar", kwargs={"public_hash": gathering.public_hash}))
 
         self.assertEqual(response["Content-Type"], "text/calendar; charset=utf-8")
-        self.assertEqual(response["Content-Disposition"], 'attachment; filename="questboard.ics"')
+        self.assertEqual(response["Content-Disposition"], 'attachment; filename="misty-vale.ics"')
         self.assertContains(response, "BEGIN:VCALENDAR")
         self.assertContains(response, gathering.session_name)
         self.assertContains(response, "LOCATION:South Hall")
+        self.assertContains(response, "DESCRIPTION:Dragonbane with Mira - http://testserver")
+        self.assertNotContains(response, r"\\n")
 
     def test_authenticated_creator_uses_profile_name(self):
         user = get_user_model().objects.create_user(

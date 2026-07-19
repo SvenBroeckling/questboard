@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils import timezone
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView, UpdateView, View
 
@@ -311,7 +312,7 @@ class GatheringCalendarView(View):
             f"UID:gathering-{gathering.pk}@questboard",
             f"DTSTAMP:{timestamp}",
             f"SUMMARY:{self.escape_ical(gathering.session_name)}",
-            f"DESCRIPTION:{self.escape_ical(f'{gathering.game_system} with {gathering.gm_name}\\n{request.build_absolute_uri(gathering.public_url())}')}",
+            f"DESCRIPTION:{self.escape_ical(f'{gathering.game_system} with {gathering.gm_name} - {request.build_absolute_uri(gathering.public_url())}')}",
         ]
         if gathering.location:
             event.append(f"LOCATION:{self.escape_ical(gathering.location)}")
@@ -332,7 +333,8 @@ class GatheringCalendarView(View):
             )
         event.extend(["END:VEVENT", "END:VCALENDAR"])
         response = HttpResponse("\r\n".join(event) + "\r\n", content_type="text/calendar; charset=utf-8")
-        response["Content-Disposition"] = 'attachment; filename="questboard.ics"'
+        filename = slugify(gathering.session_name) or "questboard"
+        response["Content-Disposition"] = f'attachment; filename="{filename}.ics"'
         return response
 
     @staticmethod
