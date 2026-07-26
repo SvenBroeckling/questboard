@@ -6,7 +6,7 @@ from django.views.generic import TemplateView
 from gatherings.models import Gathering
 from fellowships.models import FellowshipActivity
 from fellowships.models import Fellowship
-from profiles.models import User
+from profiles.models import RPGSystemSuggestion, User
 
 
 class LandingView(TemplateView):
@@ -42,6 +42,15 @@ class LandingView(TemplateView):
                 .annotate(participant_count=Count("participations"))
                 .order_by("gathering_day", "gathering_time")[:5]
             )
+            if (
+                self.request.user.is_staff
+                and self.request.user.has_perm("profiles.change_rpgsystemsuggestion")
+            ):
+                context["pending_rpg_suggestions"] = (
+                    RPGSystemSuggestion.objects.filter(status=RPGSystemSuggestion.Status.PENDING)
+                    .select_related("submitted_by", "suggested_system")
+                    .order_by("-created_at")[:5]
+                )
         context["public_fellowships"] = Fellowship.objects.filter(is_public=True).prefetch_related("memberships")[:6]
         context["public_profiles"] = User.objects.filter(is_public=True).order_by("username")[:6]
         return context

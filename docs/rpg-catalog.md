@@ -18,6 +18,14 @@ Useful curation rules:
 
 Schema changes belong in a schema migration. Controlled genre/language additions and catalog changes should use deterministic data migrations so a fresh deployment receives the same catalog. The initial seed migrations deliberately use a retention-on-reverse policy: reversing `0002` or `0003` changes Django's seed migration state but does not physically delete catalog or reference rows that may be protected by user preferences or approved suggestions. Their forward operations are idempotent, so reapplying restores migration state without duplicate rows. Physical removal is a distinct cleanup operation that must first address dependent user references and receive separate review; ordinary migration rollback never performs that cleanup or silently deletes shared user data.
 
+## User suggestions
+
+Users submit a missing system against one profile preference category. Submission creates an inactive draft system and a matching private preference immediately. Only the submitter can search for or see that draft; its tag explains that it is awaiting review. Public profiles and other users never see inactive drafts.
+
+Active staff members with the RPG-suggestion change permission receive an individual email when a draft is submitted. The landing page shows those reviewers a short **RPG systems to unlock** queue with admin links. Accept selected suggestions in the suggestion changelist to activate the draft. If an equivalent active system already exists, acceptance moves the still-selected preference to it instead. A removed draft preference remains removed. Rejected drafts are hidden from normal user searches and profile views.
+
+Treat submitted names, notes, and reference URLs as untrusted input. The submitted URL is stored as a reference link on acceptance, not as an official publisher URL. Review identity, edition/family relationship, metadata, and source quality before accepting.
+
 ## Sources and licensing
 
 Popularity uses official Wikimedia services:

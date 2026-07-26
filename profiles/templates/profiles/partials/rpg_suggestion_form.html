@@ -2,7 +2,7 @@
 <div class="qb-panel qb-rpg-suggestion py-3" id="rpg-system-suggestion">
   <details{% if error %} open{% endif %}>
     <summary class="fw-semibold">{% translate "Can’t find your system?" %}</summary>
-    <p class="small text-muted mt-2 mb-3">{% translate "Suggest it for staff review. Suggestions are moderated before they become available." %}</p>
+    <p class="small text-muted mt-2 mb-3">{% translate "Suggest it for staff review. It will be added to the selected preference category privately while review is pending." %}</p>
 
     {% if error %}<div class="alert alert-danger py-2 small" role="alert">{{ error }}</div>{% endif %}
     {% if success %}<div class="alert alert-success py-2 small" role="status">{{ success }}</div>{% endif %}
@@ -10,13 +10,26 @@
     <form method="post"
           action="{% url 'profiles:rpg_system_suggest' %}"
           hx-post="{% url 'profiles:rpg_system_suggest' %}"
-          hx-target="#rpg-system-suggestion"
+          hx-target="#rpg-preference-editor"
           hx-swap="outerHTML">
       {% csrf_token %}
       <div class="row g-2">
         <div class="col-md-6">
           <label class="form-label small" for="suggested-rpg-name">{% translate "System name" %}</label>
           <input class="form-control form-control-sm" id="suggested-rpg-name" name="suggested_name" required maxlength="200" value="{% firstof suggested_name form.suggested_name.value '' %}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small" for="suggested-rpg-category">{% translate "Preference category" %}</label>
+          <select class="form-select form-select-sm" id="suggested-rpg-category" name="category" required>
+            <option value=""{% if not category %} selected{% endif %} disabled>{% translate "Choose a category" %}</option>
+            {% for suggestion_category in suggestion_categories %}
+              <option value="{{ suggestion_category.value }}"{% if category == suggestion_category.value %} selected{% endif %}>{{ suggestion_category.label }}</option>
+            {% empty %}
+              <option value="player_seeking_group"{% if category == "player_seeking_group" %} selected{% endif %}>{% translate "Looking for a group as Player" %}</option>
+              <option value="group_seeking_gm"{% if category == "group_seeking_gm" %} selected{% endif %}>{% translate "Group looking for a GM" %}</option>
+              <option value="gm_available"{% if category == "gm_available" %} selected{% endif %}>{% translate "Available as GM" %}</option>
+            {% endfor %}
+          </select>
         </div>
         <div class="col-md-6">
           <label class="form-label small" for="suggested-rpg-reference">{% translate "Reference URL (optional)" %}</label>

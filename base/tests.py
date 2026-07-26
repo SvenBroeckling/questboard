@@ -1,12 +1,14 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
 from gatherings.models import Gathering, Participation
 from fellowships.models import Fellowship, FellowshipActivity, FellowshipMembership
+from profiles.models import RPGSystemSuggestion
 
 
 class LandingViewTests(TestCase):
@@ -242,5 +244,55 @@ class LandingViewTests(TestCase):
         response = self.client.get(reverse("base:landing"))
 
         self.assertContains(response, 'class="col-lg-8 mx-auto"')
+
+    def test_staff_with_suggestion_permission_sees_rpg_unlock_queue(self):
+        staff = get_user_model().objects.create_user(
+            username="keeper",
+            email="keeper@example.com",
+            password="secret-pass",
+            is_staff=True,
+        )
+        staff.user_permissions.add(
+            Permission.objects.get(codename="change_rpgsystemsuggestion")
+        )
+        submitter = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        suggestion = RPGSystemSuggestion.objects.create(
+            submitted_by=submitter,
+            suggested_name="Moonlit Realms",
+        )
+
+        self.client.force_login(staff)
+        response = self.client.get(reverse("base:landing"))
+
+        self.assertContains(response, "RPG systems to unlock")
+        self.assertContains(response, suggestion.suggested_name)
+        self.assertContains(
+            response,
+            reverse("admin:profiles_rpgsystemsuggestion_change", args=[suggestion.pk]),
+        )
+        self.assertContains(response, reverse("admin:profiles_rpgsystemsuggestion_changelist"))
+
+    def test_nonstaff_does_not_see_rpg_unlock_queue(self):
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        RPGSystemSuggestion.objects.create(
+            submitted_by=user,
+            suggested_name="Moonlit Realms",
+        )
+        user.user_permissions.add(
+            Permission.objects.get(codename="change_rpgsystemsuggestion")
+        )
+
+        self.client.force_login(user)
+        response = self.client.get(reverse("base:landing"))
+
+        self.assertNotContains(response, "RPG systems to unlock")
 
 # Create your tests here.

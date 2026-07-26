@@ -1,17 +1,22 @@
 from importlib import import_module
+from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
+from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
+from django.core.mail import BadHeaderError
 from django.db import IntegrityError, connection, transaction
 from django.db.models.deletion import ProtectedError
+from django.db.models.query import QuerySet
 from django.test import Client, TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
-from rpgs.models import RPGAlias, RPGSystem
+from rpgs.models import RPGAlias, RPGLink, RPGSystem
 
 from .models import RPGSystemSuggestion, User, UserRPGPreference
+from .services import create_private_rpg_suggestion
 from .views import build_rpg_preference_groups
 
 
@@ -99,6 +104,36 @@ class RPGPreferenceModelTests(RPGPreferenceTestMixin, TestCase):
         suggestion.reviewed_at = timezone.now()
         suggestion.full_clean()
 
+    def test_suggestion_rejects_line_breaks_and_pending_draft_names_are_unique_per_category(self):
+        with self.assertRaises(ValidationError):
+            RPGSystemSuggestion(submitted_by=self.user, suggested_name="Bad\nName").full_clean()
+
+        first = RPGSystemSuggestion.objects.create(
+            submitted_by=self.user,
+            suggested_name="Case Folded",
+            category=UserRPGPreference.Category.GM_AVAILABLE,
+            suggested_system=self.system,
+        )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            RPGSystemSuggestion.objects.create(
+                submitted_by=self.user,
+                suggested_name="case folded",
+                category=UserRPGPreference.Category.GM_AVAILABLE,
+                suggested_system=self.system,
+            )
+        self.assertTrue(RPGSystemSuggestion.objects.filter(pk=first.pk).exists())
+
+    def test_duplicate_constraint_integrity_error_rolls_back_draft_creation(self):
+        with patch("profiles.services.RPGSystemSuggestion.save", side_effect=IntegrityError):
+            with self.assertRaises(ValidationError):
+                create_private_rpg_suggestion(
+                    user=self.user,
+                    name="Rollback Draft",
+                    category=UserRPGPreference.Category.GM_AVAILABLE,
+                )
+
+        self.assertFalse(RPGSystem.objects.filter(name="Rollback Draft").exists())
+
     def test_approved_suggestion_survives_reviewer_deletion_and_remains_valid(self):
         reviewer = User.objects.create_user(username="reviewer", email="reviewer@example.com")
         suggestion = RPGSystemSuggestion.objects.create(
@@ -164,6 +199,7 @@ class RPGPreferenceModelTests(RPGPreferenceTestMixin, TestCase):
                 "notes": "",
                 "status": RPGSystemSuggestion.Status.APPROVED,
                 "approved_system": self.system.pk,
+                "expected_status": RPGSystemSuggestion.Status.PENDING,
                 "_save": "Save",
             },
         )
@@ -174,6 +210,38 @@ class RPGPreferenceModelTests(RPGPreferenceTestMixin, TestCase):
         self.assertEqual(suggestion.approved_system, self.system)
         self.assertEqual(suggestion.reviewed_by, self.user)
         self.assertIsNotNone(suggestion.reviewed_at)
+
+    def test_existing_suggestion_admin_post_locks_the_row_before_processing(self):
+        self.user.is_staff = True
+        self.user.is_superuser = True
+        self.user.save(update_fields=["is_staff", "is_superuser"])
+        suggestion = RPGSystemSuggestion.objects.create(
+            submitted_by=self.user,
+            suggested_name="Lock before moderation",
+        )
+        self.client.force_login(self.user)
+
+        with patch.object(
+            RPGSystemSuggestion.objects,
+            "select_for_update",
+            wraps=RPGSystemSuggestion.objects.select_for_update,
+        ) as select_for_update:
+            response = self.client.post(
+                reverse("admin:profiles_rpgsystemsuggestion_change", args=[suggestion.pk]),
+                {
+                    "submitted_by": self.user.pk,
+                    "suggested_name": suggestion.suggested_name,
+                    "reference_url": "",
+                    "notes": "",
+                    "status": RPGSystemSuggestion.Status.APPROVED,
+                    "approved_system": self.system.pk,
+                    "expected_status": RPGSystemSuggestion.Status.PENDING,
+                    "_save": "Save",
+                },
+            )
+
+        self.assertEqual(response.status_code, 302)
+        select_for_update.assert_called_once()
 
     def test_admin_moderation_transitions_cleanup_and_do_not_restamp_edits(self):
         self.user.is_staff = True
@@ -196,6 +264,7 @@ class RPGPreferenceModelTests(RPGPreferenceTestMixin, TestCase):
                     "notes": notes,
                     "status": status,
                     "approved_system": approved_system.pk if approved_system else "",
+                    "expected_status": suggestion.status,
                     "_save": "Save",
                 },
             )
@@ -307,6 +376,248 @@ class RPGPreferenceModelTests(RPGPreferenceTestMixin, TestCase):
 
         self.assertEqual(default_order, expected)
         self.assertEqual(grouped_order, expected)
+
+
+class RPGSystemSuggestionAdminActionTests(RPGPreferenceTestMixin, TestCase):
+    action_name = "accept_selected_suggestions"
+
+    def setUp(self):
+        self.submitter = User.objects.create_user(username="mira", email="mira@example.com")
+        self.reviewer = User.objects.create_superuser(
+            username="reviewer", email="reviewer@example.com", password="secret-pass"
+        )
+        self.client.force_login(self.reviewer)
+        self.url = reverse("admin:profiles_rpgsystemsuggestion_changelist")
+
+    def suggestion(self, name, **kwargs):
+        return RPGSystemSuggestion.objects.create(
+            submitted_by=self.submitter, suggested_name=name, **kwargs
+        )
+
+    def accept(self, *suggestions):
+        return self.client.post(
+            self.url,
+            {"action": self.action_name, "_selected_action": [item.pk for item in suggestions]},
+            follow=True,
+        )
+
+    def test_action_approves_selected_suggestions_and_creates_reference_links(self):
+        first = self.suggestion("  Starfall  ", reference_url="https://example.com/starfall")
+        second = self.suggestion("Moonfall")
+        response = self.accept(first, second)
+
+        self.assertEqual(response.status_code, 200)
+        first.refresh_from_db()
+        second.refresh_from_db()
+        for suggestion in (first, second):
+            self.assertEqual(suggestion.status, suggestion.Status.APPROVED)
+            self.assertEqual(suggestion.reviewed_by, self.reviewer)
+            self.assertIsNotNone(suggestion.reviewed_at)
+            self.assertEqual(suggestion.approved_system.kind, RPGSystem.Kind.FAMILY)
+            self.assertTrue(suggestion.approved_system.is_active)
+            self.assertEqual(suggestion.approved_system.lifecycle_status, RPGSystem.LifecycleStatus.UNKNOWN)
+        self.assertEqual(first.suggested_name, "Starfall")
+        link = RPGLink.objects.get(system=first.approved_system)
+        self.assertEqual(link.kind, RPGLink.Kind.REFERENCE)
+        self.assertEqual(link.url, first.reference_url)
+        self.assertEqual(first.approved_system.official_url, "")
+
+    def test_merge_does_not_restore_a_removed_draft_preference(self):
+        active = self.create_system("Existing Private Draft", slug="existing-private-draft")
+        draft = self.create_system("Private Draft", slug="private-draft", is_active=False)
+        suggestion = RPGSystemSuggestion.objects.create(
+            submitted_by=self.submitter,
+            suggested_name="Existing Private Draft",
+            category=UserRPGPreference.Category.GM_AVAILABLE,
+            suggested_system=draft,
+        )
+        # The owner opted out after submitting, before moderation.
+        self.accept(suggestion)
+
+        suggestion.refresh_from_db()
+        self.assertEqual(suggestion.approved_system, active)
+        self.assertFalse(
+            UserRPGPreference.objects.filter(
+                user=self.submitter, rpg_system=active, category=suggestion.category
+            ).exists()
+        )
+
+    def test_action_clears_admin_select_related_before_locking_suggestions(self):
+        suggestion = self.suggestion("Lock only suggestions")
+        original_select_for_update = QuerySet.select_for_update
+        locking_calls = []
+
+        def select_for_update(queryset, *args, **kwargs):
+            if queryset.model is RPGSystemSuggestion:
+                locking_calls.append((queryset.query.select_related, kwargs))
+            return original_select_for_update(queryset, *args, **kwargs)
+
+        with patch.object(QuerySet, "select_for_update", autospec=True, side_effect=select_for_update):
+            response = self.accept(suggestion)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(locking_calls, [(False, {"of": ("self",)})])
+
+    def test_duplicate_names_reuse_one_existing_system_and_link_idempotently(self):
+        existing = self.create_system("Existing Game", slug="existing-game")
+        first = self.suggestion("existing game", reference_url="https://example.com/reference")
+        second = self.suggestion("Existing Game", reference_url="https://example.com/reference")
+        self.accept(first, second)
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertEqual(first.approved_system, existing)
+        self.assertEqual(second.approved_system, existing)
+        self.assertEqual(RPGLink.objects.filter(system=existing).count(), 1)
+
+    def test_original_name_and_alias_matches_reuse_existing_systems(self):
+        original_name_system = self.create_system(
+            "Localized Game", slug="localized-game", original_name="Original Game"
+        )
+        alias_system = self.create_system("Alias Game", slug="alias-game")
+        RPGAlias.objects.create(system=alias_system, name="Old Alias")
+        original_name_suggestion = self.suggestion("original game")
+        alias_suggestion = self.suggestion("old alias")
+
+        self.accept(original_name_suggestion, alias_suggestion)
+
+        original_name_suggestion.refresh_from_db()
+        alias_suggestion.refresh_from_db()
+        self.assertEqual(original_name_suggestion.approved_system, original_name_system)
+        self.assertEqual(alias_suggestion.approved_system, alias_system)
+
+    def test_ambiguous_catalog_match_rolls_back_the_entire_selected_batch(self):
+        first = self.suggestion("Will Roll Back")
+        ambiguous = self.suggestion("Shared Name")
+        self.create_system("First Match", slug="first-match", original_name="Shared Name")
+        second_match = self.create_system("Second Match", slug="second-match")
+        RPGAlias.objects.create(system=second_match, name="Shared Name")
+
+        response = self.accept(first, ambiguous)
+
+        first.refresh_from_db()
+        ambiguous.refresh_from_db()
+        self.assertEqual(first.status, first.Status.PENDING)
+        self.assertEqual(ambiguous.status, ambiguous.Status.PENDING)
+        self.assertFalse(RPGSystem.objects.filter(name="Will Roll Back").exists())
+        self.assertContains(response, "Could not accept selected suggestions")
+
+    def test_slug_collisions_are_suffixed_and_non_latin_names_fall_back(self):
+        self.create_system("Existing Slug", slug="slug-collision")
+        self.create_system("Existing Fallback", slug="rpg-system")
+        collision = self.suggestion("Slug Collision!")
+        non_latin = self.suggestion("你好")
+        self.accept(collision, non_latin)
+        collision.refresh_from_db()
+        non_latin.refresh_from_db()
+        self.assertEqual(collision.approved_system.slug, "slug-collision-2")
+        self.assertEqual(non_latin.approved_system.slug, "rpg-system-2")
+
+    def test_already_moderated_suggestions_are_skipped_and_reported(self):
+        pending = self.suggestion("Pending Game")
+        approved_system = self.create_system("Approved Game")
+        approved = self.suggestion(
+            "Already Approved", status=RPGSystemSuggestion.Status.APPROVED,
+            approved_system=approved_system, reviewed_by=self.reviewer, reviewed_at=timezone.now(),
+        )
+        rejected = self.suggestion(
+            "Already Rejected", status=RPGSystemSuggestion.Status.REJECTED,
+            reviewed_by=self.reviewer, reviewed_at=timezone.now(),
+        )
+        response = self.accept(pending, approved, rejected)
+        approved.refresh_from_db()
+        rejected.refresh_from_db()
+        self.assertEqual(approved.approved_system, approved_system)
+        self.assertEqual(rejected.status, rejected.Status.REJECTED)
+        self.assertContains(response, "Skipped 2 suggestions")
+
+    def test_catalog_failure_rolls_back_the_entire_selected_batch(self):
+        accepted = self.suggestion("Will Roll Back")
+        broken = self.suggestion("Broken Catalog System")
+        original_save = RPGSystem.save
+
+        def fail_broken_system(system, *args, **kwargs):
+            if system.name == "Broken Catalog System":
+                raise ValidationError("catalog failure")
+            return original_save(system, *args, **kwargs)
+
+        with patch("profiles.admin.RPGSystem.save", autospec=True, side_effect=fail_broken_system):
+            response = self.accept(accepted, broken)
+        accepted.refresh_from_db()
+        broken.refresh_from_db()
+        self.assertEqual(accepted.status, accepted.Status.PENDING)
+        self.assertEqual(broken.status, broken.Status.PENDING)
+        self.assertFalse(RPGSystem.objects.filter(name="Will Roll Back").exists())
+        self.assertContains(response, "Could not accept selected suggestions")
+
+    def test_action_is_only_available_to_staff_with_change_permission(self):
+        self.suggestion("Visible Action")
+        self.assertContains(self.client.get(self.url), "Accept selected suggestions and create RPG systems")
+        viewer = User.objects.create_user(
+            username="viewer", email="viewer@example.com", password="secret-pass", is_staff=True
+        )
+        viewer.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="profiles", codename="view_rpgsystemsuggestion"
+            )
+        )
+        self.client.force_login(viewer)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Accept selected suggestions and create RPG systems")
+        response = self.client.post(
+            self.url,
+            {"action": self.action_name, "_selected_action": [self.suggestion("Protected Action").pk]},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            RPGSystemSuggestion.objects.filter(
+                suggested_name="Protected Action", status=RPGSystemSuggestion.Status.PENDING
+            ).exists()
+        )
+
+    def test_stale_manual_moderation_cannot_overwrite_bulk_approval(self):
+        suggestion = self.suggestion("Concurrent Moderation")
+        change_url = reverse("admin:profiles_rpgsystemsuggestion_change", args=[suggestion.pk])
+        get_response = self.client.get(change_url)
+        self.assertContains(get_response, 'name="expected_status" value="pending"')
+
+        self.accept(suggestion)
+        suggestion.refresh_from_db()
+        approved_system = suggestion.approved_system
+        response = self.client.post(
+            change_url,
+            {
+                "submitted_by": self.submitter.pk,
+                "suggested_name": suggestion.suggested_name,
+                "reference_url": "",
+                "notes": "",
+                "status": RPGSystemSuggestion.Status.REJECTED,
+                "approved_system": "",
+                "expected_status": RPGSystemSuggestion.Status.PENDING,
+                "_save": "Save",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "status changed while you were editing")
+        suggestion.refresh_from_db()
+        self.assertEqual(suggestion.status, suggestion.Status.APPROVED)
+        self.assertEqual(suggestion.approved_system, approved_system)
+
+    def test_private_draft_name_and_category_are_readonly_in_admin(self):
+        draft = self.create_system("Private Draft", slug="readonly-private-draft", is_active=False)
+        suggestion = RPGSystemSuggestion.objects.create(
+            submitted_by=self.submitter,
+            suggested_name="Private Draft",
+            category=UserRPGPreference.Category.GM_AVAILABLE,
+            suggested_system=draft,
+        )
+        response = self.client.get(
+            reverse("admin:profiles_rpgsystemsuggestion_change", args=[suggestion.pk])
+        )
+
+        self.assertNotContains(response, 'name="suggested_name"')
+        self.assertNotContains(response, 'name="category"')
 
 
 class RPGPreferenceEndpointTests(RPGPreferenceTestMixin, TestCase):
@@ -471,6 +782,30 @@ class RPGPreferenceEndpointTests(RPGPreferenceTestMixin, TestCase):
         self.client.post(url, data, HTTP_HX_REQUEST="true")
         self.assertFalse(UserRPGPreference.objects.filter(pk=preference.pk).exists())
 
+    def test_owner_can_reselect_only_own_pending_draft_in_its_category(self):
+        draft = self.create_system("Private Re-select", slug="private-reselect", is_active=False)
+        RPGSystemSuggestion.objects.create(
+            submitted_by=self.user,
+            suggested_name="Private Re-select",
+            category=self.category,
+            suggested_system=draft,
+        )
+        url = reverse("profiles:rpg_preference_update")
+        self.client.force_login(self.user)
+        data = {"action": "add", "system_id": draft.pk, "category": self.category}
+        self.assertEqual(self.client.post(url, data, HTTP_HX_REQUEST="true").status_code, 200)
+        self.assertTrue(UserRPGPreference.objects.filter(user=self.user, rpg_system=draft).exists())
+
+        UserRPGPreference.objects.filter(user=self.user, rpg_system=draft).delete()
+        wrong_category = UserRPGPreference.Category.GM_AVAILABLE
+        response = self.client.post(
+            url, {"action": "add", "system_id": draft.pk, "category": wrong_category}, HTTP_HX_REQUEST="true"
+        )
+        self.assertContains(response, "not available")
+        self.client.force_login(self.other_user)
+        response = self.client.post(url, data, HTTP_HX_REQUEST="true")
+        self.assertContains(response, "not available")
+
     def test_non_htmx_success_redirects_and_invalid_input_returns_partial(self):
         self.client.force_login(self.user)
         url = reverse("profiles:rpg_preference_update")
@@ -497,6 +832,7 @@ class RPGPreferenceEndpointTests(RPGPreferenceTestMixin, TestCase):
                 "suggested_name": "  Mythic Adventure  ",
                 "reference_url": "https://example.com/game",
                 "notes": "Please review",
+                "category": self.category,
             },
             HTTP_HX_REQUEST="true",
         )
@@ -505,13 +841,82 @@ class RPGPreferenceEndpointTests(RPGPreferenceTestMixin, TestCase):
         self.assertEqual(suggestion.submitted_by, self.user)
         self.assertEqual(suggestion.suggested_name, "Mythic Adventure")
         self.assertEqual(suggestion.status, RPGSystemSuggestion.Status.PENDING)
+        self.assertEqual(suggestion.category, self.category)
+        self.assertFalse(suggestion.suggested_system.is_active)
+        self.assertTrue(
+            UserRPGPreference.objects.filter(
+                user=self.user, rpg_system=suggestion.suggested_system, category=self.category
+            ).exists()
+        )
+
+    def test_htmx_suggestion_renders_editor_with_pending_preference_in_selected_category(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("profiles:rpg_system_suggest"),
+            {
+                "suggested_name": "Category Draft",
+                "category": self.category,
+            },
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "profiles/partials/rpg_preference_editor.html")
+        self.assertContains(response, "Thank you. Your RPG system suggestion was submitted for review.")
+        self.assertContains(response, 'id="rpg-preference-player_seeking_group"')
+        self.assertContains(response, "Category Draft")
+        self.assertContains(response, "Visible only to you until staff approve it.")
+        selected_group = next(
+            group for group in response.context["rpg_preference_groups"] if group["category"] == self.category
+        )
+        self.assertEqual(
+            [preference.rpg_system.name for preference in selected_group["preferences"]],
+            ["Category Draft"],
+        )
+        self.assertTrue(
+            UserRPGPreference.objects.filter(
+                user=self.user,
+                category=self.category,
+                rpg_system__name="Category Draft",
+            ).exists()
+        )
+
+    def test_invalid_htmx_suggestion_renders_editor_with_existing_preferences_and_values(self):
+        UserRPGPreference.objects.create(
+            user=self.user,
+            rpg_system=self.popular,
+            category=self.category,
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("profiles:rpg_system_suggest"),
+            {
+                "suggested_name": "Invalid URL System",
+                "reference_url": "not-a-url",
+                "notes": "Keep these notes",
+                "category": self.category,
+            },
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "profiles/partials/rpg_preference_editor.html")
+        self.assertContains(response, 'id="rpg-preference-player_seeking_group"')
+        self.assertContains(response, self.popular.name)
+        self.assertContains(response, "Enter a valid URL.")
+        self.assertContains(response, "Invalid URL System")
+        self.assertContains(response, "not-a-url")
+        self.assertContains(response, "Keep these notes")
+        self.assertContains(response, 'value="player_seeking_group" selected')
 
     def test_non_htmx_suggestion_success_redirects_to_profile_edit(self):
         self.client.force_login(self.user)
 
         response = self.client.post(
             reverse("profiles:rpg_system_suggest"),
-            {"suggested_name": "Fallback System"},
+            {"suggested_name": "Fallback System", "category": self.category},
         )
 
         self.assertRedirects(response, reverse("profiles:edit"))
@@ -519,6 +924,23 @@ class RPGPreferenceEndpointTests(RPGPreferenceTestMixin, TestCase):
             RPGSystemSuggestion.objects.filter(
                 submitted_by=self.user, suggested_name="Fallback System"
             ).exists()
+        )
+
+    def test_staff_notification_header_failure_does_not_undo_submission(self):
+        staff = User.objects.create_user(
+            username="staff", email="staff@example.com", password="secret-pass", is_staff=True
+        )
+        self.client.force_login(self.user)
+        with patch("profiles.services.EmailMultiAlternatives.send", side_effect=BadHeaderError("bad")):
+            response = self.client.post(
+                reverse("profiles:rpg_system_suggest"),
+                {"suggested_name": "Notification Safe", "category": self.category},
+                HTTP_HX_REQUEST="true",
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            RPGSystemSuggestion.objects.filter(submitted_by=self.user, suggested_name="Notification Safe").exists()
         )
 
     def test_post_endpoints_enforce_csrf(self):

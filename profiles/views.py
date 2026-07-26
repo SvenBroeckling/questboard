@@ -6,6 +6,7 @@ from django.core import signing
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMultiAlternatives
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Case, Exists, F, IntegerField, OuterRef, Q, Value, When
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -23,6 +24,7 @@ from fellowships.models import FellowshipActivity
 
 from .forms import EmailChangeForm, ProfileForm
 from .models import RPGSystemSuggestion, User, UserRPGPreference
+from .services import create_private_rpg_suggestion, notify_staff_of_rpg_suggestion
 from .tokens import email_change_token_generator
 
 
@@ -31,10 +33,35 @@ class QuestBoardPasswordResetView(PasswordResetView):
     html_email_template_name = "registration/password_reset_email.html"
 
 
-def build_rpg_preference_groups(user):
+def visible_rpg_preferences(user, *, owner_private=False):
+    """Preferences safe for a public profile, or additionally the owner's drafts."""
+    systems = Q(rpg_system__is_active=True)
+    if owner_private:
+        systems |= Q(
+            rpg_system__pending_suggestions__submitted_by=user,
+            rpg_system__pending_suggestions__status="pending",
+        )
+    return user.rpg_preferences.filter(systems).select_related("rpg_system").distinct()
+
+
+def visible_rpg_systems(user, *, category):
+    """The active catalog plus private pending drafts belonging to this user."""
+    from rpgs.models import RPGSystem
+
+    return RPGSystem.objects.filter(
+        Q(is_active=True)
+        | Q(
+            pending_suggestions__submitted_by=user,
+            pending_suggestions__status="pending",
+            pending_suggestions__category=category,
+        )
+    ).distinct()
+
+
+def build_rpg_preference_groups(user, *, owner_private=False):
     """Return every preference category and the user's systems in display order."""
     preferences = list(
-        user.rpg_preferences.select_related("rpg_system").order_by(
+        visible_rpg_preferences(user, owner_private=owner_private).order_by(
             "category",
             "-rpg_system__popularity_index",
             F("rpg_system__curated_rank").asc(nulls_last=True),
@@ -60,8 +87,7 @@ def _preference_category_label(category):
 
 def _category_context(user, category, **extra):
     preferences = (
-        user.rpg_preferences.filter(category=category)
-        .select_related("rpg_system")
+        visible_rpg_preferences(user, owner_private=True).filter(category=category)
         .order_by(
             "-rpg_system__popularity_index",
             F("rpg_system__curated_rank").asc(nulls_last=True),
@@ -116,7 +142,7 @@ class ProfiledetailView(LoginRequiredMixin, TemplateView):
         context["fellowship_memberships"] = self.request.user.fellowship_memberships.select_related(
             "fellowship"
         )
-        context["rpg_preference_groups"] = build_rpg_preference_groups(self.request.user)
+        context["rpg_preference_groups"] = build_rpg_preference_groups(self.request.user, owner_private=True)
         return context
 
     def post(self, request, *args, **kwargs):
@@ -155,7 +181,7 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["rpg_preference_groups"] = build_rpg_preference_groups(self.request.user)
+        context["rpg_preference_groups"] = build_rpg_preference_groups(self.request.user, owner_private=True)
         return context
 
 
@@ -178,7 +204,7 @@ class PublicProfileDetailView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["profile_user"] = self.profile_user
-        context["rpg_preference_groups"] = build_rpg_preference_groups(self.profile_user)
+        context["rpg_preference_groups"] = build_rpg_preference_groups(self.profile_user, owner_private=False)
         return context
 
 
@@ -205,7 +231,7 @@ def rpg_system_search(request):
         return render(request, "profiles/partials/rpg_search_results.html", context)
 
     selected_ids = request.user.rpg_preferences.filter(category=category).values("rpg_system_id")
-    systems = RPGSystem.objects.filter(is_active=True).exclude(pk__in=selected_ids)
+    systems = visible_rpg_systems(request.user, category=category).exclude(pk__in=selected_ids)
     if query:
         alias_matches = RPGAlias.objects.filter(system_id=OuterRef("pk"), name__icontains=query)
         alias_exact = RPGAlias.objects.filter(system_id=OuterRef("pk"), name__iexact=query)
@@ -291,7 +317,13 @@ def rpg_preference_update(request):
 
     system = get_object_or_404(RPGSystem, pk=system_id)
     if action == "add":
-        if not system.is_active:
+        can_select_private_draft = RPGSystemSuggestion.objects.filter(
+            suggested_system=system,
+            submitted_by=request.user,
+            category=category,
+            status=RPGSystemSuggestion.Status.PENDING,
+        ).exists()
+        if not system.is_active and not can_select_private_draft:
             context = _category_context(
                 request.user,
                 category,
@@ -324,29 +356,40 @@ def rpg_system_suggest(request):
     if login_response:
         return login_response
 
-    suggestion = RPGSystemSuggestion(
-        submitted_by=request.user,
-        suggested_name=request.POST.get("suggested_name", ""),
-        reference_url=request.POST.get("reference_url", "").strip(),
-        notes=request.POST.get("notes", "").strip(),
-    )
+    category = _preference_category(request.POST.get("category", ""))
     context = {
-        "suggested_name": suggestion.suggested_name,
-        "reference_url": suggestion.reference_url,
-        "notes": suggestion.notes,
+        "suggested_name": request.POST.get("suggested_name", ""),
+        "reference_url": request.POST.get("reference_url", "").strip(),
+        "notes": request.POST.get("notes", "").strip(),
+        "category": category or request.POST.get("category", ""),
         "error": None,
         "success": None,
     }
     try:
-        suggestion.full_clean()
+        suggestion = create_private_rpg_suggestion(
+            user=request.user, name=context["suggested_name"], category=category,
+            reference_url=context["reference_url"], notes=context["notes"],
+        )
     except ValidationError as exc:
         context["error"] = " ".join(exc.messages)
+        if _is_htmx(request):
+            context["rpg_preference_groups"] = build_rpg_preference_groups(
+                request.user, owner_private=True
+            )
+            return render(request, "profiles/partials/rpg_preference_editor.html", context)
         return render(request, "profiles/partials/rpg_suggestion_form.html", context)
-    suggestion.save()
+    transaction.on_commit(lambda: notify_staff_of_rpg_suggestion(suggestion=suggestion, request=request))
     if not _is_htmx(request):
         return redirect("profiles:edit")
-    context["success"] = gettext_now("Thank you. Your RPG system suggestion was submitted for review.")
-    return render(request, "profiles/partials/rpg_suggestion_form.html", context)
+    context.update(
+        suggested_name="",
+        reference_url="",
+        notes="",
+        category="",
+        success=gettext_now("Thank you. Your RPG system suggestion was submitted for review."),
+        rpg_preference_groups=build_rpg_preference_groups(request.user, owner_private=True),
+    )
+    return render(request, "profiles/partials/rpg_preference_editor.html", context)
 
 
 class EmailChangeView(LoginRequiredMixin, FormView):

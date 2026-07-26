@@ -8,7 +8,17 @@
           {% if group.preferences %}
             <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0">
               {% for preference in group.preferences %}
-                <li><span class="badge rounded-pill qb-rpg-tag qb-rpg-tag-static">{{ preference.rpg_system.name }}</span></li>
+                <li>
+                  <span class="badge rounded-pill qb-rpg-tag qb-rpg-tag-static">
+                    <span>{{ preference.rpg_system.name }}</span>
+                    {% if not preference.rpg_system.is_active %}
+                      <span class="qb-rpg-pending-marker" role="img" title="{% translate 'Visible only to you until staff approve it.' %}" aria-describedby="rpg-pending-{{ preference.pk }}">
+                        <span aria-hidden="true">i</span>
+                        <span class="visually-hidden" id="rpg-pending-{{ preference.pk }}">{% translate "Visible only to you until staff approve it." %}</span>
+                      </span>
+                    {% endif %}
+                  </span>
+                </li>
               {% endfor %}
             </ul>
           {% else %}

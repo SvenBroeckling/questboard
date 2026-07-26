@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models.functions import Lower
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
@@ -85,6 +86,14 @@ class RPGSystemSuggestion(models.Model):
     reference_url = models.URLField(blank=True)
     notes = models.TextField(blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    category = models.CharField(max_length=32, choices=UserRPGPreference.Category.choices, null=True, blank=True)
+    suggested_system = models.ForeignKey(
+        "rpgs.RPGSystem",
+        on_delete=models.PROTECT,
+        related_name="pending_suggestions",
+        null=True,
+        blank=True,
+    )
     approved_system = models.ForeignKey(
         "rpgs.RPGSystem",
         on_delete=models.PROTECT,
@@ -129,7 +138,14 @@ class RPGSystemSuggestion(models.Model):
                     )
                 ),
                 name="profiles_suggestion_moderation_shape",
-            )
+            ),
+            models.UniqueConstraint(
+                Lower("suggested_name"),
+                "submitted_by",
+                "category",
+                condition=models.Q(status="pending", category__isnull=False),
+                name="profiles_unique_pending_suggestion_name_category",
+            ),
         ]
 
     def clean(self):
@@ -137,6 +153,8 @@ class RPGSystemSuggestion(models.Model):
         self.suggested_name = (self.suggested_name or "").strip()
         if not self.suggested_name:
             raise ValidationError({"suggested_name": _("Enter a system name.")})
+        if "\r" in self.suggested_name or "\n" in self.suggested_name:
+            raise ValidationError({"suggested_name": _("System names cannot contain line breaks.")})
         errors = {}
         previous_status = (
             type(self).objects.filter(pk=self.pk).values_list("status", flat=True).first()
@@ -164,6 +182,12 @@ class RPGSystemSuggestion(models.Model):
                 errors["reviewed_by"] = _("A pending suggestion cannot have a reviewer.")
             if self.reviewed_at is not None:
                 errors["reviewed_at"] = _("A pending suggestion cannot have a review time.")
+        # Old, pre-draft suggestions deliberately remain valid. New draft
+        # submissions are validated by the creation service as a complete pair.
+        if (self.category is None) != (self.suggested_system_id is None):
+            errors["category" if self.category is None else "suggested_system"] = _(
+                "Draft suggestions require both a category and an RPG system."
+            )
         if errors:
             raise ValidationError(errors)
 

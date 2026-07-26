@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-26 18:18+0200\n"
+"POT-Creation-Date: 2026-07-26 19:40+0200\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -27,6 +27,19 @@ msgstr "Englisch"
 msgid "German"
 msgstr "Deutsch"
 
+#: base/templates/base/partials/pending_rpg_unlocks.html:4
+msgid "RPG systems to unlock"
+msgstr "Freizuschaltende RPG-Systeme"
+
+#: base/templates/base/partials/pending_rpg_unlocks.html:5
+msgid "Review suggestions"
+msgstr "Vorschläge prüfen"
+
+#: base/templates/base/partials/pending_rpg_unlocks.html:12
+#, python-format
+msgid "suggested by %(submitter)s"
+msgstr "vorgeschlagen von %(submitter)s"
+
 #: fellowships/models.py:23 rpgs/models.py:150 rpgs/models.py:164
 msgid "name"
 msgstr "Name"
@@ -35,7 +48,7 @@ msgstr "Name"
 msgid "slug"
 msgstr "Slug"
 
-#: fellowships/models.py:25 profiles/models.py:13
+#: fellowships/models.py:25 profiles/models.py:14
 msgid "description"
 msgstr "Beschreibung"
 
@@ -89,7 +102,7 @@ msgid "Visitor"
 msgstr "Besucher"
 
 #: fellowships/models.py:90 fellowships/models.py:132 gatherings/models.py:199
-#: profiles/models.py:21
+#: profiles/models.py:22
 msgid "user"
 msgstr "Benutzer"
 
@@ -109,15 +122,15 @@ msgstr "Mitgliedschaft in einer Gemeinschaft"
 msgid "fellowship memberships"
 msgstr "Mitgliedschaften in Gemeinschaften"
 
-#: fellowships/models.py:120 profiles/models.py:75
+#: fellowships/models.py:120 profiles/models.py:76
 msgid "Pending"
 msgstr "Ausstehend"
 
-#: fellowships/models.py:121 profiles/models.py:76
+#: fellowships/models.py:121 profiles/models.py:77
 msgid "Approved"
 msgstr "Genehmigt"
 
-#: fellowships/models.py:122 profiles/models.py:77
+#: fellowships/models.py:122 profiles/models.py:78
 msgid "Rejected"
 msgstr "Abgelehnt"
 
@@ -149,7 +162,7 @@ msgstr "Zugriffsanfragen für Gemeinschaften"
 msgid "invited by"
 msgstr "Eingeladen von"
 
-#: fellowships/models.py:170 gatherings/models.py:207 profiles/models.py:10
+#: fellowships/models.py:170 gatherings/models.py:207 profiles/models.py:11
 msgid "email address"
 msgstr "Email-Adresse"
 
@@ -355,7 +368,7 @@ msgid "Gathering time"
 msgstr "Rundenzeit"
 
 #: gatherings/forms.py:29 gatherings/forms.py:78 gatherings/forms.py:146
-#: gatherings/models.py:43 profiles/models.py:9
+#: gatherings/models.py:43 profiles/models.py:10
 msgid "Your name"
 msgstr "Dein Name"
 
@@ -491,7 +504,7 @@ msgstr "Mindestspielerzahl"
 msgid "maximum players"
 msgstr "Maximale Spielerzahl"
 
-#: gatherings/models.py:56 profiles/models.py:12
+#: gatherings/models.py:56 profiles/models.py:13
 msgid "location"
 msgstr "Ort"
 
@@ -830,6 +843,47 @@ msgstr "Du oder dieser Nickname sind bereits für diese Runde angemeldet."
 msgid "You joined the gathering."
 msgstr "Du bist der Runde beigetreten."
 
+#: profiles/admin.py:208
+msgid "Accept selected suggestions and create RPG systems"
+msgstr "Ausgewählte Vorschläge annehmen und RPG-Systeme erstellen"
+
+#: profiles/admin.py:227
+msgid "Could not accept selected suggestions. No changes were made."
+msgstr ""
+"Die ausgewählten Vorschläge konnten nicht angenommen werden. Es wurden keine "
+"Änderungen vorgenommen."
+
+#: profiles/admin.py:238
+#, python-format
+msgid "Accepted %(count)d suggestion and created or reused its RPG system."
+msgid_plural ""
+"Accepted %(count)d suggestions and created or reused their RPG systems."
+msgstr[0] ""
+"%(count)d Vorschlag wurde angenommen und sein RPG-System erstellt oder "
+"wiederverwendet."
+msgstr[1] ""
+"%(count)d Vorschläge wurden angenommen und ihre RPG-Systeme erstellt oder "
+"wiederverwendet."
+
+#: profiles/admin.py:249
+#, python-format
+msgid "Skipped %(count)d suggestion that was already moderated."
+msgid_plural "Skipped %(count)d suggestions that were already moderated."
+msgstr[0] "%(count)d bereits moderierter Vorschlag wurde übersprungen."
+msgstr[1] "%(count)d bereits moderierte Vorschläge wurden übersprungen."
+
+#: profiles/admin.py:296
+msgid ""
+"This suggestion's status changed while you were editing it. Reload and try "
+"again."
+msgstr ""
+"Der Status dieses Vorschlags wurde während der Bearbeitung geändert. Bitte "
+"neu laden und erneut versuchen."
+
+#: profiles/admin.py:308
+msgid "Accept private draft suggestions with the bulk acceptance action."
+msgstr "Nimm private Entwurfsvorschläge über die Sammelannahmeaktion an."
+
 #: profiles/forms.py:19
 msgid "Use the email address this invitation was sent to."
 msgstr "Verwende die E-Mail-Adresse, an die diese Einladung gesendet wurde."
@@ -846,85 +900,97 @@ msgstr "Gib eine andere E-Mail-Adresse ein."
 msgid "A user with that email address already exists."
 msgstr "Ein Benutzer mit dieser E-Mail-Adresse existiert bereits."
 
-#: profiles/models.py:11
+#: profiles/models.py:12
 msgid "avatar"
 msgstr "Avatar"
 
-#: profiles/models.py:14
+#: profiles/models.py:15
 msgid "public profile"
 msgstr "öffentliches Profil"
 
-#: profiles/models.py:15
+#: profiles/models.py:16
 msgid "notify by email"
 msgstr "Benachrichtigung per E-Mail"
 
-#: profiles/models.py:16
+#: profiles/models.py:17
 msgid "notify by Discord"
 msgstr "Benachrichtigung per Discord"
 
-#: profiles/models.py:17
+#: profiles/models.py:18
 msgid "remind before deadline"
 msgstr "Vor Anmeldeende benachrichtigen"
 
-#: profiles/models.py:18
+#: profiles/models.py:19
 msgid "remind before gathering"
 msgstr "Vor Rundenbeginn benachrichtigen"
 
-#: profiles/models.py:22
+#: profiles/models.py:23
 msgid "users"
 msgstr "Benutzer"
 
-#: profiles/models.py:38
+#: profiles/models.py:39
+#: profiles/templates/profiles/partials/rpg_suggestion_form.html:28
 msgid "Looking for a group as Player"
 msgstr "Als Spieler auf Gruppensuche"
 
-#: profiles/models.py:39
+#: profiles/models.py:40
+#: profiles/templates/profiles/partials/rpg_suggestion_form.html:29
 msgid "Group looking for a GM"
 msgstr "Gruppe sucht eine Spielleitung"
 
-#: profiles/models.py:40
+#: profiles/models.py:41
+#: profiles/templates/profiles/partials/rpg_suggestion_form.html:30
 msgid "Available as GM"
 msgstr "Als Spielleitung verfügbar"
 
-#: profiles/models.py:139
+#: profiles/models.py:155 profiles/services.py:36
 msgid "Enter a system name."
 msgstr "Gib einen Systemnamen ein."
 
-#: profiles/models.py:148
+#: profiles/models.py:157
+msgid "System names cannot contain line breaks."
+msgstr "Systemnamen dürfen keine Zeilenumbrüche enthalten."
+
+#: profiles/models.py:166
 msgid "Select the approved RPG system."
 msgstr "Wähle das genehmigte RPG-System aus."
 
-#: profiles/models.py:150
+#: profiles/models.py:168
 msgid "An approved suggestion must have a reviewer."
 msgstr "Ein genehmigter Vorschlag muss eine prüfende Person haben."
 
-#: profiles/models.py:152
+#: profiles/models.py:170
 msgid "An approved suggestion must have a review time."
 msgstr "Ein genehmigter Vorschlag muss einen Prüfzeitpunkt haben."
 
-#: profiles/models.py:155
+#: profiles/models.py:173
 msgid "A rejected suggestion cannot retain an approved system."
 msgstr "Ein abgelehnter Vorschlag darf kein genehmigtes System behalten."
 
-#: profiles/models.py:157
+#: profiles/models.py:175
 msgid "A rejected suggestion must have a reviewer."
 msgstr "Ein abgelehnter Vorschlag muss eine prüfende Person haben."
 
-#: profiles/models.py:159
+#: profiles/models.py:177
 msgid "A rejected suggestion must have a review time."
 msgstr "Ein abgelehnter Vorschlag muss einen Prüfzeitpunkt haben."
 
-#: profiles/models.py:162
+#: profiles/models.py:180
 msgid "A pending suggestion cannot retain an approved system."
 msgstr "Ein ausstehender Vorschlag darf kein genehmigtes System behalten."
 
-#: profiles/models.py:164
+#: profiles/models.py:182
 msgid "A pending suggestion cannot have a reviewer."
 msgstr "Ein ausstehender Vorschlag darf keine prüfende Person haben."
 
-#: profiles/models.py:166
+#: profiles/models.py:184
 msgid "A pending suggestion cannot have a review time."
 msgstr "Ein ausstehender Vorschlag darf keinen Prüfzeitpunkt haben."
+
+#: profiles/models.py:189
+msgid "Draft suggestions require both a category and an RPG system."
+msgstr ""
+"Entwurfs-Vorschläge benötigen sowohl eine Kategorie als auch ein RPG-System."
 
 #: profiles/registration.py:90
 #, python-format
@@ -938,26 +1004,76 @@ msgstr ""
 "Dein Konto ist aktiv, aber die Einladung in die Gemeinschaft ist nicht mehr "
 "gültig."
 
+#: profiles/services.py:38
+msgid "Select a valid preference category."
+msgstr "Wähle eine gültige Vorliebenkategorie aus."
+
+#: profiles/services.py:43 profiles/services.py:71
+msgid "You already have this suggestion pending review."
+msgstr "Du hast diesen Vorschlag bereits zur Prüfung eingereicht."
+
+#: profiles/services.py:88
+#: profiles/templates/profiles/email/rpg_suggestion_staff.html:2
+#: profiles/templates/profiles/email/rpg_suggestion_staff.txt:1
+#, python-format
+msgid "New RPG system suggestion: %(name)s"
+msgstr "Neuer RPG-Systemvorschlag: %(name)s"
+
+#: profiles/templates/profiles/email/rpg_suggestion_staff.html:3
+#: profiles/templates/profiles/email/rpg_suggestion_staff.txt:3
+#, python-format
+msgid "Submitted by: %(name)s"
+msgstr "Eingereicht von: %(name)s"
+
+#: profiles/templates/profiles/email/rpg_suggestion_staff.html:4
+#: profiles/templates/profiles/email/rpg_suggestion_staff.txt:4
+#, python-format
+msgid "Reference: %(url)s"
+msgstr "Referenz: %(url)s"
+
+#: profiles/templates/profiles/email/rpg_suggestion_staff.html:5
+#: profiles/templates/profiles/email/rpg_suggestion_staff.txt:5
+#, python-format
+msgid "Notes: %(notes)s"
+msgstr "Notizen: %(notes)s"
+
+#: profiles/templates/profiles/email/rpg_suggestion_staff.html:6
+msgid "Review suggestion"
+msgstr "Vorschlag prüfen"
+
+#: profiles/templates/profiles/email/rpg_suggestion_staff.html:6
+msgid "Review queue"
+msgstr "Prüfwarteschlange"
+
+#: profiles/templates/profiles/email/rpg_suggestion_staff.txt:6
+msgid "Review queue:"
+msgstr "Prüfwarteschlange:"
+
+#: profiles/templates/profiles/email/rpg_suggestion_staff.txt:7
+msgid "Suggestion:"
+msgstr "Vorschlag:"
+
 #: profiles/templates/profiles/partials/dashboard_account_settings.html:6
+#: profiles/templates/profiles/partials/dashboard_account_settings.html:21
 msgid "Account settings"
 msgstr "Kontoeinstellungen"
 
-#: profiles/templates/profiles/partials/dashboard_account_settings.html:10
+#: profiles/templates/profiles/partials/dashboard_account_settings.html:12
+#: profiles/templates/profiles/partials/dashboard_account_settings.html:15
+msgid "View public profile"
+msgstr "Öffentliches Profil ansehen"
+
+#: profiles/templates/profiles/partials/dashboard_account_settings.html:18
 #: templates/profiles/profile_form.html:7
 msgid "Edit profile"
 msgstr "Profil editieren"
 
-#: profiles/templates/profiles/partials/dashboard_account_settings.html:13
-#: profiles/templates/profiles/partials/dashboard_account_settings.html:16
-msgid "View public profile"
-msgstr "Öffentliches Profil ansehen"
-
-#: profiles/templates/profiles/partials/dashboard_account_settings.html:19
+#: profiles/templates/profiles/partials/dashboard_account_settings.html:23
 #: templates/profiles/email_change_form.html:7
 msgid "Change email"
 msgstr "E-Mail ändern"
 
-#: profiles/templates/profiles/partials/dashboard_account_settings.html:21
+#: profiles/templates/profiles/partials/dashboard_account_settings.html:24
 #: templates/profiles/password_change_form.html:7
 #: templates/profiles/password_change_form.html:19
 msgid "Change password"
@@ -983,12 +1099,12 @@ msgid "Claim now"
 msgstr "Jetzt übernehmen"
 
 #: profiles/templates/profiles/partials/dashboard_fellowship_activity.html:3
-#: templates/base/landing.html:138
+#: templates/base/landing.html:141
 msgid "Fellowship activity"
 msgstr "Aktivitäten der Gemeinschaft"
 
 #: profiles/templates/profiles/partials/dashboard_fellowship_memberships.html:3
-#: templates/base/landing.html:100 templates/base/landing.html:139
+#: templates/base/landing.html:103 templates/base/landing.html:142
 msgid "My Fellowships"
 msgstr "Meine Gemeinschaften"
 
@@ -1077,22 +1193,29 @@ msgstr "Mehr Aktivitäten anzeigen"
 msgid "Selected systems for %(category)s"
 msgstr "Ausgewählte Systeme für „%(category)s“"
 
+#: profiles/templates/profiles/partials/rpg_preference_category.html:22
 #: profiles/templates/profiles/partials/rpg_preference_category.html:24
+#: profiles/templates/profiles/partials/rpg_preference_groups.html:15
+#: profiles/templates/profiles/partials/rpg_preference_groups.html:17
+msgid "Visible only to you until staff approve it."
+msgstr "Nur für dich sichtbar, bis das Team es freigibt."
+
+#: profiles/templates/profiles/partials/rpg_preference_category.html:30
 #, python-format
 msgid "Remove %(system)s from %(category)s"
 msgstr "%(system)s aus „%(category)s“ entfernen"
 
-#: profiles/templates/profiles/partials/rpg_preference_category.html:28
-#: profiles/templates/profiles/partials/rpg_preference_groups.html:15
+#: profiles/templates/profiles/partials/rpg_preference_category.html:34
+#: profiles/templates/profiles/partials/rpg_preference_groups.html:25
 msgid "No systems selected."
 msgstr "Keine Systeme ausgewählt."
 
-#: profiles/templates/profiles/partials/rpg_preference_category.html:35
+#: profiles/templates/profiles/partials/rpg_preference_category.html:41
 #, python-format
 msgid "Search systems for %(category)s"
 msgstr "Systeme für „%(category)s“ suchen"
 
-#: profiles/templates/profiles/partials/rpg_preference_category.html:41
+#: profiles/templates/profiles/partials/rpg_preference_category.html:47
 #: profiles/templates/profiles/partials/rpg_suggestion_form.html:18
 msgid "System name"
 msgstr "Systemname"
@@ -1132,45 +1255,53 @@ msgstr "Du findest dein System nicht?"
 
 #: profiles/templates/profiles/partials/rpg_suggestion_form.html:5
 msgid ""
-"Suggest it for staff review. Suggestions are moderated before they become "
-"available."
+"Suggest it for staff review. It will be added to the selected preference "
+"category privately while review is pending."
 msgstr ""
-"Schlage es zur Prüfung durch das Team vor. Vorschläge werden moderiert, "
-"bevor sie verfügbar sind."
+"Schlage es zur Prüfung durch das Team vor. Bis die Prüfung abgeschlossen "
+"ist, wird es privat der ausgewählten Vorliebenkategorie hinzugefügt."
 
 #: profiles/templates/profiles/partials/rpg_suggestion_form.html:22
+msgid "Preference category"
+msgstr "Vorliebenkategorie"
+
+#: profiles/templates/profiles/partials/rpg_suggestion_form.html:24
+msgid "Choose a category"
+msgstr "Kategorie auswählen"
+
+#: profiles/templates/profiles/partials/rpg_suggestion_form.html:35
 msgid "Reference URL (optional)"
 msgstr "Referenz-URL (optional)"
 
-#: profiles/templates/profiles/partials/rpg_suggestion_form.html:26
+#: profiles/templates/profiles/partials/rpg_suggestion_form.html:39
 msgid "Notes (optional)"
 msgstr "Notizen (optional)"
 
-#: profiles/templates/profiles/partials/rpg_suggestion_form.html:30
+#: profiles/templates/profiles/partials/rpg_suggestion_form.html:43
 msgid "Send suggestion"
 msgstr "Vorschlag senden"
 
-#: profiles/views.py:127
+#: profiles/views.py:153
 #, python-format
 msgid "Claimed %(count)d gathering."
 msgid_plural "Claimed %(count)d gatherings."
 msgstr[0] "%(count)d Runde übernommen."
 msgstr[1] "%(count)d Runden übernommen."
 
-#: profiles/views.py:393
+#: profiles/views.py:424
 msgid "Check your new email address for the confirmation link."
 msgstr "Prüfe deine neue E-Mail-Adresse auf den Bestätigungslink."
 
-#: profiles/views.py:408 profiles/views.py:411 profiles/views.py:416
-#: profiles/views.py:419
+#: profiles/views.py:439 profiles/views.py:442 profiles/views.py:447
+#: profiles/views.py:450
 msgid "Invalid email change link."
 msgstr "Ungültiger Link zum Ändern der E-Mail-Adresse."
 
-#: profiles/views.py:423
+#: profiles/views.py:454
 msgid "That email address is already in use."
 msgstr "Diese E-Mail-Adresse wird bereits verwendet."
 
-#: profiles/views.py:428
+#: profiles/views.py:459
 msgid "Your email address has been changed."
 msgstr "Deine E-Mail-Adresse wurde geändert."
 
@@ -1623,15 +1754,15 @@ msgstr "Terminfindung offen"
 msgid "No open Fellowship gatherings."
 msgstr "Keine offenen Runden der Gemeinschaft."
 
-#: templates/base/landing.html:99
+#: templates/base/landing.html:102
 msgid "Public Fellowships"
 msgstr "Öffentliche Gemeinschaften"
 
-#: templates/base/landing.html:107
+#: templates/base/landing.html:110
 msgid "members"
 msgstr "Mitglieder"
 
-#: templates/base/landing.html:116
+#: templates/base/landing.html:119
 msgid "Public profiles"
 msgstr "Öffentliche Profile"
 
@@ -3340,6 +3471,13 @@ msgstr "Link zum Zurücksetzen senden"
 #: templates/registration/password_reset_subject.txt:1
 msgid "Reset your QuestBoard password"
 msgstr "Setze dein QuestBoard-Passwort zurück"
+
+#~ msgid ""
+#~ "Suggest it for staff review. Suggestions are moderated before they become "
+#~ "available."
+#~ msgstr ""
+#~ "Schlage es zur Prüfung durch das Team vor. Vorschläge werden moderiert, "
+#~ "bevor sie verfügbar sind."
 
 #~ msgid "Fixed date"
 #~ msgstr "Fester Termin"

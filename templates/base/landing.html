@@ -85,6 +85,9 @@
                             <p class="small text-muted mb-0">{% translate "No open Fellowship gatherings." %}</p>
                         {% endif %}
                     </div>
+                    {% if pending_rpg_suggestions %}
+                        {% include "base/partials/pending_rpg_unlocks.html" %}
+                    {% endif %}
                 {% endif %}
             </div>
         </div>

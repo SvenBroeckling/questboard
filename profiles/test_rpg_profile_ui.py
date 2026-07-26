@@ -6,7 +6,7 @@ from django.urls import reverse
 
 from rpgs.models import RPGSystem
 
-from .models import User, UserRPGPreference
+from .models import RPGSystemSuggestion, User, UserRPGPreference
 
 
 class _FormNestingParser(HTMLParser):
@@ -129,6 +129,86 @@ class RPGProfileUITests(TestCase):
         )
         self.assertContains(response, "No RPG preferences shared yet.")
 
+    def test_owner_only_pending_system_has_an_accessible_private_marker(self):
+        draft = RPGSystem.objects.create(
+            slug="unreleased-realms",
+            name="Unreleased Realms",
+            kind=RPGSystem.Kind.FAMILY,
+            is_active=False,
+        )
+        RPGSystemSuggestion.objects.create(
+            submitted_by=self.user,
+            suggested_name=draft.name,
+            category=UserRPGPreference.Category.GM_AVAILABLE,
+            suggested_system=draft,
+        )
+        UserRPGPreference.objects.create(
+            user=self.user,
+            rpg_system=draft,
+            category=UserRPGPreference.Category.GM_AVAILABLE,
+        )
+
+        self.client.force_login(self.user)
+        private_response = self.client.get(reverse("profiles:detail"))
+        edit_response = self.client.get(reverse("profiles:edit"))
+        public_response = self.client.get(
+            reverse("profiles:public_detail", kwargs={"username": self.user.username})
+        )
+
+        self.assertContains(private_response, draft.name)
+        self.assertContains(private_response, "qb-rpg-pending-marker")
+        self.assertContains(private_response, "Visible only to you until staff approve it.")
+        self.assertContains(edit_response, "qb-rpg-pending-marker")
+        self.assertNotContains(public_response, draft.name)
+        self.assertNotContains(public_response, "qb-rpg-pending-marker")
+
+    def test_preference_editor_refresh_includes_pending_draft_and_success_status(self):
+        draft = RPGSystem.objects.create(
+            slug="new-realms",
+            name="New Realms",
+            kind=RPGSystem.Kind.FAMILY,
+            is_active=False,
+        )
+        UserRPGPreference.objects.create(
+            user=self.user,
+            rpg_system=draft,
+            category=UserRPGPreference.Category.GM_AVAILABLE,
+        )
+        RPGSystemSuggestion.objects.create(
+            submitted_by=self.user,
+            suggested_name=draft.name,
+            category=UserRPGPreference.Category.GM_AVAILABLE,
+            suggested_system=draft,
+        )
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("profiles:edit"))
+
+        html = render_to_string(
+            "profiles/partials/rpg_preference_editor.html",
+            {
+                "rpg_preference_groups": response.context["rpg_preference_groups"],
+                "success": "Submitted.",
+                "csrf_token": "editor-csrf-token",
+            },
+        )
+
+        self.assertIn('id="rpg-preference-editor"', html)
+        self.assertIn(draft.name, html)
+        self.assertIn(
+            'name="csrfmiddlewaretoken" value="editor-csrf-token"',
+            html,
+        )
+        self.assertIn('role="status">Submitted.</div>', html)
+        self.assertIn('hx-target="#rpg-preference-editor"', html)
+        self.assertIn('hx-swap="outerHTML"', html)
+
+    def test_active_system_tags_do_not_have_pending_marker(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("profiles:detail"))
+
+        self.assertNotContains(response, "qb-rpg-pending-marker")
+
     def test_search_result_partial_uses_native_list_and_labelled_add_button(self):
         edition = RPGSystem.objects.create(
             slug="quest-realms-second-edition",
@@ -199,11 +279,25 @@ class RPGProfileUITests(TestCase):
         self.assertIn("Remove Quest Realms from Backend category label", html)
 
     def test_suggestion_partial_is_compact_htmx_form_with_native_labels(self):
-        html = render_to_string("profiles/partials/rpg_suggestion_form.html")
+        html = render_to_string(
+            "profiles/partials/rpg_suggestion_form.html",
+            {
+                "category": UserRPGPreference.Category.GM_AVAILABLE,
+                "suggestion_categories": [
+                    {
+                        "value": UserRPGPreference.Category.GM_AVAILABLE,
+                        "label": "Backend GM label",
+                    }
+                ],
+            },
+        )
 
         self.assertIn("Can’t find your system?", html)
         self.assertIn(reverse("profiles:rpg_system_suggest"), html)
         self.assertIn('name="suggested_name"', html)
+        self.assertIn('name="category" required', html)
+        self.assertIn('value="gm_available" selected', html)
+        self.assertIn(">Backend GM label</option>", html)
         self.assertIn('name="reference_url"', html)
         self.assertIn('name="notes"', html)
         self.assertIn('role="status"', render_to_string(

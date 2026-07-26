@@ -1,0 +1,7 @@
+{% load i18n %}{% blocktranslate with name=suggestion.suggested_name %}New RPG system suggestion: {{ name }}{% endblocktranslate %}
+
+{% blocktranslate with name=suggestion.submitted_by.display_name %}Submitted by: {{ name }}{% endblocktranslate %}
+{% if suggestion.reference_url %}{% blocktranslate with url=suggestion.reference_url %}Reference: {{ url }}{% endblocktranslate %}
+{% endif %}{% if suggestion.notes %}{% blocktranslate with notes=suggestion.notes %}Notes: {{ notes }}{% endblocktranslate %}
+{% endif %}{% translate "Review queue:" %} {{ admin_list_url }}
+{% translate "Suggestion:" %} {{ admin_change_url }}

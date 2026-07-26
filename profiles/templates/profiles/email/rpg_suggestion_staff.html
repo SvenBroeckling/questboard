@@ -1,0 +1,6 @@
+{% load i18n %}
+<p><strong>{% blocktranslate with name=suggestion.suggested_name %}New RPG system suggestion: {{ name }}{% endblocktranslate %}</strong></p>
+<p>{% blocktranslate with name=suggestion.submitted_by.display_name %}Submitted by: {{ name }}{% endblocktranslate %}</p>
+{% if suggestion.reference_url %}<p>{% blocktranslate with url=suggestion.reference_url %}Reference: {{ url }}{% endblocktranslate %}</p>{% endif %}
+{% if suggestion.notes %}<p>{% blocktranslate with notes=suggestion.notes %}Notes: {{ notes }}{% endblocktranslate %}</p>{% endif %}
+<p><a href="{{ admin_change_url }}">{% translate "Review suggestion" %}</a> · <a href="{{ admin_list_url }}">{% translate "Review queue" %}</a></p>

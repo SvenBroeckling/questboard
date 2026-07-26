@@ -760,6 +760,39 @@ a {
   padding-right: 0.7rem;
 }
 
+.qb-rpg-pending-marker {
+  align-items: center;
+  background: var(--qb-forest);
+  border: 1px solid rgba(34, 24, 17, 0.45);
+  border-radius: 50%;
+  color: #fff8e8;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-family: Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  height: 1rem;
+  justify-content: center;
+  line-height: 1;
+  width: 1rem;
+}
+
+.qb-rpg-unlock-queue {
+  padding: 1rem;
+}
+
+.qb-rpg-unlock-list {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.qb-rpg-unlock-list a {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
 .qb-rpg-search-spinner {
   position: absolute;
   right: 0.75rem;
