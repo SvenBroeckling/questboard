@@ -1,10 +1,13 @@
+from datetime import timedelta
+
 from django.core import mail
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from gatherings.models import Gathering, Participation
-from fellowships.models import Fellowship
+from fellowships.models import Fellowship, FellowshipActivity
 
 from .forms import EmailChangeForm, ProfileForm, QuestBoardRegistrationForm
 from .models import User
@@ -90,6 +93,17 @@ class ProfileAccountViewTests(TestCase):
 
         self.assertContains(response, reverse("profiles:email_change"))
         self.assertContains(response, reverse("profiles:password_change"))
+        self.assertContains(response, 'data-bs-toggle="dropdown"')
+        self.assertContains(response, 'btn btn-link link-secondary fw-semibold p-0')
+
+    def test_profile_public_action_uses_link_styling(self):
+        self.user.is_public = True
+        self.user.save(update_fields=["is_public"])
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("profiles:detail"))
+
+        self.assertContains(response, 'class="link-secondary fw-semibold"')
 
     def test_public_profile_is_only_available_when_enabled(self):
         private_response = self.client.get(reverse("profiles:public_detail", kwargs={"username": self.user.username}))
@@ -222,6 +236,40 @@ class ProfileAccountViewTests(TestCase):
         self.assertContains(response, fellowship.get_absolute_url())
         self.assertContains(response, "Admin")
         self.assertNotContains(response, other_fellowship.name)
+
+    def test_profile_activity_feed_loads_more_with_htmx(self):
+        fellowship = Fellowship.create_for_user(user=self.user, name="The Silver Compass")
+        for number in range(1, 7):
+            actor = User.objects.create_user(
+                username=f"actor-{number}",
+                email=f"actor-{number}@example.com",
+                password="secret-pass",
+            )
+            FellowshipActivity.objects.create(
+                fellowship=fellowship,
+                actor=actor,
+                event=FellowshipActivity.Event.MEMBER_JOINED,
+                created_at=timezone.now() + timedelta(minutes=number),
+            )
+
+        self.client.force_login(self.user)
+        dashboard_response = self.client.get(reverse("profiles:detail"))
+        page_two_response = self.client.get(
+            reverse("profiles:fellowship_activity"), {"page": 2}, HTTP_HX_REQUEST="true"
+        )
+
+        self.assertEqual(dashboard_response.context["fellowship_activity_page"].number, 1)
+        self.assertContains(dashboard_response, "actor-6")
+        self.assertNotContains(dashboard_response, "actor-1")
+        self.assertContains(
+            dashboard_response,
+            f'hx-get="{reverse("profiles:fellowship_activity")}?page=2"',
+        )
+        self.assertContains(dashboard_response, 'hx-target="#fellowship-activity-pager"')
+        self.assertTemplateUsed(page_two_response, "profiles/partials/fellowship_activity_feed.html")
+        self.assertContains(page_two_response, "actor-1")
+        self.assertNotContains(page_two_response, "actor-6")
+        self.assertNotContains(page_two_response, "Show more activity")
 
     def test_email_change_requires_confirmation_from_new_address(self):
         self.client.force_login(self.user)

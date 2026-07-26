@@ -1,0 +1,55 @@
+{% load i18n %}
+<section class="qb-panel qb-rpg-category h-100" id="rpg-preference-{{ category }}" aria-labelledby="rpg-preference-{{ category }}-heading">
+  <h3 class="h6 mb-2" id="rpg-preference-{{ category }}-heading">{{ category_label }}</h3>
+
+  {% if error %}<div class="alert alert-danger py-2 small" role="alert">{{ error }}</div>{% endif %}
+  {% if success %}<div class="visually-hidden" role="status">{{ success }}</div>{% endif %}
+
+  <div class="d-flex flex-wrap gap-2 mb-3" aria-label="{% blocktranslate with category=category_label %}Selected systems for {{ category }}{% endblocktranslate %}">
+    {% for preference in preferences %}
+      <form method="post"
+            action="{% url 'profiles:rpg_preference_update' %}"
+            hx-post="{% url 'profiles:rpg_preference_update' %}"
+            hx-target="closest .qb-rpg-category"
+            hx-swap="outerHTML">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="remove">
+        <input type="hidden" name="system_id" value="{{ preference.rpg_system.pk }}">
+        <input type="hidden" name="category" value="{{ category }}">
+        <span class="badge rounded-pill qb-rpg-tag">
+          <span>{{ preference.rpg_system.name }}</span>
+          <button class="qb-rpg-tag-remove"
+                  type="submit"
+                  hx-disabled-elt="this"
+                  aria-label="{% blocktranslate with system=preference.rpg_system.name category=category_label %}Remove {{ system }} from {{ category }}{% endblocktranslate %}">×</button>
+        </span>
+      </form>
+    {% empty %}
+      <span class="small text-muted">{% translate "No systems selected." %}</span>
+    {% endfor %}
+  </div>
+
+  <form class="qb-rpg-search" method="get" action="{% url 'profiles:rpg_system_search' %}" role="search">
+    <input type="hidden" name="category" value="{{ category }}">
+    <div class="position-relative">
+      <label class="form-label small" for="rpg-search-{{ category }}">{% blocktranslate with category=category_label %}Search systems for {{ category }}{% endblocktranslate %}</label>
+      <input class="form-control form-control-sm pe-5"
+             id="rpg-search-{{ category }}"
+             name="q"
+             type="search"
+             autocomplete="off"
+             placeholder="{% translate 'System name' %}"
+             hx-get="{% url 'profiles:rpg_system_search' %}"
+             hx-trigger="input changed delay:300ms, search"
+             hx-include="closest form"
+             hx-target="#rpg-search-results-{{ category }}"
+             hx-swap="innerHTML"
+             hx-sync="this:replace"
+             hx-indicator="#rpg-search-spinner-{{ category }}">
+      <span class="spinner-border spinner-border-sm htmx-indicator qb-rpg-search-spinner" id="rpg-search-spinner-{{ category }}" aria-hidden="true"></span>
+    </div>
+  </form>
+  <div class="qb-rpg-results mt-2" id="rpg-search-results-{{ category }}" aria-live="polite" aria-atomic="true">
+    {% include "profiles/partials/rpg_search_results.html" with search_results=search_results %}
+  </div>
+</section>

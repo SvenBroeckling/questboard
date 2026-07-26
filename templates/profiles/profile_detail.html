@@ -1,116 +1,25 @@
 {% extends "base.html" %}
-{% load i18n thumbnail %}
+{% load i18n %}
 
 {% block title %}{% translate "Profile - QuestBoard" %}{% endblock %}
 
 {% block hero %}
-  {% translate "Profile" as hero_title %}
-  {% translate "Manage your profile, gatherings, and Fellowship activity." as hero_subtitle %}
-  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
+    {% translate "Profile" as hero_title %}
+    {% translate "Manage your profile, gatherings, and Fellowship activity." as hero_subtitle %}
+    {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
 {% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  {% if claimable_count %}
-    <form method="post" class="alert alert-warning d-flex flex-wrap gap-3 align-items-center justify-content-between">
-      {% csrf_token %}
-      <span>
-        {% blocktranslate count counter=claimable_count %}{{ counter }} gathering from this browser session can be claimed.{% plural %}{{ counter }} gatherings from this browser session can be claimed.{% endblocktranslate %}
-      </span>
-      <button class="btn btn-dark" type="submit">{% translate "Claim now" %}</button>
-    </form>
-  {% endif %}
-  <div class="row g-3">
-    <div class="col-12">
-      <div class="qb-panel d-flex flex-wrap gap-3 align-items-center justify-content-between">
-        <div>
-          {% include "includes/avatar.html" with user=request.user thumbnail_size="80x80" avatar_class="mb-2" avatar_size="40" %}
-          <h2 class="h5 mb-1">{% translate "Account settings" %}</h2>
-          <p class="mb-0 text-muted">{{ request.user.email }}</p>
+    <div class="container py-5">
+        {% include "profiles/partials/dashboard_claimable_gathering_alert.html" %}
+        <div class="row g-3">
+            {% include "profiles/partials/dashboard_account_settings.html" %}
+            {% include "profiles/partials/dashboard_gatherings.html" %}
+            {% include "profiles/partials/dashboard_fellowship_activity.html" %}
+            {% include "profiles/partials/dashboard_fellowship_memberships.html" %}
+            {% include "profiles/partials/dashboard_rpg_preferences.html" %}
         </div>
-        <div class="d-flex flex-wrap gap-2">
-          <a class="btn btn-dark" href="{% url 'profiles:edit' %}">{% translate "Edit profile" %}</a>
-          {% if request.user.is_public %}
-            <a class="btn btn-outline-secondary" href="{{ request.user.public_url }}">{% translate "View public profile" %}</a>
-          {% else %}
-            <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#publishProfileModal">{% translate "View public profile" %}</button>
-          {% endif %}
-          <a class="btn btn-outline-secondary" href="{% url 'profiles:email_change' %}">{% translate "Change email" %}</a>
-          <a class="btn btn-outline-secondary" href="{% url 'profiles:password_change' %}">{% translate "Change password" %}</a>
-        </div>
-      </div>
     </div>
-    <div class="col-12 mt-4">
-      <h2 class="h4 mb-0">{% translate "My gatherings" %}</h2>
-    </div>
-    <div class="col-12">
-      <div class="qb-profile-gathering-grid">
-      {% for gathering in gatherings %}
-        <a class="qb-gathering-card" href="{% if gathering.creator == request.user %}{{ gathering.admin_url }}{% else %}{{ gathering.public_url }}{% endif %}">
-          <span class="qb-gathering-card-visual" aria-hidden="true">
-            {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="224x224" image_class="qb-card-image" image_size="112" %}
-          </span>
-          <span class="qb-gathering-card-content">
-            <span class="d-flex align-items-start justify-content-between gap-2">
-              <span class="qb-gathering-card-title">{{ gathering.session_name }}</span>
-              <span class="badge {% if gathering.status == gathering.Status.CONFIRMED %}text-bg-success{% elif gathering.status == gathering.Status.CANCELLED %}text-bg-danger{% elif gathering.status == gathering.Status.SCHEDULING %}text-bg-info{% else %}text-bg-warning{% endif %}">{{ gathering.get_status_display }}</span>
-            </span>
-            <span class="qb-gathering-card-system">{{ gathering.game_system }}</span>
-            <span class="qb-gathering-card-meta">{% if gathering.creator == request.user %}{% translate "Created by you" %}{% else %}{% translate "You are attending" %}{% endif %} · {% if gathering.is_scheduling %}{% blocktranslate count counter=gathering.date_suggestions.count %}{{ counter }} date suggestion{% plural %}{{ counter }} date suggestions{% endblocktranslate %}{% elif gathering.gathering_time %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }} {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% else %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}{% endif %}</span>
-          </span>
-        </a>
-      {% empty %}
-        <p class="text-muted mb-0">{% translate "No gatherings yet." %}</p>
-      {% endfor %}
-      </div>
-    </div>
-    <div class="col-lg-7 mt-4">
-      <h2 class="h4 mb-3">{% translate "Fellowship activity" %}</h2>
-      <div class="qb-session-list">
-        {% for activity in fellowship_activities %}
-          <a class="qb-session-link qb-session-link-media" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
-            {% if activity.gathering %}{% include "includes/gathering_image.html" with gathering=activity.gathering thumbnail_size="112x112" image_class="qb-activity-thumbnail" image_size="56" %}{% elif activity.fellowship.image %}{% thumbnail activity.fellowship.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.actor %}{% include "includes/avatar.html" with user=activity.actor thumbnail_size="112x112" avatar_class="qb-avatar-md" avatar_size="56" %}{% endif %}
-            <span class="qb-session-content"><span class="qb-session-title">{{ activity.get_event_display }}</span><span class="qb-session-meta">{{ activity.fellowship.name }}{% if activity.actor %} · {% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %}{% endif %}</span><span class="qb-session-meta">{% if activity.gathering %}{{ activity.gathering.session_name }} · {% endif %}{{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}</span></span>
-          </a>
-        {% empty %}
-          <p class="mb-0 text-muted">{% translate "No Fellowship activity yet." %}</p>
-        {% endfor %}
-      </div>
-    </div>
-    <div class="col-lg-5 mt-4">
-      <h2 class="h4 mb-3">{% translate "My Fellowships" %}</h2>
-      <div class="qb-session-list">
-        {% for membership in fellowship_memberships %}
-          <a class="qb-session-link{% if membership.fellowship.image %} qb-session-link-media{% endif %}" href="{{ membership.fellowship.get_absolute_url }}">
-            {% if membership.fellowship.image %}{% thumbnail membership.fellowship.image "112x112" crop="center" as image %}<img class="qb-session-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% endif %}
-            <span class="qb-session-content"><span class="qb-session-title">{{ membership.fellowship.name }}</span><span class="qb-session-meta">{{ membership.get_membership_type_display }}</span></span>
-          </a>
-        {% empty %}
-          <p class="mb-0 text-muted">{% translate "You have not joined a Fellowship yet." %}</p>
-        {% endfor %}
-      </div>
-    </div>
-  </div>
-</div>
 
-{% if not request.user.is_public %}
-  <div class="modal fade" id="publishProfileModal" tabindex="-1" aria-labelledby="publishProfileModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <form method="post" action="{% url 'profiles:publish' %}" class="modal-content text-dark">
-        {% csrf_token %}
-        <div class="modal-header">
-          <h2 class="modal-title h5" id="publishProfileModalLabel">{% translate "Your profile is private" %}</h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
-        </div>
-        <div class="modal-body">
-          <p class="mb-0">{% translate "Would you like to make it public and view it?" %}</p>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
-          <button type="submit" class="btn btn-dark">{% translate "Make profile public" %}</button>
-        </div>
-      </form>
-    </div>
-  </div>
-{% endif %}
+    {% include "profiles/partials/dashboard_publish_profile_modal.html" %}
 {% endblock %}

@@ -1,0 +1,7 @@
+{% load i18n %}
+{% for activity in fellowship_activity_page %}
+    <a class="qb-activity-link" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
+        <span class="qb-activity-details"><span class="qb-activity-title">{{ activity.get_event_display }}{% if activity.gathering %}: {{ activity.gathering.session_name }}{% endif %}</span><span class="qb-activity-meta">{{ activity.fellowship.name }}{% if activity.actor %} · {% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %}{% endif %}</span></span>
+        <time class="qb-activity-time" datetime="{{ activity.created_at|date:'c' }}">{{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}</time>
+    </a>
+{% endfor %}

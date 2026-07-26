@@ -1,0 +1,44 @@
+{% load i18n %}
+{% if error %}
+  <div class="alert alert-danger py-2 small mb-0" role="alert">{{ error }}</div>
+{% elif query is not None %}
+  <p class="visually-hidden" role="status">
+    {% blocktranslate count count=search_results|length %}{{ count }} system found.{% plural %}{{ count }} systems found.{% endblocktranslate %}
+  </p>
+  {% if search_results %}
+    <ul class="list-group list-group-flush qb-rpg-result-list">
+      {% for system in search_results %}
+        <li class="list-group-item px-0 py-2">
+          <div class="d-flex align-items-start justify-content-between gap-2">
+            <div class="min-w-0">
+              <div class="fw-semibold">{{ system.name }}</div>
+              <div class="small text-muted">
+                {% if system.kind == "family" %}{% translate "System family" %}{% else %}{% translate "Edition" %}{% if system.parent %} · {{ system.parent.name }}{% endif %}{% endif %}
+              </div>
+              {% if system.genres.all or system.language_availability.all %}
+                <div class="small text-muted qb-rpg-metadata">
+                  {% for genre in system.genres.all %}{{ genre.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                  {% if system.genres.all and system.language_availability.all %}<span aria-hidden="true"> · </span>{% endif %}
+                  {% for availability in system.language_availability.all %}{{ availability.language.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                </div>
+              {% endif %}
+            </div>
+            <form method="post"
+                  action="{% url 'profiles:rpg_preference_update' %}"
+                  hx-post="{% url 'profiles:rpg_preference_update' %}"
+                  hx-target="closest .qb-rpg-category"
+                  hx-swap="outerHTML">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="add">
+              <input type="hidden" name="system_id" value="{{ system.pk }}">
+              <input type="hidden" name="category" value="{{ category }}">
+              <button class="btn btn-sm btn-outline-dark qb-section-action" type="submit" hx-disabled-elt="this" aria-label="{% blocktranslate with system=system.name category=category_label %}Add {{ system }} to {{ category }}{% endblocktranslate %}">{% translate "Add" %}</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="small text-muted mb-0">{% translate "No matching systems found." %}</p>
+  {% endif %}
+{% endif %}

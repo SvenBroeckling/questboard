@@ -1,4 +1,5 @@
 from django.contrib.auth.models import AbstractUser
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -31,4 +32,140 @@ class User(AbstractUser):
     def public_url(self):
         return reverse("profiles:public_detail", kwargs={"username": self.username})
 
-# Create your models here.
+
+class UserRPGPreference(models.Model):
+    class Category(models.TextChoices):
+        PLAYER_SEEKING_GROUP = "player_seeking_group", _("Looking for a group as Player")
+        GROUP_SEEKING_GM = "group_seeking_gm", _("Group looking for a GM")
+        GM_AVAILABLE = "gm_available", _("Available as GM")
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="rpg_preferences",
+    )
+    rpg_system = models.ForeignKey(
+        "rpgs.RPGSystem",
+        on_delete=models.PROTECT,
+        related_name="user_preferences",
+    )
+    category = models.CharField(max_length=32, choices=Category.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = (
+            "category",
+            "-rpg_system__popularity_index",
+            models.F("rpg_system__curated_rank").asc(nulls_last=True),
+            "rpg_system__name",
+        )
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "rpg_system", "category"),
+                name="profiles_unique_user_rpg_preference",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user}: {self.rpg_system} ({self.get_category_display()})"
+
+
+class RPGSystemSuggestion(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Pending")
+        APPROVED = "approved", _("Approved")
+        REJECTED = "rejected", _("Rejected")
+
+    submitted_by = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="rpg_system_suggestions",
+    )
+    suggested_name = models.CharField(max_length=200)
+    reference_url = models.URLField(blank=True)
+    notes = models.TextField(blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    approved_system = models.ForeignKey(
+        "rpgs.RPGSystem",
+        on_delete=models.PROTECT,
+        related_name="approved_suggestions",
+        null=True,
+        blank=True,
+    )
+    reviewed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        related_name="reviewed_rpg_system_suggestions",
+        null=True,
+        blank=True,
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(suggested_name__regex=r"^\s*$"),
+                name="profiles_suggestion_name_not_blank",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(status="pending")
+                        & models.Q(approved_system__isnull=True)
+                        & models.Q(reviewed_by__isnull=True)
+                        & models.Q(reviewed_at__isnull=True)
+                    )
+                    | (
+                        models.Q(status="rejected")
+                        & models.Q(approved_system__isnull=True)
+                        & models.Q(reviewed_at__isnull=False)
+                    )
+                    | (
+                        models.Q(status="approved")
+                        & models.Q(approved_system__isnull=False)
+                        & models.Q(reviewed_at__isnull=False)
+                    )
+                ),
+                name="profiles_suggestion_moderation_shape",
+            )
+        ]
+
+    def clean(self):
+        super().clean()
+        self.suggested_name = (self.suggested_name or "").strip()
+        if not self.suggested_name:
+            raise ValidationError({"suggested_name": _("Enter a system name.")})
+        errors = {}
+        previous_status = (
+            type(self).objects.filter(pk=self.pk).values_list("status", flat=True).first()
+            if self.pk
+            else None
+        )
+        if self.status == self.Status.APPROVED:
+            if self.approved_system_id is None:
+                errors["approved_system"] = _("Select the approved RPG system.")
+            if self.reviewed_by_id is None and previous_status != self.Status.APPROVED:
+                errors["reviewed_by"] = _("An approved suggestion must have a reviewer.")
+            if self.reviewed_at is None:
+                errors["reviewed_at"] = _("An approved suggestion must have a review time.")
+        elif self.status == self.Status.REJECTED:
+            if self.approved_system_id is not None:
+                errors["approved_system"] = _("A rejected suggestion cannot retain an approved system.")
+            if self.reviewed_by_id is None and previous_status != self.Status.REJECTED:
+                errors["reviewed_by"] = _("A rejected suggestion must have a reviewer.")
+            if self.reviewed_at is None:
+                errors["reviewed_at"] = _("A rejected suggestion must have a review time.")
+        else:
+            if self.approved_system_id is not None:
+                errors["approved_system"] = _("A pending suggestion cannot retain an approved system.")
+            if self.reviewed_by_id is not None:
+                errors["reviewed_by"] = _("A pending suggestion cannot have a reviewer.")
+            if self.reviewed_at is not None:
+                errors["reviewed_at"] = _("A pending suggestion cannot have a review time.")
+        if errors:
+            raise ValidationError(errors)
+
+    def __str__(self):
+        return self.suggested_name

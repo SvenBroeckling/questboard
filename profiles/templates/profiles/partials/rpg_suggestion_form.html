@@ -1,0 +1,35 @@
+{% load i18n %}
+<div class="qb-panel qb-rpg-suggestion py-3" id="rpg-system-suggestion">
+  <details{% if error %} open{% endif %}>
+    <summary class="fw-semibold">{% translate "Can’t find your system?" %}</summary>
+    <p class="small text-muted mt-2 mb-3">{% translate "Suggest it for staff review. Suggestions are moderated before they become available." %}</p>
+
+    {% if error %}<div class="alert alert-danger py-2 small" role="alert">{{ error }}</div>{% endif %}
+    {% if success %}<div class="alert alert-success py-2 small" role="status">{{ success }}</div>{% endif %}
+
+    <form method="post"
+          action="{% url 'profiles:rpg_system_suggest' %}"
+          hx-post="{% url 'profiles:rpg_system_suggest' %}"
+          hx-target="#rpg-system-suggestion"
+          hx-swap="outerHTML">
+      {% csrf_token %}
+      <div class="row g-2">
+        <div class="col-md-6">
+          <label class="form-label small" for="suggested-rpg-name">{% translate "System name" %}</label>
+          <input class="form-control form-control-sm" id="suggested-rpg-name" name="suggested_name" required maxlength="200" value="{% firstof suggested_name form.suggested_name.value '' %}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small" for="suggested-rpg-reference">{% translate "Reference URL (optional)" %}</label>
+          <input class="form-control form-control-sm" id="suggested-rpg-reference" name="reference_url" type="url" value="{% firstof reference_url form.reference_url.value '' %}">
+        </div>
+        <div class="col-12">
+          <label class="form-label small" for="suggested-rpg-notes">{% translate "Notes (optional)" %}</label>
+          <textarea class="form-control form-control-sm" id="suggested-rpg-notes" name="notes" rows="2">{% firstof notes form.notes.value '' %}</textarea>
+        </div>
+        <div class="col-12">
+          <button class="btn btn-sm btn-outline-dark qb-section-action" type="submit" hx-disabled-elt="this">{% translate "Send suggestion" %}</button>
+        </div>
+      </div>
+    </form>
+  </details>
+</div>

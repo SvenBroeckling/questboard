@@ -1,4 +1,5 @@
 from django.db.models import Count, Q
+from django.core.paginator import Paginator
 from django.utils import timezone
 from django.views.generic import TemplateView
 
@@ -24,12 +25,13 @@ class LandingView(TemplateView):
                 .distinct()
                 .order_by("gathering_day", "gathering_time")[:3]
             )
-            context["fellowship_activities"] = (
+            context["fellowship_activity_page"] = Paginator(
                 FellowshipActivity.objects.filter(fellowship__memberships__user=self.request.user)
                 .select_related("fellowship", "gathering", "actor")
                 .distinct()
-                .order_by("-created_at")[:8]
-            )
+                .order_by("-created_at", "-pk"),
+                5,
+            ).get_page(1)
             context["open_fellowship_gatherings"] = (
                 Gathering.objects.filter(
                     fellowship__memberships__user=self.request.user,

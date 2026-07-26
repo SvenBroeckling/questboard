@@ -59,3 +59,4 @@ The configured periodic tasks are:
 - Production should set a real `SECRET_KEY`, `ALLOWED_HOSTS`, email backend, PostgreSQL settings, and Redis URL.
 - The imprint and privacy templates are placeholders and must be replaced before public deployment.
 - Discord webhook calls are isolated in `gatherings.services.NotificationService` so additional providers can be added without changing views.
+- RPG catalog curation and the Wikimedia Attention Index are documented in [docs/rpg-catalog.md](docs/rpg-catalog.md).

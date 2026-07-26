@@ -35,6 +35,10 @@ DEBUG = env.bool("DEBUG", True)
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", ["localhost", "127.0.0.1", "[::1]"])
 SITE_URL = env.str("SITE_URL", "").rstrip("/")
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", [SITE_URL] if SITE_URL else [])
+RPG_CATALOG_WIKIMEDIA_USER_AGENT = env.str(
+    "RPG_CATALOG_WIKIMEDIA_USER_AGENT",
+    "QuestBoard RPG catalog/1.0 (Wikimedia API client)",
+)
 
 if env.bool("USE_X_FORWARDED_PROTO", False):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -46,6 +50,7 @@ INSTALLED_APPS = [
     "profiles",
     "base",
     "gatherings",
+    "rpgs",
     "fellowships",
     "django_extensions",
     "django_bootstrap5",

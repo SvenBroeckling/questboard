@@ -140,6 +140,32 @@ class LandingViewTests(TestCase):
         self.assertContains(response, first_fellowship.get_absolute_url())
         self.assertContains(response, gathering.public_url())
 
+    def test_fellowship_activity_uses_paginated_htmx_feed(self):
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        fellowship = Fellowship.create_for_user(user=user, name="Lantern Company")
+        for _ in range(6):
+            FellowshipActivity.objects.create(
+                fellowship=fellowship,
+                actor=user,
+                event=FellowshipActivity.Event.MEMBER_JOINED,
+            )
+
+        self.client.force_login(user)
+        landing_response = self.client.get(reverse("base:landing"))
+        activity_response = self.client.get(
+            reverse("profiles:fellowship_activity"), {"page": 2}, HTTP_HX_REQUEST="true"
+        )
+
+        self.assertEqual(landing_response.context["fellowship_activity_page"].paginator.count, 7)
+        self.assertContains(landing_response, "Show more activity")
+        self.assertTemplateUsed(activity_response, "profiles/partials/fellowship_activity_feed.html")
+        self.assertEqual(activity_response.context["fellowship_activity_page"].number, 2)
+        self.assertNotContains(activity_response, "Show more activity")
+
     def test_authenticated_user_sees_current_open_fellowship_gatherings(self):
         user = get_user_model().objects.create_user(
             username="mira",

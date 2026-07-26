@@ -1,0 +1,5 @@
+{% load i18n %}
+<div class="col-12 mt-4">
+    <h2 class="h4 mb-3">{% translate "RPG preferences" %}</h2>
+    {% include "profiles/partials/rpg_preference_groups.html" with groups=rpg_preference_groups show_empty_groups=True %}
+</div>

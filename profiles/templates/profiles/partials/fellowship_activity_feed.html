@@ -1,0 +1,16 @@
+{% load i18n %}
+{% if activity_fragment %}
+    {% include "profiles/partials/fellowship_activity_items.html" %}
+    {% include "profiles/partials/fellowship_activity_pager.html" %}
+{% else %}
+<div id="fellowship-activity-feed" class="qb-activity-feed">
+    {% if fellowship_activity_page %}
+        <div class="qb-activity-list">
+            {% include "profiles/partials/fellowship_activity_items.html" %}
+            {% include "profiles/partials/fellowship_activity_pager.html" %}
+        </div>
+    {% else %}
+        <p class="mb-0 text-muted">{% translate "No Fellowship activity yet." %}</p>
+    {% endif %}
+</div>
+{% endif %}
