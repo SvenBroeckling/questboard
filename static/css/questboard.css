@@ -721,6 +721,17 @@ a {
   padding: 1rem;
 }
 
+.qb-rpg-category .qb-rpg-search .form-label {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.qb-rpg-selected {
+  border-top: 1px dashed rgba(34, 24, 17, 0.18);
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+}
+
 .qb-rpg-tag {
   align-items: center;
   background: rgba(47, 82, 65, 0.12);
@@ -796,12 +807,37 @@ a {
 .qb-rpg-search-spinner {
   position: absolute;
   right: 0.75rem;
-  top: 2.2rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.qb-rpg-results {
+  background: #fff8e8;
+  border: 1px solid rgba(34, 24, 17, 0.2);
+  border-radius: 8px;
+  box-shadow: 0 14px 34px rgba(18, 13, 10, 0.22);
+  left: 0;
+  margin-top: 0.35rem;
+  overflow: hidden;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 30;
 }
 
 .qb-rpg-result-list {
-  max-height: 18rem;
+  max-height: 15rem;
   overflow-y: auto;
+}
+
+.qb-rpg-results .list-group-item {
+  background: transparent;
+  border-color: rgba(34, 24, 17, 0.1);
+}
+
+.qb-rpg-result-item:hover,
+.qb-rpg-result-item:focus-within {
+  background: rgba(201, 155, 63, 0.12);
 }
 
 .qb-rpg-results:empty {

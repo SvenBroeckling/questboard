@@ -33,6 +33,31 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 2000);
   });
 
+  // RPG preference search dropdowns: close with Escape or an outside click.
+  // Delegated listeners keep working after HTMX swaps the results or cards.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") {
+      return;
+    }
+    const searchInput = event.target.closest?.(".qb-rpg-search input[type='search']");
+    const combobox = searchInput?.closest(".qb-rpg-combobox");
+    const results = combobox?.querySelector(".qb-rpg-results");
+    if (results && results.innerHTML.trim() !== "") {
+      results.innerHTML = "";
+      // Keep the browser's native Escape-to-clear from re-triggering a search.
+      event.preventDefault();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    document.querySelectorAll(".qb-rpg-combobox").forEach((combobox) => {
+      const results = combobox.querySelector(".qb-rpg-results");
+      if (results && results.innerHTML.trim() !== "" && !combobox.contains(event.target)) {
+        results.innerHTML = "";
+      }
+    });
+  });
+
   const notificationToggle = document.getElementById("id_notifications_enabled");
   const notificationEmail = document.getElementById("notification-email-collapse");
   if (notificationToggle && notificationEmail && window.bootstrap) {

@@ -1,6 +1,6 @@
 {% load i18n %}
 {% if error %}
-  <div class="alert alert-danger py-2 small mb-0" role="alert">{{ error }}</div>
+  <div class="alert alert-danger py-2 small m-2" role="alert">{{ error }}</div>
 {% elif query is not None %}
   <p class="visually-hidden" role="status">
     {% blocktranslate count count=search_results|length %}{{ count }} system found.{% plural %}{{ count }} systems found.{% endblocktranslate %}
@@ -8,7 +8,7 @@
   {% if search_results %}
     <ul class="list-group list-group-flush qb-rpg-result-list">
       {% for system in search_results %}
-        <li class="list-group-item px-0 py-2">
+        <li class="list-group-item px-3 py-2 qb-rpg-result-item">
           <div class="d-flex align-items-start justify-content-between gap-2">
             <div class="min-w-0">
               <div class="fw-semibold">{{ system.name }}</div>
@@ -39,6 +39,6 @@
       {% endfor %}
     </ul>
   {% else %}
-    <p class="small text-muted mb-0">{% translate "No matching systems found." %}</p>
+    <p class="small text-muted mb-0 px-3 py-2">{% translate "No matching systems found." %}</p>
   {% endif %}
 {% endif %}

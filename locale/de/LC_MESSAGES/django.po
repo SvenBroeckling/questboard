@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-26 19:40+0200\n"
+"POT-Creation-Date: 2026-07-26 20:22+0200\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -1169,7 +1169,7 @@ msgid "Make profile public"
 msgstr "Profil öffentlich machen"
 
 #: profiles/templates/profiles/partials/dashboard_rpg_preferences.html:3
-#: templates/profiles/profile_form.html:24
+#: profiles/templates/profiles/partials/rpg_preference_editor.html:4
 #: templates/profiles/public_profile_detail.html:24
 msgid "RPG preferences"
 msgstr "RPG-Vorlieben"
@@ -1188,37 +1188,50 @@ msgstr "von %(name)s"
 msgid "Show more activity"
 msgstr "Mehr Aktivitäten anzeigen"
 
-#: profiles/templates/profiles/partials/rpg_preference_category.html:8
+#: profiles/templates/profiles/partials/rpg_preference_category.html:11
+msgid "Add a system"
+msgstr "System hinzufügen"
+
+#: profiles/templates/profiles/partials/rpg_preference_category.html:18
+#: profiles/templates/profiles/partials/rpg_suggestion_form.html:18
+msgid "System name"
+msgstr "Systemname"
+
+#: profiles/templates/profiles/partials/rpg_preference_category.html:19
+#, python-format
+msgid "Search systems for %(category)s"
+msgstr "Systeme für „%(category)s“ suchen"
+
+#: profiles/templates/profiles/partials/rpg_preference_category.html:35
 #, python-format
 msgid "Selected systems for %(category)s"
 msgstr "Ausgewählte Systeme für „%(category)s“"
 
-#: profiles/templates/profiles/partials/rpg_preference_category.html:22
-#: profiles/templates/profiles/partials/rpg_preference_category.html:24
+#: profiles/templates/profiles/partials/rpg_preference_category.html:49
+#: profiles/templates/profiles/partials/rpg_preference_category.html:51
 #: profiles/templates/profiles/partials/rpg_preference_groups.html:15
 #: profiles/templates/profiles/partials/rpg_preference_groups.html:17
 msgid "Visible only to you until staff approve it."
 msgstr "Nur für dich sichtbar, bis das Team es freigibt."
 
-#: profiles/templates/profiles/partials/rpg_preference_category.html:30
+#: profiles/templates/profiles/partials/rpg_preference_category.html:57
 #, python-format
 msgid "Remove %(system)s from %(category)s"
 msgstr "%(system)s aus „%(category)s“ entfernen"
 
-#: profiles/templates/profiles/partials/rpg_preference_category.html:34
+#: profiles/templates/profiles/partials/rpg_preference_category.html:61
 #: profiles/templates/profiles/partials/rpg_preference_groups.html:25
 msgid "No systems selected."
 msgstr "Keine Systeme ausgewählt."
 
-#: profiles/templates/profiles/partials/rpg_preference_category.html:41
-#, python-format
-msgid "Search systems for %(category)s"
-msgstr "Systeme für „%(category)s“ suchen"
-
-#: profiles/templates/profiles/partials/rpg_preference_category.html:47
-#: profiles/templates/profiles/partials/rpg_suggestion_form.html:18
-msgid "System name"
-msgstr "Systemname"
+#: profiles/templates/profiles/partials/rpg_preference_editor.html:5
+msgid ""
+"Changes here are saved immediately. They appear on your public profile only "
+"when public-profile visibility is enabled."
+msgstr ""
+"Änderungen hier werden sofort gespeichert. Sie erscheinen nur dann in deinem "
+"öffentlichen Profil, wenn die Sichtbarkeit des öffentlichen Profils "
+"aktiviert ist."
 
 #: profiles/templates/profiles/partials/rpg_search_results.html:6
 #, python-format
@@ -1288,20 +1301,20 @@ msgid_plural "Claimed %(count)d gatherings."
 msgstr[0] "%(count)d Runde übernommen."
 msgstr[1] "%(count)d Runden übernommen."
 
-#: profiles/views.py:424
+#: profiles/views.py:436
 msgid "Check your new email address for the confirmation link."
 msgstr "Prüfe deine neue E-Mail-Adresse auf den Bestätigungslink."
 
-#: profiles/views.py:439 profiles/views.py:442 profiles/views.py:447
-#: profiles/views.py:450
+#: profiles/views.py:451 profiles/views.py:454 profiles/views.py:459
+#: profiles/views.py:462
 msgid "Invalid email change link."
 msgstr "Ungültiger Link zum Ändern der E-Mail-Adresse."
 
-#: profiles/views.py:454
+#: profiles/views.py:466
 msgid "That email address is already in use."
 msgstr "Diese E-Mail-Adresse wird bereits verwendet."
 
-#: profiles/views.py:459
+#: profiles/views.py:471
 msgid "Your email address has been changed."
 msgstr "Deine E-Mail-Adresse wurde geändert."
 
@@ -3317,15 +3330,6 @@ msgstr ""
 #: templates/profiles/profile_form.html:19
 msgid "Save profile"
 msgstr "Profil speichern"
-
-#: templates/profiles/profile_form.html:25
-msgid ""
-"Changes here are saved immediately. They appear on your public profile only "
-"when public-profile visibility is enabled."
-msgstr ""
-"Änderungen hier werden sofort gespeichert. Sie erscheinen nur dann in deinem "
-"öffentlichen Profil, wenn die Sichtbarkeit des öffentlichen Profils "
-"aktiviert ist."
 
 #: templates/profiles/public_profile_detail.html:12
 msgid "You're viewing your public profile."

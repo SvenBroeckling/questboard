@@ -1,11 +1,38 @@
 {% load i18n %}
 <section class="qb-panel qb-rpg-category h-100" id="rpg-preference-{{ category }}" aria-labelledby="rpg-preference-{{ category }}-heading">
-  <h3 class="h6 mb-2" id="rpg-preference-{{ category }}-heading">{{ category_label }}</h3>
+  <h3 class="h6 mb-3" id="rpg-preference-{{ category }}-heading">{{ category_label }}</h3>
 
   {% if error %}<div class="alert alert-danger py-2 small" role="alert">{{ error }}</div>{% endif %}
   {% if success %}<div class="visually-hidden" role="status">{{ success }}</div>{% endif %}
 
-  <div class="d-flex flex-wrap gap-2 mb-3" aria-label="{% blocktranslate with category=category_label %}Selected systems for {{ category }}{% endblocktranslate %}">
+  <div class="qb-rpg-combobox position-relative">
+    <form class="qb-rpg-search" method="get" action="{% url 'profiles:rpg_system_search' %}" role="search">
+      <input type="hidden" name="category" value="{{ category }}">
+      <label class="form-label small" for="rpg-search-{{ category }}">{% translate "Add a system" %}</label>
+      <div class="position-relative">
+        <input class="form-control form-control-sm pe-5"
+               id="rpg-search-{{ category }}"
+               name="q"
+               type="search"
+               autocomplete="off"
+               placeholder="{% translate 'System name' %}"
+               aria-label="{% blocktranslate with category=category_label %}Search systems for {{ category }}{% endblocktranslate %}"
+               hx-get="{% url 'profiles:rpg_system_search' %}"
+               hx-trigger="input changed delay:300ms, search"
+               hx-include="closest form"
+               hx-target="#rpg-search-results-{{ category }}"
+               hx-swap="innerHTML"
+               hx-sync="this:replace"
+               hx-indicator="#rpg-search-spinner-{{ category }}">
+        <span class="spinner-border spinner-border-sm htmx-indicator qb-rpg-search-spinner" id="rpg-search-spinner-{{ category }}" aria-hidden="true"></span>
+      </div>
+    </form>
+    <div class="qb-rpg-results" id="rpg-search-results-{{ category }}" aria-live="polite" aria-atomic="true">
+      {% include "profiles/partials/rpg_search_results.html" with search_results=search_results %}
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 qb-rpg-selected" aria-label="{% blocktranslate with category=category_label %}Selected systems for {{ category }}{% endblocktranslate %}">
     {% for preference in preferences %}
       <form method="post"
             action="{% url 'profiles:rpg_preference_update' %}"
@@ -33,29 +60,5 @@
     {% empty %}
       <span class="small text-muted">{% translate "No systems selected." %}</span>
     {% endfor %}
-  </div>
-
-  <form class="qb-rpg-search" method="get" action="{% url 'profiles:rpg_system_search' %}" role="search">
-    <input type="hidden" name="category" value="{{ category }}">
-    <div class="position-relative">
-      <label class="form-label small" for="rpg-search-{{ category }}">{% blocktranslate with category=category_label %}Search systems for {{ category }}{% endblocktranslate %}</label>
-      <input class="form-control form-control-sm pe-5"
-             id="rpg-search-{{ category }}"
-             name="q"
-             type="search"
-             autocomplete="off"
-             placeholder="{% translate 'System name' %}"
-             hx-get="{% url 'profiles:rpg_system_search' %}"
-             hx-trigger="input changed delay:300ms, search"
-             hx-include="closest form"
-             hx-target="#rpg-search-results-{{ category }}"
-             hx-swap="innerHTML"
-             hx-sync="this:replace"
-             hx-indicator="#rpg-search-spinner-{{ category }}">
-      <span class="spinner-border spinner-border-sm htmx-indicator qb-rpg-search-spinner" id="rpg-search-spinner-{{ category }}" aria-hidden="true"></span>
-    </div>
-  </form>
-  <div class="qb-rpg-results mt-2" id="rpg-search-results-{{ category }}" aria-live="polite" aria-atomic="true">
-    {% include "profiles/partials/rpg_search_results.html" with search_results=search_results %}
   </div>
 </section>
