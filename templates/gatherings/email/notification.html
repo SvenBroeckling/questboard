@@ -14,6 +14,7 @@
               <tr><td style="padding: 8px 0;"><strong>{% translate "Gathering date" %}</strong></td><td style="padding: 8px 0;">{% if gathering.is_scheduling %}{% translate "Date poll" %}{% elif gathering.gathering_time %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }} {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% else %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}{% endif %}</td></tr>
             </table>
             {% if public_url %}<a href="{{ public_url }}" style="display: inline-block; padding: 12px 20px; background: #c99b3f; border-radius: 4px; color: #1f1a12; font-weight: bold; text-decoration: none;">{% translate "View the gathering" %}</a>{% endif %}
+            {% if calendar_method == "REQUEST" %}<p style="margin: 24px 0 0; font-size: 14px; color: #6b6255;">{% translate "A calendar invitation is attached to this email, so you can save the gathering to your calendar." %}</p>{% elif calendar_method == "CANCEL" %}<p style="margin: 24px 0 0; font-size: 14px; color: #6b6255;">{% translate "A calendar cancellation is attached to this email, so you can remove the gathering from your calendar." %}</p>{% endif %}
           </td></tr>
         </table>
       </td></tr>

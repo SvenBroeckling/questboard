@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.utils import translation
 from django.utils import timezone
 
-from fellowships.models import Fellowship, FellowshipMembership
+from fellowships.models import Fellowship, FellowshipActivity, FellowshipMembership
 
 from .forms import GatheringAdminSettingsForm, GatheringCreateForm
 from .models import Gathering, NotificationEvent, SchedulingDateSelection
@@ -862,6 +862,290 @@ class GatheringWorkflowTests(TestCase):
             f"https://questboard.example{gathering.public_url()}",
             email.alternatives[0].content,
         )
+        self.assertEqual(
+            gathering.notification_events.filter(event=NotificationEvent.Event.CONFIRMED).count(),
+            1,
+        )
+
+    def _only_attachment(self, email):
+        self.assertEqual(len(email.attachments), 1)
+        return email.attachments[0]
+
+    def _unfolded_ical(self, attachment):
+        return attachment.get_payload(decode=True).decode("utf-8").replace("\r\n ", "")
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        BASE_URL="https://questboard.example",
+        DEFAULT_FROM_EMAIL="QuestBoard <quests@questboard.example>",
+    )
+    def test_confirmed_notification_includes_calendar_invite(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Mothership",
+            session_name="Cold Orbit",
+            gathering_date=timezone.now() + timedelta(days=5),
+            location="South Hall",
+            registration_deadline=timezone.now() - timedelta(days=1),
+            minimum_players=1,
+            status=Gathering.Status.CONFIRMED,
+        )
+        gathering.participations.create(
+            nickname="Ash",
+            email="ash@example.com",
+            notifications_enabled=True,
+        )
+
+        NotificationService().notify(gathering, NotificationEvent.Event.CONFIRMED)
+
+        self.assertEqual(len(mail.outbox), 1)
+        email = mail.outbox[0]
+        self.assertEqual(email.extra_headers["Content-class"], "urn:content-classes:calendarmessage")
+        invite = self._only_attachment(email)
+        self.assertEqual(invite.get_content_type(), "text/calendar")
+        self.assertEqual(invite.get_param("method"), "REQUEST")
+        self.assertEqual(invite.get_filename(), "cold-orbit.ics")
+        ical = self._unfolded_ical(invite)
+        self.assertIn("METHOD:REQUEST", ical)
+        self.assertIn("STATUS:CONFIRMED", ical)
+        self.assertIn("SEQUENCE:0", ical)
+        self.assertIn(f"UID:gathering-{gathering.pk}@questboard", ical)
+        self.assertIn("DTSTART:", ical)
+        self.assertIn("DTEND:", ical)
+        self.assertIn("SUMMARY:Cold Orbit", ical)
+        self.assertIn("LOCATION:South Hall", ical)
+        self.assertIn('ORGANIZER;CN="Mira":mailto:quests@questboard.example', ical)
+        self.assertIn('ATTENDEE;CN="Ash";PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:ash@example.com', ical)
+        self.assertIn(f"https://questboard.example{gathering.public_url()}", ical)
+        self.assertIn("calendar invitation is attached", email.body)
+        self.assertIn("calendar invitation is attached", email.alternatives[0].content)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_cancelled_notification_includes_calendar_cancellation(self):
+        gathering = Gathering.objects.create(
+            game_system="Mothership",
+            session_name="Cold Orbit",
+            gathering_date=timezone.now() + timedelta(days=5),
+            registration_deadline=timezone.now() - timedelta(minutes=1),
+            minimum_players=2,
+        )
+        gathering.participations.create(
+            nickname="Ash",
+            email="ash@example.com",
+            notifications_enabled=True,
+        )
+
+        process_registration_deadlines()
+
+        gathering.refresh_from_db()
+        self.assertEqual(gathering.status, Gathering.Status.CANCELLED)
+        self.assertEqual(len(mail.outbox), 1)
+        invite = self._only_attachment(mail.outbox[0])
+        self.assertEqual(invite.get_content_type(), "text/calendar")
+        self.assertEqual(invite.get_param("method"), "CANCEL")
+        ical = self._unfolded_ical(invite)
+        self.assertIn("METHOD:CANCEL", ical)
+        self.assertIn("STATUS:CANCELLED", ical)
+        self.assertIn("SEQUENCE:1", ical)
+        self.assertIn(f"UID:gathering-{gathering.pk}@questboard", ical)
+        self.assertIn("calendar cancellation is attached", mail.outbox[0].body)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_gathering_reminder_includes_calendar_invite(self):
+        starts_at = timezone.localtime(timezone.now() + timedelta(days=1)).replace(second=0, microsecond=0)
+        gathering = Gathering.objects.create(
+            game_system="Mothership",
+            session_name="Cold Orbit",
+            gathering_date=starts_at,
+            registration_deadline=timezone.now() - timedelta(days=1),
+            minimum_players=1,
+            status=Gathering.Status.CONFIRMED,
+        )
+        gathering.participations.create(
+            nickname="Ash",
+            email="ash@example.com",
+            notifications_enabled=True,
+        )
+
+        send_due_reminders()
+
+        self.assertEqual(len(mail.outbox), 1)
+        invite = self._only_attachment(mail.outbox[0])
+        self.assertEqual(invite.get_content_type(), "text/calendar")
+        self.assertEqual(invite.get_param("method"), "REQUEST")
+        self.assertIn("STATUS:CONFIRMED", self._unfolded_ical(invite))
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_deadline_approaching_notification_has_no_calendar_attachment(self):
+        gathering = Gathering.objects.create(
+            game_system="Mothership",
+            session_name="Cold Orbit",
+            gathering_date=timezone.now() + timedelta(days=5),
+            registration_deadline=timezone.now() + timedelta(hours=12),
+            minimum_players=1,
+        )
+        gathering.participations.create(
+            nickname="Ash",
+            email="ash@example.com",
+            notifications_enabled=True,
+        )
+
+        send_due_reminders()
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].attachments, [])
+        self.assertNotIn("Content-class", mail.outbox[0].extra_headers)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_participant_joined_notification_has_no_calendar_attachment(self):
+        gathering = Gathering.objects.create(
+            game_system="Mothership",
+            session_name="Cold Orbit",
+            gathering_date=timezone.now() + timedelta(days=5),
+            minimum_players=1,
+        )
+        gathering.participations.create(
+            nickname="Ash",
+            email="ash@example.com",
+            notifications_enabled=True,
+        )
+
+        NotificationService().notify(gathering, NotificationEvent.Event.PARTICIPANT_JOINED)
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].attachments, [])
+        self.assertNotIn("Content-class", mail.outbox[0].extra_headers)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_notifications_are_sent_individually_to_each_participant(self):
+        gathering = Gathering.objects.create(
+            game_system="Mothership",
+            session_name="Cold Orbit",
+            gathering_date=timezone.now() + timedelta(days=5),
+            minimum_players=1,
+            status=Gathering.Status.CONFIRMED,
+        )
+        gathering.participations.create(
+            nickname="Ash",
+            email="ash@example.com",
+            notifications_enabled=True,
+        )
+        gathering.participations.create(
+            nickname="Bo",
+            email="bo@example.com",
+            notifications_enabled=True,
+        )
+        gathering.participations.create(nickname="Silent")
+
+        NotificationService().notify(gathering, NotificationEvent.Event.CONFIRMED)
+
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertEqual(
+            {email.to[0] for email in mail.outbox},
+            {"ash@example.com", "bo@example.com"},
+        )
+        for email in mail.outbox:
+            self.assertEqual(len(email.to), 1)
+            ical = self._unfolded_ical(self._only_attachment(email))
+            self.assertIn(f"mailto:{email.to[0]}", ical)
+            other = ({"ash@example.com", "bo@example.com"} - {email.to[0]}).pop()
+            self.assertNotIn(other, ical)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_manual_status_change_to_confirmed_includes_calendar_invite(self):
+        fellowship = Fellowship.objects.create(name="Lantern Company")
+        gathering = Gathering.objects.create(
+            game_system="Mothership",
+            session_name="Cold Orbit",
+            gathering_date=timezone.now() + timedelta(days=5),
+            registration_deadline=timezone.now() + timedelta(days=2),
+            minimum_players=1,
+            fellowship=fellowship,
+        )
+        gathering.participations.create(
+            nickname="Ash",
+            email="ash@example.com",
+            notifications_enabled=True,
+        )
+
+        response = self.client.post(
+            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+            {"action": "save_status", "status": Gathering.Status.CONFIRMED},
+        )
+
+        self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        gathering.refresh_from_db()
+        self.assertEqual(gathering.status, Gathering.Status.CONFIRMED)
+        self.assertEqual(
+            gathering.notification_events.filter(event=NotificationEvent.Event.CONFIRMED).count(),
+            1,
+        )
+        self.assertEqual(
+            FellowshipActivity.objects.filter(
+                fellowship=fellowship,
+                event=FellowshipActivity.Event.GATHERING_CONFIRMED,
+            ).count(),
+            1,
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        email = mail.outbox[0]
+        self.assertEqual(email.to, ["ash@example.com"])
+        invite = self._only_attachment(email)
+        self.assertEqual(invite.get_param("method"), "REQUEST")
+        self.assertIn("STATUS:CONFIRMED", self._unfolded_ical(invite))
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_manual_status_change_to_cancelled_includes_calendar_cancellation(self):
+        gathering = Gathering.objects.create(
+            game_system="Mothership",
+            session_name="Cold Orbit",
+            gathering_date=timezone.now() + timedelta(days=5),
+            registration_deadline=timezone.now() + timedelta(days=2),
+            minimum_players=1,
+            status=Gathering.Status.CONFIRMED,
+        )
+        gathering.participations.create(
+            nickname="Ash",
+            email="ash@example.com",
+            notifications_enabled=True,
+        )
+
+        response = self.client.post(
+            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+            {"action": "save_status", "status": Gathering.Status.CANCELLED},
+        )
+
+        self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        gathering.refresh_from_db()
+        self.assertEqual(gathering.status, Gathering.Status.CANCELLED)
+        self.assertTrue(
+            gathering.notification_events.filter(event=NotificationEvent.Event.CANCELLED).exists()
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        invite = self._only_attachment(mail.outbox[0])
+        self.assertEqual(invite.get_param("method"), "CANCEL")
+        self.assertIn("STATUS:CANCELLED", self._unfolded_ical(invite))
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_manual_reconfirmation_does_not_resend_calendar_invite(self):
+        gathering = Gathering.objects.create(
+            game_system="Mothership",
+            session_name="Cold Orbit",
+            gathering_date=timezone.now() + timedelta(days=5),
+            registration_deadline=timezone.now() + timedelta(days=2),
+            minimum_players=1,
+        )
+        gathering.participations.create(
+            nickname="Ash",
+            email="ash@example.com",
+            notifications_enabled=True,
+        )
+        admin_url = reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash})
+
+        for status in (Gathering.Status.CONFIRMED, Gathering.Status.OPEN, Gathering.Status.CONFIRMED):
+            self.client.post(admin_url, {"action": "save_status", "status": status})
+
+        self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(
             gathering.notification_events.filter(event=NotificationEvent.Event.CONFIRMED).count(),
             1,

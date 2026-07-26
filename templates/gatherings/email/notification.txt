@@ -7,3 +7,8 @@
 {% translate "Gathering date" %}: {% if gathering.is_scheduling %}{% translate "Date poll" %}{% elif gathering.gathering_time %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }} {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% else %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}{% endif %}
 
 {% if public_url %}{% translate "View the gathering" %}: {{ public_url }}{% endif %}
+{% if calendar_method == "REQUEST" %}
+{% translate "A calendar invitation is attached to this email, so you can save the gathering to your calendar." %}
+{% elif calendar_method == "CANCEL" %}
+{% translate "A calendar cancellation is attached to this email, so you can remove the gathering from your calendar." %}
+{% endif %}

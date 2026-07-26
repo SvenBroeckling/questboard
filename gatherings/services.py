@@ -1,4 +1,7 @@
 import logging
+from datetime import timedelta, timezone as datetime_timezone
+from email.mime.text import MIMEText
+from email.utils import parseaddr
 from urllib.parse import urljoin
 
 import requests
@@ -10,6 +13,7 @@ from django.templatetags.static import static
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
 from .models import Gathering, NotificationEvent
@@ -28,6 +32,111 @@ ONE_SHOT_EVENTS = {
     NotificationEvent.Event.DEADLINE_APPROACHING,
     NotificationEvent.Event.GATHERING_REMINDER,
 }
+
+# Events whose participant email should carry an iTIP METHOD:REQUEST calendar
+# invitation so mail clients offer to save the date directly.
+CALENDAR_INVITE_EVENTS = {
+    NotificationEvent.Event.CONFIRMED,
+    NotificationEvent.Event.GATHERING_REMINDER,
+}
+
+ICAL_EVENT_STATUS = {
+    Gathering.Status.CONFIRMED: "CONFIRMED",
+    Gathering.Status.CANCELLED: "CANCELLED",
+}
+
+
+def _escape_ical(value):
+    return (
+        value.replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\n", "\\n")
+        .replace("\r", "")
+    )
+
+
+def _ical_param(value):
+    return value.replace("\r", " ").replace("\n", " ").replace('"', "'")
+
+
+def _fold_ical_line(line, limit=75):
+    """Fold a content line to 75 octets as required by RFC 5545 section 3.1."""
+    if len(line.encode("utf-8")) <= limit:
+        return line
+    folded = []
+    current = ""
+    current_length = 0
+    for char in line:
+        char_length = len(char.encode("utf-8"))
+        if current_length + char_length > limit:
+            folded.append(current)
+            current = " "
+            current_length = 1
+        current += char
+        current_length += char_length
+    folded.append(current)
+    return "\r\n".join(folded)
+
+
+def build_gathering_ical(gathering, absolute_url, *, method=None, attendees=(), organizer_email="", sequence=0):
+    """Render the gathering as an RFC 5545 iCalendar object.
+
+    Passing an iTIP ``method`` ("REQUEST" or "CANCEL") turns the calendar into
+    a message that mail clients (Outlook, Thunderbird, Gmail, Apple Mail)
+    offer to save to or remove from the calendar. The UID matches the calendar
+    download, so clients correlate invitations, updates, and cancellations.
+    """
+
+    def utc_timestamp(value):
+        return value.astimezone(datetime_timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//QuestBoard//EN",
+        "CALSCALE:GREGORIAN",
+    ]
+    if method:
+        lines.append(f"METHOD:{method}")
+    lines.extend(
+        [
+            "BEGIN:VEVENT",
+            f"UID:gathering-{gathering.pk}@questboard",
+            f"DTSTAMP:{utc_timestamp(timezone.now())}",
+            f"SEQUENCE:{sequence}",
+            f"STATUS:{ICAL_EVENT_STATUS.get(gathering.status, 'TENTATIVE')}",
+            f"SUMMARY:{_escape_ical(gathering.session_name)}",
+            f"DESCRIPTION:{_escape_ical(f'{gathering.game_system} with {gathering.gm_name} - {absolute_url}')}",
+        ]
+    )
+    if gathering.created_at:
+        lines.append(f"CREATED:{utc_timestamp(gathering.created_at)}")
+    if gathering.updated_at:
+        lines.append(f"LAST-MODIFIED:{utc_timestamp(gathering.updated_at)}")
+    if gathering.location:
+        lines.append(f"LOCATION:{_escape_ical(gathering.location)}")
+    if gathering.gathering_time:
+        starts_at = gathering.starts_at.astimezone(datetime_timezone.utc)
+        lines.extend(
+            [
+                f"DTSTART:{starts_at:%Y%m%dT%H%M%SZ}",
+                f"DTEND:{starts_at + timedelta(hours=4):%Y%m%dT%H%M%SZ}",
+            ]
+        )
+    else:
+        lines.extend(
+            [
+                f"DTSTART;VALUE=DATE:{gathering.gathering_day:%Y%m%d}",
+                f"DTEND;VALUE=DATE:{gathering.gathering_day + timedelta(days=1):%Y%m%d}",
+            ]
+        )
+    if method:
+        lines.append(f'ORGANIZER;CN="{_ical_param(gathering.gm_name)}":mailto:{organizer_email}')
+        for email, nickname in attendees:
+            lines.append(f'ATTENDEE;CN="{_ical_param(nickname)}";PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:{email}')
+    lines.extend(["END:VEVENT", "END:VCALENDAR"])
+    return "\r\n".join(_fold_ical_line(line) for line in lines) + "\r\n"
 
 
 class NotificationService:
@@ -131,19 +240,56 @@ class NotificationService:
             "session_name": gathering.session_name,
         }
         public_url = urljoin(f"{settings.BASE_URL}/", gathering.public_url().lstrip("/"))
-        context = {"gathering": gathering, "event": event, "public_url": public_url}
+        calendar_method = self._calendar_method(gathering, event)
+        context = {
+            "gathering": gathering,
+            "event": event,
+            "public_url": public_url,
+            "calendar_method": calendar_method,
+        }
         message = render_to_string(
             "gatherings/email/notification.txt",
             context,
         )
         html_message = render_to_string("gatherings/email/notification.html", context)
-        recipients = [p.email for p in gathering.participations.all() if p.wants_email]
-        if recipients:
+        headers = {}
+        if calendar_method:
+            headers["Content-class"] = "urn:content-classes:calendarmessage"
+        for participation in gathering.participations.all():
+            if not participation.wants_email:
+                continue
             email = EmailMultiAlternatives(
-                subject, message, settings.DEFAULT_FROM_EMAIL, recipients
+                subject, message, settings.DEFAULT_FROM_EMAIL, [participation.email], headers=headers
             )
             email.attach_alternative(html_message, "text/html")
+            if calendar_method:
+                email.attach(self._calendar_attachment(gathering, public_url, calendar_method, participation))
             email.send(fail_silently=True)
+
+    def _calendar_method(self, gathering, event):
+        if not gathering.is_fixed_date:
+            return None
+        if event == NotificationEvent.Event.CANCELLED:
+            return "CANCEL"
+        if event in CALENDAR_INVITE_EVENTS and gathering.status == Gathering.Status.CONFIRMED:
+            return "REQUEST"
+        return None
+
+    def _calendar_attachment(self, gathering, public_url, method, participation):
+        organizer_email = parseaddr(settings.DEFAULT_FROM_EMAIL)[1] or settings.DEFAULT_FROM_EMAIL
+        ical = build_gathering_ical(
+            gathering,
+            public_url,
+            method=method,
+            attendees=[(participation.email, participation.nickname)],
+            organizer_email=organizer_email,
+            sequence=1 if method == "CANCEL" else 0,
+        )
+        filename = f"{slugify(gathering.session_name) or 'questboard'}.ics"
+        attachment = MIMEText(ical, "calendar", "utf-8")
+        attachment.set_param("method", method)
+        attachment.set_param("name", filename)
+        return attachment
 
     def _notification_title(self, event):
         titles = {

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-18 21:45+0200\n"
+"POT-Creation-Date: 2026-07-26 08:36+0200\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -219,22 +219,22 @@ msgstr "Gemeinschaft geschlossen"
 msgid "Gathering created"
 msgstr "Runde erstellt"
 
-#: fellowships/models.py:250 gatherings/services.py:150
+#: fellowships/models.py:250 gatherings/services.py:295
 msgid "Participant joined"
 msgstr "Teilnehmer beigetreten"
 
 #: fellowships/models.py:251 gatherings/models.py:276
-#: gatherings/services.py:151
+#: gatherings/services.py:296
 msgid "Participant left"
 msgstr "Teilnehmer gegangen"
 
 #: fellowships/models.py:252 gatherings/models.py:277
-#: gatherings/services.py:152
+#: gatherings/services.py:297
 msgid "Gathering confirmed"
 msgstr "Runde bestätigt"
 
 #: fellowships/models.py:253 gatherings/models.py:278
-#: gatherings/services.py:153
+#: gatherings/services.py:298
 msgid "Gathering cancelled"
 msgstr "Runde abgesagt"
 
@@ -585,7 +585,7 @@ msgstr "Neuer Teilnehmer beigetreten"
 msgid "Registration deadline approaching"
 msgstr "Anmeldeende nähert sich"
 
-#: gatherings/models.py:280 gatherings/services.py:155
+#: gatherings/models.py:280 gatherings/services.py:300
 msgid "Gathering reminder"
 msgstr "Rundenerinnerung"
 
@@ -597,117 +597,117 @@ msgstr "Benachrichtigungsereignis"
 msgid "notification events"
 msgstr "Benachrichtigungsereignisse"
 
-#: gatherings/services.py:118
+#: gatherings/services.py:227
 msgid "New QuestBoard gathering"
 msgstr "Neue QuestBoard-Runde"
 
-#: gatherings/services.py:119
+#: gatherings/services.py:228
 #, python-format
 msgid "%(gm_name)s has created a gathering for %(session_name)s."
 msgstr "%(gm_name)s hat eine Runde für %(session_name)s erstellt."
 
-#: gatherings/services.py:129
+#: gatherings/services.py:238
 #, python-format
 msgid "QuestBoard: %(event)s - %(session_name)s"
 msgstr "QuestBoard: %(event)s - %(session_name)s"
 
-#: gatherings/services.py:154
+#: gatherings/services.py:299
 msgid "Registration closes soon"
 msgstr "Anmeldung endet bald"
 
-#: gatherings/services.py:201
+#: gatherings/services.py:346
 #, python-format
 msgid "%(nickname)s joined %(session_name)s, a gathering by %(gm_name)s."
 msgstr ""
 "%(nickname)s ist %(session_name)s, einer Runde von %(gm_name)s, beigetreten."
 
-#: gatherings/services.py:207
+#: gatherings/services.py:352
 #, python-format
 msgid "%(nickname)s left %(session_name)s, a gathering by %(gm_name)s."
 msgstr ""
 "%(nickname)s hat %(session_name)s, eine Runde von %(gm_name)s, verlassen."
 
-#: gatherings/services.py:213
+#: gatherings/services.py:358
 #, python-format
 msgid "%(session_name)s, a gathering by %(gm_name)s, is confirmed."
 msgstr "%(session_name)s, eine Runde von %(gm_name)s, ist bestätigt."
 
-#: gatherings/services.py:218
+#: gatherings/services.py:363
 #, python-format
 msgid "%(session_name)s, a gathering by %(gm_name)s, is cancelled."
 msgstr "%(session_name)s, eine Runde von %(gm_name)s, wurde abgesagt."
 
-#: gatherings/services.py:223
+#: gatherings/services.py:368
 #, python-format
 msgid ""
 "Registration closes soon for %(session_name)s, a gathering by %(gm_name)s."
 msgstr ""
 "Die Anmeldung endet bald für %(session_name)s, eine Runde von %(gm_name)s."
 
-#: gatherings/services.py:228
+#: gatherings/services.py:373
 #, python-format
 msgid "Reminder: %(session_name)s, a gathering by %(gm_name)s, is coming up."
 msgstr ""
 "Erinnerung: %(session_name)s, eine Runde von %(gm_name)s, beginnt bald."
 
-#: gatherings/services.py:294
+#: gatherings/services.py:439
 msgid "Session"
 msgstr "Runde"
 
-#: gatherings/services.py:295 templates/gatherings/email/notification.html:13
+#: gatherings/services.py:440 templates/gatherings/email/notification.html:13
 #: templates/gatherings/email/notification.txt:6
 msgid "Game system"
 msgstr "Spielsystem"
 
-#: gatherings/services.py:296 templates/gatherings/email/notification.html:12
+#: gatherings/services.py:441 templates/gatherings/email/notification.html:12
 #: templates/gatherings/email/notification.txt:5
 msgid "Game master"
 msgstr "Spielleitung"
 
-#: gatherings/services.py:297
+#: gatherings/services.py:442
 msgid "When"
 msgstr "Wann"
 
-#: gatherings/services.py:299
+#: gatherings/services.py:444
 msgid "Registration deadline"
 msgstr "Anmeldeende"
 
-#: gatherings/services.py:300 templates/gatherings/participate.html:48
+#: gatherings/services.py:445 templates/gatherings/participate.html:48
 msgid "No deadline"
 msgstr "Kein Anmeldeende"
 
-#: gatherings/services.py:303 templates/gatherings/email/notification.txt:4
+#: gatherings/services.py:448 templates/gatherings/email/notification.txt:4
 #: templates/gatherings/gathering_admin.html:30
 #: templates/gatherings/participate.html:59
 msgid "Status"
 msgstr "Status"
 
-#: gatherings/services.py:304
+#: gatherings/services.py:449
 msgid "Join the gathering"
 msgstr "Der Runde beitreten"
 
-#: gatherings/services.py:306 templates/includes/page_hero.html:6
+#: gatherings/services.py:451 templates/includes/page_hero.html:6
 msgid "QuestBoard"
 msgstr "QuestBoard"
 
-#: gatherings/services.py:317 templates/gatherings/email/notification.html:14
+#: gatherings/services.py:462 templates/gatherings/email/notification.html:14
 #: templates/gatherings/email/notification.txt:7
 #: templates/gatherings/gathering_admin.html:110
 msgid "Date poll"
 msgstr "Terminfindung"
 
-#: gatherings/services.py:319
+#: gatherings/services.py:464
 msgid "No date set"
 msgstr "Kein Termin festgelegt"
 
-#: gatherings/views.py:176
+#: gatherings/views.py:175
 msgid ""
 "Players vote on possible dates. No fixed gathering date is required yet."
 msgstr ""
 "Spieler stimmen über mögliche Termine ab. Es ist noch kein festes "
 "Rundendatum erforderlich."
 
-#: gatherings/views.py:177
+#: gatherings/views.py:176
 msgid ""
 "The gathering has a fixed date and accepts participants until the "
 "registration deadline."
@@ -715,67 +715,67 @@ msgstr ""
 "Die Runde hat einen festen Termin und nimmt bis zum Anmeldeende Teilnehmer "
 "an."
 
-#: gatherings/views.py:178
+#: gatherings/views.py:177
 msgid "The gathering is happening on the selected date."
 msgstr "Die Runde findet am ausgewählten Termin statt."
 
-#: gatherings/views.py:179
+#: gatherings/views.py:178
 msgid "The gathering is cancelled and no longer accepts participants."
 msgstr "Die Runde ist abgesagt und nimmt keine Teilnehmer mehr an."
 
-#: gatherings/views.py:199
+#: gatherings/views.py:198
 msgid "Please confirm that you want to permanently delete this gathering."
 msgstr "Bitte bestätige, dass du diese Runde endgültig löschen möchtest."
 
-#: gatherings/views.py:207
+#: gatherings/views.py:206
 msgid "Gathering deleted."
 msgstr "Runde gelöscht."
 
-#: gatherings/views.py:219
+#: gatherings/views.py:218
 msgid "Gathering confirmed."
 msgstr "Runde bestätigt"
 
-#: gatherings/views.py:224
+#: gatherings/views.py:223
 msgid "Date suggestions can only be added while scheduling is active."
 msgstr ""
 "Terminvorschläge können nur hinzugefügt werden, solange die Terminfindung "
 "aktiv ist."
 
-#: gatherings/views.py:239
+#: gatherings/views.py:238
 msgid "Date suggestions added."
 msgstr "Terminvorschläge hinzugefügt."
 
-#: gatherings/views.py:241
+#: gatherings/views.py:240
 msgid "No new date suggestions were added."
 msgstr "Es wurden keine neuen Terminvorschläge hinzugefügt."
 
-#: gatherings/views.py:260
+#: gatherings/views.py:259
 msgid "Gathering status saved."
 msgstr "Rundenstatus gespeichert."
 
-#: gatherings/views.py:267
+#: gatherings/views.py:266
 msgid "Gathering information saved."
 msgstr "Rundeninformationen gespeichert."
 
-#: gatherings/views.py:274
+#: gatherings/views.py:273
 msgid "Discord notification settings saved."
 msgstr "Discord-Benachrichtigungseinstellungen gespeichert."
 
-#: gatherings/views.py:282
+#: gatherings/views.py:281
 msgid "Enable Discord notifications and add a webhook before announcing."
 msgstr ""
 "Aktiviere Discord-Benachrichtigungen und füge einen Webhook hinzu, bevor du "
 "die Runde ankündigst."
 
-#: gatherings/views.py:285
+#: gatherings/views.py:284
 msgid "Gathering announced on Discord."
 msgstr "Runde auf Discord angekündigt."
 
-#: gatherings/views.py:294
+#: gatherings/views.py:293
 msgid "Gathering settings saved."
 msgstr "Rundeneinstellungen gespeichert."
 
-#: gatherings/views.py:370
+#: gatherings/views.py:337
 #, python-format
 msgid ""
 "Date poll for %(session_name)s, a %(game_system)s gathering by %(gm_name)s."
@@ -783,7 +783,7 @@ msgstr ""
 "Terminfindung für %(session_name)s, eine %(game_system)s-Runde von "
 "%(gm_name)s."
 
-#: gatherings/views.py:381
+#: gatherings/views.py:348
 #, python-format
 msgid ""
 "Join %(session_name)s, a %(game_system)s gathering by %(gm_name)s on "
@@ -792,38 +792,38 @@ msgstr ""
 "Tritt %(session_name)s bei, einer %(game_system)s-Runde von %(gm_name)s am "
 "%(starts_at)s."
 
-#: gatherings/views.py:388
+#: gatherings/views.py:355
 #, python-format
 msgid "Join %(session_name)s, a %(game_system)s gathering by %(gm_name)s."
 msgstr ""
 "Tritt %(session_name)s bei, einer %(game_system)s-Runde von %(gm_name)s."
 
-#: gatherings/views.py:394
+#: gatherings/views.py:361
 #, python-format
 msgid "%(description)s Location: %(location)s"
 msgstr "%(description)s Ort: %(location)s"
 
-#: gatherings/views.py:424
+#: gatherings/views.py:391
 msgid "You left the gathering."
 msgstr "Du hast die Runde verlassen."
 
-#: gatherings/views.py:430 templates/gatherings/participate.html:101
+#: gatherings/views.py:397 templates/gatherings/participate.html:101
 msgid "This gathering is no longer open for participation."
 msgstr "Diese Runde ist nicht länger offen für eine Teilnahme."
 
-#: gatherings/views.py:433
+#: gatherings/views.py:400
 msgid "You are already signed up for this gathering."
 msgstr "Du bist bereits für diese Runde angemeldet."
 
-#: gatherings/views.py:436
+#: gatherings/views.py:403
 msgid "This gathering is full."
 msgstr "Diese Runde ist voll."
 
-#: gatherings/views.py:456
+#: gatherings/views.py:423
 msgid "You or this nickname are already signed up for this gathering."
 msgstr "Du oder dieser Nickname sind bereits für diese Runde angemeldet."
 
-#: gatherings/views.py:464
+#: gatherings/views.py:431
 msgid "You joined the gathering."
 msgstr "Du bist der Runde beigetreten."
 
@@ -2060,6 +2060,24 @@ msgstr "Diese Runde findet bald statt. Hier sind die Details."
 #: templates/gatherings/email/notification.txt:9
 msgid "View the gathering"
 msgstr "Runde ansehen"
+
+#: templates/gatherings/email/notification.html:17
+#: templates/gatherings/email/notification.txt:11
+msgid ""
+"A calendar invitation is attached to this email, so you can save the "
+"gathering to your calendar."
+msgstr ""
+"Dieser E-Mail ist eine Kalendereinladung angehängt, mit der du die Runde in "
+"deinen Kalender übernehmen kannst."
+
+#: templates/gatherings/email/notification.html:17
+#: templates/gatherings/email/notification.txt:13
+msgid ""
+"A calendar cancellation is attached to this email, so you can remove the "
+"gathering from your calendar."
+msgstr ""
+"Dieser E-Mail ist eine Kalenderabsage angehängt, mit der du die Runde aus "
+"deinem Kalender entfernen kannst."
 
 #: templates/gatherings/email/notification.txt:1
 #, python-format

@@ -1,5 +1,3 @@
-from datetime import timedelta, timezone as datetime_timezone
-
 from django.contrib import messages
 from django.db import transaction
 from django.db import IntegrityError
@@ -26,7 +24,7 @@ from .forms import (
     SchedulingGatheringCreateForm,
 )
 from .models import Gathering, NotificationEvent, SchedulingDateSelection
-from .services import notification_service
+from .services import build_gathering_ical, notification_service
 
 
 class GatheringCreateView(FormView):
@@ -243,11 +241,19 @@ class GatheringAdminView(UpdateView):
             return redirect(self.get_success_url())
         if request.POST.get("action") == "save_status":
             status_form = self.get_status_form()
+            previous_status = self.object.status
             if not status_form.is_valid():
                 return self.render_to_response(self.get_context_data(status_form=status_form))
-            previous_status = self.object.status
             self.object = status_form.save()
-            if self.object.fellowship_id and self.object.status != previous_status:
+            notified = False
+            if self.object.status != previous_status and self.object.is_fixed_date:
+                notification_event = {
+                    Gathering.Status.CONFIRMED: NotificationEvent.Event.CONFIRMED,
+                    Gathering.Status.CANCELLED: NotificationEvent.Event.CANCELLED,
+                }.get(self.object.status)
+                if notification_event:
+                    notified = notification_service.notify(self.object, notification_event, request=request)
+            if not notified and self.object.fellowship_id and self.object.status != previous_status:
                 event = {
                     Gathering.Status.CONFIRMED: FellowshipActivity.Event.GATHERING_CONFIRMED,
                     Gathering.Status.CANCELLED: FellowshipActivity.Event.GATHERING_CANCELLED,
@@ -302,44 +308,11 @@ class GatheringCalendarView(View):
         if not gathering.is_fixed_date or gathering.status == Gathering.Status.CANCELLED:
             raise Http404
 
-        timestamp = timezone.now().astimezone(datetime_timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        event = [
-            "BEGIN:VCALENDAR",
-            "VERSION:2.0",
-            "PRODID:-//QuestBoard//EN",
-            "CALSCALE:GREGORIAN",
-            "BEGIN:VEVENT",
-            f"UID:gathering-{gathering.pk}@questboard",
-            f"DTSTAMP:{timestamp}",
-            f"SUMMARY:{self.escape_ical(gathering.session_name)}",
-            f"DESCRIPTION:{self.escape_ical(f'{gathering.game_system} with {gathering.gm_name} - {request.build_absolute_uri(gathering.public_url())}')}",
-        ]
-        if gathering.location:
-            event.append(f"LOCATION:{self.escape_ical(gathering.location)}")
-        if gathering.gathering_time:
-            starts_at = gathering.starts_at.astimezone(datetime_timezone.utc)
-            event.extend(
-                [
-                    f"DTSTART:{starts_at:%Y%m%dT%H%M%SZ}",
-                    f"DTEND:{starts_at + timedelta(hours=4):%Y%m%dT%H%M%SZ}",
-                ]
-            )
-        else:
-            event.extend(
-                [
-                    f"DTSTART;VALUE=DATE:{gathering.gathering_day:%Y%m%d}",
-                    f"DTEND;VALUE=DATE:{gathering.gathering_day + timedelta(days=1):%Y%m%d}",
-                ]
-            )
-        event.extend(["END:VEVENT", "END:VCALENDAR"])
-        response = HttpResponse("\r\n".join(event) + "\r\n", content_type="text/calendar; charset=utf-8")
+        ical = build_gathering_ical(gathering, request.build_absolute_uri(gathering.public_url()))
+        response = HttpResponse(ical, content_type="text/calendar; charset=utf-8")
         filename = slugify(gathering.session_name) or "questboard"
         response["Content-Disposition"] = f'attachment; filename="{filename}.ics"'
         return response
-
-    @staticmethod
-    def escape_ical(value):
-        return value.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
 
 class ParticipateView(FormView):
