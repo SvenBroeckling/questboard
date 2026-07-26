@@ -45,7 +45,7 @@
             {% for gathering in gatherings %}
             <a class="qb-gathering-card" href="{{ gathering.public_url }}">
               <span class="qb-gathering-card-visual" aria-hidden="true">
-                {% if gathering.image %}{% thumbnail gathering.image "224x224" crop="center" as image %}<img src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% else %}<span>{{ gathering.game_system|slice:":1" }}</span>{% endif %}
+                {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="224x224" image_class="qb-card-image" image_size="112" %}
               </span>
               <span class="qb-gathering-card-content">
                 <span class="d-flex align-items-start justify-content-between gap-2">

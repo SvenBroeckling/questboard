@@ -34,19 +34,17 @@
                         {% if next_sessions %}
                             <div class="qb-session-list">
                                 {% for session in next_sessions %}
-                                    <a class="qb-session-link{% if session.image %} qb-session-link-media{% endif %}" href="{% if session.creator_id == user.id %}{{ session.admin_url }}{% else %}{{ session.public_url }}{% endif %}">
-                                        {% if session.image %}{% thumbnail session.image "112x112" crop="center" as image %}<img class="qb-session-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% endif %}
-                                        <span{% if session.image %} class="qb-session-content"{% endif %}><span class="qb-session-title">
-                                            {{ session.session_name }}
+                                    <a class="qb-session-link qb-session-link-media" href="{% if session.creator_id == user.id %}{{ session.admin_url }}{% else %}{{ session.public_url }}{% endif %}">
+                                        {% include "includes/gathering_image.html" with gathering=session thumbnail_size="112x112" image_class="qb-session-thumbnail" image_size="56" %}
+                                        <span class="qb-session-content"><span class="qb-session-heading"><span class="qb-session-title">{{ session.session_name }}</span>
                                             {% if session.creator_id == user.id %}
                                                 <span class="badge text-bg-primary">{% translate "Organizing" %}</span>
                                             {% else %}
                                                 <span class="badge text-bg-secondary">{% translate "Attending" %}</span>
                                             {% endif %}
                                         </span>
-                                        <span class="qb-session-meta">
-                                            {{ session.game_system }} · {{ session.gathering_day|date:"SHORT_DATE_FORMAT" }}{% if session.gathering_time %} {{ session.gathering_time|time:"TIME_FORMAT" }}{% endif %}
-                                        </span></span>
+                                        <span class="qb-session-meta">{{ session.game_system }}</span>
+                                        <span class="qb-session-meta">{{ session.gathering_day|date:"SHORT_DATE_FORMAT" }}{% if session.gathering_time %} · {{ session.gathering_time|time:"TIME_FORMAT" }}{% endif %}</span></span>
                                     </a>
                                 {% endfor %}
                             </div>
@@ -81,9 +79,9 @@
                         {% if open_fellowship_gatherings %}
                             <div class="qb-session-list">
                                 {% for gathering in open_fellowship_gatherings %}
-                                    <a class="qb-session-link{% if gathering.image %} qb-session-link-media{% endif %}" href="{{ gathering.public_url }}">
-                                        {% if gathering.image %}{% thumbnail gathering.image "112x112" crop="center" as image %}<img class="qb-session-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% endif %}
-                                        <span{% if gathering.image %} class="qb-session-content"{% endif %}><span class="qb-session-title">{{ gathering.session_name }} <span class="badge text-bg-secondary">{{ gathering.get_status_display }}</span></span><span class="qb-session-meta">{{ gathering.fellowship.name }} · {{ gathering.game_system }} · {% if gathering.is_scheduling %}{% translate "Date poll open" %}{% else %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}{% if gathering.gathering_time %} {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% endif %}{% endif %}</span></span>
+                                    <a class="qb-session-link qb-session-link-media" href="{{ gathering.public_url }}">
+                                        {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="112x112" image_class="qb-session-thumbnail" image_size="56" %}
+                                        <span class="qb-session-content"><span class="qb-session-heading"><span class="qb-session-title">{{ gathering.session_name }}</span><span class="badge {% if gathering.status == gathering.Status.CONFIRMED %}text-bg-success{% elif gathering.status == gathering.Status.CANCELLED %}text-bg-danger{% elif gathering.status == gathering.Status.SCHEDULING %}text-bg-info{% else %}text-bg-warning{% endif %}">{{ gathering.get_status_display }}</span></span><span class="qb-session-meta">{{ gathering.fellowship.name }} · {{ gathering.game_system }}</span><span class="qb-session-meta">{% if gathering.is_scheduling %}{% translate "Date poll open" %}{% else %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}{% if gathering.gathering_time %} · {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% endif %}{% endif %}</span></span>
                                     </a>
                                 {% endfor %}
                             </div>
@@ -95,14 +93,11 @@
                         {% if fellowship_activities %}
                             <div class="qb-session-list">
                                 {% for activity in fellowship_activities %}
-                                    <a class="qb-session-link{% if activity.gathering.image or activity.fellowship.image or activity.actor %} qb-session-link-media{% endif %}" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
-                                        {% if activity.gathering.image %}{% thumbnail activity.gathering.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.fellowship.image %}{% thumbnail activity.fellowship.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.actor %}{% include "includes/avatar.html" with user=activity.actor thumbnail_size="112x112" avatar_class="qb-avatar-md" avatar_size="56" %}{% endif %}
-                                        <span{% if activity.gathering.image or activity.fellowship.image or activity.actor %} class="qb-session-content"{% endif %}><span class="qb-session-title">{{ activity.get_event_display }}</span><span class="qb-session-meta">
-                                            {{ activity.fellowship.name }}
-                                            {% if activity.actor %} · {% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %}{% endif %}
-                                            {% if activity.gathering %} · {{ activity.gathering.session_name }}{% endif %}
-                                            · {{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}
-                                        </span></span>
+                                    <a class="qb-session-link{% if activity.gathering or activity.fellowship.image or activity.actor %} qb-session-link-media{% endif %}" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
+                                        {% if activity.gathering %}{% include "includes/gathering_image.html" with gathering=activity.gathering thumbnail_size="112x112" image_class="qb-activity-thumbnail" image_size="56" %}{% elif activity.fellowship.image %}{% thumbnail activity.fellowship.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.actor %}{% include "includes/avatar.html" with user=activity.actor thumbnail_size="112x112" avatar_class="qb-avatar-md" avatar_size="56" %}{% endif %}
+                                        <span{% if activity.gathering or activity.fellowship.image or activity.actor %} class="qb-session-content"{% endif %}><span class="qb-session-title">{{ activity.get_event_display }}</span><span class="qb-session-meta">
+                                            {{ activity.fellowship.name }}{% if activity.actor %} · {% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %}{% endif %}
+                                        </span><span class="qb-session-meta">{% if activity.gathering %}{{ activity.gathering.session_name }} · {% endif %}{{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}</span></span>
                                     </a>
                                 {% endfor %}
                             </div>

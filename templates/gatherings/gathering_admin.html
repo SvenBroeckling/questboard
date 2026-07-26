@@ -8,7 +8,7 @@
   <div class="container py-5">
     <div class="qb-page-heading">
       <div class="qb-page-heading-content">
-        {% if object.image %}{% thumbnail object.image "176x176" crop="center" as image %}<img class="qb-feature-image" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% endif %}
+        {% include "includes/gathering_image.html" with gathering=object thumbnail_size="176x176" image_class="qb-feature-image" image_size="88" %}
         <div>
           <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "Game master view" %}</p>
           <h1 class="display-5 fw-bold">{{ object.session_name }}</h1>

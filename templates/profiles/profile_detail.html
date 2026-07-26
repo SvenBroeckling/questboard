@@ -48,7 +48,7 @@
       {% for gathering in gatherings %}
         <a class="qb-gathering-card" href="{% if gathering.creator == request.user %}{{ gathering.admin_url }}{% else %}{{ gathering.public_url }}{% endif %}">
           <span class="qb-gathering-card-visual" aria-hidden="true">
-            {% if gathering.image %}{% thumbnail gathering.image "224x224" crop="center" as image %}<img src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% else %}<span>{{ gathering.game_system|slice:":1" }}</span>{% endif %}
+            {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="224x224" image_class="qb-card-image" image_size="112" %}
           </span>
           <span class="qb-gathering-card-content">
             <span class="d-flex align-items-start justify-content-between gap-2">
@@ -69,8 +69,8 @@
       <div class="qb-session-list">
         {% for activity in fellowship_activities %}
           <a class="qb-session-link qb-session-link-media" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
-            {% if activity.gathering.image %}{% thumbnail activity.gathering.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.fellowship.image %}{% thumbnail activity.fellowship.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.actor %}{% include "includes/avatar.html" with user=activity.actor thumbnail_size="112x112" avatar_class="qb-avatar-md" avatar_size="56" %}{% endif %}
-            <span class="qb-session-content"><span class="qb-session-title">{{ activity.get_event_display }}</span><span class="qb-session-meta">{% if activity.actor %}{% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %} · {% endif %}{{ activity.fellowship.name }}{% if activity.gathering %} · {{ activity.gathering.session_name }}{% endif %} · {{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}</span></span>
+            {% if activity.gathering %}{% include "includes/gathering_image.html" with gathering=activity.gathering thumbnail_size="112x112" image_class="qb-activity-thumbnail" image_size="56" %}{% elif activity.fellowship.image %}{% thumbnail activity.fellowship.image "112x112" crop="center" as image %}<img class="qb-activity-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% elif activity.actor %}{% include "includes/avatar.html" with user=activity.actor thumbnail_size="112x112" avatar_class="qb-avatar-md" avatar_size="56" %}{% endif %}
+            <span class="qb-session-content"><span class="qb-session-title">{{ activity.get_event_display }}</span><span class="qb-session-meta">{{ activity.fellowship.name }}{% if activity.actor %} · {% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %}{% endif %}</span><span class="qb-session-meta">{% if activity.gathering %}{{ activity.gathering.session_name }} · {% endif %}{{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}</span></span>
           </a>
         {% empty %}
           <p class="mb-0 text-muted">{% translate "No Fellowship activity yet." %}</p>
@@ -83,7 +83,7 @@
         {% for membership in fellowship_memberships %}
           <a class="qb-session-link{% if membership.fellowship.image %} qb-session-link-media{% endif %}" href="{{ membership.fellowship.get_absolute_url }}">
             {% if membership.fellowship.image %}{% thumbnail membership.fellowship.image "112x112" crop="center" as image %}<img class="qb-session-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">{% endthumbnail %}{% endif %}
-            <span{% if membership.fellowship.image %} class="qb-session-content"{% endif %}><span class="qb-session-title">{{ membership.fellowship.name }}</span><span class="qb-session-meta">{{ membership.get_membership_type_display }}</span></span>
+            <span class="qb-session-content"><span class="qb-session-title">{{ membership.fellowship.name }}</span><span class="qb-session-meta">{{ membership.get_membership_type_display }}</span></span>
           </a>
         {% empty %}
           <p class="mb-0 text-muted">{% translate "You have not joined a Fellowship yet." %}</p>

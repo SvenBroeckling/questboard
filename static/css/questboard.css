@@ -533,13 +533,32 @@ a {
   color: inherit;
 }
 
+.qb-session-heading {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.qb-session-heading .badge {
+  flex: 0 0 auto;
+}
+
 .qb-session-title {
   font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .qb-session-meta {
   color: rgba(34, 24, 17, 0.68);
   font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .qb-gathering-card-list {

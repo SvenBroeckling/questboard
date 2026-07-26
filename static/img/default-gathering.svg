@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Generic gathering emblem">
+  <rect width="160" height="160" fill="#e8dfcd"/>
+  <path d="M80 20 132 50v60L80 140 28 110V50Z" fill="#5e574e"/>
+  <path d="M80 20 132 110H28Z" fill="#d3c5a9"/>
+  <path d="M80 20v60m0 0 52 30m-52-30-52 30" fill="none" stroke="#5e574e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M80 20 132 110H28Z" fill="none" stroke="#c99b3f" stroke-width="3" stroke-linejoin="round" opacity=".72"/>
+</svg>
