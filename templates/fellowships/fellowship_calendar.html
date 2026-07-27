@@ -8,7 +8,7 @@
     <div class="container py-5">
       <div class="qb-page-heading">
         <div>
-          <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "Fellowship calendar" %}</p>
+          <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "Calendar" %}</p>
           <h1 class="display-5 fw-bold mb-0">{{ fellowship.name }}</h1>
         </div>
         <a class="btn btn-outline-light" href="{{ fellowship.get_absolute_url }}">{% translate "Back to Fellowship" %}</a>
@@ -21,7 +21,7 @@
   <div class="container py-5">
     <div class="qb-calendar-toolbar mb-4">
       <div>
-        <p class="text-muted mb-0" data-calendar-mode-description>{% translate "See member availability and Fellowship gatherings. Select a day for details." %}</p>
+        <p class="text-muted mb-0" data-calendar-mode-description>{% translate "Shows member availability and planned gatherings. Select a day for details." %}</p>
       </div>
       <div class="d-flex flex-wrap gap-2 align-items-center">
         <div class="btn-group" aria-label="{% translate 'Calendar year' %}">
@@ -29,7 +29,7 @@
           <span class="btn btn-outline-secondary disabled">{{ calendar_year }}</span>
           <a class="btn btn-outline-secondary" href="?year={{ next_year }}" aria-label="{% translate 'Next year' %}">›</a>
         </div>
-        <button class="btn btn-primary" type="button" data-calendar-edit-toggle data-view-label="{% translate 'Input availability' %}" data-edit-label="{% translate 'Done editing' %}" data-view-description="{% translate 'See member availability and Fellowship gatherings. Select a day for details.' %}" data-edit-description="{% translate 'Select the days when you are available. Your changes are saved immediately.' %}">{% translate "Input availability" %}</button>
+        <button class="btn btn-primary" type="button" data-calendar-edit-toggle data-view-label="{% translate 'Input availability' %}" data-edit-label="{% translate 'Done editing' %}" data-view-description="{% translate 'Shows member availability and planned gatherings. Select a day for details.' %}" data-edit-description="{% translate 'Select the days when you are available. Your changes are saved immediately.' %}">{% translate "Input availability" %}</button>
       </div>
     </div>
     <div class="qb-calendar-legend mb-4" aria-label="{% translate 'Calendar legend' %}">
