@@ -46,26 +46,24 @@
         {% for membership in memberships %}
           <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
             <span class="d-flex align-items-center gap-2">{% include "includes/avatar.html" with user=membership.user thumbnail_size="80x80" avatar_size="40" %}{{ membership.user.display_name }}</span>
-            <div class="d-flex flex-wrap align-items-center gap-2">
-              <form method="post" class="d-flex align-items-center gap-2">
+            <div class="qb-member-actions">
+              <form method="post" class="qb-member-type-form">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="change_member_type">
                 <input type="hidden" name="membership_id" value="{{ membership.pk }}">
-                <div class="form-floating">
-                  <select class="form-select form-select-sm" id="membership-type-{{ membership.pk }}" name="membership_type">
-                    {% for value, label in membership_types %}
-                      <option value="{{ value }}"{% if membership.membership_type == value %} selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                  </select>
-                  <label for="membership-type-{{ membership.pk }}">{% translate "Membership type" %}</label>
-                </div>
-                <button class="btn btn-sm btn-outline-secondary">{% translate "Save" %}</button>
+                <label class="visually-hidden" for="membership-type-{{ membership.pk }}">{% translate "Membership type" %}</label>
+                <select class="form-select qb-member-type-select" id="membership-type-{{ membership.pk }}" name="membership_type">
+                  {% for value, label in membership_types %}
+                    <option value="{{ value }}"{% if membership.membership_type == value %} selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <button class="btn btn-outline-secondary qb-member-action" type="submit">{% translate "Save" %}</button>
               </form>
               <form method="post">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="remove_member">
                 <input type="hidden" name="membership_id" value="{{ membership.pk }}">
-                <button class="btn btn-sm btn-outline-danger">{% translate "Remove" %}</button>
+                <button class="btn btn-outline-danger qb-member-action" type="submit">{% translate "Remove" %}</button>
               </form>
             </div>
           </li>

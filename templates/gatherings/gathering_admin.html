@@ -13,6 +13,9 @@
           <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "Game master view" %}</p>
           <h1 class="display-5 fw-bold">{{ object.session_name }}</h1>
           <p class="mb-2">{% blocktranslate with gm_name=object.gm_name %}A gathering by {{ gm_name }}{% endblocktranslate %}</p>
+          {% if object.fellowship %}
+            <p class="mb-2"><a class="qb-fellowship-context" href="{{ object.fellowship.get_absolute_url }}">{% blocktranslate with fellowship_name=object.fellowship.name %}A gathering of {{ fellowship_name }}{% endblocktranslate %}</a></p>
+          {% endif %}
           <p class="lead mb-0">
             {% if object.maximum_players %}
               {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players maximum=object.maximum_players count counter=object.participations.count %}{{ status }} · {{ current }} / {{ maximum }} player · minimum {{ minimum }}{% plural %}{{ status }} · {{ current }} / {{ maximum }} players · minimum {{ minimum }}{% endblocktranslate %}
@@ -83,7 +86,7 @@
             </div>
             {% if can_upload_image %}
               {% if object.image %}
-                {% thumbnail object.image "960x960" crop="center" as image %}<img class="qb-entity-image-preview mb-3" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="{% translate 'Current gathering image' %}">{% endthumbnail %}
+                {% thumbnail object.image "960x960" crop="center" as image %}<img class="img-fluid mb-3" src="{{ image.url }}" width="960" height="960" alt="{% translate 'Current gathering image' %}">{% endthumbnail %}
               {% endif %}
               {% bootstrap_field form.image %}
             {% endif %}
@@ -119,9 +122,14 @@
                           {% blocktranslate count counter=suggestion.selections.count %}{{ counter }} participant can attend{% plural %}{{ counter }} participants can attend{% endblocktranslate %}
                         </div>
                       </div>
-                      <button class="btn btn-outline-primary" type="submit" name="action" value="confirm_suggestion" form="confirm-suggestion-{{ suggestion.pk }}">
-                        {% translate "Confirm this date" %}
-                      </button>
+                      <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-outline-primary" type="submit" name="action" value="confirm_suggestion" form="confirm-suggestion-{{ suggestion.pk }}">
+                          {% translate "Confirm this date" %}
+                        </button>
+                        <button class="btn btn-outline-danger" type="submit" name="action" value="remove_suggestion" form="remove-suggestion-{{ suggestion.pk }}">
+                          {% translate "Remove" %}
+                        </button>
+                      </div>
                     </div>
                     {% if suggestion.selections.all %}
                       <div class="small mt-2">
@@ -213,6 +221,11 @@
   <form method="post" id="confirm-suggestion-{{ suggestion.pk }}" class="d-none">
     {% csrf_token %}
     <input type="hidden" name="action" value="confirm_suggestion">
+    <input type="hidden" name="suggestion_id" value="{{ suggestion.pk }}">
+  </form>
+  <form method="post" id="remove-suggestion-{{ suggestion.pk }}" class="d-none">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="remove_suggestion">
     <input type="hidden" name="suggestion_id" value="{{ suggestion.pk }}">
   </form>
 {% endfor %}

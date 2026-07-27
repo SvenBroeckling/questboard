@@ -23,6 +23,9 @@
           <p class="qb-kicker text-uppercase small fw-bold mb-2">{{ gathering.game_system }}</p>
           <h1 class="display-5 fw-bold">{{ gathering.session_name }}</h1>
           <p class="mb-2">{% blocktranslate with gm_name=gathering.gm_name %}A gathering by {{ gm_name }}{% endblocktranslate %}</p>
+          {% if gathering.fellowship %}
+            <p class="mb-2"><a class="qb-fellowship-context" href="{{ gathering.fellowship.get_absolute_url }}">{% blocktranslate with fellowship_name=gathering.fellowship.name %}A gathering of {{ fellowship_name }}{% endblocktranslate %}</a></p>
+          {% endif %}
           <p class="lead mb-0">
             {% if gathering.is_scheduling %}
               {% translate "Date poll open" %}

@@ -217,6 +217,17 @@ class GatheringAdminView(UpdateView):
             notification_service.notify(self.object, NotificationEvent.Event.CONFIRMED, request=request)
             messages.success(request, _("Gathering confirmed."))
             return redirect(self.get_success_url())
+        if request.POST.get("action") == "remove_suggestion":
+            if not self.object.is_scheduling:
+                messages.error(request, _("Date suggestions can only be removed while scheduling is active."))
+                return redirect(self.get_success_url())
+            suggestion = get_object_or_404(
+                self.object.date_suggestions,
+                pk=request.POST.get("suggestion_id"),
+            )
+            suggestion.delete()
+            messages.success(request, _("Date suggestion removed."))
+            return redirect(self.get_success_url())
         if request.POST.get("action") == "add_date_suggestions":
             suggestion_formset = self.get_suggestion_formset()
             if not self.object.is_scheduling:

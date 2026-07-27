@@ -504,6 +504,43 @@ class GatheringWorkflowTests(TestCase):
             gathering.notification_events.filter(event=NotificationEvent.Event.CONFIRMED).exists()
         )
 
+    def test_gathering_pages_link_to_attached_fellowship(self):
+        fellowship = Fellowship.objects.create(name="Lantern Company")
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            fellowship=fellowship,
+            gathering_date=timezone.now() + timedelta(days=10),
+            registration_deadline=timezone.now() + timedelta(days=5),
+            minimum_players=2,
+        )
+
+        public_response = self.client.get(
+            reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash})
+        )
+        admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+
+        expected_link = fellowship.get_absolute_url()
+        self.assertContains(public_response, expected_link)
+        self.assertContains(admin_response, expected_link)
+
+    def test_admin_removes_scheduling_date_suggestion(self):
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            status=Gathering.Status.SCHEDULING,
+            minimum_players=2,
+        )
+        suggestion = gathering.date_suggestions.create(date=timezone.localdate() + timedelta(days=10))
+
+        response = self.client.post(
+            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+            {"action": "remove_suggestion", "suggestion_id": suggestion.pk},
+        )
+
+        self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        self.assertFalse(gathering.date_suggestions.filter(pk=suggestion.pk).exists())
+
     @patch("gatherings.services.requests.post")
     def test_admin_confirms_scheduling_poll_with_discord_enabled(self, post):
         post.return_value = Mock()

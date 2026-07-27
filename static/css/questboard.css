@@ -427,6 +427,16 @@ a {
   color: rgba(255, 248, 232, 0.86);
 }
 
+.qb-fellowship-context {
+  color: #f0cf83;
+  font-weight: 700;
+}
+
+.qb-fellowship-context:hover,
+.qb-fellowship-context:focus-visible {
+  color: #fff8e8;
+}
+
 .qb-hero-panel {
   backdrop-filter: blur(10px);
   color: var(--qb-ink);
@@ -531,6 +541,58 @@ a {
 .qb-session-list {
   display: grid;
   gap: 0.75rem;
+}
+
+.qb-participant-row {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.qb-participant-identity {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.qb-participant-notification {
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  padding: 0.45rem 0.6rem;
+}
+
+.qb-member-actions,
+.qb-member-type-form {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.qb-member-type-select,
+.qb-member-action {
+  height: 3.5rem;
+}
+
+.qb-member-type-select {
+  min-width: 13.5rem;
+}
+
+@media (max-width: 575.98px) {
+  .qb-participant-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .qb-member-actions,
+  .qb-member-type-form,
+  .qb-member-type-select,
+  .qb-member-action {
+    width: 100%;
+  }
 }
 
 .qb-session-link {
@@ -1130,6 +1192,30 @@ footer {
   color: var(--qb-ink);
 }
 
+[data-theme="dark"] .form-control[type="file"] {
+  color: var(--qb-ink);
+}
+
+[data-theme="dark"] .form-control[type="file"]::file-selector-button {
+  background: #d8a941;
+  border: 0;
+  border-right: 1px solid rgba(12, 16, 14, 0.3);
+  color: #18201c;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .form-control[type="file"]:hover::file-selector-button {
+  background: #f0c86b;
+}
+
+[data-theme="dark"] .form-control[type="file"]::-webkit-file-upload-button {
+  background: #d8a941;
+  border: 0;
+  border-right: 1px solid rgba(12, 16, 14, 0.3);
+  color: #18201c;
+  font-weight: 700;
+}
+
 [data-theme="dark"] .form-control::placeholder {
   color: rgba(247, 239, 220, 0.62);
 }
@@ -1137,6 +1223,16 @@ footer {
 [data-theme="dark"] .form-floating > .form-control ~ label,
 [data-theme="dark"] .form-floating > .form-select ~ label {
   color: rgba(247, 239, 220, 0.7);
+}
+
+[data-theme="dark"] .qb-stat-grid div {
+  background: rgba(12, 20, 16, 0.78);
+  border-color: rgba(247, 239, 220, 0.28);
+  box-shadow: inset 0 1px 0 rgba(247, 239, 220, 0.04);
+}
+
+[data-theme="dark"] .qb-stat-grid span {
+  color: #e7c372;
 }
 
 [data-theme="dark"] .text-muted,
