@@ -8,6 +8,8 @@ urlpatterns = [
     path("new/", views.FellowshipCreateView.as_view(), name="create"),
     path("invite/<str:token>/", views.FellowshipInvitationAcceptView.as_view(), name="accept"),
     path("<slug:slug>/request-access/", views.FellowshipAccessRequestView.as_view(), name="request_access"),
+    path("<slug:slug>/calendar/", views.FellowshipCalendarView.as_view(), name="calendar"),
+    path("<slug:slug>/availability/toggle/", views.FellowshipAvailabilityToggleView.as_view(), name="availability_toggle"),
     path("<slug:slug>/", views.FellowshipDetailView.as_view(), name="detail"),
     path("<int:pk>/manage/", views.FellowshipManageView.as_view(), name="manage"),
 ]

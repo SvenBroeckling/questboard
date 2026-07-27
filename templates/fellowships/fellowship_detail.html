@@ -37,6 +37,18 @@
         <a class="btn btn-sm btn-outline-dark" href="{% url 'fellowships:manage' fellowship.pk %}">{% translate "Review requests" %}</a>
       </div>
     {% endif %}
+    {% if is_member %}
+      <section class="qb-calendar-preview mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+          <div>
+            <h2 class="h4 mb-1">{% translate "Availability calendar" %}</h2>
+            <p class="text-muted mb-0">{% translate "See when your Fellowship is available and what is already planned." %}</p>
+          </div>
+          <a class="qb-section-action" href="{% url 'fellowships:calendar' fellowship.slug %}">{% translate "Open calendar" %}</a>
+        </div>
+        {% include "fellowships/partials/calendar_months.html" with calendar_months=calendar_preview_months compact=True %}
+      </section>
+    {% endif %}
     <div class="row g-4">
       <section class="col-lg-7">
         <h2 class="h4">{% translate "Gatherings" %}</h2>

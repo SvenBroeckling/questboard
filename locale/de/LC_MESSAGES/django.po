@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-27 21:45+0200\n"
+"POT-Creation-Date: 2026-07-28 00:14+0200\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -60,11 +60,11 @@ msgstr "Bild der Gemeinschaft"
 msgid "public fellowship"
 msgstr "öffentliche Gemeinschaft"
 
-#: fellowships/models.py:28 fellowships/models.py:191 fellowships/models.py:260
-#: gatherings/models.py:67 gatherings/models.py:171 gatherings/models.py:209
-#: gatherings/models.py:257 gatherings/models.py:290 rpgs/models.py:94
-#: rpgs/models.py:151 rpgs/models.py:165 rpgs/models.py:188 rpgs/models.py:206
-#: rpgs/models.py:231 rpgs/models.py:250 rpgs/models.py:282
+#: fellowships/models.py:28 fellowships/models.py:134 fellowships/models.py:221
+#: fellowships/models.py:290 gatherings/models.py:67 gatherings/models.py:171
+#: gatherings/models.py:209 gatherings/models.py:257 gatherings/models.py:290
+#: rpgs/models.py:94 rpgs/models.py:151 rpgs/models.py:165 rpgs/models.py:188
+#: rpgs/models.py:206 rpgs/models.py:231 rpgs/models.py:250 rpgs/models.py:282
 msgid "created at"
 msgstr "Erstellt am"
 
@@ -72,8 +72,9 @@ msgstr "Erstellt am"
 msgid "closed at"
 msgstr "Geschlossen am"
 
-#: fellowships/models.py:33 fellowships/models.py:84 fellowships/models.py:126
-#: fellowships/models.py:160 fellowships/models.py:255 gatherings/models.py:37
+#: fellowships/models.py:33 fellowships/models.py:84 fellowships/models.py:123
+#: fellowships/models.py:156 fellowships/models.py:190
+#: fellowships/models.py:285 gatherings/models.py:37
 msgid "fellowship"
 msgstr "Gemeinschaft"
 
@@ -101,8 +102,8 @@ msgstr "Spieler"
 msgid "Visitor"
 msgstr "Besucher"
 
-#: fellowships/models.py:90 fellowships/models.py:132 gatherings/models.py:199
-#: profiles/models.py:22
+#: fellowships/models.py:90 fellowships/models.py:129 fellowships/models.py:162
+#: gatherings/models.py:199 profiles/models.py:22
 msgid "user"
 msgstr "Benutzer"
 
@@ -122,238 +123,260 @@ msgstr "Mitgliedschaft in einer Gemeinschaft"
 msgid "fellowship memberships"
 msgstr "Mitgliedschaften in Gemeinschaften"
 
-#: fellowships/models.py:120 profiles/models.py:76
+#: fellowships/models.py:133
+#, fuzzy
+#| msgid "Available as GM"
+msgid "available date"
+msgstr "Als Spielleitung verfügbar"
+
+#: fellowships/models.py:144
+#, fuzzy
+#| msgid "fellowship activity"
+msgid "fellowship availability"
+msgstr "Aktivität einer Gemeinschaft"
+
+#: fellowships/models.py:145
+#, fuzzy
+#| msgid "fellowship activities"
+msgid "fellowship availabilities"
+msgstr "Aktivitäten einer Gemeinschaft"
+
+#: fellowships/models.py:150 profiles/models.py:76
 msgid "Pending"
 msgstr "Ausstehend"
 
-#: fellowships/models.py:121 profiles/models.py:77
+#: fellowships/models.py:151 profiles/models.py:77
 msgid "Approved"
 msgstr "Genehmigt"
 
-#: fellowships/models.py:122 profiles/models.py:78
+#: fellowships/models.py:152 profiles/models.py:78
 msgid "Rejected"
 msgstr "Abgelehnt"
 
-#: fellowships/models.py:136 gatherings/models.py:64
+#: fellowships/models.py:166 gatherings/models.py:64
 msgid "status"
 msgstr "Status"
 
-#: fellowships/models.py:137
+#: fellowships/models.py:167
 msgid "requested at"
 msgstr "Angefragt am"
 
-#: fellowships/models.py:138
+#: fellowships/models.py:168
 msgid "resolved at"
 msgstr "Bearbeitet am"
 
-#: fellowships/models.py:141
+#: fellowships/models.py:171
 msgid "resolved by"
 msgstr "Bearbeitet von"
 
-#: fellowships/models.py:153
+#: fellowships/models.py:183
 msgid "fellowship access request"
 msgstr "Zugriffsanfrage für eine Gemeinschaft"
 
-#: fellowships/models.py:154
+#: fellowships/models.py:184
 msgid "fellowship access requests"
 msgstr "Zugriffsanfragen für Gemeinschaften"
 
-#: fellowships/models.py:166
+#: fellowships/models.py:196
 msgid "invited by"
 msgstr "Eingeladen von"
 
-#: fellowships/models.py:170 gatherings/models.py:207 profiles/models.py:11
+#: fellowships/models.py:200 gatherings/models.py:207 profiles/models.py:11
 msgid "email address"
 msgstr "Email-Adresse"
 
-#: fellowships/models.py:171
+#: fellowships/models.py:201
 msgid "invitation token"
 msgstr "Einladungstoken"
 
-#: fellowships/models.py:172
+#: fellowships/models.py:202
 msgid "expires at"
 msgstr "Läuft ab am"
 
-#: fellowships/models.py:175
+#: fellowships/models.py:205
 msgid "accepted by"
 msgstr "Angenommen von"
 
-#: fellowships/models.py:181
+#: fellowships/models.py:211
 msgid "accepted at"
 msgstr "Angenommen am"
 
-#: fellowships/models.py:182
+#: fellowships/models.py:212
 msgid "revoked at"
 msgstr "Widerrufen am"
 
-#: fellowships/models.py:185
+#: fellowships/models.py:215
 msgid "pending registration user"
 msgstr "Benutzer mit ausstehender Registrierung"
 
-#: fellowships/models.py:195
+#: fellowships/models.py:225
 msgid "fellowship invitation"
 msgstr "Einladung in eine Gemeinschaft"
 
-#: fellowships/models.py:196
+#: fellowships/models.py:226
 msgid "fellowship invitations"
 msgstr "Einladungen in Gemeinschaften"
 
-#: fellowships/models.py:241
+#: fellowships/models.py:271
 msgid "Fellowship created"
 msgstr "Gemeinschaft erstellt"
 
-#: fellowships/models.py:242
+#: fellowships/models.py:272
 msgid "Member joined"
 msgstr "Mitglied beigetreten"
 
-#: fellowships/models.py:243
+#: fellowships/models.py:273
 msgid "Member removed"
 msgstr "Mitglied entfernt"
 
-#: fellowships/models.py:244
+#: fellowships/models.py:274
 msgid "Member type changed"
 msgstr "Mitgliedschaftstyp geändert"
 
-#: fellowships/models.py:245
+#: fellowships/models.py:275
 msgid "Invitation created"
 msgstr "Einladung erstellt"
 
-#: fellowships/models.py:246
+#: fellowships/models.py:276
 msgid "Invitation revoked"
 msgstr "Einladung widerrufen"
 
-#: fellowships/models.py:247
+#: fellowships/models.py:277
 msgid "Invitation accepted"
 msgstr "Einladung angenommen"
 
-#: fellowships/models.py:248
+#: fellowships/models.py:278
 msgid "Fellowship closed"
 msgstr "Gemeinschaft geschlossen"
 
-#: fellowships/models.py:249
+#: fellowships/models.py:279
 msgid "Gathering created"
 msgstr "Runde erstellt"
 
-#: fellowships/models.py:250 gatherings/services.py:296
+#: fellowships/models.py:280 gatherings/services.py:296
 msgid "Participant joined"
 msgstr "Teilnehmer beigetreten"
 
-#: fellowships/models.py:251 gatherings/models.py:276
+#: fellowships/models.py:281 gatherings/models.py:276
 #: gatherings/services.py:297
 msgid "Participant left"
 msgstr "Teilnehmer gegangen"
 
-#: fellowships/models.py:252 gatherings/models.py:277
+#: fellowships/models.py:282 gatherings/models.py:277
 #: gatherings/services.py:298
 msgid "Gathering confirmed"
 msgstr "Runde bestätigt"
 
-#: fellowships/models.py:253 gatherings/models.py:278
+#: fellowships/models.py:283 gatherings/models.py:278
 #: gatherings/services.py:299
 msgid "Gathering cancelled"
 msgstr "Runde abgesagt"
 
-#: fellowships/models.py:256 gatherings/models.py:72 gatherings/models.py:165
+#: fellowships/models.py:286 gatherings/models.py:72 gatherings/models.py:165
 #: gatherings/models.py:193 gatherings/models.py:284
 msgid "gathering"
 msgstr "Runde"
 
-#: fellowships/models.py:257
+#: fellowships/models.py:287
 msgid "actor"
 msgstr "Akteur"
 
-#: fellowships/models.py:258 gatherings/models.py:288
+#: fellowships/models.py:288 gatherings/models.py:288
 msgid "event"
 msgstr "Ereignis"
 
-#: fellowships/models.py:259 gatherings/models.py:289
+#: fellowships/models.py:289 gatherings/models.py:289
 msgid "payload"
 msgstr "Payload"
 
-#: fellowships/models.py:264
+#: fellowships/models.py:294
 msgid "fellowship activity"
 msgstr "Aktivität einer Gemeinschaft"
 
-#: fellowships/models.py:265
+#: fellowships/models.py:295
 msgid "fellowship activities"
 msgstr "Aktivitäten einer Gemeinschaft"
 
-#: fellowships/views.py:31
+#: fellowships/views.py:87
 msgid "Fellowship created."
 msgstr "Gemeinschaft erstellt."
 
-#: fellowships/views.py:112 fellowships/views.py:200
+#: fellowships/views.py:192
+msgid "Invalid date."
+msgstr "Ungültiges Datum."
+
+#: fellowships/views.py:226 fellowships/views.py:314
 #: templates/fellowships/fellowship_detail.html:33
 #: templates/fellowships/fellowship_private.html:18
 msgid "This Fellowship is closed."
 msgstr "Diese Gemeinschaft ist geschlossen."
 
-#: fellowships/views.py:120
+#: fellowships/views.py:234
 msgid "Your access request has been sent."
 msgstr "Deine Zugriffsanfrage wurde gesendet."
 
-#: fellowships/views.py:197
+#: fellowships/views.py:311
 msgid "Fellowship visibility saved."
 msgstr "Sichtbarkeit der Gemeinschaft gespeichert."
 
-#: fellowships/views.py:209
+#: fellowships/views.py:323
 msgid "Fellowship image saved."
 msgstr "Bild der Gemeinschaft gespeichert."
 
-#: fellowships/views.py:219
+#: fellowships/views.py:333
 msgid "Invitation revoked."
 msgstr "Einladung widerrufen."
 
-#: fellowships/views.py:244
+#: fellowships/views.py:358
 msgid "Access request approved."
 msgstr "Zugriffsanfrage genehmigt."
 
-#: fellowships/views.py:244
+#: fellowships/views.py:358
 msgid "Access request rejected."
 msgstr "Zugriffsanfrage abgelehnt."
 
-#: fellowships/views.py:252
+#: fellowships/views.py:366
 msgid "The last Fellowship admin cannot be removed."
 msgstr "Der letzte Administrator der Gemeinschaft kann nicht entfernt werden."
 
-#: fellowships/views.py:261
+#: fellowships/views.py:375
 msgid "Member removed."
 msgstr "Mitglied entfernt."
 
-#: fellowships/views.py:268
+#: fellowships/views.py:382
 msgid "Choose a valid membership type."
 msgstr "Wähle einen gültigen Mitgliedschaftstyp."
 
-#: fellowships/views.py:274
+#: fellowships/views.py:388
 msgid "The last Fellowship admin must remain an admin."
 msgstr "Der letzte Administrator der Gemeinschaft muss Administrator bleiben."
 
-#: fellowships/views.py:284
+#: fellowships/views.py:398
 msgid "Membership type updated."
 msgstr "Mitgliedschaftstyp aktualisiert."
 
-#: fellowships/views.py:290
+#: fellowships/views.py:404
 msgid "Fellowship closed."
 msgstr "Gemeinschaft geschlossen."
 
-#: fellowships/views.py:319
+#: fellowships/views.py:433
 msgid "Email invitation sent."
 msgstr "E-Mail-Einladung gesendet."
 
-#: fellowships/views.py:325
+#: fellowships/views.py:439
 msgid "Shareable invitation link created."
 msgstr "Teilbarer Einladungslink erstellt."
 
-#: fellowships/views.py:338 fellowships/views.py:347 fellowships/views.py:354
+#: fellowships/views.py:452 fellowships/views.py:461 fellowships/views.py:468
 #: profiles/registration.py:30 profiles/registration.py:50
 msgid "This invitation is no longer valid."
 msgstr "Diese Einladung ist nicht mehr gültig."
 
-#: fellowships/views.py:341 fellowships/views.py:350
+#: fellowships/views.py:455 fellowships/views.py:464
 msgid "This invitation was sent to a different email address."
 msgstr "Diese Einladung wurde an eine andere E-Mail-Adresse gesendet."
 
-#: fellowships/views.py:356
+#: fellowships/views.py:470
 #, python-format
 msgid "You joined %(fellowship)s."
 msgstr "Du bist %(fellowship)s beigetreten."
@@ -716,14 +739,14 @@ msgstr "Terminfindung"
 msgid "No date set"
 msgstr "Kein Termin festgelegt"
 
-#: gatherings/views.py:176
+#: gatherings/views.py:178
 msgid ""
 "Players vote on possible dates. No fixed gathering date is required yet."
 msgstr ""
 "Spieler stimmen über mögliche Termine ab. Es ist noch kein festes "
 "Rundendatum erforderlich."
 
-#: gatherings/views.py:177
+#: gatherings/views.py:179
 msgid ""
 "The gathering has a fixed date and accepts participants until the "
 "registration deadline."
@@ -731,77 +754,77 @@ msgstr ""
 "Die Runde hat einen festen Termin und nimmt bis zum Anmeldeende Teilnehmer "
 "an."
 
-#: gatherings/views.py:178
+#: gatherings/views.py:180
 msgid "The gathering is happening on the selected date."
 msgstr "Die Runde findet am ausgewählten Termin statt."
 
-#: gatherings/views.py:179
+#: gatherings/views.py:181
 msgid "The gathering is cancelled and no longer accepts participants."
 msgstr "Die Runde ist abgesagt und nimmt keine Teilnehmer mehr an."
 
-#: gatherings/views.py:199
+#: gatherings/views.py:201
 msgid "Please confirm that you want to permanently delete this gathering."
 msgstr "Bitte bestätige, dass du diese Runde endgültig löschen möchtest."
 
-#: gatherings/views.py:207
+#: gatherings/views.py:209
 msgid "Gathering deleted."
 msgstr "Runde gelöscht."
 
-#: gatherings/views.py:219
+#: gatherings/views.py:221
 msgid "Gathering confirmed."
 msgstr "Runde bestätigt"
 
-#: gatherings/views.py:223
+#: gatherings/views.py:225
 msgid "Date suggestions can only be removed while scheduling is active."
 msgstr ""
 "Terminvorschläge können nur entfernt werden, solange die Terminfindung aktiv "
 "ist."
 
-#: gatherings/views.py:230
+#: gatherings/views.py:232
 msgid "Date suggestion removed."
 msgstr "Terminvorschlag entfernt."
 
-#: gatherings/views.py:235
+#: gatherings/views.py:237
 msgid "Date suggestions can only be added while scheduling is active."
 msgstr ""
 "Terminvorschläge können nur hinzugefügt werden, solange die Terminfindung "
 "aktiv ist."
 
-#: gatherings/views.py:250
+#: gatherings/views.py:252
 msgid "Date suggestions added."
 msgstr "Terminvorschläge hinzugefügt."
 
-#: gatherings/views.py:252
+#: gatherings/views.py:254
 msgid "No new date suggestions were added."
 msgstr "Es wurden keine neuen Terminvorschläge hinzugefügt."
 
-#: gatherings/views.py:279
+#: gatherings/views.py:281
 msgid "Gathering status saved."
 msgstr "Rundenstatus gespeichert."
 
-#: gatherings/views.py:286
+#: gatherings/views.py:288
 msgid "Gathering information saved."
 msgstr "Rundeninformationen gespeichert."
 
-#: gatherings/views.py:293
+#: gatherings/views.py:295
 msgid "Discord notification settings saved."
 msgstr "Discord-Benachrichtigungseinstellungen gespeichert."
 
-#: gatherings/views.py:301
+#: gatherings/views.py:303
 msgid "Enable Discord notifications and add a webhook before announcing."
 msgstr ""
 "Aktiviere Discord-Benachrichtigungen und füge einen Webhook hinzu, bevor du "
 "die Runde ankündigst."
 
-#: gatherings/views.py:304
+#: gatherings/views.py:306
 msgid "Gathering announced on Discord."
 msgstr "Runde auf Discord angekündigt."
 
-#: gatherings/views.py:313
+#: gatherings/views.py:315
 msgid "Gathering settings saved."
 msgstr "Rundeneinstellungen gespeichert."
 
-#: gatherings/views.py:357
+#: gatherings/views.py:359
 #, python-format
 msgid ""
 "Date poll for %(session_name)s, a %(game_system)s gathering by %(gm_name)s."
@@ -809,7 +832,7 @@ msgstr ""
 "Terminfindung für %(session_name)s, eine %(game_system)s-Runde von "
 "%(gm_name)s."
 
-#: gatherings/views.py:368
+#: gatherings/views.py:370
 #, python-format
 msgid ""
 "Join %(session_name)s, a %(game_system)s gathering by %(gm_name)s on "
@@ -818,42 +841,42 @@ msgstr ""
 "Tritt %(session_name)s bei, einer %(game_system)s-Runde von %(gm_name)s am "
 "%(starts_at)s."
 
-#: gatherings/views.py:375
+#: gatherings/views.py:377
 #, python-format
 msgid "Join %(session_name)s, a %(game_system)s gathering by %(gm_name)s."
 msgstr ""
 "Tritt %(session_name)s bei, einer %(game_system)s-Runde von %(gm_name)s."
 
-#: gatherings/views.py:381
+#: gatherings/views.py:383
 #, python-format
 msgid "%(description)s Location: %(location)s"
 msgstr "%(description)s Ort: %(location)s"
 
-#: gatherings/views.py:420
+#: gatherings/views.py:422
 msgid "You left the gathering."
 msgstr "Du hast die Runde verlassen."
 
-#: gatherings/views.py:438
+#: gatherings/views.py:440
 msgid "Your date selection was updated."
 msgstr "Deine Terminauswahl wurde aktualisiert."
 
-#: gatherings/views.py:445 templates/gatherings/participate.html:122
+#: gatherings/views.py:447 templates/gatherings/participate.html:122
 msgid "This gathering is no longer open for participation."
 msgstr "Diese Runde ist nicht länger offen für eine Teilnahme."
 
-#: gatherings/views.py:448
+#: gatherings/views.py:450
 msgid "You are already signed up for this gathering."
 msgstr "Du bist bereits für diese Runde angemeldet."
 
-#: gatherings/views.py:451
+#: gatherings/views.py:453
 msgid "This gathering is full."
 msgstr "Diese Runde ist voll."
 
-#: gatherings/views.py:471
+#: gatherings/views.py:473
 msgid "You or this nickname are already signed up for this gathering."
 msgstr "Du oder dieser Nickname sind bereits für diese Runde angemeldet."
 
-#: gatherings/views.py:479
+#: gatherings/views.py:481
 msgid "You joined the gathering."
 msgstr "Du bist der Runde beigetreten."
 
@@ -1195,7 +1218,7 @@ msgid "No Fellowship activity yet."
 msgstr "Noch keine Aktivitäten in Gemeinschaften."
 
 #: profiles/templates/profiles/partials/fellowship_activity_items.html:4
-#: templates/fellowships/fellowship_detail.html:87
+#: templates/fellowships/fellowship_detail.html:99
 #, python-format
 msgid "by %(name)s"
 msgstr "von %(name)s"
@@ -1681,6 +1704,7 @@ msgid "Toggle navigation"
 msgstr "Navigation umschalten"
 
 #: templates/base.html:52 templates/fellowships/fellowship_detail.html:21
+#: templates/fellowships/partials/calendar_months.html:30
 #: templates/gatherings/gathering_form.html:21
 msgid "Create gathering"
 msgstr "Runde erstellen"
@@ -1786,7 +1810,7 @@ msgid "Open Fellowship gatherings"
 msgstr "Offene Runden der Gemeinschaft"
 
 #: templates/base/landing.html:75
-#: templates/fellowships/fellowship_detail.html:57
+#: templates/fellowships/fellowship_detail.html:69
 #: templates/gatherings/participate.html:31
 msgid "Date poll open"
 msgstr "Terminfindung offen"
@@ -2539,6 +2563,63 @@ msgstr "Einladung annehmen:"
 msgid "Invitation to %(name)s on QuestBoard"
 msgstr "Einladung zu %(name)s auf QuestBoard"
 
+#: templates/fellowships/fellowship_calendar.html:4
+#, python-format
+msgid "%(fellowship_name)s calendar - QuestBoard"
+msgstr "Kalender von %(fellowship_name)s - QuestBoard"
+
+#: templates/fellowships/fellowship_calendar.html:11
+msgid "Fellowship calendar"
+msgstr "Gemeinschaftskalender"
+
+#: templates/fellowships/fellowship_calendar.html:14
+#: templates/fellowships/fellowship_manage.html:10
+msgid "Back to Fellowship"
+msgstr "Zurück zur Gemeinschaft"
+
+#: templates/fellowships/fellowship_calendar.html:24
+#: templates/fellowships/fellowship_calendar.html:32
+msgid ""
+"See member availability and Fellowship gatherings. Select a day for details."
+msgstr "Sieh die Verfügbarkeiten der Mitglieder und die Runden der Gemeinschaft. Wähle einen Tag für Details."
+
+#: templates/fellowships/fellowship_calendar.html:27
+msgid "Calendar year"
+msgstr "Kalenderjahr"
+
+#: templates/fellowships/fellowship_calendar.html:28
+msgid "Previous year"
+msgstr "Vorheriges Jahr"
+
+#: templates/fellowships/fellowship_calendar.html:30
+msgid "Next year"
+msgstr "Nächstes Jahr"
+
+#: templates/fellowships/fellowship_calendar.html:32
+msgid "Input availability"
+msgstr "Verfügbarkeit eintragen"
+
+#: templates/fellowships/fellowship_calendar.html:32
+msgid "Done editing"
+msgstr "Bearbeiten beenden"
+
+#: templates/fellowships/fellowship_calendar.html:32
+msgid ""
+"Select the days when you are available. Your changes are saved immediately."
+msgstr "Wähle die Tage, an denen du verfügbar bist. Deine Änderungen werden sofort gespeichert."
+
+#: templates/fellowships/fellowship_calendar.html:35
+msgid "Calendar legend"
+msgstr "Kalenderlegende"
+
+#: templates/fellowships/fellowship_calendar.html:36
+msgid "Members available"
+msgstr "Mitglieder verfügbar"
+
+#: templates/fellowships/fellowship_calendar.html:37
+msgid "Gathering"
+msgstr "Runde"
+
 #: templates/fellowships/fellowship_detail.html:13
 msgid "Fellowship"
 msgstr "Gemeinschaft"
@@ -2558,48 +2639,61 @@ msgstr[1] "%(counter)s neue Zugriffsanfragen"
 msgid "Review requests"
 msgstr "Anfragen prüfen"
 
-#: templates/fellowships/fellowship_detail.html:42
+#: templates/fellowships/fellowship_detail.html:44
+msgid "Availability calendar"
+msgstr "Verfügbarkeitskalender"
+
+#: templates/fellowships/fellowship_detail.html:45
+msgid "See when your Fellowship is available and what is already planned."
+msgstr "Sieh, wann deine Gemeinschaft verfügbar ist und was bereits geplant ist."
+
+#: templates/fellowships/fellowship_detail.html:47
+msgid "Open calendar"
+msgstr "Kalender öffnen"
+
+#: templates/fellowships/fellowship_detail.html:54
+#: templates/fellowships/partials/calendar_months.html:25
 msgid "Gatherings"
 msgstr "Runden"
 
-#: templates/fellowships/fellowship_detail.html:57
+#: templates/fellowships/fellowship_detail.html:69
 #: templates/gatherings/participate.html:33
 #, python-format
 msgid "Next session on %(gathering_date)s at %(gathering_time)s"
 msgstr "Nächste Runde am %(gathering_date)s um %(gathering_time)s"
 
-#: templates/fellowships/fellowship_detail.html:57
+#: templates/fellowships/fellowship_detail.html:69
 #: templates/gatherings/participate.html:35
 #, python-format
 msgid "Next session on %(gathering_date)s"
 msgstr "Nächste Runde am %(gathering_date)s"
 
-#: templates/fellowships/fellowship_detail.html:60
+#: templates/fellowships/fellowship_detail.html:72
 #, python-format
 msgid "%(current)s / %(maximum)s players"
 msgstr "%(current)s / %(maximum)s Spieler"
 
-#: templates/fellowships/fellowship_detail.html:60
+#: templates/fellowships/fellowship_detail.html:72
 #, python-format
 msgid "%(counter)s participant"
 msgid_plural "%(counter)s participants"
 msgstr[0] "%(counter)s Teilnehmer"
 msgstr[1] "%(counter)s Teilnehmer"
 
-#: templates/fellowships/fellowship_detail.html:67
+#: templates/fellowships/fellowship_detail.html:79
 msgid "No Fellowship gatherings yet."
 msgstr "Noch keine Runden dieser Gemeinschaft."
 
-#: templates/fellowships/fellowship_detail.html:72
+#: templates/fellowships/fellowship_detail.html:84
 #: templates/fellowships/fellowship_manage.html:44
 msgid "Members"
 msgstr "Mitglieder"
 
-#: templates/fellowships/fellowship_detail.html:79
+#: templates/fellowships/fellowship_detail.html:91
 msgid "Recent activity"
 msgstr "Letzte Aktivitäten"
 
-#: templates/fellowships/fellowship_detail.html:94
+#: templates/fellowships/fellowship_detail.html:106
 msgid "No activity yet."
 msgstr "Noch keine Aktivitäten."
 
@@ -2629,10 +2723,6 @@ msgstr "Gemeinschaft verwalten - QuestBoard"
 #, python-format
 msgid "Manage %(name)s"
 msgstr "%(name)s verwalten"
-
-#: templates/fellowships/fellowship_manage.html:10
-msgid "Back to Fellowship"
-msgstr "Zurück zur Gemeinschaft"
 
 #: templates/fellowships/fellowship_manage.html:16
 msgid "Fellowship image"
@@ -2794,6 +2884,57 @@ msgstr "Nimm diese Einladung an, um Mitglied der Gemeinschaft zu werden."
 #: templates/fellowships/invitation_confirm.html:4
 msgid "Join Fellowship"
 msgstr "Gemeinschaft beitreten"
+
+#: templates/fellowships/partials/calendar_months.html:7
+#, fuzzy
+#| msgid "Monday"
+msgid "Mon"
+msgstr "Montag"
+
+#: templates/fellowships/partials/calendar_months.html:7
+#, fuzzy
+#| msgid "Tuesday"
+msgid "Tue"
+msgstr "Dienstag"
+
+#: templates/fellowships/partials/calendar_months.html:7
+#, fuzzy
+#| msgid "Weekday"
+msgid "Wed"
+msgstr "Wochentag"
+
+#: templates/fellowships/partials/calendar_months.html:7
+msgid "Thu"
+msgstr ""
+
+#: templates/fellowships/partials/calendar_months.html:7
+#, fuzzy
+#| msgid "Friday"
+msgid "Fri"
+msgstr "Freitag"
+
+#: templates/fellowships/partials/calendar_months.html:7
+#, fuzzy
+#| msgid "Status"
+msgid "Sat"
+msgstr "Status"
+
+#: templates/fellowships/partials/calendar_months.html:7
+#, fuzzy
+#| msgid "Sunday"
+msgid "Sun"
+msgstr "Sonntag"
+
+#: templates/fellowships/partials/calendar_months.html:23
+#, python-format
+msgid "%(count)s member is available"
+msgid_plural "%(count)s members are available"
+msgstr[0] "%(count)s Mitglied ist verfügbar"
+msgstr[1] "%(count)s Mitglieder sind verfügbar"
+
+#: templates/fellowships/partials/calendar_months.html:23
+msgid "No availability marked yet."
+msgstr "Noch keine Verfügbarkeit eingetragen."
 
 #: templates/gatherings/email/notification.html:10
 msgid "A participant has joined this gathering."
@@ -3555,9 +3696,6 @@ msgstr "Setze dein QuestBoard-Passwort zurück"
 
 #~ msgid "Fellowships"
 #~ msgstr "Gemeinschaften"
-
-#~ msgid "Fellowships - QuestBoard"
-#~ msgstr "Gemeinschaften - QuestBoard"
 
 #~ msgid "Find your regular table and plan adventures together."
 #~ msgstr "Finde deine feste Runde und plant Abenteuer zusammen."

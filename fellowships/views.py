@@ -1,14 +1,19 @@
+import calendar
+from datetime import date, datetime
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
+
 from django.db.models import Count
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DetailView, View
 
@@ -19,7 +24,65 @@ from .forms import (
     FellowshipMembershipTypeForm,
     FellowshipVisibilityForm,
 )
-from .models import Fellowship, FellowshipAccessRequest, FellowshipActivity, FellowshipInvitation, FellowshipMembership
+from .models import (
+    Fellowship,
+    FellowshipAccessRequest,
+    FellowshipActivity,
+    FellowshipAvailability,
+    FellowshipInvitation,
+    FellowshipMembership,
+)
+
+
+def calendar_months_for(fellowship, user, year, month_numbers):
+    """Return simple template-friendly months with availability and gatherings."""
+    from gatherings.models import Gathering
+
+    start = date(year, min(month_numbers), 1)
+    end_month = max(month_numbers)
+    end = date(year + (end_month == 12), (end_month % 12) + 1, 1)
+    availability_counts = {
+        row["date"]: row["count"]
+        for row in fellowship.availabilities.filter(date__gte=start, date__lt=end)
+        .values("date").annotate(count=Count("id"))
+    }
+    own_dates = set(
+        fellowship.availabilities.filter(user=user, date__gte=start, date__lt=end).values_list("date", flat=True)
+    )
+    available_members_by_date = {}
+    for availability in fellowship.availabilities.filter(date__gte=start, date__lt=end).select_related("user").order_by(
+        "user__name", "user__username"
+    ):
+        available_members_by_date.setdefault(availability.date, []).append(availability.user)
+    gatherings_by_date = {}
+    for gathering in Gathering.objects.filter(
+        fellowship=fellowship, gathering_day__gte=start, gathering_day__lt=end
+    ).exclude(status=Gathering.Status.CANCELLED):
+        gatherings_by_date.setdefault(gathering.gathering_day, []).append(gathering)
+
+    result = []
+    for month in month_numbers:
+        weeks = []
+        for week in calendar.Calendar(firstweekday=0).monthdatescalendar(year, month):
+            days = []
+            for current_date in week:
+                gatherings = gatherings_by_date.get(current_date, [])
+                days.append({
+                    "date": current_date,
+                    "in_month": current_date.month == month,
+                    "is_today": current_date == timezone.localdate(),
+                    "availability_count": availability_counts.get(current_date, 0),
+                    "available_members": available_members_by_date.get(current_date, []),
+                    "is_own_availability": current_date in own_dates,
+                    "gatherings": gatherings,
+                    "create_url": "%s?fellowship=%s&date=%s" % (
+                        reverse("gatherings:create"), fellowship.pk, current_date.isoformat()
+                    ),
+                    "label": date_format(current_date, "l, j. F Y"),
+                })
+            weeks.append(days)
+        result.append({"label": date_format(date(year, month, 1), "F Y"), "weeks": weeks})
+    return result
 
 
 class FellowshipCreateView(LoginRequiredMixin, CreateView):
@@ -82,7 +145,65 @@ class FellowshipDetailView(DetailView):
             user=self.request.user,
             membership_type__in=[FellowshipMembership.Type.ADMIN, FellowshipMembership.Type.GM],
         ).exists()
+        if is_member:
+            today = timezone.localdate()
+            preview_months = [((today.month - 1 + offset) % 12) + 1 for offset in range(3)]
+            preview_year = today.year
+            # Do not wrap a compact preview over the new year; show the current three months instead.
+            if preview_months != sorted(preview_months):
+                preview_months = list(range(today.month, 13))
+            context["calendar_preview_months"] = calendar_months_for(
+                self.object, self.request.user, preview_year, preview_months
+            )
         return context
+
+
+class FellowshipCalendarView(LoginRequiredMixin, DetailView):
+    model = Fellowship
+    template_name = "fellowships/fellowship_calendar.html"
+
+    def get_object(self, queryset=None):
+        fellowship = super().get_object(queryset)
+        if not FellowshipMembership.objects.filter(fellowship=fellowship, user=self.request.user).exists():
+            raise Http404
+        return fellowship
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        try:
+            year = int(self.request.GET.get("year", timezone.localdate().year))
+        except (TypeError, ValueError):
+            year = timezone.localdate().year
+        year = max(2000, min(2100, year))
+        context.update({
+            "calendar_months": calendar_months_for(self.object, self.request.user, year, range(1, 13)),
+            "calendar_year": year,
+            "previous_year": year - 1,
+            "next_year": year + 1,
+            "can_create_gathering": FellowshipMembership.objects.filter(
+                fellowship=self.object, user=self.request.user,
+                membership_type__in=[FellowshipMembership.Type.ADMIN, FellowshipMembership.Type.GM],
+            ).exists(),
+        })
+        return context
+
+
+class FellowshipAvailabilityToggleView(LoginRequiredMixin, View):
+    def post(self, request, *args, **kwargs):
+        fellowship = get_object_or_404(Fellowship, slug=kwargs["slug"])
+        if not FellowshipMembership.objects.filter(fellowship=fellowship, user=request.user).exists():
+            raise Http404
+        try:
+            available_date = datetime.strptime(request.POST["date"], "%Y-%m-%d").date()
+        except (KeyError, ValueError):
+            return JsonResponse({"error": _("Invalid date.")}, status=400)
+        availability, created = FellowshipAvailability.objects.get_or_create(
+            fellowship=fellowship, user=request.user, date=available_date
+        )
+        if not created:
+            availability.delete()
+        count = fellowship.availabilities.filter(date=available_date).count()
+        return JsonResponse({"available": created, "count": count})
 
 
 class FellowshipAccessRequestView(LoginRequiredMixin, View):

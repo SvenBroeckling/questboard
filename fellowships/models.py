@@ -115,6 +115,36 @@ class FellowshipMembership(models.Model):
         return self.membership_type == self.Type.ADMIN
 
 
+class FellowshipAvailability(models.Model):
+    """A member's all-day availability within one Fellowship."""
+
+    fellowship = models.ForeignKey(
+        Fellowship,
+        verbose_name=_("fellowship"),
+        related_name="availabilities",
+        on_delete=models.CASCADE,
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("user"),
+        related_name="fellowship_availabilities",
+        on_delete=models.CASCADE,
+    )
+    date = models.DateField(_("available date"))
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        ordering = ["date"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["fellowship", "user", "date"],
+                name="unique_fellowship_availability",
+            )
+        ]
+        verbose_name = _("fellowship availability")
+        verbose_name_plural = _("fellowship availabilities")
+
+
 class FellowshipAccessRequest(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", _("Pending")

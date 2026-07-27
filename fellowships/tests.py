@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 import shutil
 import tempfile
 from urllib.parse import parse_qs, urlparse
@@ -14,7 +14,14 @@ from django.utils import timezone
 from gatherings.models import Gathering, Participation
 from gatherings.services import notification_service
 
-from .models import Fellowship, FellowshipAccessRequest, FellowshipActivity, FellowshipInvitation, FellowshipMembership
+from .models import (
+    Fellowship,
+    FellowshipAccessRequest,
+    FellowshipActivity,
+    FellowshipAvailability,
+    FellowshipInvitation,
+    FellowshipMembership,
+)
 
 
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
@@ -93,6 +100,52 @@ class FellowshipWorkflowTests(TestCase):
             response,
             f'{reverse("gatherings:create")}?fellowship={self.fellowship.pk}',
         )
+
+    def test_member_calendar_shows_availability_and_fellowship_gatherings(self):
+        FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
+        calendar_date = date(2026, 7, 20)
+        FellowshipAvailability.objects.create(fellowship=self.fellowship, user=self.member, date=calendar_date)
+        Gathering.objects.create(
+            fellowship=self.fellowship,
+            creator=self.admin,
+            gm_name=self.admin.display_name,
+            game_system="Pathfinder",
+            session_name="The Crystal Caves",
+            gathering_day=calendar_date,
+            minimum_players=1,
+            status=Gathering.Status.OPEN,
+        )
+        self.client.force_login(self.admin)
+
+        response = self.client.get(reverse("fellowships:calendar", kwargs={"slug": self.fellowship.slug}) + "?year=2026")
+
+        self.assertContains(response, "The Crystal Caves")
+        self.assertContains(response, "1 member is available")
+        self.assertContains(response, self.member.display_name)
+        self.assertContains(
+            response,
+            f'{reverse("gatherings:create")}?fellowship={self.fellowship.pk}&amp;date=2026-07-20',
+        )
+
+    def test_member_can_toggle_own_calendar_availability(self):
+        FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
+        self.client.force_login(self.member)
+        toggle_url = reverse("fellowships:availability_toggle", kwargs={"slug": self.fellowship.slug})
+
+        response = self.client.post(toggle_url, {"date": "2026-07-20"})
+
+        self.assertJSONEqual(response.content, {"available": True, "count": 1})
+        self.assertTrue(FellowshipAvailability.objects.filter(fellowship=self.fellowship, user=self.member).exists())
+        response = self.client.post(toggle_url, {"date": "2026-07-20"})
+        self.assertJSONEqual(response.content, {"available": False, "count": 0})
+        self.assertFalse(FellowshipAvailability.objects.filter(fellowship=self.fellowship, user=self.member).exists())
+
+    def test_calendar_is_not_available_to_non_members(self):
+        self.client.force_login(self.other_user)
+
+        response = self.client.get(reverse("fellowships:calendar", kwargs={"slug": self.fellowship.slug}))
+
+        self.assertEqual(response.status_code, 404)
 
     def test_public_fellowship_is_visible_without_membership(self):
         response = self.client.get(self.fellowship.get_absolute_url())

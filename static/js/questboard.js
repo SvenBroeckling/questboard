@@ -90,6 +90,71 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const calendar = document.querySelector("[data-fellowship-calendar]");
+  const calendarEditToggle = document.querySelector("[data-calendar-edit-toggle]");
+  const calendarModeDescription = document.querySelector("[data-calendar-mode-description]");
+  if (calendar) {
+    let isEditing = false;
+    let activePopover = null;
+    const closePopover = () => {
+      activePopover?.dispose();
+      activePopover = null;
+    };
+    const csrfToken = document.cookie.split(";").map((item) => item.trim()).find((item) => item.startsWith("csrftoken="))?.split("=")[1];
+    calendar.querySelectorAll("[data-calendar-day]").forEach((day) => {
+      day.addEventListener("click", async () => {
+        if (!isEditing) {
+          closePopover();
+          const template = document.getElementById(day.dataset.popoverTemplate);
+          if (!template || !window.bootstrap) return;
+          activePopover = new bootstrap.Popover(day, {
+            container: "body", content: template.innerHTML, html: true, placement: "auto", title: day.dataset.label,
+            trigger: "manual", sanitize: false,
+          });
+          activePopover.show();
+          return;
+        }
+        closePopover();
+        day.disabled = true;
+        try {
+          const response = await fetch(calendar.dataset.toggleUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded", "X-CSRFToken": decodeURIComponent(csrfToken || "") },
+            body: new URLSearchParams({ date: day.dataset.date }),
+          });
+          if (!response.ok) throw new Error("Availability update failed");
+          const result = await response.json();
+          day.dataset.availabilityCount = result.count;
+          day.classList.toggle("qb-calendar-day--own-availability", result.available);
+          day.classList.toggle("qb-calendar-day--available", result.count > 0);
+          day.setAttribute("aria-pressed", String(result.available));
+          let marker = day.querySelector(".qb-calendar-availability-marker");
+          if (result.count > 0 && !marker) {
+            marker = document.createElement("span");
+            marker.className = "qb-calendar-availability-marker";
+            marker.setAttribute("aria-hidden", "true");
+            day.querySelector(".qb-calendar-day-markers").prepend(marker);
+          } else if (result.count === 0) marker?.remove();
+        } catch {
+          day.classList.add("qb-calendar-day--error");
+        } finally {
+          day.disabled = false;
+        }
+      });
+    });
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".popover") && !event.target.closest("[data-calendar-day]")) closePopover();
+    });
+    calendarEditToggle?.addEventListener("click", () => {
+      isEditing = !isEditing;
+      closePopover();
+      calendar.classList.toggle("qb-calendar-editing", isEditing);
+      calendarEditToggle.textContent = isEditing ? calendarEditToggle.dataset.editLabel : calendarEditToggle.dataset.viewLabel;
+      calendarEditToggle.setAttribute("aria-pressed", String(isEditing));
+      calendarModeDescription.textContent = isEditing ? calendarEditToggle.dataset.editDescription : calendarEditToggle.dataset.viewDescription;
+    });
+  }
+
   const discordToggle = document.getElementById("id_post_to_discord");
   const discordSettings = document.getElementById("discord-settings-collapse");
   if (discordToggle && discordSettings && window.bootstrap) {

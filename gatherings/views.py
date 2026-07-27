@@ -36,6 +36,8 @@ class GatheringCreateView(FormView):
         initial = super().get_initial()
         if fellowship_id := self.request.GET.get("fellowship"):
             initial["fellowship"] = fellowship_id
+        if gathering_date := self.request.GET.get("date"):
+            initial["gathering_date_day"] = gathering_date
         return initial
 
     def get_form_kwargs(self):
