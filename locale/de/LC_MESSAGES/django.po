@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-26 20:22+0200\n"
+"POT-Creation-Date: 2026-07-27 17:58+0200\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -85,7 +85,7 @@ msgstr "Gemeinschaften"
 msgid "The fellowship slug cannot be changed."
 msgstr "Der Slug der Gemeinschaft kann nicht geändert werden."
 
-#: fellowships/models.py:77 templates/base.html:61
+#: fellowships/models.py:77 templates/base.html:70
 msgid "Admin"
 msgstr "Administration"
 
@@ -1146,6 +1146,7 @@ msgid "Your profile is private"
 msgstr "Dein Profil ist privat"
 
 #: profiles/templates/profiles/partials/dashboard_publish_profile_modal.html:12
+#: templates/fellowships/fellowship_manage.html:152
 #: templates/gatherings/gathering_admin.html:227
 #: templates/gatherings/gathering_admin.html:268
 #: templates/gatherings/gathering_admin.html:286
@@ -1158,6 +1159,7 @@ msgid "Would you like to make it public and view it?"
 msgstr "Möchtest du es öffentlich machen und ansehen?"
 
 #: profiles/templates/profiles/partials/dashboard_publish_profile_modal.html:19
+#: templates/fellowships/fellowship_manage.html:156
 #: templates/gatherings/gathering_admin.html:253
 #: templates/gatherings/gathering_admin.html:274
 #: templates/gatherings/scheduling_form.html:131
@@ -1656,44 +1658,56 @@ msgstr ""
 msgid "QuestBoard wordmark over a fantasy map."
 msgstr "QuestBoard-Schriftzug über einer Fantasy-Karte."
 
-#: templates/base.html:38
+#: templates/base.html:43
+msgid "Skip to content"
+msgstr "Zum Inhalt springen"
+
+#: templates/base.html:47
 msgid "Toggle navigation"
 msgstr "Navigation umschalten"
 
-#: templates/base.html:43 templates/fellowships/fellowship_detail.html:21
+#: templates/base.html:52 templates/fellowships/fellowship_detail.html:21
 #: templates/gatherings/gathering_form.html:21
 msgid "Create gathering"
 msgstr "Runde erstellen"
 
-#: templates/base.html:45 templates/fellowships/fellowship_form.html:15
+#: templates/base.html:54 templates/fellowships/fellowship_form.html:15
 msgid "Create Fellowship"
 msgstr "Gemeinschaft erstellen"
 
-#: templates/base.html:55
+#: templates/base.html:64
 msgid "Show your profile"
 msgstr "Dein Profil anzeigen"
 
-#: templates/base.html:67
+#: templates/base.html:76
 msgid "Log out"
 msgstr "Abmelden"
 
-#: templates/base.html:73
+#: templates/base.html:82
 msgid "Log in / Register"
 msgstr "Anmelden / Registrieren"
 
-#: templates/base.html:78
+#: templates/base.html:84
+msgid "Switch to dark mode"
+msgstr "Zum dunklen Modus wechseln"
+
+#: templates/base.html:84
+msgid "Switch to light mode"
+msgstr "Zum hellen Modus wechseln"
+
+#: templates/base.html:90
 msgid "Language"
 msgstr "Sprache"
 
-#: templates/base.html:85
+#: templates/base.html:97
 msgid "Change"
 msgstr "Ändern"
 
-#: templates/base.html:107 templates/base/imprint.html:12
+#: templates/base.html:119 templates/base/imprint.html:12
 msgid "Imprint"
 msgstr "Impressum"
 
-#: templates/base.html:109
+#: templates/base.html:121
 msgid "Privacy"
 msgstr "Privatsphäre"
 
@@ -2699,13 +2713,34 @@ msgstr "Läuft ab"
 msgid "No invitations yet."
 msgstr "Noch keine Einladungen."
 
-#: templates/fellowships/fellowship_manage.html:140
-msgid "Close this Fellowship?"
-msgstr "Diese Gemeinschaft schließen?"
+#: templates/fellowships/fellowship_manage.html:139
+#: templates/gatherings/gathering_admin.html:204
+msgid "Danger zone"
+msgstr "Gefahrenbereich"
 
 #: templates/fellowships/fellowship_manage.html:140
+msgid ""
+"Close this Fellowship and stop new activity. This action cannot be undone."
+msgstr ""
+"Schließe diese Gemeinschaft und stoppe neue Aktivitäten. Diese Aktion kann "
+"nicht rückgängig gemacht werden."
+
+#: templates/fellowships/fellowship_manage.html:142
+#: templates/fellowships/fellowship_manage.html:157
 msgid "Close Fellowship"
 msgstr "Gemeinschaft schließen"
+
+#: templates/fellowships/fellowship_manage.html:151
+msgid "Close Fellowship?"
+msgstr "Gemeinschaft schließen?"
+
+#: templates/fellowships/fellowship_manage.html:154
+msgid ""
+"Members will no longer be able to create or join Fellowship activity. This "
+"cannot be undone."
+msgstr ""
+"Mitglieder können keine Gemeinschaftsaktivitäten mehr erstellen oder ihnen "
+"beitreten. Dies kann nicht rückgängig gemacht werden."
 
 #: templates/fellowships/fellowship_private.html:4
 msgid "Private Fellowship - QuestBoard"
@@ -2945,10 +2980,6 @@ msgstr "So erstellst du einen Discord-Webhook"
 #: templates/gatherings/gathering_admin.html:192
 msgid "Announce gathering on Discord"
 msgstr "Runde auf Discord ankündigen"
-
-#: templates/gatherings/gathering_admin.html:204
-msgid "Danger zone"
-msgstr "Gefahrenbereich"
 
 #: templates/gatherings/gathering_admin.html:205
 msgid ""
@@ -3475,6 +3506,9 @@ msgstr "Link zum Zurücksetzen senden"
 #: templates/registration/password_reset_subject.txt:1
 msgid "Reset your QuestBoard password"
 msgstr "Setze dein QuestBoard-Passwort zurück"
+
+#~ msgid "Close this Fellowship?"
+#~ msgstr "Diese Gemeinschaft schließen?"
 
 #~ msgid ""
 #~ "Suggest it for staff review. Suggestions are moderated before they become "

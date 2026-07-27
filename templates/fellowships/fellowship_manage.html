@@ -18,7 +18,10 @@
           {% csrf_token %}
           <input type="hidden" name="action" value="save_image">
           {% if fellowship.image %}
-            {% thumbnail fellowship.image "960" as image %}<div class="mb-3"><img src="{{ image.url }}" class="img-fluid" alt="{% translate 'Current Fellowship image' %}"></div>{% endthumbnail %}
+            {% thumbnail fellowship.image "960x960" crop="center" as image %}
+                <div class="mb-3">
+                    <img src="{{ image.url }}" width="960" height="960" class="img-fluid" alt="{% translate 'Current Fellowship image' %}"></div>
+            {% endthumbnail %}
           {% endif %}
           {% bootstrap_field image_form.image layout="floating" %}
           <button class="btn btn-outline-dark">{% translate "Save image" %}</button>
@@ -134,10 +137,30 @@
     </section>
   </div>
 
-  <form method="post" class="mt-5 border-top pt-4">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="close">
-    <button class="btn btn-outline-danger" onclick="return confirm('{% translate "Close this Fellowship?" %}')">{% translate "Close Fellowship" %}</button>
-  </form>
+  <section class="qb-danger-zone qb-panel mt-5" aria-labelledby="close-fellowship-heading">
+    <div>
+      <h2 class="h5 mb-1" id="close-fellowship-heading">{% translate "Danger zone" %}</h2>
+      <p class="mb-0 text-muted">{% translate "Close this Fellowship and stop new activity. This action cannot be undone." %}</p>
+    </div>
+    <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#closeFellowshipModal">{% translate "Close Fellowship" %}</button>
+  </section>
+
+  <div class="modal fade" id="closeFellowshipModal" tabindex="-1" aria-labelledby="closeFellowshipModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <form method="post" class="modal-content">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="close">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="closeFellowshipModalLabel">{% translate "Close Fellowship?" %}</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+        </div>
+        <div class="modal-body"><p class="mb-0">{% translate "Members will no longer be able to create or join Fellowship activity. This cannot be undone." %}</p></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+          <button type="submit" class="btn btn-danger">{% translate "Close Fellowship" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
 {% endblock %}

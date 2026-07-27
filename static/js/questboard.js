@@ -1,4 +1,29 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const themeToggle = document.querySelector("[data-theme-toggle]");
+  const themeIcon = document.querySelector("[data-theme-icon]");
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  const applyTheme = (theme) => {
+    document.documentElement.dataset.theme = theme;
+    themeToggle?.setAttribute("aria-pressed", String(theme === "dark"));
+    themeToggle?.setAttribute(
+      "aria-label",
+      theme === "dark" ? themeToggle.dataset.lightLabel : themeToggle.dataset.darkLabel,
+    );
+    if (themeIcon) {
+      themeIcon.textContent = theme === "dark" ? "☀" : "☾";
+    }
+    if (themeColor) {
+      themeColor.content = theme === "dark" ? "#18201c" : "#f2ead8";
+    }
+  };
+
+  applyTheme(document.documentElement.dataset.theme || "light");
+  themeToggle?.addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("qb-theme", nextTheme);
+    applyTheme(nextTheme);
+  });
+
   document.querySelectorAll("input[readonly]").forEach((input) => {
     input.addEventListener("focus", () => input.select());
   });
@@ -25,12 +50,6 @@ document.addEventListener("DOMContentLoaded", () => {
         button.textContent = originalText;
       }, 2000);
     });
-  });
-
-  document.querySelectorAll(".qb-messages .alert").forEach((alert) => {
-    window.setTimeout(() => {
-      alert.remove();
-    }, 2000);
   });
 
   // RPG preference search dropdowns: close with Escape or an outside click.
@@ -225,6 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     seriesError.textContent = message;
     seriesError.classList.remove("d-none");
+    seriesError.focus();
   };
 
   const clearSeriesError = () => {
@@ -237,10 +257,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (suggestionRows && suggestionTemplate && addSuggestionButton && totalSuggestionForms) {
     addSuggestionButton.addEventListener("click", () => {
-      const index = Number.parseInt(totalSuggestionForms.value, 10);
-      const html = suggestionTemplate.innerHTML.replaceAll("__prefix__", index);
-      suggestionRows.insertAdjacentHTML("beforeend", html);
-      totalSuggestionForms.value = index + 1;
+      const row = addSuggestionRow();
+      row?.querySelector('input[name$="-date"]')?.focus();
     });
 
     suggestionRows.addEventListener("click", (event) => {

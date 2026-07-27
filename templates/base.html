@@ -25,6 +25,14 @@
     <meta name="twitter:image:alt" content="{% block twitter_image_alt %}{% translate 'QuestBoard wordmark over a fantasy map.' %}{% endblock %}">
   {% endblock %}
   <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <meta name="theme-color" content="#f2ead8">
+  <script>
+    (() => {
+      const savedTheme = localStorage.getItem("qb-theme");
+      const theme = savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   {% compress css %}
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/questboard.css' %}">
@@ -32,6 +40,7 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body>
+  <a class="qb-skip-link" href="#main-content">{% translate "Skip to content" %}</a>
   <nav class="navbar navbar-expand-lg navbar-dark qb-nav">
     <div class="container">
       <a class="navbar-brand fw-bold" href="{% url 'base:landing' %}">QuestBoard</a>
@@ -72,6 +81,9 @@
           {% else %}
             <a class="nav-link" href="{% url 'login' %}">{% translate "Log in / Register" %}</a>
           {% endif %}
+          <button class="qb-theme-toggle" type="button" data-theme-toggle data-dark-label="{% translate 'Switch to dark mode' %}" data-light-label="{% translate 'Switch to light mode' %}" aria-label="{% translate 'Switch to dark mode' %}" aria-pressed="false">
+            <span aria-hidden="true" data-theme-icon>☾</span>
+          </button>
           <form action="{% url 'set_language' %}" method="post" class="qb-language-switch d-flex align-items-center ms-lg-3 mt-2 mt-lg-0">
             {% csrf_token %}
             <input name="next" type="hidden" value="{{ request.get_full_path }}">
@@ -90,8 +102,8 @@
     </div>
   </nav>
 
-  <main>
-    <div class="qb-messages">
+  <main id="main-content" tabindex="-1">
+    <div class="qb-messages" aria-live="polite" aria-atomic="true">
       <div class="container">
         {% bootstrap_messages %}
       </div>
