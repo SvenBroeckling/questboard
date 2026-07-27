@@ -282,3 +282,26 @@ class ParticipationForm(forms.ModelForm):
         if self.gathering and self.gathering.is_scheduling and not cleaned.get("date_suggestions"):
             self.add_error("date_suggestions", _("Select at least one date."))
         return cleaned
+
+
+class SchedulingDateSelectionForm(forms.Form):
+    class ChoiceField(forms.ModelMultipleChoiceField):
+        def label_from_instance(self, obj):
+            weekday = formats.date_format(obj.date, "l")
+            date_label = formats.date_format(obj.date, "SHORT_DATE_FORMAT")
+            date_label = f"{weekday}, {date_label}"
+            if obj.time:
+                return f"{date_label} {formats.time_format(obj.time, 'TIME_FORMAT')}"
+            return date_label
+
+    date_suggestions = ChoiceField(
+        label=_("Dates that work for you"),
+        queryset=SchedulingDateSuggestion.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+    )
+
+    def __init__(self, *args, gathering, participation=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["date_suggestions"].queryset = gathering.date_suggestions.all()
+        if participation and not self.is_bound:
+            self.initial["date_suggestions"] = participation.date_selections.values_list("suggestion_id", flat=True)

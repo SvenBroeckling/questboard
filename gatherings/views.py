@@ -20,6 +20,7 @@ from .forms import (
     GatheringAdminStatusForm,
     GatheringCreateForm,
     ParticipationForm,
+    SchedulingDateSelectionForm,
     SchedulingDateSuggestionFormSet,
     SchedulingGatheringCreateForm,
 )
@@ -388,11 +389,20 @@ class ParticipateView(FormView):
         context["gathering"] = self.gathering
         context["participations"] = self.gathering.participations.all()
         context["current_participation"] = self.get_current_participation()
+        if self.gathering.is_scheduling and context["current_participation"]:
+            context.setdefault("selection_form", self.get_selection_form(context["current_participation"]))
         context["is_full"] = self.gathering.has_reached_maximum
         context["social_description"] = self.get_social_description()
         if self.gathering.image:
             context["social_image_url"] = self.request.build_absolute_uri(self.gathering.image.url)
         return context
+
+    def get_selection_form(self, participation, data=None):
+        return SchedulingDateSelectionForm(
+            data,
+            gathering=self.gathering,
+            participation=participation,
+        )
 
     def post(self, request, *args, **kwargs):
         if request.POST.get("action") == "remove":
@@ -409,6 +419,25 @@ class ParticipateView(FormView):
                 )
                 messages.success(request, _("You left the gathering."))
             return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
+        if request.POST.get("action") == "update_dates":
+            participation = self.get_current_participation()
+            if not participation or not self.gathering.is_scheduling:
+                return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
+            selection_form = self.get_selection_form(participation, request.POST)
+            if selection_form.is_valid():
+                selected_suggestion_ids = set(selection_form.cleaned_data["date_suggestions"].values_list("pk", flat=True))
+                existing_suggestion_ids = set(participation.date_selections.values_list("suggestion_id", flat=True))
+                with transaction.atomic():
+                    participation.date_selections.exclude(suggestion_id__in=selected_suggestion_ids).delete()
+                    SchedulingDateSelection.objects.bulk_create(
+                        [
+                            SchedulingDateSelection(participation=participation, suggestion_id=suggestion_id)
+                            for suggestion_id in selected_suggestion_ids - existing_suggestion_ids
+                        ]
+                    )
+                messages.success(request, _("Your date selection was updated."))
+                return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
+            return self.render_to_response(self.get_context_data(form=self.get_form(), selection_form=selection_form))
         return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):

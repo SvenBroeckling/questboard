@@ -460,6 +460,39 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(response, "Saturday")
         self.assertContains(response, str(suggestion.date.year))
 
+    def test_scheduling_participant_can_change_date_selection(self):
+        gathering = Gathering.objects.create(
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            status=Gathering.Status.SCHEDULING,
+            minimum_players=2,
+        )
+        first = gathering.date_suggestions.create(date=timezone.localdate() + timedelta(days=10))
+        second = gathering.date_suggestions.create(date=timezone.localdate() + timedelta(days=11))
+        session = self.client.session
+        session["participant"] = "Mira"
+        session.save()
+        participation = gathering.participations.create(nickname="Mira", session_key=session.session_key)
+        SchedulingDateSelection.objects.create(participation=participation, suggestion=first)
+
+        response = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+
+        self.assertContains(response, "Change selection")
+        self.assertContains(response, 'id="change-date-selection"')
+        self.assertContains(response, 'value="%s"' % first.pk)
+        self.assertContains(response, 'checked="checked"')
+
+        response = self.client.post(
+            reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}),
+            {"action": "update_dates", "date_suggestions": [str(second.pk)]},
+        )
+
+        self.assertRedirects(response, reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+        self.assertEqual(
+            set(participation.date_selections.values_list("suggestion_id", flat=True)),
+            {second.pk},
+        )
+
     def test_scheduling_participant_must_select_at_least_one_date(self):
         gathering = Gathering.objects.create(
             game_system="Dragonbane",

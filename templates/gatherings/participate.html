@@ -95,10 +95,28 @@
           {% if current_participation %}
             <h2 class="h4">{% translate "You are signed up" %}</h2>
             <p>{% blocktranslate with nickname=current_participation.nickname %}You joined this gathering as {{ nickname }}.{% endblocktranslate %}</p>
-            <form method="post">
-              {% csrf_token %}
-              <button class="btn btn-outline-danger" type="submit" name="action" value="remove">{% translate "Leave gathering" %}</button>
-            </form>
+            <div class="d-flex flex-wrap gap-2">
+              {% if gathering.is_scheduling %}
+                <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#change-date-selection" aria-expanded="false" aria-controls="change-date-selection">{% translate "Change selection" %}</button>
+              {% endif %}
+              <form method="post">
+                {% csrf_token %}
+                <button class="btn btn-outline-danger" type="submit" name="action" value="remove">{% translate "Leave gathering" %}</button>
+              </form>
+            </div>
+            {% if gathering.is_scheduling %}
+              <div class="collapse mt-3{% if selection_form.errors %} show{% endif %}" id="change-date-selection">
+                <form method="post">
+                  {% csrf_token %}
+                  <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="select-all-date-suggestions" data-select-all-date-suggestions>
+                    <label class="form-check-label" for="select-all-date-suggestions">{% translate "Select all dates" %}</label>
+                  </div>
+                  {% bootstrap_field selection_form.date_suggestions %}
+                  <button class="btn btn-primary" type="submit" name="action" value="update_dates">{% translate "Save selection" %}</button>
+                </form>
+              </div>
+            {% endif %}
           {% elif gathering.status != "open" and gathering.status != "scheduling" %}
             <h2 class="h4">{% translate "Participation closed" %}</h2>
             <p class="mb-0">{% translate "This gathering is no longer open for participation." %}</p>
