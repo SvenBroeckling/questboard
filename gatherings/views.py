@@ -256,8 +256,16 @@ class GatheringAdminView(UpdateView):
         if request.POST.get("action") == "save_status":
             status_form = self.get_status_form()
             previous_status = self.object.status
+            if self.object.is_scheduling and request.POST.get("status") != Gathering.Status.SCHEDULING:
+                messages.error(
+                    request,
+                    _("Confirm that you want to remove the date poll before leaving scheduling mode."),
+                )
+                return redirect(self.get_success_url())
             if not status_form.is_valid():
-                return self.render_to_response(self.get_context_data(status_form=status_form))
+                for error in status_form.errors.get("status", []):
+                    messages.error(request, error)
+                return redirect(self.get_success_url())
             self.object = status_form.save()
             notified = False
             if self.object.status != previous_status and self.object.is_fixed_date:
@@ -279,6 +287,16 @@ class GatheringAdminView(UpdateView):
                         gathering=self.object,
                     )
             messages.success(request, _("Gathering status saved."))
+            return redirect(self.get_success_url())
+        if request.POST.get("action") == "discard_scheduling":
+            if not self.object.is_scheduling:
+                messages.error(request, _("This gathering is no longer in scheduling mode."))
+                return redirect(self.get_success_url())
+            with transaction.atomic():
+                self.object.discard_scheduling_dates()
+                self.object.status = Gathering.Status.OPEN
+                self.object.save(update_fields=["status", "updated_at"])
+            messages.success(request, _("Date poll removed. The gathering is now open."))
             return redirect(self.get_success_url())
         if request.POST.get("action") == "save_optional_info":
             optional_info_form = self.get_optional_info_form()

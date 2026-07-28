@@ -138,6 +138,10 @@ class Gathering(models.Model):
         self.save(update_fields=["status", "updated_at"])
         return True
 
+    def discard_scheduling_dates(self):
+        """Remove the date poll and its votes before returning to a normal gathering."""
+        self.date_suggestions.all().delete()
+
     @classmethod
     def remember_in_session(cls, request, gathering):
         claimable = request.session.setdefault("claimable_gathering_ids", [])

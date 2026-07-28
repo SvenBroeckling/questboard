@@ -80,7 +80,14 @@
             {% bootstrap_field form.gm_name layout="floating" %}
             {% bootstrap_field form.gathering_day layout="floating" %}
             {% bootstrap_field form.gathering_time layout="floating" %}
-            {% bootstrap_field form.registration_deadline layout="floating" %}
+            <div class="row g-3">
+              <div class="col-sm-7">
+                {% bootstrap_field form.registration_deadline_day layout="floating" %}
+              </div>
+              <div class="col-sm-5">
+                {% bootstrap_field form.registration_deadline_time layout="floating" %}
+              </div>
+            </div>
             <div class="row g-3">
               <div class="col-md-6">
                 {% bootstrap_field form.minimum_players layout="floating" %}
@@ -236,7 +243,7 @@
 
 <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
   <div class="modal-dialog">
-    <form method="post" class="modal-content text-dark">
+    <form method="post" class="modal-content text-dark" id="status-form" data-is-scheduling="{{ object.is_scheduling|yesno:'true,false' }}">
       {% csrf_token %}
       <input type="hidden" name="action" value="save_status">
       <div class="modal-header">
@@ -273,6 +280,44 @@
     </form>
   </div>
 </div>
+
+<div class="modal fade" id="discardSchedulingModal" tabindex="-1" aria-labelledby="discardSchedulingModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="post" class="modal-content text-dark">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="discard_scheduling">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="discardSchedulingModalLabel">{% translate "Remove date poll?" %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        <p>{% translate "Changing from scheduling removes all suggested dates and all participant votes. This cannot be undone." %}</p>
+        <p class="mb-0">{% translate "The gathering will become a normal open gathering. Set a fixed date before confirming it. If you want to choose one of the suggested dates, use Confirm this date on that suggestion instead." %}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button type="submit" class="btn btn-danger">{% translate "Remove dates and continue" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% block extra_scripts %}
+  {{ block.super }}
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const statusForm = document.getElementById("status-form");
+      if (!statusForm || statusForm.dataset.isScheduling !== "true") return;
+      statusForm.addEventListener("submit", (event) => {
+        const selectedStatus = statusForm.querySelector('input[name="status"]:checked');
+        if (!selectedStatus || selectedStatus.value === "scheduling") return;
+        event.preventDefault();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("statusModal")).hide();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("discardSchedulingModal")).show();
+      });
+    });
+  </script>
+{% endblock %}
 
 <div class="modal fade" id="deleteGatheringModal" tabindex="-1" aria-labelledby="deleteGatheringModalLabel" aria-hidden="true">
   <div class="modal-dialog">

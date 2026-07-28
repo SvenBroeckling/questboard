@@ -131,13 +131,23 @@ SchedulingDateSuggestionFormSet = formset_factory(
 
 
 class GatheringAdminSettingsForm(forms.ModelForm):
+    registration_deadline_day = forms.DateField(
+        label=_("Registration deadline"),
+        required=False,
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+    )
+    registration_deadline_time = forms.TimeField(
+        label=_("Time"),
+        required=False,
+        widget=forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
+    )
+
     class Meta:
         model = Gathering
         fields = [
             "gm_name",
             "gathering_day",
             "gathering_time",
-            "registration_deadline",
             "minimum_players",
             "maximum_players",
             "image",
@@ -148,21 +158,35 @@ class GatheringAdminSettingsForm(forms.ModelForm):
         widgets = {
             "gathering_day": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
             "gathering_time": forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
-            "registration_deadline": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
             "image": forms.ClearableFileInput(attrs={"accept": "image/*"}),
         }
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
+        if self.instance.registration_deadline:
+            deadline = timezone.localtime(self.instance.registration_deadline)
+            self.fields["registration_deadline_day"].initial = deadline.date()
+            self.fields["registration_deadline_time"].initial = deadline.time().replace(microsecond=0)
         if not (user and user.is_authenticated):
             self.fields.pop("image")
+        for field_name in ("gathering_time", "registration_deadline_time", "maximum_players", "image"):
+            if field := self.fields.get(field_name):
+                field.label = _("%(label)s (optional)") % {"label": field.label}
 
     def clean(self):
         cleaned = super().clean()
         gathering_day = cleaned.get("gathering_day")
         gathering_time = cleaned.get("gathering_time")
-        deadline = cleaned.get("registration_deadline")
+        deadline_day = cleaned.get("registration_deadline_day")
+        deadline_time = cleaned.get("registration_deadline_time")
+        if deadline_day:
+            deadline = datetime.combine(deadline_day, deadline_time or time.min)
+            if timezone.is_naive(deadline):
+                deadline = timezone.make_aware(deadline, timezone.get_current_timezone())
+        else:
+            deadline = None
+        cleaned["registration_deadline"] = deadline
         status = cleaned.get("status")
         if status is None:
             status = self.instance.status
@@ -175,14 +199,22 @@ class GatheringAdminSettingsForm(forms.ModelForm):
         else:
             starts_at = None
         if starts_at and deadline and deadline >= starts_at:
-            self.add_error("registration_deadline", _("The registration deadline must be before the gathering date."))
+            self.add_error("registration_deadline_day", _("The registration deadline must be before the gathering date."))
         if status == Gathering.Status.OPEN and not deadline:
-            self.add_error("registration_deadline", _("A registration deadline is required for open fixed-date gatherings."))
+            self.add_error("registration_deadline_day", _("A registration deadline is required for open fixed-date gatherings."))
         minimum_players = cleaned.get("minimum_players")
         maximum_players = cleaned.get("maximum_players")
         if minimum_players and maximum_players and maximum_players < minimum_players:
             self.add_error("maximum_players", _("Maximum players must be at least the minimum players."))
         return cleaned
+
+    def save(self, commit=True):
+        gathering = super().save(commit=False)
+        gathering.registration_deadline = self.cleaned_data["registration_deadline"]
+        if commit:
+            gathering.save()
+            self.save_m2m()
+        return gathering
 
 
 class GatheringAdminStatusForm(forms.ModelForm):
@@ -211,6 +243,12 @@ class GatheringAdminOptionalInfoForm(forms.ModelForm):
             "session_name",
             "location",
         ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["location"].label = _("%(label)s (optional)") % {
+            "label": self.fields["location"].label
+        }
 
 
 class GatheringAdminDiscordForm(forms.ModelForm):

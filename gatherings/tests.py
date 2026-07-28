@@ -28,8 +28,13 @@ class GatheringWorkflowTests(TestCase):
             "session_name": gathering.session_name,
             "gathering_day": gathering.gathering_day.strftime("%Y-%m-%d"),
             "gathering_time": gathering.gathering_time.strftime("%H:%M") if gathering.gathering_time else "",
-            "registration_deadline": (
-                timezone.localtime(gathering.registration_deadline).strftime("%Y-%m-%dT%H:%M")
+            "registration_deadline_day": (
+                timezone.localtime(gathering.registration_deadline).strftime("%Y-%m-%d")
+                if gathering.registration_deadline
+                else ""
+            ),
+            "registration_deadline_time": (
+                timezone.localtime(gathering.registration_deadline).strftime("%H:%M")
                 if gathering.registration_deadline
                 else ""
             ),
@@ -247,10 +252,12 @@ class GatheringWorkflowTests(TestCase):
             form = GatheringAdminSettingsForm(instance=gathering, user=None)
 
             self.assertEqual(form.fields["gathering_day"].label, "Rundendatum")
-            self.assertEqual(form.fields["gathering_time"].label, "Rundenzeit")
-            self.assertEqual(form.fields["registration_deadline"].label, "Anmeldeende")
+            self.assertEqual(form.fields["gathering_time"].label, "Rundenzeit (optional)")
+            self.assertEqual(form.fields["registration_deadline_day"].label, "Anmeldeende")
+            self.assertEqual(form.fields["registration_deadline_time"].label, "Uhrzeit (optional)")
             self.assertIn('name="gathering_day" value="2026-08-15"', str(form["gathering_day"]))
             self.assertIn('name="gathering_time" value="19:30"', str(form["gathering_time"]))
+            self.assertIn('name="registration_deadline_day" value="2026-08-12"', str(form["registration_deadline_day"]))
 
     def test_admin_can_save_optional_gathering_information_separately(self):
         gathering = Gathering.objects.create(
@@ -307,6 +314,70 @@ class GatheringWorkflowTests(TestCase):
         self.assertRedirects(save_response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
         gathering.refresh_from_db()
         self.assertEqual(gathering.status, Gathering.Status.SCHEDULING)
+
+    def test_leaving_scheduling_discards_date_suggestions_and_votes(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            status=Gathering.Status.SCHEDULING,
+            minimum_players=2,
+        )
+        suggestion = gathering.date_suggestions.create(date=timezone.localdate() + timedelta(days=10))
+        participation = gathering.participations.create(nickname="Lina")
+        SchedulingDateSelection.objects.create(participation=participation, suggestion=suggestion)
+        admin_url = reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash})
+
+        page_response = self.client.get(admin_url)
+        self.assertContains(page_response, "Remove date poll?")
+        self.assertContains(page_response, "Confirm this date on that suggestion instead.")
+
+        response = self.client.post(admin_url, {"action": "discard_scheduling"})
+
+        self.assertRedirects(response, admin_url)
+        gathering.refresh_from_db()
+        self.assertEqual(gathering.status, Gathering.Status.OPEN)
+        self.assertEqual(gathering.date_suggestions.count(), 0)
+        self.assertEqual(SchedulingDateSelection.objects.count(), 0)
+
+    def test_leaving_scheduling_without_confirmation_redirects_without_changing_status(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            status=Gathering.Status.SCHEDULING,
+            minimum_players=2,
+        )
+        admin_url = reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash})
+
+        response = self.client.post(
+            admin_url,
+            {"action": "save_status", "status": Gathering.Status.CANCELLED},
+        )
+
+        self.assertRedirects(response, admin_url)
+        gathering.refresh_from_db()
+        self.assertEqual(gathering.status, Gathering.Status.SCHEDULING)
+
+    def test_confirming_open_gathering_without_date_redirects_with_error(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            minimum_players=2,
+        )
+        admin_url = reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash})
+
+        response = self.client.post(
+            admin_url,
+            {"action": "save_status", "status": Gathering.Status.CONFIRMED},
+            follow=True,
+        )
+
+        self.assertRedirects(response, admin_url)
+        self.assertContains(response, "A gathering date is required before selecting this status.")
+        gathering.refresh_from_db()
+        self.assertEqual(gathering.status, Gathering.Status.OPEN)
 
     def test_admin_can_delete_gathering_after_confirmation(self):
         gathering = Gathering.objects.create(
