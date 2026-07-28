@@ -96,7 +96,7 @@ class ProfileAccountViewTests(TestCase):
         self.assertContains(response, 'data-bs-toggle="dropdown"')
         self.assertContains(response, 'btn btn-link link-secondary fw-semibold p-0')
 
-    def test_user_menu_shows_open_gatherings_and_fellowships_with_images(self):
+    def test_user_menu_shows_open_and_upcoming_confirmed_gatherings_and_fellowships_with_images(self):
         fellowship = Fellowship.create_for_user(user=self.user, name="Lantern Company")
         open_gathering = Gathering.objects.create(
             creator=self.user,
@@ -114,6 +114,7 @@ class ProfileAccountViewTests(TestCase):
             session_name="A Finished Quest",
             minimum_players=2,
             status=Gathering.Status.CONFIRMED,
+            gathering_day=timezone.localdate() + timedelta(days=7),
         )
         other_fellowship = Fellowship.create_for_user(
             user=User.objects.create_user(username="ash", password="secret-pass"), name="Hidden Hand"
@@ -122,11 +123,11 @@ class ProfileAccountViewTests(TestCase):
 
         response = self.client.get(reverse("base:landing"))
 
-        self.assertContains(response, "Open gatherings")
+        self.assertContains(response, "Gatherings")
         self.assertContains(response, "The Sunken Library")
         self.assertContains(response, open_gathering.public_url())
-        self.assertNotContains(response, "A Finished Quest")
-        self.assertNotContains(response, closed_gathering.public_url())
+        self.assertContains(response, "A Finished Quest")
+        self.assertContains(response, closed_gathering.public_url())
         self.assertContains(response, "My Fellowships")
         self.assertContains(response, fellowship.get_absolute_url())
         self.assertNotContains(response, other_fellowship.get_absolute_url())

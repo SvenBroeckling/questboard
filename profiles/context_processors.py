@@ -10,14 +10,28 @@ def user_navigation(request):
         return {}
 
     return {
-        "user_menu_open_gatherings": (
+        "user_menu_gatherings": (
             Gathering.objects.filter(
-                Q(creator=request.user)
-                | Q(participations__user=request.user)
-                | Q(fellowship__memberships__user=request.user),
-                status__in=[Gathering.Status.OPEN, Gathering.Status.SCHEDULING],
+                (
+                    Q(
+                        creator=request.user,
+                        status__in=[Gathering.Status.OPEN, Gathering.Status.SCHEDULING],
+                    )
+                    | Q(
+                        participations__user=request.user,
+                        status__in=[Gathering.Status.OPEN, Gathering.Status.SCHEDULING],
+                    )
+                    | Q(
+                        fellowship__memberships__user=request.user,
+                        status__in=[Gathering.Status.OPEN, Gathering.Status.SCHEDULING],
+                    )
+                )
+                & (Q(gathering_day__isnull=True) | Q(gathering_day__gte=timezone.localdate()))
+                | (
+                    (Q(creator=request.user) | Q(participations__user=request.user))
+                    & Q(status=Gathering.Status.CONFIRMED, gathering_day__gte=timezone.localdate())
+                )
             )
-            .filter(Q(gathering_day__isnull=True) | Q(gathering_day__gte=timezone.localdate()))
             .select_related("fellowship")
             .distinct()
             .order_by("gathering_day", "gathering_time", "created_at")[:3]
