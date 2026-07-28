@@ -34,10 +34,20 @@ from .models import (
 )
 
 
+def availability_marker_stacks(availability_count):
+    """Split availability across up to three compact calendar markers."""
+    slot_count = min(availability_count, 3)
+    if not slot_count:
+        return []
+    base_count, extra_markers = divmod(availability_count, slot_count)
+    return [base_count + (index < extra_markers) for index in range(slot_count)]
+
+
 def calendar_months_for(fellowship, user, year, month_numbers):
     """Return simple template-friendly months with availability and gatherings."""
     from gatherings.models import Gathering
 
+    member_count = fellowship.memberships.count()
     start = date(year, min(month_numbers), 1)
     end_month = max(month_numbers)
     end = date(year + (end_month == 12), (end_month % 12) + 1, 1)
@@ -72,6 +82,14 @@ def calendar_months_for(fellowship, user, year, month_numbers):
                     "in_month": current_date.month == month,
                     "is_today": current_date == timezone.localdate(),
                     "availability_count": availability_counts.get(current_date, 0),
+                    "availability_marker_stacks": availability_marker_stacks(
+                        availability_counts.get(current_date, 0)
+                    ),
+                    "all_members_available": (
+                            member_count > 0
+                            and availability_counts.get(current_date, 0) == member_count
+                    ),
+                    "member_count": member_count,
                     "available_members": available_members_by_date.get(current_date, []),
                     "is_own_availability": current_date in own_dates,
                     "gatherings": gatherings,

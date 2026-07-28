@@ -11,10 +11,10 @@
           <div class="qb-calendar-week">
             {% for day in week %}
               {% if day.in_month %}
-                <button type="button" class="qb-calendar-day{% if day.is_today %} qb-calendar-day--today{% endif %}{% if day.availability_count %} qb-calendar-day--available{% endif %}{% if day.is_own_availability %} qb-calendar-day--own-availability{% endif %}{% if day.gatherings %} qb-calendar-day--gathering{% endif %}" data-calendar-day data-date="{{ day.date|date:'Y-m-d' }}" data-label="{{ day.label }}" data-availability-count="{{ day.availability_count }}" data-popover-template="calendar-day-{{ day.date|date:'Ymd' }}" aria-label="{{ day.label }}" aria-pressed="{% if day.is_own_availability %}true{% else %}false{% endif %}">
+                <button type="button" class="qb-calendar-day{% if day.is_today %} qb-calendar-day--today{% endif %}{% if day.availability_count %} qb-calendar-day--available{% endif %}{% if day.all_members_available %} qb-calendar-day--all-available{% endif %}{% if day.is_own_availability %} qb-calendar-day--own-availability{% endif %}{% if day.gatherings %} qb-calendar-day--gathering{% endif %}" data-calendar-day data-date="{{ day.date|date:'Y-m-d' }}" data-label="{{ day.label }}" data-availability-count="{{ day.availability_count }}" data-member-count="{{ day.member_count }}" data-popover-template="calendar-day-{{ day.date|date:'Ymd' }}" aria-label="{{ day.label }}" aria-pressed="{% if day.is_own_availability %}true{% else %}false{% endif %}">
                   <span class="qb-calendar-day-number">{{ day.date.day }}</span>
                   <span class="qb-calendar-day-markers" aria-hidden="true">
-                    {% if day.availability_count %}<span class="qb-calendar-availability-marker"></span>{% endif %}
+                    <span class="qb-calendar-availability-dots">{% for stack_count in day.availability_marker_stacks %}<span class="qb-calendar-availability-marker qb-calendar-availability-marker--{{ stack_count }}"></span>{% endfor %}</span>
                     {% if day.gatherings %}<span class="qb-calendar-gathering-marker"></span>{% endif %}
                   </span>
                 </button>
