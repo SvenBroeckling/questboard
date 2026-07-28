@@ -57,7 +57,7 @@
             {% for gathering in gatherings %}
             <a class="qb-gathering-card" href="{{ gathering.public_url }}">
               <span class="qb-gathering-card-visual" aria-hidden="true">
-                {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="224x224" image_class="qb-card-image" image_size="112" %}
+                {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="128x128" image_class="qb-card-image" image_size="64" %}
               </span>
               <span class="qb-gathering-card-content">
                 <span class="d-flex align-items-start justify-content-between gap-2">
@@ -91,7 +91,7 @@
         <h2 class="h4">{% translate "Recent activity" %}</h2>
         <div class="qb-panel">
           {% if activities %}
-            <div class="qb-session-list">
+            <div class="qb-session-list qb-compact-media-list">
               {% for activity in activities %}
                 <a class="qb-session-link{% if activity.actor %} qb-session-link-media{% endif %}" href="{% if activity.gathering %}{{ activity.gathering.public_url }}{% else %}{{ activity.fellowship.get_absolute_url }}{% endif %}">
                   {% if activity.actor %}{% include "includes/avatar.html" with user=activity.actor thumbnail_size="112x112" avatar_class="qb-avatar-md" avatar_size="56" %}{% endif %}

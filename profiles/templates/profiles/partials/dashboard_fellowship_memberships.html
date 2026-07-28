@@ -1,12 +1,12 @@
 {% load i18n thumbnail %}
 <div class="col-lg-5 mt-4">
     <h2 class="h4 mb-3">{% translate "My Fellowships" %}</h2>
-    <div class="qb-session-list">
+    <div class="qb-session-list qb-compact-media-list">
         {% for membership in fellowship_memberships %}
             <a class="qb-session-link{% if membership.fellowship.image %} qb-session-link-media{% endif %}"
                href="{{ membership.fellowship.get_absolute_url }}">
                 {% if membership.fellowship.image %}
-                    {% thumbnail membership.fellowship.image "112x112" crop="center" as image %}
+                    {% thumbnail membership.fellowship.image "128x128" crop="center" as image %}
                         <img class="qb-session-thumbnail" src="{{ image.url }}" width="{{ image.width }}"
                              height="{{ image.height }}" alt="">{% endthumbnail %}{% endif %}
                 <span class="qb-session-content"><span

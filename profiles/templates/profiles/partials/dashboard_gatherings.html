@@ -8,7 +8,7 @@
         {% for gathering in gatherings %}
             <a class="qb-gathering-card" href="{% if gathering.creator == request.user %}{{ gathering.admin_url }}{% else %}{{ gathering.public_url }}{% endif %}">
                 <span class="qb-gathering-card-visual" aria-hidden="true">
-                    {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="224x224" image_class="qb-card-image" image_size="112" %}
+                    {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="128x128" image_class="qb-card-image" image_size="64" %}
                 </span>
                 <span class="qb-gathering-card-content">
                     <span class="d-flex align-items-start justify-content-between gap-2">

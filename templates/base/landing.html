@@ -34,7 +34,7 @@
                     </div>
                     {% if user.is_authenticated %}
                         {% if next_sessions %}
-                            <div class="qb-session-list qb-landing-session-list">
+                            <div class="qb-session-list qb-compact-media-list">
                                 {% for session in next_sessions %}
                                     <a class="qb-session-link qb-session-link-media" href="{% if session.creator_id == user.id %}{{ session.admin_url }}{% else %}{{ session.public_url }}{% endif %}">
                                         {% include "includes/gathering_image.html" with gathering=session thumbnail_size="128x128" image_class="qb-session-thumbnail" image_size="64" %}
@@ -73,7 +73,7 @@
                             <h2 class="h4 mb-0">{% translate "Open Fellowship gatherings" %}</h2>
                         </div>
                         {% if open_fellowship_gatherings %}
-                            <div class="qb-session-list qb-landing-session-list">
+                            <div class="qb-session-list qb-compact-media-list">
                                 {% for gathering in open_fellowship_gatherings %}
                                     <a class="qb-session-link qb-session-link-media" href="{{ gathering.public_url }}">
                                         {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="128x128" image_class="qb-session-thumbnail" image_size="64" %}
