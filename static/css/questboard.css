@@ -555,6 +555,32 @@ a {
   gap: 0.75rem;
 }
 
+.qb-landing-session-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.qb-landing-session-panel-heading {
+  align-items: center;
+  display: flex;
+  gap: 0.7rem;
+}
+
+.qb-landing-session-list {
+  gap: 0.65rem;
+}
+
+.qb-landing-session-list .qb-session-link-media {
+  gap: 0.85rem;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  padding: 0.75rem;
+}
+
+.qb-landing-session-list .qb-session-thumbnail {
+  height: 4rem;
+  width: 4rem;
+}
+
 .qb-participant-row {
   align-items: center;
   display: flex;
@@ -1271,6 +1297,14 @@ a {
   box-shadow: 0 8px 18px rgba(18, 13, 10, 0.18);
   transform: rotate(8deg);
   width: 4rem;
+}
+
+.qb-dice-compact {
+  flex: 0 0 auto;
+  font-size: 0.76rem;
+  height: 2rem;
+  margin: 0;
+  width: 2rem;
 }
 
 footer {

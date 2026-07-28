@@ -27,15 +27,17 @@
                 </div>
             </div>
             <div class="col-lg-5">
-                <div class="qb-table-scene">
-                    <div class="qb-dice">20</div>
-                    <h2 class="h4">{% translate "Next sessions" %}</h2>
+                <div class="qb-table-scene qb-landing-session-panel">
+                    <div class="qb-landing-session-panel-heading">
+                        <span class="qb-dice qb-dice-compact" aria-hidden="true">20</span>
+                        <h2 class="h4 mb-0">{% translate "Next sessions" %}</h2>
+                    </div>
                     {% if user.is_authenticated %}
                         {% if next_sessions %}
-                            <div class="qb-session-list">
+                            <div class="qb-session-list qb-landing-session-list">
                                 {% for session in next_sessions %}
                                     <a class="qb-session-link qb-session-link-media" href="{% if session.creator_id == user.id %}{{ session.admin_url }}{% else %}{{ session.public_url }}{% endif %}">
-                                        {% include "includes/gathering_image.html" with gathering=session thumbnail_size="112x112" image_class="qb-session-thumbnail" image_size="56" %}
+                                        {% include "includes/gathering_image.html" with gathering=session thumbnail_size="128x128" image_class="qb-session-thumbnail" image_size="64" %}
                                         <span class="qb-session-content"><span class="qb-session-heading"><span class="qb-session-title">{{ session.session_name }}</span>
                                             {% if session.creator_id == user.id %}
                                                 <span class="badge text-bg-primary">{% translate "Organizing" %}</span>
@@ -65,13 +67,16 @@
                     {% endif %}
                 </div>
                 {% if user.is_authenticated %}
-                    <div class="qb-panel mt-4">
-                        <h2 class="h6 text-uppercase qb-kicker mb-2">{% translate "Open Fellowship gatherings" %}</h2>
+                    <div class="qb-panel qb-landing-session-panel mt-4">
+                        <div class="qb-landing-session-panel-heading">
+                            <span class="qb-dice qb-dice-compact" aria-hidden="true">20</span>
+                            <h2 class="h4 mb-0">{% translate "Open Fellowship gatherings" %}</h2>
+                        </div>
                         {% if open_fellowship_gatherings %}
-                            <div class="qb-session-list">
+                            <div class="qb-session-list qb-landing-session-list">
                                 {% for gathering in open_fellowship_gatherings %}
                                     <a class="qb-session-link qb-session-link-media" href="{{ gathering.public_url }}">
-                                        {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="112x112" image_class="qb-session-thumbnail" image_size="56" %}
+                                        {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="128x128" image_class="qb-session-thumbnail" image_size="64" %}
                                         <span class="qb-session-content"><span class="qb-session-heading"><span class="qb-session-title">{{ gathering.session_name }}</span><span class="badge {% if gathering.status == gathering.Status.CONFIRMED %}text-bg-success{% elif gathering.status == gathering.Status.CANCELLED %}text-bg-danger{% elif gathering.status == gathering.Status.SCHEDULING %}text-bg-info{% else %}text-bg-warning{% endif %}">{{ gathering.get_status_display }}</span></span><span class="qb-session-meta">{{ gathering.fellowship.name }} · {{ gathering.game_system }}</span><span class="qb-session-meta">{% if gathering.is_scheduling %}{% translate "Date poll open" %}{% else %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}{% if gathering.gathering_time %} · {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% endif %}{% endif %}</span></span>
                                     </a>
                                 {% endfor %}
