@@ -619,6 +619,54 @@ a {
   width: 3.5rem;
 }
 
+.qb-user-menu-heading {
+  color: var(--qb-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.7rem 1rem 0.25rem;
+  text-transform: uppercase;
+}
+
+.qb-user-menu-entity {
+  align-items: center;
+  display: flex;
+  gap: 0.65rem;
+  min-width: 0;
+  padding-bottom: 0.45rem;
+  padding-top: 0.45rem;
+}
+
+.qb-user-menu-thumbnail {
+  border-radius: 6px;
+  flex: 0 0 auto;
+  height: 2.5rem;
+  object-fit: cover;
+  width: 2.5rem;
+}
+
+.qb-user-menu-entity-copy {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.qb-user-menu-entity-title,
+.qb-user-menu-entity-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qb-user-menu-entity-title {
+  font-weight: 600;
+}
+
+.qb-user-menu-entity-meta {
+  color: var(--qb-muted);
+  font-size: 0.78rem;
+}
+
 .qb-session-content {
   display: grid;
   gap: 0.25rem;

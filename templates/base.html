@@ -1,4 +1,4 @@
-{% load static django_bootstrap5 i18n compress %}
+{% load static django_bootstrap5 i18n compress thumbnail %}
 {% get_current_language as LANGUAGE_CODE %}
 {% get_available_languages as LANGUAGES %}
 <!doctype html>
@@ -66,6 +66,41 @@
                     </span>
                   </a>
                 </li>
+                {% if user_menu_open_gatherings or user_menu_fellowships %}
+                  <li><hr class="dropdown-divider"></li>
+                {% endif %}
+                {% if user_menu_open_gatherings %}
+                  <li><h2 class="dropdown-header qb-user-menu-heading">{% translate "Open gatherings" %}</h2></li>
+                  {% for gathering in user_menu_open_gatherings %}
+                    <li>
+                      <a class="dropdown-item qb-user-menu-entity" href="{{ gathering.public_url }}">
+                        {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="80x80" image_class="qb-user-menu-thumbnail" image_size="40" %}
+                        <span class="qb-user-menu-entity-copy">
+                          <span class="qb-user-menu-entity-title">{{ gathering.session_name }}</span>
+                          <span class="qb-user-menu-entity-meta">{% if gathering.fellowship %}{{ gathering.fellowship.name }} · {% endif %}{{ gathering.game_system }}</span>
+                        </span>
+                      </a>
+                    </li>
+                  {% endfor %}
+                {% endif %}
+                {% if user_menu_fellowships %}
+                  <li><h2 class="dropdown-header qb-user-menu-heading">{% translate "My Fellowships" %}</h2></li>
+                  {% for membership in user_menu_fellowships %}
+                    <li>
+                      <a class="dropdown-item qb-user-menu-entity" href="{{ membership.fellowship.get_absolute_url }}">
+                        {% if membership.fellowship.image %}
+                          {% thumbnail membership.fellowship.image "80x80" crop="center" as image %}
+                            <img class="qb-user-menu-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">
+                          {% endthumbnail %}
+                        {% endif %}
+                        <span class="qb-user-menu-entity-copy">
+                          <span class="qb-user-menu-entity-title">{{ membership.fellowship.name }}</span>
+                          <span class="qb-user-menu-entity-meta">{{ membership.get_membership_type_display }}</span>
+                        </span>
+                      </a>
+                    </li>
+                  {% endfor %}
+                {% endif %}
                 {% if user.is_staff %}
                   <li><a class="dropdown-item" href="{% url 'admin:index' %}">{% translate "Admin" %}</a></li>
                 {% endif %}

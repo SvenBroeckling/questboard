@@ -3,7 +3,7 @@
 
 {% block title %}{% translate "Manage gathering - QuestBoard" %}{% endblock %}
 
-{% block content %}
+{% block hero %}
 <section class="qb-hero qb-page-hero">
   <div class="container py-5">
     <div class="qb-page-heading">
@@ -27,12 +27,17 @@
       </div>
       <a class="btn btn-outline-light" href="{{ object.public_url }}">{% translate "Public page" %}</a>
     </div>
+  </div>
+</section>
+{% endblock %}
 
+{% block content %}
+  <div class="container py-5">
     <div class="qb-admin-toolbar mb-3">
       <div class="qb-status-control">
         <span class="qb-status-pill">{% translate "Status" %}: {{ object.get_status_display }}</span>
         <button
-          class="btn btn-outline-light qb-status-button"
+          class="btn btn-outline-primary qb-status-button"
           type="button"
           data-bs-toggle="modal"
           data-bs-target="#statusModal"
@@ -42,7 +47,7 @@
       </div>
     </div>
 
-    <div class="qb-panel qb-hero-panel qb-link-panel mb-4">
+    <div class="qb-panel qb-link-panel mb-4">
       <div class="qb-link-panel-heading">
         <h2 class="h5 mb-0">{% translate "Gathering links" %}</h2>
         <p class="text-muted small mb-0">{% translate "Share the public link with players and keep the admin link private." %}</p>
@@ -70,7 +75,7 @@
         <form method="post" enctype="multipart/form-data" id="gathering-settings-form">
           {% csrf_token %}
           {{ form.non_field_errors }}
-          <div class="qb-panel qb-hero-panel mb-4">
+          <div class="qb-panel mb-4">
             <h2 class="h4 mb-3">{% translate "Gathering settings" %}</h2>
             {% bootstrap_field form.gm_name layout="floating" %}
             {% bootstrap_field form.gathering_day layout="floating" %}
@@ -98,7 +103,7 @@
           {% csrf_token %}
           <input type="hidden" name="action" value="save_optional_info">
           {{ optional_info_form.non_field_errors }}
-          <div class="qb-panel qb-hero-panel">
+          <div class="qb-panel">
             <h2 class="h4 mb-3">{% translate "Optional information" %}</h2>
             {% bootstrap_field optional_info_form.game_system layout="floating" %}
             {% bootstrap_field optional_info_form.session_name layout="floating" %}
@@ -109,7 +114,7 @@
       </div>
       <div class="col-lg-5">
         {% if object.is_scheduling %}
-          <div class="qb-panel qb-hero-panel mb-4">
+          <div class="qb-panel mb-4">
             <h2 class="h4 mb-3">{% translate "Date poll" %}</h2>
             {% if date_suggestions %}
               <div class="list-group mb-3">
@@ -166,13 +171,13 @@
             </form>
           </div>
         {% endif %}
-        <div class="qb-panel qb-hero-panel mb-4">
+        <div class="qb-panel mb-4">
           <h2 class="h4">{% translate "Participants" %}</h2>
           {% include "gatherings/partials/participants.html" with participations=object.participations.all %}
         </div>
         <form method="post" id="discord-settings-form">
           {% csrf_token %}
-          <div class="qb-panel qb-hero-panel">
+          <div class="qb-panel">
             <h2 class="h4 mb-3">{% translate "Discord Notifications" %}</h2>
             {{ discord_form.non_field_errors }}
             {% bootstrap_field discord_form.post_to_discord %}
@@ -207,7 +212,7 @@
       </div>
     </div>
 
-    <section class="qb-panel qb-hero-panel qb-danger-zone mt-4">
+    <section class="qb-panel qb-danger-zone mt-4">
       <div>
         <h2 class="h4 mb-1">{% translate "Danger zone" %}</h2>
         <p class="mb-0 text-muted">{% translate "Permanently remove this gathering, including its participants, date suggestions, and notification history." %}</p>
@@ -215,7 +220,6 @@
       <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteGatheringModal">{% translate "Delete gathering" %}</button>
     </section>
   </div>
-</section>
 
 {% for suggestion in date_suggestions %}
   <form method="post" id="confirm-suggestion-{{ suggestion.pk }}" class="d-none">

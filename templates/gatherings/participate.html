@@ -13,7 +13,7 @@
 {% block twitter_image %}{% if social_image_url %}{{ social_image_url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block twitter_image_alt %}{% if social_image_url %}{% blocktranslate with session_name=gathering.session_name %}Image for {{ session_name }}.{% endblocktranslate %}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
-{% block content %}
+{% block hero %}
 <section class="qb-hero qb-page-hero">
   <div class="container py-5">
     <div class="qb-page-heading">
@@ -21,30 +21,40 @@
         {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="176x176" image_class="qb-feature-image" image_size="88" %}
         <div>
           <p class="qb-kicker text-uppercase small fw-bold mb-2">{{ gathering.game_system }}</p>
-          <h1 class="display-5 fw-bold">{{ gathering.session_name }}</h1>
-          <p class="mb-2">{% blocktranslate with gm_name=gathering.gm_name %}A gathering by {{ gm_name }}{% endblocktranslate %}</p>
-          {% if gathering.fellowship %}
-            <p class="mb-2"><a class="qb-fellowship-context" href="{{ gathering.fellowship.get_absolute_url }}">{% blocktranslate with fellowship_name=gathering.fellowship.name %}A gathering of {{ fellowship_name }}{% endblocktranslate %}</a></p>
-          {% endif %}
+          <h1 class="display-5 fw-bold mb-2">{{ gathering.session_name }}</h1>
+          <div class="mb-2"><span class="badge text-bg-secondary">{{ gathering.get_status_display }}</span></div>
+          <p class="mb-2">{% blocktranslate with gm_name=gathering.gm_name %}A gathering by {{ gm_name }}{% endblocktranslate %}{% if gathering.fellowship %} · <a class="qb-fellowship-context" href="{{ gathering.fellowship.get_absolute_url }}">{{ gathering.fellowship.name }}</a>{% endif %}</p>
           <p class="lead mb-0">
             {% if gathering.is_scheduling %}
-              {% translate "Date poll open" %}
             {% elif gathering.gathering_time %}
               {% blocktranslate with gathering_date=gathering.gathering_day|date:"SHORT_DATE_FORMAT" gathering_time=gathering.gathering_time|time:"TIME_FORMAT" %}Next session on {{ gathering_date }} at {{ gathering_time }}{% endblocktranslate %}
             {% else %}
               {% blocktranslate with gathering_date=gathering.gathering_day|date:"SHORT_DATE_FORMAT" %}Next session on {{ gathering_date }}{% endblocktranslate %}
             {% endif %}
           </p>
-          {% if gathering.is_fixed_date and gathering.status != "cancelled" %}
-            <a class="btn btn-outline-light mt-3" href="{% url 'gatherings:calendar' gathering.public_hash %}">{% translate "Download calendar" %}</a>
-          {% endif %}
         </div>
       </div>
+      {% if can_edit_gathering or gathering.is_fixed_date and gathering.status != "cancelled" %}
+        <div class="d-flex flex-wrap gap-2">
+          {% if can_edit_gathering %}
+            <a class="btn btn-light" href="{{ gathering.admin_url }}">{% translate "Edit gathering" %}</a>
+          {% endif %}
+          {% if gathering.is_fixed_date and gathering.status != "cancelled" %}
+            <a class="btn btn-outline-light" href="{% url 'gatherings:calendar' gathering.public_hash %}">{% translate "Download calendar" %}</a>
+          {% endif %}
+        </div>
+      {% endif %}
     </div>
 
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+  <div class="container py-5">
     <div class="row g-4 align-items-start">
       <div class="col-lg-7">
-        <div class="qb-panel qb-hero-panel mb-4">
+        <section class="qb-panel mb-4">
           <div class="qb-stat-grid">
             <div>
               <span>{% translate "Deadline" %}</span>
@@ -58,10 +68,6 @@
               <span>{% translate "Maximum players" %}</span>
               <strong>{% if gathering.maximum_players %}{{ gathering.maximum_players }}{% else %}{% translate "No limit" %}{% endif %}</strong>
             </div>
-            <div>
-              <span>{% translate "Status" %}</span>
-              <strong>{{ gathering.get_status_display }}</strong>
-            </div>
             {% if gathering.location %}
               <div>
                 <span>{% translate "Location" %}</span>
@@ -69,9 +75,9 @@
               </div>
             {% endif %}
           </div>
-        </div>
+        </section>
         {% if gathering.is_scheduling %}
-          <div class="qb-panel qb-hero-panel mb-4">
+          <section class="qb-panel mb-4">
             <h2 class="h4">{% translate "Date suggestions" %}</h2>
             <div class="list-group list-group-flush">
               {% for suggestion in gathering.date_suggestions.all %}
@@ -83,15 +89,15 @@
                 </div>
               {% endfor %}
             </div>
-          </div>
+          </section>
         {% endif %}
-        <div id="participants" class="qb-panel qb-hero-panel">
+        <section id="participants" class="qb-panel">
           <h2 class="h4">{% translate "Adventuring party" %}</h2>
           {% include "gatherings/partials/participants.html" %}
-        </div>
+        </section>
       </div>
       <div class="col-lg-5">
-        <div class="qb-panel qb-hero-panel">
+        <section class="qb-panel">
           {% if current_participation %}
             <h2 class="h4">{% translate "You are signed up" %}</h2>
             <p>{% blocktranslate with nickname=current_participation.nickname %}You joined this gathering as {{ nickname }}.{% endblocktranslate %}</p>
@@ -142,9 +148,8 @@
               <button class="btn btn-primary" type="submit">{% translate "Join gathering" %}</button>
             </form>
           {% endif %}
-        </div>
+        </section>
       </div>
     </div>
   </div>
-</section>
 {% endblock %}

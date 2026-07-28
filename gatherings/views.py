@@ -389,6 +389,9 @@ class ParticipateView(FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["gathering"] = self.gathering
+        context["can_edit_gathering"] = (
+            self.request.user.is_authenticated and self.gathering.creator_id == self.request.user.pk
+        )
         context["participations"] = self.gathering.participations.all()
         context["current_participation"] = self.get_current_participation()
         if self.gathering.is_scheduling and context["current_participation"]:

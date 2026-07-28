@@ -460,6 +460,35 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(response, "Saturday")
         self.assertContains(response, str(suggestion.date.year))
 
+    def test_public_gathering_shows_edit_link_only_to_authenticated_creator(self):
+        creator = get_user_model().objects.create_user(
+            username="mira", email="mira@example.com", password="secret-pass"
+        )
+        gathering = Gathering.objects.create(
+            creator=creator,
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            minimum_players=2,
+        )
+        public_url = reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash})
+
+        anonymous_response = self.client.get(public_url)
+        self.assertNotContains(anonymous_response, "Edit gathering")
+        self.assertNotContains(anonymous_response, gathering.admin_url())
+
+        self.client.force_login(creator)
+        creator_response = self.client.get(public_url)
+        self.assertContains(creator_response, "Edit gathering")
+        self.assertContains(creator_response, gathering.admin_url())
+
+        other_user = get_user_model().objects.create_user(
+            username="ash", email="ash@example.com", password="secret-pass"
+        )
+        self.client.force_login(other_user)
+        other_response = self.client.get(public_url)
+        self.assertNotContains(other_response, "Edit gathering")
+        self.assertNotContains(other_response, gathering.admin_url())
+
     def test_scheduling_participant_can_change_date_selection(self):
         gathering = Gathering.objects.create(
             game_system="Dragonbane",
