@@ -22,7 +22,6 @@ from .models import (
     FellowshipInvitation,
     FellowshipMembership,
 )
-from .views import availability_marker_stacks
 
 
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
@@ -127,11 +126,6 @@ class FellowshipWorkflowTests(TestCase):
             response,
             f'{reverse("gatherings:create")}?fellowship={self.fellowship.pk}&amp;date=2026-07-20',
         )
-
-    def test_availability_marker_stacks_evenly_fill_three_slots(self):
-        self.assertEqual(availability_marker_stacks(4), [2, 1, 1])
-        self.assertEqual(availability_marker_stacks(6), [2, 2, 2])
-        self.assertEqual(availability_marker_stacks(9), [3, 3, 3])
 
     def test_member_can_toggle_own_calendar_availability(self):
         FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)

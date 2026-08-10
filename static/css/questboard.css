@@ -1199,19 +1199,6 @@ a {
   justify-content: space-between;
 }
 
-.qb-calendar-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.qb-calendar-legend span {
-  align-items: center;
-  display: inline-flex;
-  gap: 0.4rem;
-  font-size: 0.9rem;
-}
-
 .qb-calendar-months {
   display: grid;
   gap: 1.25rem;
@@ -1228,23 +1215,17 @@ a {
 .qb-calendar-month-title { font-size: 1rem; font-weight: 700; margin: 0 0 0.7rem; }
 .qb-calendar-weekdays, .qb-calendar-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .qb-calendar-weekdays { color: var(--bs-secondary-color); font-size: 0.69rem; font-weight: 700; margin-bottom: 0.15rem; text-align: center; text-transform: uppercase; }
-.qb-calendar-day { align-items: center; background: transparent; border: 0; border-radius: 0.45rem; color: inherit; cursor: pointer; display: flex; flex-direction: column; font: inherit; justify-content: center; min-height: 2.55rem; padding: 0.18rem 0.05rem; position: relative; }
+.qb-calendar-day { align-items: center; background: transparent; border: 0; border-radius: 0.45rem; color: inherit; cursor: pointer; display: flex; flex-direction: column; font: inherit; justify-content: center; min-height: 2.8rem; padding: 0.18rem 0.05rem; position: relative; }
 .qb-calendar-day:hover, .qb-calendar-day:focus-visible { background: rgba(201, 155, 63, 0.16); outline: none; }
 .qb-calendar-day:focus-visible { box-shadow: 0 0 0 2px var(--qb-gold); }
 .qb-calendar-day--today .qb-calendar-day-number { box-shadow: inset 0 0 0 1px var(--qb-gold); border-radius: 50%; height: 1.45rem; line-height: 1.45rem; width: 1.45rem; }
-.qb-calendar-day--gathering { background: rgba(126, 72, 38, 0.16); font-weight: 800; }
-.qb-calendar-day-markers { align-items: center; display: flex; gap: 0.18rem; height: 0.55rem; justify-content: center; margin-top: 0.08rem; }
-.qb-calendar-availability-dots { align-items: center; display: flex; gap: 0.12rem; justify-content: center; min-height: 0.3rem; min-width: 0.3rem; }
-.qb-calendar-availability-marker { align-self: center; background: #5d8162; border-radius: 50%; display: block; height: 0.3rem; justify-self: center; width: 0.3rem; }
-.qb-calendar-availability-marker--2 { background: #3f7f9f; }
-.qb-calendar-availability-marker--3,
-.qb-calendar-availability-marker--4 { background: #b58132; }
-.qb-calendar-day--all-available .qb-calendar-availability-marker,
-.qb-calendar-availability-dots--all .qb-calendar-availability-marker { box-shadow: 0 0 0 1px #18756f, 0 0 0 2px rgba(24, 117, 111, 0.34); }
-.qb-calendar-gathering-marker { background: var(--qb-gold); border-radius: 999px; box-shadow: 0 0 0 1px rgba(34, 24, 17, 0.18); display: inline-block; height: 0.32rem; width: 0.8rem; }
+.qb-calendar-day-availability { color: #496d4e; font-size: 0.72rem; font-variant-numeric: tabular-nums; font-weight: 800; line-height: 1; margin-top: 0.15rem; visibility: hidden; }
+.qb-calendar-day--available .qb-calendar-day-availability { visibility: visible; }
+.qb-calendar-day--all-available .qb-calendar-day-availability { color: #18756f; }
+.qb-calendar-day--gathering { background: rgba(126, 72, 38, 0.1); font-weight: 800; }
+.qb-calendar-day-gathering { background: var(--qb-gold); border-radius: 999px; height: 0.16rem; margin: 0.1rem 0 -0.02rem; width: 60%; }
 .qb-calendar-day--outside { cursor: default; }
 .qb-calendar-editing .qb-calendar-day { cursor: pointer; }
-.qb-calendar-editing .qb-calendar-day--available:not(.qb-calendar-day--own-availability) .qb-calendar-availability-dots { display: none; }
 .qb-calendar-editing .qb-calendar-day--available:not(.qb-calendar-day--own-availability) { background: transparent; }
 .qb-calendar-editing .qb-calendar-day--own-availability { background: rgba(93, 129, 98, 0.2); }
 .qb-calendar-day--error { box-shadow: inset 0 0 0 2px #a03a2d; }
@@ -1511,31 +1492,16 @@ footer {
 }
 
 [data-theme="dark"] .qb-calendar-day--gathering {
-  background: rgba(216, 169, 65, 0.24);
+  background: rgba(216, 169, 65, 0.16);
   color: #fff7df;
 }
 
-[data-theme="dark"] .qb-calendar-availability-marker {
-  background: #9ac49b;
+[data-theme="dark"] .qb-calendar-day-availability {
+  color: #9ac49b;
 }
 
-[data-theme="dark"] .qb-calendar-availability-marker--2 {
-  background: #76b8dc;
-}
-
-[data-theme="dark"] .qb-calendar-availability-marker--3,
-[data-theme="dark"] .qb-calendar-availability-marker--4 {
-  background: #f0c86b;
-}
-
-[data-theme="dark"] .qb-calendar-day--all-available .qb-calendar-availability-marker,
-[data-theme="dark"] .qb-calendar-availability-dots--all .qb-calendar-availability-marker {
-  box-shadow: 0 0 0 1px #68c8bd, 0 0 0 2px rgba(12, 16, 14, 0.62);
-}
-
-[data-theme="dark"] .qb-calendar-gathering-marker {
-  background: #f0c86b;
-  box-shadow: 0 0 0 1px rgba(247, 239, 220, 0.26);
+[data-theme="dark"] .qb-calendar-day--all-available .qb-calendar-day-availability {
+  color: #68c8bd;
 }
 
 [data-theme="dark"] .qb-calendar-editing .qb-calendar-day--own-availability {

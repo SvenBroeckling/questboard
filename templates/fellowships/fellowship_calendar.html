@@ -32,13 +32,6 @@
         <button class="btn btn-primary" type="button" data-calendar-edit-toggle data-view-label="{% translate 'Input availability' %}" data-edit-label="{% translate 'Done editing' %}" data-view-description="{% translate 'Shows member availability and planned gatherings. Select a day for details.' %}" data-edit-description="{% translate 'Select the days when you are available. Your changes are saved immediately.' %}">{% translate "Input availability" %}</button>
       </div>
     </div>
-    <div class="qb-calendar-legend mb-4" aria-label="{% translate 'Calendar legend' %}">
-      <span><i class="qb-calendar-availability-marker"></i>{% translate "One member" %}</span>
-      <span><i class="qb-calendar-availability-marker qb-calendar-availability-marker--2"></i>{% translate "Two members" %}</span>
-      <span><i class="qb-calendar-availability-marker qb-calendar-availability-marker--3"></i>{% translate "Three or more members" %}</span>
-      <span><i class="qb-calendar-availability-dots qb-calendar-availability-dots--all"><i class="qb-calendar-availability-marker"></i></i>{% translate "All members available" %}</span>
-      <span><i class="qb-calendar-gathering-marker"></i>{% translate "Gathering" %}</span>
-    </div>
     {% include "fellowships/partials/calendar_months.html" %}
   </div>
 {% endblock %}

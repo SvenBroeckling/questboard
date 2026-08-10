@@ -101,12 +101,6 @@ document.addEventListener("DOMContentLoaded", () => {
       activePopover = null;
     };
     const csrfToken = document.cookie.split(";").map((item) => item.trim()).find((item) => item.startsWith("csrftoken="))?.split("=")[1];
-    const availabilityMarkerStacks = (count) => {
-      const slotCount = Math.min(count, 3);
-      if (!slotCount) return [];
-      const baseCount = Math.floor(count / slotCount);
-      return Array.from({ length: slotCount }, (_, index) => baseCount + (index < count % slotCount ? 1 : 0));
-    };
     calendar.querySelectorAll("[data-calendar-day]").forEach((day) => {
       day.addEventListener("click", async () => {
         if (!isEditing) {
@@ -135,12 +129,7 @@ document.addEventListener("DOMContentLoaded", () => {
           day.classList.toggle("qb-calendar-day--available", result.count > 0);
           day.classList.toggle("qb-calendar-day--all-available", result.count > 0 && result.count === Number(day.dataset.memberCount));
           day.setAttribute("aria-pressed", String(result.available));
-          const availabilityDots = day.querySelector(".qb-calendar-availability-dots");
-          availabilityDots.replaceChildren(...availabilityMarkerStacks(result.count).map((stackCount) => {
-            const dot = document.createElement("span");
-            dot.className = `qb-calendar-availability-marker qb-calendar-availability-marker--${stackCount}`;
-            return dot;
-          }));
+          day.querySelector(".qb-calendar-day-availability").textContent = result.count;
         } catch {
           day.classList.add("qb-calendar-day--error");
         } finally {
