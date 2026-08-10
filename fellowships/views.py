@@ -174,6 +174,11 @@ class FellowshipCalendarView(LoginRequiredMixin, DetailView):
             raise Http404
         return fellowship
 
+    def get_template_names(self):
+        if self.request.headers.get("HX-Request") == "true":
+            return ["fellowships/partials/calendar_months.html"]
+        return [self.template_name]
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         try:

@@ -1,5 +1,5 @@
 {% load i18n %}
-<div class="qb-calendar-months{% if compact %} qb-calendar-months--compact{% endif %}" data-fellowship-calendar data-toggle-url="{% url 'fellowships:availability_toggle' fellowship.slug %}">
+<div id="fellowship-calendar-months" class="qb-calendar-months{% if compact %} qb-calendar-months--compact{% endif %}" data-fellowship-calendar data-toggle-url="{% url 'fellowships:availability_toggle' fellowship.slug %}" data-refresh-url="?year={{ calendar_year }}">
   {% for month in calendar_months %}
     <section class="qb-calendar-month" aria-labelledby="calendar-month-{{ forloop.counter }}">
       <h3 id="calendar-month-{{ forloop.counter }}" class="qb-calendar-month-title">{{ month.label }}</h3>

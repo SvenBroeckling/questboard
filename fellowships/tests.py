@@ -140,6 +140,20 @@ class FellowshipWorkflowTests(TestCase):
         self.assertJSONEqual(response.content, {"available": False, "count": 0})
         self.assertFalse(FellowshipAvailability.objects.filter(fellowship=self.fellowship, user=self.member).exists())
 
+    def test_calendar_htmx_refresh_renders_current_availability(self):
+        FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
+        FellowshipAvailability.objects.create(fellowship=self.fellowship, user=self.member, date=date(2026, 7, 20))
+        self.client.force_login(self.admin)
+
+        response = self.client.get(
+            reverse("fellowships:calendar", kwargs={"slug": self.fellowship.slug}) + "?year=2026",
+            headers={"HX-Request": "true"},
+        )
+
+        self.assertTemplateUsed(response, "fellowships/partials/calendar_months.html")
+        self.assertContains(response, 'id="fellowship-calendar-months"')
+        self.assertContains(response, "1 member is available")
+
     def test_calendar_is_not_available_to_non_members(self):
         self.client.force_login(self.other_user)
 
