@@ -53,6 +53,17 @@ a {
   box-shadow: 0 8px 22px rgba(18, 13, 10, 0.2);
 }
 
+.qb-brand {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.55rem;
+  letter-spacing: -0.02em;
+}
+
+.qb-brand img {
+  flex: 0 0 auto;
+}
+
 .qb-skip-link {
   background: var(--qb-paper);
   color: var(--qb-ink);

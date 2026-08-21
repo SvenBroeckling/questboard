@@ -43,7 +43,10 @@
   <a class="qb-skip-link" href="#main-content">{% translate "Skip to content" %}</a>
   <nav class="navbar navbar-expand-lg navbar-dark qb-nav">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="{% url 'base:landing' %}">QuestBoard</a>
+      <a class="navbar-brand qb-brand" href="{% url 'base:landing' %}">
+        <img src="{% static 'img/questboard-mark.svg' %}" width="34" height="34" alt="">
+        <span>QuestBoard</span>
+      </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="{% translate 'Toggle navigation' %}">
         <span class="navbar-toggler-icon"></span>
       </button>
