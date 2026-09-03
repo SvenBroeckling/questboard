@@ -29,6 +29,25 @@ For a quick SQLite-only smoke test:
 USE_SQLITE=True uv run python manage.py test
 ```
 
+## Container publishing and deployment
+
+Pushing to `main` runs the Forgejo Action in `.forgejo/workflows/publish-image.yml`.
+It publishes `lorebase.eu/sven/questboard` with both `latest` and the commit SHA;
+it never deploys the application. Configure the repository Action secret
+`REGISTRY_TOKEN` with permission to publish packages before the first push.
+
+Deployments are deliberately manual on the server:
+
+```bash
+ssh -p 33161 sven@jaar.nimbostratus.de
+cd /home/sven/deployments/questboard
+REGISTRY_TOKEN=<Forgejo package-read-token> ./deploy.sh [commit-sha]
+```
+
+Omit the optional commit SHA to deploy `latest`. `REGISTRY_USER` defaults to
+`sven` and can be overridden when the package token belongs to another Forgejo
+account.
+
 ## Background Jobs
 
 Run a Celery worker:
