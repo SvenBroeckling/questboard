@@ -140,6 +140,40 @@ class FellowshipWorkflowTests(TestCase):
         self.assertJSONEqual(response.content, {"available": False, "count": 0})
         self.assertFalse(FellowshipAvailability.objects.filter(fellowship=self.fellowship, user=self.member).exists())
 
+    def test_gm_can_add_a_fixed_calendar_gathering_with_selected_members(self):
+        FellowshipMembership.objects.create(
+            fellowship=self.fellowship,
+            user=self.member,
+            membership_type=FellowshipMembership.Type.GM,
+        )
+        self.client.force_login(self.member)
+
+        response = self.client.post(
+            reverse("fellowships:fixed_gathering_create", kwargs={"slug": self.fellowship.slug}),
+            {
+                "session_name": "A fixed expedition",
+                "gathering_date": "2026-07-20",
+                "gathering_time": "19:30",
+                "members": [self.fellowship.memberships.get(user=self.admin).pk, self.fellowship.memberships.get(user=self.member).pk],
+            },
+        )
+
+        gathering = Gathering.objects.get(session_name="A fixed expedition")
+        self.assertRedirects(response, gathering.admin_url())
+        self.assertEqual(gathering.status, Gathering.Status.CONFIRMED)
+        self.assertEqual(gathering.gathering_day, date(2026, 7, 20))
+        self.assertEqual(
+            set(gathering.participations.values_list("user", flat=True)),
+            {self.admin.pk, self.member.pk},
+        )
+        self.assertTrue(
+            FellowshipActivity.objects.filter(
+                fellowship=self.fellowship,
+                gathering=gathering,
+                event=FellowshipActivity.Event.GATHERING_CREATED,
+            ).exists()
+        )
+
     def test_calendar_htmx_refresh_renders_current_availability(self):
         FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
         FellowshipAvailability.objects.create(fellowship=self.fellowship, user=self.member, date=date(2026, 7, 20))

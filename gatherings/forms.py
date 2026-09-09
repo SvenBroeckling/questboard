@@ -70,6 +70,30 @@ class GatheringCreateForm(forms.ModelForm):
         return gathering
 
 
+class FixedFellowshipGatheringCreateForm(forms.Form):
+    """Create a calendar entry whose invited Fellowship members already attend."""
+
+    session_name = forms.CharField(label=_("Session name"), max_length=200)
+    gathering_date = forms.DateField(widget=forms.HiddenInput())
+    gathering_time = forms.TimeField(
+        label=_("Time (optional)"),
+        required=False,
+        widget=forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
+    )
+    members = forms.ModelMultipleChoiceField(
+        label=_("Attending members"),
+        queryset=FellowshipMembership.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+    )
+
+    def __init__(self, *args, fellowship, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fellowship = fellowship
+        self.fields["members"].queryset = fellowship.memberships.select_related("user").order_by(
+            "user__name", "user__username"
+        )
+
+
 class SchedulingGatheringCreateForm(forms.ModelForm):
     class Meta:
         model = Gathering

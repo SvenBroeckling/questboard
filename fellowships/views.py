@@ -17,6 +17,10 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DetailView, View
 
+from gatherings.forms import FixedFellowshipGatheringCreateForm
+from gatherings.models import Gathering, NotificationEvent, Participation
+from gatherings.services import notification_service
+
 from .forms import (
     EmailInvitationForm,
     FellowshipForm,
@@ -36,8 +40,6 @@ from .models import (
 
 def calendar_months_for(fellowship, user, year, month_numbers):
     """Return simple template-friendly months with availability and gatherings."""
-    from gatherings.models import Gathering
-
     member_count = fellowship.memberships.count()
     start = date(year, min(month_numbers), 1)
     end_month = max(month_numbers)
@@ -191,6 +193,9 @@ class FellowshipCalendarView(LoginRequiredMixin, DetailView):
             "calendar_year": year,
             "previous_year": year - 1,
             "next_year": year + 1,
+            "calendar_memberships": self.object.memberships.select_related("user").order_by(
+                "user__name", "user__username"
+            ),
             "can_create_gathering": FellowshipMembership.objects.filter(
                 fellowship=self.object, user=self.request.user,
                 membership_type__in=[FellowshipMembership.Type.ADMIN, FellowshipMembership.Type.GM],
@@ -215,6 +220,63 @@ class FellowshipAvailabilityToggleView(LoginRequiredMixin, View):
             availability.delete()
         count = fellowship.availabilities.filter(date=available_date).count()
         return JsonResponse({"available": created, "count": count})
+
+
+class FixedFellowshipGatheringCreateView(LoginRequiredMixin, View):
+    """Create a confirmed, fixed-date gathering from the Fellowship calendar."""
+
+    def post(self, request, *args, **kwargs):
+        fellowship = get_object_or_404(Fellowship, slug=kwargs["slug"], closed_at__isnull=True)
+        if not FellowshipMembership.objects.filter(
+            fellowship=fellowship,
+            user=request.user,
+            membership_type__in=[FellowshipMembership.Type.ADMIN, FellowshipMembership.Type.GM],
+        ).exists():
+            raise Http404
+
+        form = FixedFellowshipGatheringCreateForm(request.POST, fellowship=fellowship)
+        if not form.is_valid():
+            messages.error(request, _("The fixed gathering could not be created. Please check the details."))
+            return redirect("fellowships:calendar", slug=fellowship.slug)
+
+        with transaction.atomic():
+            gathering = Gathering.objects.create(
+                fellowship=fellowship,
+                creator=request.user,
+                gm_name=request.user.display_name,
+                session_name=form.cleaned_data["session_name"],
+                gathering_day=form.cleaned_data["gathering_date"],
+                gathering_time=form.cleaned_data["gathering_time"],
+                minimum_players=1,
+                game_system="Custom RPG",
+                status=Gathering.Status.CONFIRMED,
+            )
+            participations = []
+            used_nicknames = set()
+            for membership in form.cleaned_data["members"]:
+                nickname = membership.user.display_name
+                if nickname in used_nicknames:
+                    nickname = membership.user.get_username()
+                used_nicknames.add(nickname)
+                participations.append(
+                    Participation(
+                        gathering=gathering,
+                        user=membership.user,
+                        nickname=nickname,
+                        email=membership.user.email,
+                        notifications_enabled=membership.user.notify_by_email and bool(membership.user.email),
+                    )
+                )
+            Participation.objects.bulk_create(participations)
+            fellowship.record_activity(
+                FellowshipActivity.Event.GATHERING_CREATED,
+                actor=request.user,
+                gathering=gathering,
+            )
+        notification_service.notify_admins_gathering_created(gathering, request)
+        notification_service.notify(gathering, NotificationEvent.Event.CONFIRMED, request=request)
+        messages.success(request, _("Fixed gathering created."))
+        return redirect("gatherings:admin", admin_hash=gathering.admin_hash)
 
 
 class FellowshipAccessRequestView(LoginRequiredMixin, View):

@@ -98,6 +98,35 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   const csrfToken = document.cookie.split(";").map((item) => item.trim()).find((item) => item.startsWith("csrftoken="))?.split("=")[1];
   document.addEventListener("click", async (event) => {
+    const calendarCreate = event.target.closest("[data-calendar-create]");
+    if (calendarCreate) {
+      const modalElement = document.getElementById("calendar-create-gathering-modal");
+      if (!modalElement || !window.bootstrap) return;
+      event.preventDefault();
+      closePopover();
+      modalElement.querySelector("[data-calendar-fixed-form]").reset();
+      modalElement.querySelector("[data-calendar-create-date]").textContent = calendarCreate.dataset.dateLabel;
+      modalElement.querySelector("[data-calendar-poll-link]").href = calendarCreate.href;
+      modalElement.querySelector("[data-calendar-fixed-date]").value = calendarCreate.dataset.date;
+      modalElement.querySelector("[data-calendar-create-choices]").classList.remove("d-none");
+      modalElement.querySelector("[data-calendar-fixed-form]").classList.add("d-none");
+      bootstrap.Modal.getOrCreateInstance(modalElement).show();
+      return;
+    }
+    const fixedChoice = event.target.closest("[data-calendar-fixed-choice]");
+    if (fixedChoice) {
+      const modalElement = document.getElementById("calendar-create-gathering-modal");
+      modalElement.querySelector("[data-calendar-create-choices]").classList.add("d-none");
+      modalElement.querySelector("[data-calendar-fixed-form]").classList.remove("d-none");
+      return;
+    }
+    const createBack = event.target.closest("[data-calendar-create-back]");
+    if (createBack) {
+      const modalElement = document.getElementById("calendar-create-gathering-modal");
+      modalElement.querySelector("[data-calendar-fixed-form]").classList.add("d-none");
+      modalElement.querySelector("[data-calendar-create-choices]").classList.remove("d-none");
+      return;
+    }
     const calendarEditToggle = event.target.closest("[data-calendar-edit-toggle]");
     const calendarDay = event.target.closest("[data-calendar-day]");
     const calendar = calendarDay?.closest("[data-fellowship-calendar]") || document.querySelector("[data-fellowship-calendar]");

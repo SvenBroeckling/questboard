@@ -41,12 +41,13 @@ Deployments are deliberately manual on the server:
 ```bash
 ssh -p 33161 sven@jaar.nimbostratus.de
 cd /home/sven/deployments/questboard
-REGISTRY_TOKEN=<Forgejo package-read-token> ./deploy.sh [commit-sha]
+./deploy.sh [commit-sha]
 ```
 
-Omit the optional commit SHA to deploy `latest`. `REGISTRY_USER` defaults to
-`sven` and can be overridden when the package token belongs to another Forgejo
-account.
+Omit the optional commit SHA to deploy `latest`. The deployment directory's
+`.env` must define `FORGEJO_TOKEN` with package-read access. `REGISTRY_USER`
+defaults to `sven` and can be overridden when the token belongs to another
+Forgejo account.
 
 ## Background Jobs
 
