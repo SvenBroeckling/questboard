@@ -47,6 +47,7 @@
           <a class="qb-section-action" href="{% url 'fellowships:calendar' fellowship.slug %}">{% translate "Open calendar" %}</a>
         </div>
         {% include "fellowships/partials/calendar_months.html" with calendar_months=calendar_preview_months compact=True %}
+        {% if can_create_gathering %}{% include "fellowships/partials/calendar_create_gathering_modal.html" %}{% endif %}
       </section>
     {% endif %}
     <div class="row g-4">

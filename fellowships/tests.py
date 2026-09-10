@@ -100,6 +100,7 @@ class FellowshipWorkflowTests(TestCase):
             response,
             f'{reverse("gatherings:create")}?fellowship={self.fellowship.pk}',
         )
+        self.assertContains(response, 'id="calendar-create-gathering-modal"')
 
     def test_member_calendar_shows_availability_and_fellowship_gatherings(self):
         FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
@@ -173,6 +174,7 @@ class FellowshipWorkflowTests(TestCase):
                 event=FellowshipActivity.Event.GATHERING_CREATED,
             ).exists()
         )
+        self.assertFalse(gathering.participations.filter(notifications_enabled=True).exists())
 
     def test_calendar_htmx_refresh_renders_current_availability(self):
         FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)

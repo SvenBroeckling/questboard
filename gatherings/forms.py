@@ -85,6 +85,7 @@ class FixedFellowshipGatheringCreateForm(forms.Form):
         queryset=FellowshipMembership.objects.none(),
         widget=forms.CheckboxSelectMultiple,
     )
+    notify_participants = forms.BooleanField(label=_("Notify participants"), required=False)
 
     def __init__(self, *args, fellowship, **kwargs):
         super().__init__(*args, **kwargs)

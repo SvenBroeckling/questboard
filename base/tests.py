@@ -142,6 +142,24 @@ class LandingViewTests(TestCase):
         self.assertContains(response, first_fellowship.get_absolute_url())
         self.assertContains(response, gathering.public_url())
 
+    def test_authenticated_user_sees_their_fellowships_on_the_landing_page(self):
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        fellowship = Fellowship.create_for_user(user=user, name="Lantern Company")
+
+        self.client.force_login(user)
+        response = self.client.get(reverse("base:landing"))
+
+        self.assertContains(response, "My Fellowships")
+        self.assertContains(response, fellowship.name)
+        self.assertContains(response, fellowship.get_absolute_url())
+        self.assertContains(response, "Admin")
+        self.assertContains(response, 'qb-fellowship-card--create')
+        self.assertContains(response, reverse("fellowships:create"))
+
     def test_fellowship_activity_uses_paginated_htmx_feed(self):
         user = get_user_model().objects.create_user(
             username="mira",

@@ -135,6 +135,9 @@ class FellowshipDetailView(DetailView):
                 ).first()
             return context
         context["memberships"] = self.object.memberships.select_related("user")
+        context["calendar_memberships"] = self.object.memberships.select_related("user").order_by(
+            "user__name", "user__username"
+        )
         context["gatherings"] = self.object.gatherings.select_related("creator").annotate(
             participant_count=Count("participations")
         )
@@ -264,7 +267,11 @@ class FixedFellowshipGatheringCreateView(LoginRequiredMixin, View):
                         user=membership.user,
                         nickname=nickname,
                         email=membership.user.email,
-                        notifications_enabled=membership.user.notify_by_email and bool(membership.user.email),
+                        notifications_enabled=(
+                            form.cleaned_data["notify_participants"]
+                            and membership.user.notify_by_email
+                            and bool(membership.user.email)
+                        ),
                     )
                 )
             Participation.objects.bulk_create(participations)
@@ -274,7 +281,8 @@ class FixedFellowshipGatheringCreateView(LoginRequiredMixin, View):
                 gathering=gathering,
             )
         notification_service.notify_admins_gathering_created(gathering, request)
-        notification_service.notify(gathering, NotificationEvent.Event.CONFIRMED, request=request)
+        if form.cleaned_data["notify_participants"]:
+            notification_service.notify(gathering, NotificationEvent.Event.CONFIRMED, request=request)
         messages.success(request, _("Fixed gathering created."))
         return redirect("gatherings:admin", admin_hash=gathering.admin_hash)
 

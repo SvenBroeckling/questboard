@@ -4,8 +4,7 @@ from django.utils import timezone
 from django.views.generic import TemplateView
 
 from gatherings.models import Gathering
-from fellowships.models import FellowshipActivity
-from fellowships.models import Fellowship
+from fellowships.models import Fellowship, FellowshipActivity, FellowshipMembership
 from profiles.models import RPGSystemSuggestion, User
 
 
@@ -15,6 +14,14 @@ class LandingView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.request.user.is_authenticated:
+            context["my_fellowships"] = (
+                FellowshipMembership.objects.filter(
+                    user=self.request.user,
+                )
+                .select_related("fellowship")
+                .annotate(member_count=Count("fellowship__memberships", distinct=True))
+                .order_by("fellowship__name")[:6]
+            )
             context["next_sessions"] = (
                 Gathering.objects.filter(
                     Q(creator=self.request.user) | Q(participations__user=self.request.user)

@@ -1141,6 +1141,33 @@ a {
   min-width: 0;
 }
 
+.qb-fellowship-card-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.qb-fellowship-card-heading h3 {
+  min-width: 0;
+}
+
+.qb-fellowship-card-heading .badge {
+  flex: 0 0 auto;
+}
+
+.qb-fellowship-card--create {
+  background: rgba(201, 155, 63, 0.08);
+  border-style: dashed;
+  justify-content: center;
+  text-align: center;
+}
+
+.qb-fellowship-card--create .qb-fellowship-card-content {
+  flex: 0 1 auto;
+}
+
+
 .qb-fellowship-card .qb-card-image {
   border-color: rgba(34, 24, 17, 0.15);
   margin: 0;
@@ -1270,6 +1297,7 @@ a {
     height: 4.5rem;
     width: 4.5rem;
   }
+
 
   .qb-link-row {
     align-items: stretch;
