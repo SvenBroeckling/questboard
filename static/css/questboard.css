@@ -1376,6 +1376,32 @@ a {
   justify-content: space-between;
 }
 
+/* Switching modes swaps the description, so the text column has to absorb the difference
+   itself. Without this the controls drop onto a second row the moment the text grows. */
+.qb-calendar-toolbar > :first-child,
+.qb-calendar-header > :first-child {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.qb-calendar-toolbar > :last-child,
+.qb-calendar-header > :last-child {
+  flex: 0 0 auto;
+}
+
+/* The full calendar is a twelve month scroll, so the mode switch and the hint follow along
+   instead of scrolling out of reach the moment someone goes looking for the current month. */
+@media (min-width: 576px) {
+  .qb-calendar-toolbar--sticky {
+    background: var(--bs-body-bg);
+    border-bottom: 1px solid rgba(34, 24, 17, 0.12);
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+  .qb-calendar-month { scroll-margin-top: 6rem; }
+}
+
 .qb-calendar-months {
   display: grid;
   gap: 1.25rem;
@@ -1392,7 +1418,7 @@ a {
 .qb-calendar-month-title { font-size: 1rem; font-weight: 700; margin: 0 0 0.7rem; }
 .qb-calendar-weekdays, .qb-calendar-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .qb-calendar-weekdays { color: var(--bs-secondary-color); font-size: 0.69rem; font-weight: 700; margin-bottom: 0.15rem; text-align: center; text-transform: uppercase; }
-.qb-calendar-day { align-items: center; background: transparent; border: 0; border-radius: 0.45rem; color: inherit; cursor: pointer; display: flex; flex-direction: column; font: inherit; justify-content: center; min-height: 2.8rem; padding: 0.18rem 0.05rem; position: relative; }
+.qb-calendar-day { align-items: center; background: transparent; border: 0; border-radius: 0.45rem; color: inherit; cursor: pointer; display: flex; flex-direction: column; font: inherit; justify-content: center; min-height: 2.8rem; padding: 0.18rem 0.05rem 0.42rem; position: relative; }
 .qb-calendar-day:hover, .qb-calendar-day:focus-visible { background: rgba(201, 155, 63, 0.16); outline: none; }
 .qb-calendar-day:focus-visible { box-shadow: 0 0 0 2px var(--qb-gold); }
 .qb-calendar-day--today .qb-calendar-day-number { box-shadow: inset 0 0 0 1px var(--qb-gold); border-radius: 50%; height: 1.45rem; line-height: 1.45rem; width: 1.45rem; }
@@ -1402,10 +1428,31 @@ a {
 .qb-calendar-day--gathering { background: rgba(126, 72, 38, 0.1); font-weight: 800; }
 .qb-calendar-day-gathering { background: var(--qb-gold); border-radius: 999px; height: 0.16rem; margin: 0.1rem 0 -0.02rem; width: 60%; }
 .qb-calendar-day--outside { cursor: default; }
-.qb-calendar-editing .qb-calendar-day { cursor: pointer; }
-.qb-calendar-editing .qb-calendar-day--available:not(.qb-calendar-day--own-availability) { background: transparent; }
-.qb-calendar-editing .qb-calendar-day--own-availability { background: rgba(93, 129, 98, 0.2); }
+/* The member's own days are marked in both modes, so the calendar can be read without
+   entering input mode. A slim underline rather than a filled cell: on a month where most
+   days are marked, a background tint swamps the gathering and today cues underneath it. */
+.qb-calendar-day--own-availability::before {
+  background: #5d8162;
+  border-radius: 999px;
+  bottom: 0.16rem;
+  content: "";
+  height: 0.15rem;
+  left: 0.3rem;
+  position: absolute;
+  right: 0.3rem;
+}
 .qb-calendar-day--error { box-shadow: inset 0 0 0 2px #a03a2d; }
+/* Input mode changes what a click does, not what the grid looks like: the frame and the
+   weekday shortcuts are the only cues, which keeps switching modes from redrawing the page. */
+.qb-calendar-editing .qb-calendar-month { border-color: rgba(93, 129, 98, 0.65); box-shadow: inset 0 0 0 1px rgba(93, 129, 98, 0.3); }
+.qb-calendar-editing .qb-calendar-weekdays > span { cursor: pointer; }
+.qb-calendar-editing .qb-calendar-weekdays > span:hover { color: var(--qb-gold); }
+.qb-calendar-editing .qb-calendar-day { touch-action: manipulation; user-select: none; }
+.qb-calendar-edit-switch { margin-bottom: 0; padding-left: 2.5em; }
+.qb-calendar-edit-switch .form-check-input { cursor: pointer; margin-left: -2.5em; }
+.qb-calendar-edit-switch .form-check-label { cursor: pointer; white-space: nowrap; }
+.qb-calendar-hint { color: var(--bs-secondary-color); font-size: 0.875rem; }
+.qb-card-availability { font-size: 0.78rem; opacity: 0.75; }
 .popover { max-width: min(19rem, calc(100vw - 2rem)); }
 .qb-calendar-popover-body { font-size: 0.9rem; }
 .qb-calendar-member-list { margin-top: 0; padding-left: 1.15rem; }
@@ -1665,6 +1712,10 @@ footer {
   border-color: rgba(247, 239, 220, 0.14);
 }
 
+[data-theme="dark"] .qb-calendar-toolbar--sticky {
+  border-bottom-color: rgba(247, 239, 220, 0.16);
+}
+
 [data-theme="dark"] .qb-calendar-month {
   background: rgba(35, 47, 41, 0.94);
   border-color: rgba(247, 239, 220, 0.2);
@@ -1692,8 +1743,17 @@ footer {
   color: #68c8bd;
 }
 
-[data-theme="dark"] .qb-calendar-editing .qb-calendar-day--own-availability {
-  background: rgba(154, 196, 155, 0.24);
+[data-theme="dark"] .qb-calendar-day--own-availability::before {
+  background: #9ac49b;
+}
+
+[data-theme="dark"] .qb-calendar-editing .qb-calendar-month {
+  border-color: rgba(154, 196, 155, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(154, 196, 155, 0.28);
+}
+
+[data-theme="dark"] .qb-calendar-hint {
+  color: rgba(247, 239, 220, 0.72);
 }
 
 [data-theme="dark"] .popover {

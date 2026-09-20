@@ -190,6 +190,80 @@ class FellowshipWorkflowTests(TestCase):
         self.assertContains(response, 'id="fellowship-calendar-months"')
         self.assertContains(response, "1 member is available")
 
+    def test_fellowship_page_hints_at_missing_own_availability(self):
+        FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
+        self.client.force_login(self.member)
+
+        response = self.client.get(self.fellowship.get_absolute_url())
+
+        self.assertEqual(response.context["own_availability_count"], 0)
+        self.assertContains(response, "You have not marked any days as available yet.")
+        self.assertContains(response, "data-availability-hint-empty>")
+        self.assertContains(response, "data-availability-hint-filled hidden")
+        self.assertContains(
+            response,
+            f'{reverse("fellowships:calendar", kwargs={"slug": self.fellowship.slug})}?edit=1',
+        )
+        # The preview calendar carries the same input switch as the full calendar.
+        self.assertContains(response, "data-calendar-edit-toggle")
+
+    def test_fellowship_page_counts_own_availability_in_the_preview_months(self):
+        FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
+        today = timezone.localdate()
+        FellowshipAvailability.objects.create(fellowship=self.fellowship, user=self.member, date=today)
+        # Outside the three previewed months, so it must not be counted.
+        FellowshipAvailability.objects.create(
+            fellowship=self.fellowship, user=self.member, date=today + timedelta(days=200)
+        )
+        # Another member's day is not the signed-in member's own availability either.
+        FellowshipAvailability.objects.create(fellowship=self.fellowship, user=self.admin, date=today)
+        self.client.force_login(self.member)
+
+        response = self.client.get(self.fellowship.get_absolute_url())
+
+        self.assertEqual(response.context["own_availability_count"], 1)
+        # Both hint variants are rendered so the toggling script can swap them; once days
+        # are marked, the count is the visible one and the call to action is hidden.
+        self.assertContains(response, "data-availability-hint-empty hidden")
+        self.assertContains(response, "data-availability-hint-filled>")
+
+    def test_calendar_opens_in_input_mode_from_the_availability_hint(self):
+        FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
+        self.client.force_login(self.member)
+        calendar_url = reverse("fellowships:calendar", kwargs={"slug": self.fellowship.slug})
+
+        response = self.client.get(f"{calendar_url}?year=2026&edit=1")
+
+        self.assertTrue(response.context["calendar_editing"])
+        self.assertContains(response, "qb-calendar-editing")
+        self.assertContains(response, "Click or drag across days.")
+        # Paging to another year keeps the mode.
+        self.assertContains(response, "?year=2027&amp;edit=1")
+
+        response = self.client.get(f"{calendar_url}?year=2026")
+
+        self.assertFalse(response.context["calendar_editing"])
+        self.assertNotContains(response, "qb-calendar-editing")
+
+    def test_calendar_counts_own_availability_for_the_shown_year(self):
+        FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
+        FellowshipAvailability.objects.create(fellowship=self.fellowship, user=self.member, date=date(2026, 7, 20))
+        FellowshipAvailability.objects.create(fellowship=self.fellowship, user=self.member, date=date(2027, 7, 20))
+        self.client.force_login(self.member)
+        calendar_url = reverse("fellowships:calendar", kwargs={"slug": self.fellowship.slug})
+
+        self.assertEqual(self.client.get(f"{calendar_url}?year=2026").context["own_availability_count"], 1)
+        self.assertEqual(self.client.get(f"{calendar_url}?year=2028").context["own_availability_count"], 0)
+
+    def test_calendar_marks_the_current_month_for_scrolling(self):
+        FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
+        self.client.force_login(self.member)
+        calendar_url = reverse("fellowships:calendar", kwargs={"slug": self.fellowship.slug})
+        this_year = timezone.localdate().year
+
+        self.assertContains(self.client.get(f"{calendar_url}?year={this_year}"), "data-calendar-current-month")
+        self.assertNotContains(self.client.get(f"{calendar_url}?year={this_year + 1}"), "data-calendar-current-month")
+
     def test_calendar_is_not_available_to_non_members(self):
         self.client.force_login(self.other_user)
 

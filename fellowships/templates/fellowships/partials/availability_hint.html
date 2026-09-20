@@ -1,0 +1,11 @@
+{% load i18n %}
+{% comment %}
+Quiet status line for the signed-in member's own availability. Empty, it carries the call
+to action; filled, it is only a count, so the page stops nudging once the member has acted.
+Both variants are rendered so the toggling script can swap them without the plural rules.
+`calendar_edit_url` is only passed where a deep link into input mode helps.
+{% endcomment %}
+<p class="qb-calendar-hint mb-0" data-availability-hint>
+  <span data-availability-hint-empty{% if own_availability_count %} hidden{% endif %}>{% translate "You have not marked any days as available yet." %}{% if calendar_edit_url %} <a href="{{ calendar_edit_url }}">{% translate "Add your availability" %}</a>{% endif %}</span>
+  <span data-availability-hint-filled{% if not own_availability_count %} hidden{% endif %}>{% translate "Days you marked as available:" %} <strong data-availability-hint-count>{{ own_availability_count }}</strong></span>
+</p>

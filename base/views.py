@@ -19,7 +19,17 @@ class LandingView(TemplateView):
                     user=self.request.user,
                 )
                 .select_related("fellowship")
-                .annotate(member_count=Count("fellowship__memberships", distinct=True))
+                .annotate(
+                    member_count=Count("fellowship__memberships", distinct=True),
+                    own_availability_count=Count(
+                        "fellowship__availabilities",
+                        filter=Q(
+                            fellowship__availabilities__user=self.request.user,
+                            fellowship__availabilities__date__gte=timezone.localdate(),
+                        ),
+                        distinct=True,
+                    ),
+                )
                 .order_by("fellowship__name")[:6]
             )
             context["next_sessions"] = (

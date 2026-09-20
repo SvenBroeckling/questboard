@@ -6,7 +6,7 @@ from django.core import signing
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
-from django.db.models import Case, Exists, F, IntegerField, OuterRef, Q, Value, When
+from django.db.models import Case, Count, Exists, F, IntegerField, OuterRef, Q, Value, When
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -144,6 +144,15 @@ class ProfileDetailView(LoginRequiredMixin, TemplateView):
         )
         context["fellowship_memberships"] = self.request.user.fellowship_memberships.select_related(
             "fellowship"
+        ).annotate(
+            own_availability_count=Count(
+                "fellowship__availabilities",
+                filter=Q(
+                    fellowship__availabilities__user=self.request.user,
+                    fellowship__availabilities__date__gte=timezone.localdate(),
+                ),
+                distinct=True,
+            ),
         )
         context["rpg_preference_groups"] = build_rpg_preference_groups(self.request.user, owner_private=True)
         return context

@@ -109,6 +109,7 @@
                             <div class="qb-fellowship-card-heading"><h3 class="h5 mb-0">{{ membership.fellowship.name }}</h3></div>
                             {% if membership.fellowship.description %}<small class="text-muted mt-2">{{ membership.fellowship.description|truncatechars:100 }}</small>{% endif %}
                             <small class="text-muted mt-auto pt-2">{% blocktranslate count counter=membership.member_count %}{{ counter }} member{% plural %}{{ counter }} members{% endblocktranslate %}</small>
+                            <small class="qb-card-availability">{% if membership.own_availability_count %}{% blocktranslate count counter=membership.own_availability_count %}{{ counter }} day marked as available{% plural %}{{ counter }} days marked as available{% endblocktranslate %}{% else %}{% translate "No availability marked" %}{% endif %}</small>
                         </div>
                     </a>
                 </div>

@@ -18,18 +18,19 @@
 {% endblock %}
 
 {% block content %}
-  <div class="container py-5">
-    <div class="qb-calendar-toolbar mb-4">
+  <div class="container py-5" data-calendar-section>
+    <div class="qb-calendar-toolbar qb-calendar-toolbar--sticky mb-4 py-3">
       <div>
-        <p class="text-muted mb-0" data-calendar-mode-description>{% translate "Shows member availability and planned gatherings. Select a day for details." %}</p>
+        <p class="text-muted mb-1" data-calendar-mode-description>{% if calendar_editing %}{% translate "Click or drag across days. Your availability is saved immediately." %}{% else %}{% translate "Shows member availability and planned gatherings. Select a day for details." %}{% endif %}</p>
+        {% include "fellowships/partials/availability_hint.html" %}
       </div>
-      <div class="d-flex flex-wrap gap-2 align-items-center">
+      <div class="d-flex flex-wrap gap-3 align-items-center">
         <div class="btn-group" aria-label="{% translate 'Calendar year' %}">
-          <a class="btn btn-outline-secondary" href="?year={{ previous_year }}" aria-label="{% translate 'Previous year' %}">‹</a>
+          <a class="btn btn-outline-secondary" data-calendar-year-link href="?year={{ previous_year }}{% if calendar_editing %}&amp;edit=1{% endif %}" aria-label="{% translate 'Previous year' %}">&lsaquo;</a>
           <span class="btn btn-outline-secondary disabled">{{ calendar_year }}</span>
-          <a class="btn btn-outline-secondary" href="?year={{ next_year }}" aria-label="{% translate 'Next year' %}">›</a>
+          <a class="btn btn-outline-secondary" data-calendar-year-link href="?year={{ next_year }}{% if calendar_editing %}&amp;edit=1{% endif %}" aria-label="{% translate 'Next year' %}">&rsaquo;</a>
         </div>
-        <button class="btn btn-primary" type="button" data-calendar-edit-toggle data-view-label="{% translate 'Input availability' %}" data-edit-label="{% translate 'Done editing' %}" data-view-description="{% translate 'Shows member availability and planned gatherings. Select a day for details.' %}" data-edit-description="{% translate 'Select the days when you are available. Your changes are saved immediately.' %}">{% translate "Input availability" %}</button>
+        {% include "fellowships/partials/availability_edit_switch.html" %}
       </div>
     </div>
     {% include "fellowships/partials/calendar_months.html" %}

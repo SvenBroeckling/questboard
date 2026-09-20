@@ -1,0 +1,14 @@
+{% load i18n %}
+{% comment %}
+The availability input mode. A switch rather than a button, because the mode persists and
+the changes behind it save immediately - there is nothing to confirm when leaving it.
+{% endcomment %}
+<div class="form-check form-switch qb-calendar-edit-switch">
+  <input class="form-check-input" type="checkbox" role="switch" id="{{ switch_id|default:'calendar-edit-switch' }}"
+         data-calendar-edit-toggle
+         data-weekday-title="{% translate 'Toggle this weekday for the whole month' %}"
+         data-view-description="{% translate 'Shows member availability and planned gatherings. Select a day for details.' %}"
+         data-edit-description="{% translate 'Click or drag across days. Your availability is saved immediately.' %}"
+         {% if calendar_editing %}checked{% endif %}>
+  <label class="form-check-label" for="{{ switch_id|default:'calendar-edit-switch' }}">{% translate "Edit my availability" %}</label>
+</div>

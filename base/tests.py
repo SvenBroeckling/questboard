@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from gatherings.models import Gathering, Participation
-from fellowships.models import Fellowship, FellowshipActivity, FellowshipMembership
+from fellowships.models import Fellowship, FellowshipActivity, FellowshipAvailability, FellowshipMembership
 from profiles.models import RPGSystemSuggestion
 
 
@@ -17,6 +17,43 @@ class LandingViewTests(TestCase):
 
         self.assertContains(response, "Registration is optional")
         self.assertNotIn("next_sessions", response.context)
+
+    def test_fellowship_cards_report_the_users_own_upcoming_availability(self):
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        other_user = get_user_model().objects.create_user(
+            username="ash",
+            email="ash@example.com",
+            password="secret-pass",
+        )
+        marked = Fellowship.create_for_user(user=user, name="Lantern Company")
+        unmarked = Fellowship.create_for_user(user=user, name="Quiet Company")
+        FellowshipMembership.objects.create(fellowship=marked, user=other_user)
+        today = timezone.localdate()
+        FellowshipAvailability.objects.create(fellowship=marked, user=user, date=today)
+        FellowshipAvailability.objects.create(fellowship=marked, user=user, date=today + timedelta(days=5))
+        # Past days and other members' days are not this user's upcoming availability.
+        FellowshipAvailability.objects.create(fellowship=marked, user=user, date=today - timedelta(days=1))
+        FellowshipAvailability.objects.create(fellowship=marked, user=other_user, date=today)
+
+        self.client.force_login(user)
+        response = self.client.get(reverse("base:landing"))
+
+        counts = {
+            membership.fellowship.name: membership.own_availability_count
+            for membership in response.context["my_fellowships"]
+        }
+        self.assertEqual(counts, {marked.name: 2, unmarked.name: 0})
+        # The two annotations join different relations; neither may inflate the other.
+        self.assertEqual(
+            {membership.fellowship.name: membership.member_count for membership in response.context["my_fellowships"]},
+            {marked.name: 2, unmarked.name: 1},
+        )
+        self.assertContains(response, "2 days marked as available")
+        self.assertContains(response, "No availability marked")
 
     def test_authenticated_user_sees_own_upcoming_sessions(self):
         user = get_user_model().objects.create_user(

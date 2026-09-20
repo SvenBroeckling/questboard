@@ -1,17 +1,18 @@
 {% load i18n %}
-<div id="fellowship-calendar-months" class="qb-calendar-months{% if compact %} qb-calendar-months--compact{% endif %}" data-fellowship-calendar data-toggle-url="{% url 'fellowships:availability_toggle' fellowship.slug %}" data-refresh-url="?year={{ calendar_year }}">
+<div id="fellowship-calendar-months" class="qb-calendar-months{% if compact %} qb-calendar-months--compact{% endif %}{% if calendar_editing %} qb-calendar-editing{% endif %}" data-fellowship-calendar data-toggle-url="{% url 'fellowships:availability_toggle' fellowship.slug %}">
   {% for month in calendar_months %}
-    <section class="qb-calendar-month" aria-labelledby="calendar-month-{{ forloop.counter }}">
+    <section class="qb-calendar-month" aria-labelledby="calendar-month-{{ forloop.counter }}"{% if month.is_current_month and not compact %} data-calendar-current-month{% endif %}>
       <h3 id="calendar-month-{{ forloop.counter }}" class="qb-calendar-month-title">{{ month.label }}</h3>
+      {# Mouse-only shortcut: while editing, a weekday heading toggles that weekday across the month. #}
       <div class="qb-calendar-weekdays" aria-hidden="true">
-        <span>{% translate "Mon" %}</span><span>{% translate "Tue" %}</span><span>{% translate "Wed" %}</span><span>{% translate "Thu" %}</span><span>{% translate "Fri" %}</span><span>{% translate "Sat" %}</span><span>{% translate "Sun" %}</span>
+        <span data-calendar-weekday="0">{% translate "Mon" %}</span><span data-calendar-weekday="1">{% translate "Tue" %}</span><span data-calendar-weekday="2">{% translate "Wed" %}</span><span data-calendar-weekday="3">{% translate "Thu" %}</span><span data-calendar-weekday="4">{% translate "Fri" %}</span><span data-calendar-weekday="5">{% translate "Sat" %}</span><span data-calendar-weekday="6">{% translate "Sun" %}</span>
       </div>
       <div class="qb-calendar-weeks">
         {% for week in month.weeks %}
           <div class="qb-calendar-week">
             {% for day in week %}
               {% if day.in_month %}
-                <button type="button" class="qb-calendar-day{% if day.is_today %} qb-calendar-day--today{% endif %}{% if day.availability_count %} qb-calendar-day--available{% endif %}{% if day.all_members_available %} qb-calendar-day--all-available{% endif %}{% if day.is_own_availability %} qb-calendar-day--own-availability{% endif %}{% if day.gatherings %} qb-calendar-day--gathering{% endif %}" data-calendar-day data-date="{{ day.date|date:'Y-m-d' }}" data-label="{{ day.label }}" data-availability-count="{{ day.availability_count }}" data-member-count="{{ day.member_count }}" data-popover-template="calendar-day-{{ day.date|date:'Ymd' }}" aria-label="{{ day.label }}. {% blocktranslate count count=day.availability_count %}{{ count }} member available{% plural %}{{ count }} members available{% endblocktranslate %}{% if day.gatherings %}. {% blocktranslate count count=day.gatherings|length %}{{ count }} gathering{% plural %}{{ count }} gatherings{% endblocktranslate %}{% endif %}" aria-pressed="{% if day.is_own_availability %}true{% else %}false{% endif %}">
+                <button type="button" class="qb-calendar-day{% if day.is_today %} qb-calendar-day--today{% endif %}{% if day.availability_count %} qb-calendar-day--available{% endif %}{% if day.all_members_available %} qb-calendar-day--all-available{% endif %}{% if day.is_own_availability %} qb-calendar-day--own-availability{% endif %}{% if day.gatherings %} qb-calendar-day--gathering{% endif %}" data-calendar-day data-weekday="{{ forloop.counter0 }}" data-date="{{ day.date|date:'Y-m-d' }}" data-label="{{ day.label }}" data-availability-count="{{ day.availability_count }}" data-member-count="{{ day.member_count }}" data-popover-template="calendar-day-{{ day.date|date:'Ymd' }}" aria-label="{{ day.label }}. {% blocktranslate count count=day.availability_count %}{{ count }} member available{% plural %}{{ count }} members available{% endblocktranslate %}{% if day.gatherings %}. {% blocktranslate count count=day.gatherings|length %}{{ count }} gathering{% plural %}{{ count }} gatherings{% endblocktranslate %}{% endif %}" aria-pressed="{% if day.is_own_availability %}true{% else %}false{% endif %}">
                   <span class="qb-calendar-day-number">{{ day.date.day }}</span>
                   {% if day.gatherings %}<span class="qb-calendar-day-gathering" aria-hidden="true"></span>{% endif %}
                   <span class="qb-calendar-day-availability" aria-hidden="true">{{ day.availability_count }}</span>

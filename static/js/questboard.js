@@ -90,13 +90,130 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  let isCalendarEditing = false;
   let activePopover = null;
   const closePopover = () => {
     activePopover?.dispose();
     activePopover = null;
   };
   const csrfToken = document.cookie.split(";").map((item) => item.trim()).find((item) => item.startsWith("csrftoken="))?.split("=")[1];
+
+  // A page shows at most one calendar, but scoping through [data-calendar-section] keeps the
+  // toolbar, the mode description and the hint wired to the grid they belong to.
+  const calendarSectionFor = (element) => element?.closest("[data-calendar-section]") || document;
+  const calendarFor = (element) =>
+    calendarSectionFor(element).querySelector("[data-fellowship-calendar]")
+    || document.querySelector("[data-fellowship-calendar]");
+  const isCalendarEditing = (calendar) => Boolean(calendar?.classList.contains("qb-calendar-editing"));
+
+  const updateAvailabilityHint = (calendar, delta) => {
+    const hint = calendarSectionFor(calendar).querySelector("[data-availability-hint]");
+    if (!hint) return;
+    const counter = hint.querySelector("[data-availability-hint-count]");
+    const count = Math.max(0, Number(counter?.textContent || 0) + delta);
+    if (counter) counter.textContent = count;
+    hint.querySelector("[data-availability-hint-empty]")?.toggleAttribute("hidden", count > 0);
+    hint.querySelector("[data-availability-hint-filled]")?.toggleAttribute("hidden", count === 0);
+  };
+
+  // `available` is the state to end up in, or null to simply flip the day.
+  const pendingDays = new WeakSet();
+  const applyAvailability = async (calendar, day, available) => {
+    const isOwn = day.classList.contains("qb-calendar-day--own-availability");
+    if (pendingDays.has(day) || available === isOwn) return;
+    pendingDays.add(day);
+    day.classList.remove("qb-calendar-day--error");
+    try {
+      const response = await fetch(calendar.dataset.toggleUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "X-CSRFToken": decodeURIComponent(csrfToken || "") },
+        body: new URLSearchParams({ date: day.dataset.date }),
+      });
+      if (!response.ok) throw new Error("Availability update failed");
+      const result = await response.json();
+      day.dataset.availabilityCount = result.count;
+      day.classList.toggle("qb-calendar-day--own-availability", result.available);
+      day.classList.toggle("qb-calendar-day--available", result.count > 0);
+      day.classList.toggle("qb-calendar-day--all-available", result.count > 0 && result.count === Number(day.dataset.memberCount));
+      day.setAttribute("aria-pressed", String(result.available));
+      day.querySelector(".qb-calendar-day-availability").textContent = result.count;
+      updateAvailabilityHint(calendar, result.available ? 1 : -1);
+    } catch {
+      day.classList.add("qb-calendar-day--error");
+    } finally {
+      pendingDays.delete(day);
+    }
+  };
+
+  // Availability is entered in runs, so a pointer drag paints a whole stretch of days.
+  let paint = null;
+  const paintDay = (day) => {
+    if (!paint?.active || paint.dates.has(day.dataset.date) || !paint.calendar.contains(day)) return;
+    paint.dates.add(day.dataset.date);
+    applyAvailability(paint.calendar, day, paint.available);
+  };
+  const stopPainting = () => {
+    if (paint) paint.active = false;
+  };
+
+  document.addEventListener("pointerdown", (event) => {
+    const day = event.target.closest("[data-calendar-day]");
+    if (!day || event.button !== 0) return;
+    // Touch drags stay available for scrolling; a tap is handled as a plain click.
+    if (event.pointerType === "touch") return;
+    const calendar = calendarFor(day);
+    if (!isCalendarEditing(calendar)) return;
+    event.preventDefault();
+    closePopover();
+    paint = {
+      calendar,
+      active: true,
+      available: !day.classList.contains("qb-calendar-day--own-availability"),
+      dates: new Set(),
+    };
+    paintDay(day);
+  });
+  document.addEventListener("pointerover", (event) => {
+    if (!paint?.active) return;
+    const day = event.target.closest("[data-calendar-day]");
+    if (day) paintDay(day);
+  });
+  document.addEventListener("pointerup", stopPainting);
+  document.addEventListener("pointercancel", stopPainting);
+  window.addEventListener("blur", stopPainting);
+
+  document.addEventListener("change", (event) => {
+    const editToggle = event.target.closest("[data-calendar-edit-toggle]");
+    if (!editToggle) return;
+    const section = calendarSectionFor(editToggle);
+    const calendar = calendarFor(editToggle);
+    if (!calendar) return;
+    const editing = editToggle.checked;
+    closePopover();
+    calendar.classList.toggle("qb-calendar-editing", editing);
+    const description = section.querySelector("[data-calendar-mode-description]");
+    if (description) {
+      description.textContent = editing ? editToggle.dataset.editDescription : editToggle.dataset.viewDescription;
+    }
+    // The weekday shortcut only exists while editing, so it only explains itself there.
+    calendar.querySelectorAll("[data-calendar-weekday]").forEach((weekday) => {
+      if (editing) {
+        weekday.title = editToggle.dataset.weekdayTitle;
+      } else {
+        weekday.removeAttribute("title");
+      }
+    });
+    // Paging to another year is a full page load, so carry the mode in the URL.
+    section.querySelectorAll("[data-calendar-year-link]").forEach((link) => {
+      const url = new URL(link.href, window.location.href);
+      if (editing) {
+        url.searchParams.set("edit", "1");
+      } else {
+        url.searchParams.delete("edit");
+      }
+      link.href = `${url.pathname}${url.search}`;
+    });
+  });
+
   document.addEventListener("click", async (event) => {
     const calendarCreate = event.target.closest("[data-calendar-create]");
     if (calendarCreate) {
@@ -127,26 +244,27 @@ document.addEventListener("DOMContentLoaded", () => {
       modalElement.querySelector("[data-calendar-create-choices]").classList.remove("d-none");
       return;
     }
-    const calendarEditToggle = event.target.closest("[data-calendar-edit-toggle]");
-    const calendarDay = event.target.closest("[data-calendar-day]");
-    const calendar = calendarDay?.closest("[data-fellowship-calendar]") || document.querySelector("[data-fellowship-calendar]");
-    if (calendarEditToggle && calendar) {
-      isCalendarEditing = !isCalendarEditing;
+    // Mouse-only shortcut for groups that play on a fixed weekday.
+    const weekday = event.target.closest("[data-calendar-weekday]");
+    if (weekday) {
+      const calendar = calendarFor(weekday);
+      if (!isCalendarEditing(calendar)) return;
+      const days = Array.from(weekday.closest(".qb-calendar-month").querySelectorAll(
+        `[data-calendar-day][data-weekday="${Number(weekday.dataset.calendarWeekday)}"]`,
+      ));
+      if (days.length === 0) return;
       closePopover();
-      calendar.classList.toggle("qb-calendar-editing", isCalendarEditing);
-      calendarEditToggle.textContent = isCalendarEditing ? calendarEditToggle.dataset.editLabel : calendarEditToggle.dataset.viewLabel;
-      calendarEditToggle.setAttribute("aria-pressed", String(isCalendarEditing));
-      document.querySelector("[data-calendar-mode-description]").textContent = isCalendarEditing ? calendarEditToggle.dataset.editDescription : calendarEditToggle.dataset.viewDescription;
-      if (!isCalendarEditing && window.htmx) {
-        htmx.ajax("GET", calendar.dataset.refreshUrl, { target: "#fellowship-calendar-months", swap: "outerHTML" });
-      }
+      const available = days.some((day) => !day.classList.contains("qb-calendar-day--own-availability"));
+      days.forEach((day) => applyAvailability(calendar, day, available));
       return;
     }
+    const calendarDay = event.target.closest("[data-calendar-day]");
+    const calendar = calendarFor(calendarDay);
     if (!calendarDay || !calendar) {
       if (!event.target.closest(".popover")) closePopover();
       return;
     }
-    if (!isCalendarEditing) {
+    if (!isCalendarEditing(calendar)) {
       closePopover();
       const template = document.getElementById(calendarDay.dataset.popoverTemplate);
       if (!template || !window.bootstrap) return;
@@ -157,28 +275,38 @@ document.addEventListener("DOMContentLoaded", () => {
       activePopover.show();
       return;
     }
-    closePopover();
-    calendarDay.disabled = true;
-    try {
-      const response = await fetch(calendar.dataset.toggleUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded", "X-CSRFToken": decodeURIComponent(csrfToken || "") },
-        body: new URLSearchParams({ date: calendarDay.dataset.date }),
-      });
-      if (!response.ok) throw new Error("Availability update failed");
-      const result = await response.json();
-      calendarDay.dataset.availabilityCount = result.count;
-      calendarDay.classList.toggle("qb-calendar-day--own-availability", result.available);
-      calendarDay.classList.toggle("qb-calendar-day--available", result.count > 0);
-      calendarDay.classList.toggle("qb-calendar-day--all-available", result.count > 0 && result.count === Number(calendarDay.dataset.memberCount));
-      calendarDay.setAttribute("aria-pressed", String(result.available));
-      calendarDay.querySelector(".qb-calendar-day-availability").textContent = result.count;
-    } catch {
-      calendarDay.classList.add("qb-calendar-day--error");
-    } finally {
-      calendarDay.disabled = false;
+    // A drag already handled this day; the click that ends it must not undo the change.
+    if (paint?.dates.has(calendarDay.dataset.date)) {
+      paint = null;
+      return;
     }
+    closePopover();
+    await applyAvailability(calendar, calendarDay, null);
   });
+
+  document.querySelectorAll("[data-fellowship-calendar].qb-calendar-editing").forEach((calendar) => {
+    const title = calendarSectionFor(calendar).querySelector("[data-calendar-edit-toggle]")?.dataset.weekdayTitle;
+    if (title) calendar.querySelectorAll("[data-calendar-weekday]").forEach((weekday) => { weekday.title = title; });
+  });
+
+  // Twelve months is a long scroll, and only the months ahead are worth marking. This only
+  // runs on a fresh navigation: on a reload or a back/forward the browser restores the
+  // previous scroll position, and coming back from a gathering should not yank the page
+  // away from where it was left. requestAnimationFrame is deliberately not used here - it
+  // never fires while the tab is in the background, so the page would open at the top.
+  const scrollToCurrentMonth = () => {
+    if (window.location.hash || window.scrollY > 0) return;
+    if (performance.getEntriesByType("navigation")[0]?.type !== "navigate") return;
+    // "instant" because Bootstrap sets scroll-behavior: smooth on the root: a smooth scroll
+    // would animate a thousand pixels on every page open, and it is driven by the compositor,
+    // so it never runs at all while the tab is in the background.
+    document.querySelector("[data-calendar-current-month]")?.scrollIntoView({ block: "start", behavior: "instant" });
+  };
+  if (document.readyState === "complete") {
+    scrollToCurrentMonth();
+  } else {
+    window.addEventListener("load", scrollToCurrentMonth, { once: true });
+  }
 
   const discordToggle = document.getElementById("id_post_to_discord");
   const discordSettings = document.getElementById("discord-settings-collapse");

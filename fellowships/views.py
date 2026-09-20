@@ -60,6 +60,7 @@ def calendar_months_for(fellowship, user, year, month_numbers):
     ).exclude(status=Gathering.Status.CANCELLED):
         gatherings_by_date.setdefault(gathering.gathering_day, []).append(gathering)
 
+    today = timezone.localdate()
     result = []
     for month in month_numbers:
         weeks = []
@@ -70,7 +71,7 @@ def calendar_months_for(fellowship, user, year, month_numbers):
                 days.append({
                     "date": current_date,
                     "in_month": current_date.month == month,
-                    "is_today": current_date == timezone.localdate(),
+                    "is_today": current_date == today,
                     "availability_count": availability_counts.get(current_date, 0),
                     "all_members_available": (
                             member_count > 0
@@ -86,8 +87,29 @@ def calendar_months_for(fellowship, user, year, month_numbers):
                     "label": date_format(current_date, "l, j. F Y"),
                 })
             weeks.append(days)
-        result.append({"label": date_format(date(year, month, 1), "F Y"), "weeks": weeks})
+        result.append({
+            "label": date_format(date(year, month, 1), "F Y"),
+            "weeks": weeks,
+            "is_current_month": (year, month) == (today.year, today.month),
+        })
     return result
+
+
+def preview_month_range(today):
+    """The three months the Fellowship page previews, and the half-open date range they span."""
+    months = [((today.month - 1 + offset) % 12) + 1 for offset in range(3)]
+    # Do not wrap a compact preview over the new year; show the rest of this year instead.
+    if months != sorted(months):
+        months = list(range(today.month, 13))
+    end_month = months[-1]
+    start = date(today.year, months[0], 1)
+    end = date(today.year + (end_month == 12), (end_month % 12) + 1, 1)
+    return months, start, end
+
+
+def own_availability_count(fellowship, user, start, end):
+    """How many days this member marked in the half-open range, for the availability hint."""
+    return fellowship.availabilities.filter(user=user, date__gte=start, date__lt=end).count()
 
 
 class FellowshipCreateView(LoginRequiredMixin, CreateView):
@@ -152,13 +174,15 @@ class FellowshipDetailView(DetailView):
         ).exists()
         if is_member:
             today = timezone.localdate()
-            preview_months = [((today.month - 1 + offset) % 12) + 1 for offset in range(3)]
-            preview_year = today.year
-            # Do not wrap a compact preview over the new year; show the current three months instead.
-            if preview_months != sorted(preview_months):
-                preview_months = list(range(today.month, 13))
+            preview_months, preview_start, preview_end = preview_month_range(today)
             context["calendar_preview_months"] = calendar_months_for(
-                self.object, self.request.user, preview_year, preview_months
+                self.object, self.request.user, today.year, preview_months
+            )
+            context["own_availability_count"] = own_availability_count(
+                self.object, self.request.user, preview_start, preview_end
+            )
+            context["calendar_edit_url"] = "%s?edit=1" % reverse(
+                "fellowships:calendar", kwargs={"slug": self.object.slug}
             )
         return context
 
@@ -190,6 +214,11 @@ class FellowshipCalendarView(LoginRequiredMixin, DetailView):
             "calendar_year": year,
             "previous_year": year - 1,
             "next_year": year + 1,
+            # Deep links such as the Fellowship page hint may open the calendar ready for input.
+            "calendar_editing": self.request.GET.get("edit") == "1",
+            "own_availability_count": own_availability_count(
+                self.object, self.request.user, date(year, 1, 1), date(year + 1, 1, 1)
+            ),
             "calendar_memberships": self.object.memberships.select_related("user").order_by(
                 "user__name", "user__username"
             ),

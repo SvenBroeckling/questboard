@@ -38,13 +38,17 @@
       </div>
     {% endif %}
     {% if is_member %}
-      <section class="qb-calendar-preview mb-5">
-        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+      <section class="qb-calendar-preview mb-5" data-calendar-section>
+        <div class="qb-calendar-header d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
           <div>
             <h2 class="h4 mb-1">{% translate "Calendar" %}</h2>
-            <p class="text-muted mb-0">{% translate "Shows Fellowship availability and planned gatherings." %}</p>
+            <p class="text-muted mb-1" data-calendar-mode-description>{% translate "Shows member availability and planned gatherings. Select a day for details." %}</p>
+            {% include "fellowships/partials/availability_hint.html" %}
           </div>
-          <a class="qb-section-action" href="{% url 'fellowships:calendar' fellowship.slug %}">{% translate "Open calendar" %}</a>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            {% include "fellowships/partials/availability_edit_switch.html" with switch_id="calendar-preview-edit-switch" %}
+            <a class="qb-section-action" href="{% url 'fellowships:calendar' fellowship.slug %}">{% translate "Open calendar" %}</a>
+          </div>
         </div>
         {% include "fellowships/partials/calendar_months.html" with calendar_months=calendar_preview_months compact=True %}
         {% if can_create_gathering %}{% include "fellowships/partials/calendar_create_gathering_modal.html" %}{% endif %}

@@ -14,7 +14,8 @@
                              height="{{ image.height }}" alt="" loading="lazy">{% endthumbnail %}{% endif %}
                 <span class="qb-session-content"><span
                         class="qb-session-title">{{ membership.fellowship.name }}</span><span
-                        class="qb-session-meta">{{ membership.get_membership_type_display }}</span></span>
+                        class="qb-session-meta">{{ membership.get_membership_type_display }}</span><span
+                        class="qb-session-meta qb-card-availability">{% if membership.own_availability_count %}{% blocktranslate count counter=membership.own_availability_count %}{{ counter }} day marked as available{% plural %}{{ counter }} days marked as available{% endblocktranslate %}{% else %}{% translate "No availability marked" %}{% endif %}</span></span>
             </a>
         {% empty %}
             <p class="mb-0 text-muted">{% translate "You have not joined a Fellowship yet." %}</p>

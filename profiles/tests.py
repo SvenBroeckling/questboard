@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from gatherings.models import Gathering, Participation
-from fellowships.models import Fellowship, FellowshipActivity
+from fellowships.models import Fellowship, FellowshipActivity, FellowshipAvailability
 from fellowships.services import ACTIVITY_PAGE_SIZE, MAX_RESTORED_ACTIVITY_PAGES
 
 from .forms import EmailChangeForm, ProfileForm, QuestBoardRegistrationForm
@@ -364,6 +364,24 @@ class ProfileAccountViewTests(TestCase):
         self.assertContains(response, fellowship.get_absolute_url())
         self.assertContains(response, "Admin")
         self.assertNotContains(response, other_fellowship.name)
+
+    def test_profile_fellowship_list_reports_own_upcoming_availability(self):
+        marked = Fellowship.create_for_user(user=self.user, name="The Silver Compass")
+        Fellowship.create_for_user(user=self.user, name="The Quiet Lantern")
+        today = timezone.localdate()
+        FellowshipAvailability.objects.create(fellowship=marked, user=self.user, date=today)
+        FellowshipAvailability.objects.create(fellowship=marked, user=self.user, date=today - timedelta(days=1))
+
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("profiles:detail"))
+
+        counts = {
+            membership.fellowship.name: membership.own_availability_count
+            for membership in response.context["fellowship_memberships"]
+        }
+        self.assertEqual(counts, {"The Silver Compass": 1, "The Quiet Lantern": 0})
+        self.assertContains(response, "1 day marked as available")
+        self.assertContains(response, "No availability marked")
 
     def test_profile_activity_feed_loads_more_with_htmx(self):
         fellowship = Fellowship.create_for_user(user=self.user, name="The Silver Compass")
