@@ -5,13 +5,13 @@ from django.contrib.auth.views import PasswordResetView, redirect_to_login
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMultiAlternatives
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Case, Exists, F, IntegerField, OuterRef, Q, Value, When
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 # gettext_now resolves immediately: these strings go into HTMX fragment
@@ -22,7 +22,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.views.generic import FormView, TemplateView, UpdateView, View
 
 from gatherings.models import Gathering
-from fellowships.models import FellowshipActivity
+from fellowships.services import fellowship_activity_context
 from rpgs.models import RPGAlias, RPGSystem
 
 from .forms import EmailChangeForm, ProfileForm
@@ -107,16 +107,6 @@ def _is_htmx(request):
     return bool(getattr(request, "htmx", False))
 
 
-def fellowship_activity_page(user, page_number):
-    activities = (
-        FellowshipActivity.objects.filter(fellowship__memberships__user=user)
-        .select_related("fellowship", "gathering", "actor")
-        .distinct()
-        .order_by("-created_at", "-pk")
-    )
-    return Paginator(activities, 5).get_page(page_number)
-
-
 def _rpg_endpoint_login_response(request):
     if request.user.is_authenticated:
         return None
@@ -133,13 +123,25 @@ class ProfileDetailView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["gatherings"] = (
-            Gathering.objects.filter(Q(creator=self.request.user) | Q(participations__user=self.request.user))
-            .distinct()
-            .order_by("-created_at")
+        own_gatherings = Gathering.objects.filter(
+            Q(creator=self.request.user) | Q(participations__user=self.request.user)
+        ).distinct()
+        today = timezone.localdate()
+        context["gatherings"] = own_gatherings.filter(
+            Q(gathering_day__isnull=True) | Q(gathering_day__gte=today)
+        ).order_by("-created_at")
+        context["past_gatherings"] = own_gatherings.filter(gathering_day__lt=today).order_by(
+            "-gathering_day", "-gathering_time"
         )
         context["claimable_count"] = Gathering.claimable_for_session(self.request).count()
-        context["fellowship_activity_page"] = fellowship_activity_page(self.request.user, 1)
+        # Expanded panels and pagination live in the query string so the page
+        # can be linked, reloaded and navigated back to in the state it was in.
+        context["show_past_gatherings"] = self.request.GET.get("past") == "1"
+        context.update(
+            fellowship_activity_context(
+                self.request.user, self.request.GET.get("activity_page"), cumulative=True
+            )
+        )
         context["fellowship_memberships"] = self.request.user.fellowship_memberships.select_related(
             "fellowship"
         )
@@ -165,8 +167,10 @@ class FellowshipActivityView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["fellowship_activity_page"] = fellowship_activity_page(
-            self.request.user, self.request.GET.get("page", 1)
+        context.update(
+            fellowship_activity_context(
+                self.request.user, self.request.GET.get("page"), cumulative=False
+            )
         )
         context["activity_fragment"] = _is_htmx(self.request)
         return context

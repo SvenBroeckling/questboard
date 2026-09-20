@@ -1,7 +1,9 @@
 {% load i18n %}
-<div id="fellowship-activity-pager">
+<div id="fellowship-activity-pager" data-activity-page="{{ fellowship_activity_page.number }}">
     {% if fellowship_activity_page.has_next %}
-        <button class="btn btn-sm btn-outline-primary mt-3" type="button" hx-get="{% url 'profiles:fellowship_activity' %}?page={{ fellowship_activity_page.next_page_number }}" hx-target="#fellowship-activity-pager" hx-swap="outerHTML">
+        <button class="btn btn-sm btn-outline-primary mt-3" type="button" data-activity-pager
+                hx-get="{% url 'profiles:fellowship_activity' %}?page={{ fellowship_activity_page.next_page_number }}"
+                hx-target="#fellowship-activity-pager" hx-swap="outerHTML">
             {% translate "Show more activity" %}
         </button>
     {% endif %}

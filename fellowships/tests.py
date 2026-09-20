@@ -515,7 +515,7 @@ class FellowshipWorkflowTests(TestCase):
         )
         self.client.force_login(self.member)
         response = self.client.get(reverse("profiles:detail"))
-        self.assertContains(response, "Fellowship activity")
+        self.assertContains(response, "Fellowship Activity")
         self.assertContains(response, "Misty Vale")
 
     def test_gathering_cards_show_details_without_an_image(self):

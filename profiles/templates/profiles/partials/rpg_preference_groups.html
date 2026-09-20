@@ -1,31 +1,42 @@
 {% load i18n %}
-<div class="row g-3 qb-rpg-display-groups">
-  {% for group in groups %}
-    {% if group.preferences or show_empty_groups %}
-      <div class="col-md-4">
-        <section class="qb-panel h-100 py-3" aria-labelledby="rpg-display-{{ group.category }}">
-          <h3 class="h6" id="rpg-display-{{ group.category }}">{{ group.label }}</h3>
+{% if variant == "rail" %}
+  <div class="qb-rpg-display-groups qb-rpg-display-groups--rail">
+    {% for group in groups %}
+      {% if group.preferences or show_empty_groups %}
+        <section class="qb-rpg-rail-group" aria-labelledby="rpg-display-{{ group.category }}">
+          <h3 class="h6 mb-2" id="rpg-display-{{ group.category }}">{{ group.label }}</h3>
           {% if group.preferences %}
             <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0">
               {% for preference in group.preferences %}
-                <li>
-                  <span class="badge rounded-pill qb-rpg-tag qb-rpg-tag-static">
-                    <span>{{ preference.rpg_system.name }}</span>
-                    {% if not preference.rpg_system.is_active %}
-                      <span class="qb-rpg-pending-marker" role="img" title="{% translate 'Visible only to you until staff approve it.' %}" aria-describedby="rpg-pending-{{ preference.pk }}">
-                        <span aria-hidden="true">i</span>
-                        <span class="visually-hidden" id="rpg-pending-{{ preference.pk }}">{% translate "Visible only to you until staff approve it." %}</span>
-                      </span>
-                    {% endif %}
-                  </span>
-                </li>
+                <li>{% include "profiles/partials/rpg_preference_tag.html" with preference=preference %}</li>
               {% endfor %}
             </ul>
           {% else %}
             <p class="small text-muted mb-0">{% translate "No systems selected." %}</p>
           {% endif %}
         </section>
-      </div>
-    {% endif %}
-  {% endfor %}
-</div>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="row g-3 qb-rpg-display-groups">
+    {% for group in groups %}
+      {% if group.preferences or show_empty_groups %}
+        <div class="col-md-4">
+          <section class="qb-panel h-100 py-3" aria-labelledby="rpg-display-{{ group.category }}">
+            <h3 class="h6" id="rpg-display-{{ group.category }}">{{ group.label }}</h3>
+            {% if group.preferences %}
+              <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0">
+                {% for preference in group.preferences %}
+                  <li>{% include "profiles/partials/rpg_preference_tag.html" with preference=preference %}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="small text-muted mb-0">{% translate "No systems selected." %}</p>
+            {% endif %}
+          </section>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}

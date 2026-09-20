@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-20 13:53+0200\n"
+"POT-Creation-Date: 2026-09-20 15:20+0200\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -755,7 +755,7 @@ msgstr "Status"
 msgid "Join the gathering"
 msgstr "Der Runde beitreten"
 
-#: gatherings/services.py:458 templates/includes/page_hero.html:6
+#: gatherings/services.py:458
 msgid "QuestBoard"
 msgstr "QuestBoard"
 
@@ -1148,32 +1148,6 @@ msgstr "Prüfwarteschlange:"
 msgid "Suggestion:"
 msgstr "Vorschlag:"
 
-#: profiles/templates/profiles/partials/dashboard_account_settings.html:6
-#: profiles/templates/profiles/partials/dashboard_account_settings.html:21
-msgid "Account settings"
-msgstr "Kontoeinstellungen"
-
-#: profiles/templates/profiles/partials/dashboard_account_settings.html:12
-#: profiles/templates/profiles/partials/dashboard_account_settings.html:15
-msgid "View public profile"
-msgstr "Öffentliches Profil ansehen"
-
-#: profiles/templates/profiles/partials/dashboard_account_settings.html:18
-#: templates/profiles/profile_form.html:7
-msgid "Edit profile"
-msgstr "Profil editieren"
-
-#: profiles/templates/profiles/partials/dashboard_account_settings.html:23
-#: templates/profiles/email_change_form.html:7
-msgid "Change email"
-msgstr "E-Mail ändern"
-
-#: profiles/templates/profiles/partials/dashboard_account_settings.html:24
-#: templates/profiles/password_change_form.html:7
-#: templates/profiles/password_change_form.html:19
-msgid "Change password"
-msgstr "Passwort ändern"
-
 #: profiles/templates/profiles/partials/dashboard_claimable_gathering_alert.html:7
 #, fuzzy, python-format
 #| msgid "%(counter)s gathering from this browser session can be claimed."
@@ -1194,50 +1168,101 @@ msgid "Claim now"
 msgstr "Jetzt übernehmen"
 
 #: profiles/templates/profiles/partials/dashboard_fellowship_activity.html:3
-#: templates/base/landing.html:181
-msgid "Fellowship activity"
+#: templates/base/landing.html:179
+msgid "Fellowship Activity"
 msgstr "Aktivitäten der Gemeinschaft"
 
-#: profiles/templates/profiles/partials/dashboard_fellowship_memberships.html:3
-#: templates/base.html:90 templates/base/landing.html:100
-#: templates/base/landing.html:103 templates/base/landing.html:143
-#: templates/base/landing.html:182
+#: profiles/templates/profiles/partials/dashboard_fellowship_memberships.html:4
+#: templates/base.html:90 templates/base/landing.html:99
+#: templates/base/landing.html:140 templates/base/landing.html:180
 msgid "My Fellowships"
 msgstr "Meine Gemeinschaften"
 
-#: profiles/templates/profiles/partials/dashboard_fellowship_memberships.html:17
-#: templates/base/landing.html:130
+#: profiles/templates/profiles/partials/dashboard_fellowship_memberships.html:5
+#: templates/fellowships/fellowship_form.html:11
+msgid "New Fellowship"
+msgstr "Neue Gemeinschaft"
+
+#: profiles/templates/profiles/partials/dashboard_fellowship_memberships.html:20
+#: templates/base/landing.html:127
 msgid "You have not joined a Fellowship yet."
 msgstr "Du bist noch keiner Gemeinschaft beigetreten."
 
-#: profiles/templates/profiles/partials/dashboard_gatherings.html:3
-msgid "My gatherings"
-msgstr "Meine Runden"
-
-#: profiles/templates/profiles/partials/dashboard_gatherings.html:20
+#: profiles/templates/profiles/partials/dashboard_gathering_card.html:13
 msgid "Created by you"
 msgstr "Von dir erstellt"
 
-#: profiles/templates/profiles/partials/dashboard_gatherings.html:21
+#: profiles/templates/profiles/partials/dashboard_gathering_card.html:14
 msgid "You are attending"
 msgstr "Du nimmst teil"
 
-#: profiles/templates/profiles/partials/dashboard_gatherings.html:22
+#: profiles/templates/profiles/partials/dashboard_gathering_card.html:15
 #, fuzzy, python-format
 #| msgid "%(counter)s date suggestion"
 #| msgid_plural "%(counter)s date suggestions"
 msgid ""
 "%(counter)s date suggestion\n"
-"                            "
+"                "
 msgid_plural ""
 "%(counter)s date\n"
-"                            suggestions"
+"                suggestions"
 msgstr[0] "%(counter)s Terminvorschlag"
 msgstr[1] "%(counter)s Terminvorschläge"
 
-#: profiles/templates/profiles/partials/dashboard_gatherings.html:30
-msgid "No gatherings yet."
-msgstr "Noch keine Runden."
+#: profiles/templates/profiles/partials/dashboard_gatherings.html:4
+msgid "My Gatherings"
+msgstr "Meine Runden"
+
+#: profiles/templates/profiles/partials/dashboard_gatherings.html:5
+msgid "New Gathering"
+msgstr "Neue Runde"
+
+#: profiles/templates/profiles/partials/dashboard_gatherings.html:15
+msgid "No upcoming gatherings."
+msgstr "Keine anstehenden Runden."
+
+#: profiles/templates/profiles/partials/dashboard_gatherings.html:24
+#, python-format
+msgid "Show %(counter)s Past Gathering"
+msgid_plural "Show %(counter)s Past Gatherings"
+msgstr[0] "%(counter)s vergangene Runde anzeigen"
+msgstr[1] "%(counter)s vergangene Runden anzeigen"
+
+#: profiles/templates/profiles/partials/dashboard_gatherings.html:25
+msgid "Hide Past Gatherings"
+msgstr "Vergangene Runden ausblenden"
+
+#: profiles/templates/profiles/partials/dashboard_header.html:8
+msgid "Public Profile"
+msgstr "Öffentliches Profil"
+
+#: profiles/templates/profiles/partials/dashboard_header.html:8
+msgid "Private Profile"
+msgstr "Privates Profil"
+
+#: profiles/templates/profiles/partials/dashboard_header.html:17
+#: profiles/templates/profiles/partials/dashboard_header.html:20
+msgid "View Public Profile"
+msgstr "Öffentliches Profil ansehen"
+
+#: profiles/templates/profiles/partials/dashboard_header.html:22
+msgid "Edit Profile"
+msgstr "Profil editieren"
+
+#: profiles/templates/profiles/partials/dashboard_header.html:25
+msgid "Account settings"
+msgstr "Kontoeinstellungen"
+
+#: profiles/templates/profiles/partials/dashboard_header.html:27
+#: templates/profiles/email_change_form.html:7
+msgid "Change email"
+msgstr "E-Mail ändern"
+
+#: profiles/templates/profiles/partials/dashboard_header.html:28
+#: templates/profiles/password_change_form.html:7
+#: templates/profiles/password_change_form.html:19
+msgid "Change password"
+msgstr "Passwort ändern"
 
 #: profiles/templates/profiles/partials/dashboard_publish_profile_modal.html:10
 msgid "Your profile is private"
@@ -1271,11 +1296,13 @@ msgstr "Abbrechen"
 msgid "Make profile public"
 msgstr "Profil öffentlich machen"
 
-#: profiles/templates/profiles/partials/dashboard_rpg_preferences.html:3
-#: profiles/templates/profiles/partials/rpg_preference_editor.html:4
-#: templates/profiles/public_profile_detail.html:24
-msgid "RPG preferences"
+#: profiles/templates/profiles/partials/dashboard_rpg_preferences.html:4
+msgid "RPG Preferences"
 msgstr "RPG-Vorlieben"
+
+#: profiles/templates/profiles/partials/dashboard_rpg_preferences.html:5
+msgid "Edit Preferences"
+msgstr "Vorlieben bearbeiten"
 
 #: profiles/templates/profiles/partials/fellowship_activity_feed.html:13
 msgid "No Fellowship activity yet."
@@ -1287,7 +1314,7 @@ msgstr "Noch keine Aktivitäten in Gemeinschaften."
 msgid "by %(name)s"
 msgstr "von %(name)s"
 
-#: profiles/templates/profiles/partials/fellowship_activity_pager.html:5
+#: profiles/templates/profiles/partials/fellowship_activity_pager.html:7
 msgid "Show more activity"
 msgstr "Mehr Aktivitäten anzeigen"
 
@@ -1312,8 +1339,7 @@ msgstr "Ausgewählte Systeme für „%(category)s“"
 
 #: profiles/templates/profiles/partials/rpg_preference_category.html:49
 #: profiles/templates/profiles/partials/rpg_preference_category.html:51
-#: profiles/templates/profiles/partials/rpg_preference_groups.html:15
-#: profiles/templates/profiles/partials/rpg_preference_groups.html:17
+#: profiles/templates/profiles/partials/rpg_preference_tag.html:7
 msgid "Visible only to you until staff approve it."
 msgstr "Nur für dich sichtbar, bis das Team es freigibt."
 
@@ -1323,9 +1349,15 @@ msgid "Remove %(system)s from %(category)s"
 msgstr "%(system)s aus „%(category)s“ entfernen"
 
 #: profiles/templates/profiles/partials/rpg_preference_category.html:61
-#: profiles/templates/profiles/partials/rpg_preference_groups.html:25
+#: profiles/templates/profiles/partials/rpg_preference_groups.html:15
+#: profiles/templates/profiles/partials/rpg_preference_groups.html:35
 msgid "No systems selected."
 msgstr "Keine Systeme ausgewählt."
+
+#: profiles/templates/profiles/partials/rpg_preference_editor.html:4
+#: templates/profiles/public_profile_detail.html:24
+msgid "RPG preferences"
+msgstr "RPG-Vorlieben"
 
 #: profiles/templates/profiles/partials/rpg_preference_editor.html:5
 msgid ""
@@ -1397,27 +1429,27 @@ msgstr "Notizen (optional)"
 msgid "Send suggestion"
 msgstr "Vorschlag senden"
 
-#: profiles/views.py:154
+#: profiles/views.py:156
 #, python-format
 msgid "Claimed %(count)d gathering."
 msgid_plural "Claimed %(count)d gatherings."
 msgstr[0] "%(count)d Runde übernommen."
 msgstr[1] "%(count)d Runden übernommen."
 
-#: profiles/views.py:433
+#: profiles/views.py:437
 msgid "Check your new email address for the confirmation link."
 msgstr "Prüfe deine neue E-Mail-Adresse auf den Bestätigungslink."
 
-#: profiles/views.py:448 profiles/views.py:451 profiles/views.py:456
-#: profiles/views.py:459
+#: profiles/views.py:452 profiles/views.py:455 profiles/views.py:460
+#: profiles/views.py:463
 msgid "Invalid email change link."
 msgstr "Ungültiger Link zum Ändern der E-Mail-Adresse."
 
-#: profiles/views.py:463
+#: profiles/views.py:467
 msgid "That email address is already in use."
 msgstr "Diese E-Mail-Adresse wird bereits verwendet."
 
-#: profiles/views.py:468
+#: profiles/views.py:472
 msgid "Your email address has been changed."
 msgstr "Deine E-Mail-Adresse wurde geändert."
 
@@ -1774,8 +1806,8 @@ msgstr "Navigation umschalten"
 msgid "Create gathering"
 msgstr "Runde erstellen"
 
-#: templates/base.html:57 templates/base/landing.html:122
-#: templates/base/landing.html:131
+#: templates/base.html:57 templates/base/landing.html:119
+#: templates/base/landing.html:128
 #: templates/fellowships/fellowship_form.html:15
 msgid "Create Fellowship"
 msgstr "Gemeinschaft erstellen"
@@ -1890,11 +1922,11 @@ msgstr "Terminfindung offen"
 msgid "No open Fellowship gatherings."
 msgstr "Keine offenen Runden der Gemeinschaft."
 
-#: templates/base/landing.html:101
+#: templates/base/landing.html:100
 msgid "Your groups and their current members."
 msgstr "Deine Gemeinschaften und ihre aktuellen Mitglieder."
 
-#: templates/base/landing.html:114
+#: templates/base/landing.html:111
 #, fuzzy, python-format
 #| msgid "%(counter)s date"
 #| msgid_plural "%(counter)s dates"
@@ -1903,20 +1935,20 @@ msgid_plural "%(counter)s members"
 msgstr[0] "%(counter)s Termin"
 msgstr[1] "%(counter)s Termine"
 
-#: templates/base/landing.html:123
+#: templates/base/landing.html:120
 msgid "Start a new home for your group."
 msgstr "Gib deiner Gruppe ein neues Zuhause."
 
-#: templates/base/landing.html:142
+#: templates/base/landing.html:139
 msgid "Public Fellowships"
 msgstr "Öffentliche Gemeinschaften"
 
-#: templates/base/landing.html:150
+#: templates/base/landing.html:147
 msgid "members"
 msgstr "Mitglieder"
 
-#: templates/base/landing.html:159
-msgid "Public profiles"
+#: templates/base/landing.html:156
+msgid "Public Profiles"
 msgstr "Öffentliche Profile"
 
 #: templates/base/privacy.html:4 templates/base/privacy.html:6
@@ -2772,10 +2804,6 @@ msgstr "Noch keine Aktivitäten."
 #: templates/fellowships/fellowship_form.html:3
 msgid "Create Fellowship - QuestBoard"
 msgstr "Gemeinschaft erstellen - QuestBoard"
-
-#: templates/fellowships/fellowship_form.html:11
-msgid "New Fellowship"
-msgstr "Neue Gemeinschaft"
 
 #: templates/fellowships/fellowship_form.html:12
 msgid "Create a Fellowship"
@@ -3656,21 +3684,13 @@ msgstr "Passwort ändern - QuestBoard"
 msgid "Update the password for your QuestBoard account."
 msgstr "Aktualisiere das Passwort für dein QuestBoard-Konto."
 
-#: templates/profiles/profile_detail.html:4
-msgid "Profile - QuestBoard"
-msgstr "Profil editieren - QuestBoard"
-
-#: templates/profiles/profile_detail.html:7
-msgid "Profile"
-msgstr "Profil"
-
-#: templates/profiles/profile_detail.html:8
-msgid "Manage your profile, gatherings, and Fellowship activity."
-msgstr "Verwalte dein Profil, deine Runden und Aktivitäten in Gemeinschaften."
-
 #: templates/profiles/profile_form.html:4
 msgid "Edit profile - QuestBoard"
 msgstr "Profil editieren - QuestBoard"
+
+#: templates/profiles/profile_form.html:7
+msgid "Edit profile"
+msgstr "Profil editieren"
 
 #: templates/profiles/profile_form.html:8
 msgid ""
@@ -3826,6 +3846,25 @@ msgstr "Link zum Zurücksetzen senden"
 #: templates/registration/password_reset_subject.txt:1
 msgid "Reset your QuestBoard password"
 msgstr "Setze dein QuestBoard-Passwort zurück"
+
+#~ msgid "Public profiles"
+#~ msgstr "Öffentliche Profile"
+
+#~ msgid "Fellowship activity"
+#~ msgstr "Aktivitäten der Gemeinschaft"
+
+#~ msgid "Profile - QuestBoard"
+#~ msgstr "Profil editieren - QuestBoard"
+
+#~ msgid "Profile"
+#~ msgstr "Profil"
+
+#~ msgid "Manage your profile, gatherings, and Fellowship activity."
+#~ msgstr ""
+#~ "Verwalte dein Profil, deine Runden und Aktivitäten in Gemeinschaften."
+
+#~ msgid "No gatherings yet."
+#~ msgstr "Noch keine Runden."
 
 #~ msgid ""
 #~ "Selected members are accepted immediately and receive a confirmation if "

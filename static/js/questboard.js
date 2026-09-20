@@ -396,4 +396,36 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   }
+
+  // Keep deep-linkable UI state in the query string. replaceState rather than
+  // pushState: revealing more of a feed is not a navigation step, but a reload,
+  // a shared link or a restored tab should land on the same view.
+  const syncUrlParam = (name, value) => {
+    const url = new URL(window.location.href);
+    if (value === null) {
+      url.searchParams.delete(name);
+    } else {
+      url.searchParams.set(name, value);
+    }
+    window.history.replaceState(window.history.state, "", url);
+  };
+
+  document.querySelectorAll("[data-url-state]").forEach((panel) => {
+    const param = panel.dataset.urlState;
+    panel.addEventListener("shown.bs.collapse", (event) => {
+      if (event.target === panel) syncUrlParam(param, "1");
+    });
+    panel.addEventListener("hidden.bs.collapse", (event) => {
+      if (event.target === panel) syncUrlParam(param, null);
+    });
+  });
+
+  document.body.addEventListener("htmx:afterSwap", (event) => {
+    // Only the activity pager, so unrelated HTMX swaps leave the URL alone.
+    if (!event.detail?.requestConfig?.elt?.closest?.("[data-activity-pager]")) {
+      return;
+    }
+    const loaded = document.getElementById("fellowship-activity-pager")?.dataset.activityPage;
+    if (loaded) syncUrlParam("activity_page", loaded);
+  });
 });

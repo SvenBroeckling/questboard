@@ -91,7 +91,7 @@ class RPGProfileUITests(TestCase):
         self.assertEqual(response.status_code, 200)
         for template_name in (
             "profiles/partials/dashboard_claimable_gathering_alert.html",
-            "profiles/partials/dashboard_account_settings.html",
+            "profiles/partials/dashboard_header.html",
             "profiles/partials/dashboard_gatherings.html",
             "profiles/partials/dashboard_fellowship_activity.html",
             "profiles/partials/dashboard_fellowship_memberships.html",
@@ -102,13 +102,13 @@ class RPGProfileUITests(TestCase):
 
         for content in (
             "Account settings",
-            "My gatherings",
-            "No gatherings yet.",
-            "Fellowship activity",
+            "My Gatherings",
+            "No upcoming gatherings.",
+            "Fellowship Activity",
             "No Fellowship activity yet.",
             "My Fellowships",
             "You have not joined a Fellowship yet.",
-            "RPG preferences",
+            "RPG Preferences",
             "publishProfileModal",
         ):
             self.assertContains(response, content)

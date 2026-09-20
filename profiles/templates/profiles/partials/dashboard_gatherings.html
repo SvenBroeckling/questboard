@@ -1,33 +1,36 @@
 {% load i18n %}
-<div class="col-12 mt-4">
-    <h2 class="h4 mb-0">{% translate "My gatherings" %}</h2>
-</div>
+<section class="qb-panel" aria-labelledby="dashboard-gatherings-heading">
+    {% url 'gatherings:create' as gatherings_create_url %}
+    {% translate "My Gatherings" as gatherings_title %}
+    {% translate "New Gathering" as gatherings_action %}
+    {% include "includes/section_header.html" with heading_id="dashboard-gatherings-heading" title=gatherings_title action_url=gatherings_create_url action_label=gatherings_action %}
 
-<div class="col-12">
-    <div class="qb-profile-gathering-grid">
-        {% for gathering in gatherings %}
-            <a class="qb-gathering-card" href="{% if gathering.creator == request.user %}{{ gathering.admin_url }}{% else %}{{ gathering.public_url }}{% endif %}">
-                <span class="qb-gathering-card-visual" aria-hidden="true">
-                    {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="128x128" image_class="qb-card-image" image_size="64" %}
-                </span>
-                <span class="qb-gathering-card-content">
-                    <span class="d-flex align-items-start justify-content-between gap-2">
-                        <span class="qb-gathering-card-title">{{ gathering.session_name }}</span>
-                        <span class="badge {% if gathering.status == gathering.Status.CONFIRMED %}text-bg-success{% elif gathering.status == gathering.Status.CANCELLED %}text-bg-danger{% elif gathering.status == gathering.Status.SCHEDULING %}text-bg-info{% else %}text-bg-warning{% endif %}">{{ gathering.get_status_display }}</span>
-                    </span>
-                    <span class="qb-gathering-card-system">{{ gathering.game_system }}</span>
-                    <span class="qb-gathering-card-meta">{% if gathering.creator == request.user %}
-                        {% translate "Created by you" %}{% else %}
-                        {% translate "You are attending" %}{% endif %} · {% if gathering.is_scheduling %}
-                        {% blocktranslate count counter=gathering.date_suggestions.count %}{{ counter }} date suggestion
-                            {% plural %}{{ counter }} date
-                            suggestions{% endblocktranslate %}{% elif gathering.gathering_time %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}
-                        {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% else %}
-                        {{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}{% endif %}</span>
-                </span>
-            </a>
-        {% empty %}
-            <p class="text-muted mb-0">{% translate "No gatherings yet." %}</p>
-        {% endfor %}
-    </div>
-</div>
+    {% if gatherings %}
+        <div class="qb-profile-gathering-grid">
+            {% for gathering in gatherings %}
+                {% include "profiles/partials/dashboard_gathering_card.html" with gathering=gathering %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">{% translate "No upcoming gatherings." %}</p>
+    {% endif %}
+
+    {% if past_gatherings %}
+        <div class="qb-section-footer">
+            <button class="btn btn-sm btn-outline-secondary qb-section-action qb-collapse-toggle" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#past-gatherings"
+                    aria-expanded="{{ show_past_gatherings|yesno:"true,false" }}"
+                    aria-controls="past-gatherings">
+                <span class="qb-collapse-label-show">{% blocktranslate count counter=past_gatherings|length %}Show {{ counter }} Past Gathering{% plural %}Show {{ counter }} Past Gatherings{% endblocktranslate %}</span>
+                <span class="qb-collapse-label-hide">{% translate "Hide Past Gatherings" %}</span>
+            </button>
+            <div class="collapse mt-3{% if show_past_gatherings %} show{% endif %}" id="past-gatherings" data-url-state="past">
+                <div class="qb-profile-gathering-grid qb-past-gathering-grid">
+                    {% for gathering in past_gatherings %}
+                        {% include "profiles/partials/dashboard_gathering_card.html" with gathering=gathering %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</section>

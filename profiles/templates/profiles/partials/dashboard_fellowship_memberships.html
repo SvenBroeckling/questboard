@@ -1,6 +1,9 @@
 {% load i18n thumbnail %}
-<div class="col-lg-5 mt-4">
-    <h2 class="h4 mb-3">{% translate "My Fellowships" %}</h2>
+<section class="qb-panel" aria-labelledby="dashboard-fellowships-heading">
+    {% url 'fellowships:create' as fellowships_create_url %}
+    {% translate "My Fellowships" as fellowships_title %}
+    {% translate "New Fellowship" as fellowships_action %}
+    {% include "includes/section_header.html" with heading_id="dashboard-fellowships-heading" title=fellowships_title action_url=fellowships_create_url action_label=fellowships_action %}
     <div class="qb-session-list qb-compact-media-list">
         {% for membership in fellowship_memberships %}
             <a class="qb-session-link{% if membership.fellowship.image %} qb-session-link-media{% endif %}"
@@ -8,7 +11,7 @@
                 {% if membership.fellowship.image %}
                     {% thumbnail membership.fellowship.image "128x128" crop="center" as image %}
                         <img class="qb-session-thumbnail" src="{{ image.url }}" width="{{ image.width }}"
-                             height="{{ image.height }}" alt="">{% endthumbnail %}{% endif %}
+                             height="{{ image.height }}" alt="" loading="lazy">{% endthumbnail %}{% endif %}
                 <span class="qb-session-content"><span
                         class="qb-session-title">{{ membership.fellowship.name }}</span><span
                         class="qb-session-meta">{{ membership.get_membership_type_display }}</span></span>
@@ -17,4 +20,4 @@
             <p class="mb-0 text-muted">{% translate "You have not joined a Fellowship yet." %}</p>
         {% endfor %}
     </div>
-</div>
+</section>

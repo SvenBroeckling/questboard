@@ -62,7 +62,7 @@
               <ul class="dropdown-menu dropdown-menu-lg-end qb-user-dropdown">
                 <li>
                   <a class="dropdown-item qb-profile-menu-link" href="{% url 'profiles:detail' %}">
-                    {% include "includes/avatar.html" with user=user thumbnail_size="96x96" avatar_class="qb-profile-menu-avatar" avatar_size="48" %}
+                    {% include "includes/avatar.html" with user=user thumbnail_size="96x96" avatar_class="qb-profile-menu-avatar" avatar_size="48" loading="eager" %}
                     <span class="qb-profile-menu-copy">
                       <span class="qb-profile-menu-label">{% translate "Show your profile" %}</span>
                       <span class="qb-profile-menu-username">{{ user.get_username }}</span>

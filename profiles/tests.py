@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 
 from django.core import mail
@@ -8,6 +9,7 @@ from django.utils import timezone
 
 from gatherings.models import Gathering, Participation
 from fellowships.models import Fellowship, FellowshipActivity
+from fellowships.services import ACTIVITY_PAGE_SIZE, MAX_RESTORED_ACTIVITY_PAGES
 
 from .forms import EmailChangeForm, ProfileForm, QuestBoardRegistrationForm
 from .models import User
@@ -94,7 +96,7 @@ class ProfileAccountViewTests(TestCase):
         self.assertContains(response, reverse("profiles:email_change"))
         self.assertContains(response, reverse("profiles:password_change"))
         self.assertContains(response, 'data-bs-toggle="dropdown"')
-        self.assertContains(response, 'btn btn-link link-secondary fw-semibold p-0')
+        self.assertContains(response, 'data-bs-target="#publishProfileModal"')
 
     def test_user_menu_shows_open_and_upcoming_confirmed_gatherings_and_fellowships_with_images(self):
         fellowship = Fellowship.create_for_user(user=self.user, name="Lantern Company")
@@ -132,14 +134,19 @@ class ProfileAccountViewTests(TestCase):
         self.assertContains(response, fellowship.get_absolute_url())
         self.assertNotContains(response, other_fellowship.get_absolute_url())
 
-    def test_profile_public_action_uses_link_styling(self):
-        self.user.is_public = True
-        self.user.save(update_fields=["is_public"])
+    def test_profile_public_action_links_out_once_the_profile_is_public(self):
         self.client.force_login(self.user)
 
-        response = self.client.get(reverse("profiles:detail"))
+        private_response = self.client.get(reverse("profiles:detail"))
+        self.assertContains(private_response, 'data-bs-target="#publishProfileModal"')
+        self.assertNotContains(private_response, self.user.public_url())
 
-        self.assertContains(response, 'class="link-secondary fw-semibold"')
+        self.user.is_public = True
+        self.user.save(update_fields=["is_public"])
+        public_response = self.client.get(reverse("profiles:detail"))
+
+        self.assertContains(public_response, self.user.public_url())
+        self.assertNotContains(public_response, 'data-bs-target="#publishProfileModal"')
 
     def test_public_profile_is_only_available_when_enabled(self):
         private_response = self.client.get(reverse("profiles:public_detail", kwargs={"username": self.user.username}))
@@ -247,7 +254,7 @@ class ProfileAccountViewTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.get(reverse("profiles:detail"))
 
-        self.assertContains(response, "My gatherings")
+        self.assertContains(response, "My Gatherings")
         self.assertContains(response, own_gathering.admin_url())
         self.assertContains(response, attending_gathering.public_url())
         self.assertNotContains(response, attending_gathering.admin_url())
@@ -258,6 +265,91 @@ class ProfileAccountViewTests(TestCase):
         self.assertContains(response, "Scheduling")
         self.assertContains(response, "text-bg-success")
         self.assertContains(response, "text-bg-info")
+
+    def test_profile_dashboard_is_identity_led_and_sections_are_labelled(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("profiles:detail"))
+
+        # The page is about the user, not about the word "Profile".
+        heading = re.search(r"<h1[^>]*>(.*?)</h1>", response.content.decode(), re.S)
+        self.assertIsNotNone(heading)
+        self.assertEqual(heading.group(1).strip(), self.user.display_name)
+
+        for heading_id in (
+            "dashboard-gatherings-heading",
+            "dashboard-activity-heading",
+            "dashboard-fellowships-heading",
+            "dashboard-rpg-heading",
+        ):
+            self.assertContains(response, f'aria-labelledby="{heading_id}"')
+            self.assertContains(response, f'id="{heading_id}"')
+
+        # Django's {# #} is single-line only, so a wrapped one leaks to the page.
+        self.assertNotContains(response, "{#")
+        self.assertNotContains(response, "heading_class")
+
+    def test_profile_sections_offer_their_own_actions(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("profiles:detail"))
+
+        self.assertContains(response, reverse("gatherings:create"))
+        self.assertContains(response, reverse("fellowships:create"))
+        self.assertContains(response, reverse("profiles:edit"))
+        self.assertContains(response, "New Gathering")
+        self.assertContains(response, "New Fellowship")
+        self.assertContains(response, "Edit Preferences")
+
+    def test_profile_separates_past_gatherings_into_a_collapsible(self):
+        today = timezone.localdate()
+        past_gathering = Gathering.objects.create(
+            creator=self.user,
+            game_system="Dragonbane",
+            session_name="Past Gathering",
+            minimum_players=2,
+            gathering_day=today - timedelta(days=1),
+        )
+        upcoming_gathering = Gathering.objects.create(
+            creator=self.user,
+            game_system="Dragonbane",
+            session_name="Upcoming Gathering",
+            minimum_players=2,
+            gathering_day=today,
+        )
+        undated_gathering = Gathering.objects.create(
+            creator=self.user,
+            game_system="Dragonbane",
+            session_name="Undated Gathering",
+            minimum_players=2,
+        )
+
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("profiles:detail"))
+
+        self.assertEqual(list(response.context["past_gatherings"]), [past_gathering])
+        self.assertCountEqual(
+            list(response.context["gatherings"]),
+            [upcoming_gathering, undated_gathering],
+        )
+        self.assertContains(response, "Show 1 Past Gathering")
+        self.assertContains(response, 'id="past-gatherings"')
+        self.assertContains(response, past_gathering.admin_url())
+
+    def test_profile_omits_the_past_gathering_toggle_without_past_gatherings(self):
+        Gathering.objects.create(
+            creator=self.user,
+            game_system="Dragonbane",
+            session_name="Upcoming Gathering",
+            minimum_players=2,
+            gathering_day=timezone.localdate(),
+        )
+
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("profiles:detail"))
+
+        self.assertEqual(list(response.context["past_gatherings"]), [])
+        self.assertNotContains(response, 'id="past-gatherings"')
 
     def test_profile_lists_the_users_fellowships(self):
         fellowship = Fellowship.create_for_user(user=self.user, name="The Silver Compass")
@@ -306,6 +398,94 @@ class ProfileAccountViewTests(TestCase):
         self.assertContains(page_two_response, "actor-1")
         self.assertNotContains(page_two_response, "actor-6")
         self.assertNotContains(page_two_response, "Show more activity")
+
+    def test_profile_activity_feed_is_deep_linked_and_cumulative(self):
+        fellowship = Fellowship.create_for_user(user=self.user, name="The Silver Compass")
+        for number in range(1, 13):
+            actor = User.objects.create_user(
+                username=f"actor-{number}",
+                email=f"actor-{number}@example.com",
+                password="secret-pass",
+            )
+            FellowshipActivity.objects.create(
+                fellowship=fellowship,
+                actor=actor,
+                event=FellowshipActivity.Event.MEMBER_JOINED,
+                created_at=timezone.now() + timedelta(minutes=number),
+            )
+
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("profiles:detail"), {"activity_page": 2})
+
+        # Reloading on page 2 restores both pages, not only the second one.
+        self.assertEqual(response.context["fellowship_activity_page"].number, 2)
+        self.assertEqual(len(response.context["fellowship_activity_items"]), 10)
+        self.assertContains(response, "actor-12")
+        self.assertContains(response, "actor-3")
+        self.assertNotContains(response, "actor-2")
+        self.assertContains(response, 'data-activity-page="2"')
+        self.assertContains(
+            response,
+            f'hx-get="{reverse("profiles:fellowship_activity")}?page=3"',
+        )
+
+    def test_profile_activity_feed_survives_a_junk_page_number(self):
+        fellowship = Fellowship.create_for_user(user=self.user, name="The Silver Compass")
+        for number in range(1, 13):
+            FellowshipActivity.objects.create(
+                fellowship=fellowship,
+                actor=self.user,
+                event=FellowshipActivity.Event.MEMBER_JOINED,
+                created_at=timezone.now() + timedelta(minutes=number),
+            )
+        self.client.force_login(self.user)
+
+        # Junk and negatives mean page 1, not "load everything": Paginator's own
+        # get_page() would send both to the *last* page.
+        for value in ("not-a-number", "0", "-3", ""):
+            response = self.client.get(reverse("profiles:detail"), {"activity_page": value})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.context["fellowship_activity_page"].number, 1)
+            self.assertEqual(len(response.context["fellowship_activity_items"]), 5)
+
+    def test_profile_activity_feed_caps_how_much_one_link_restores(self):
+        fellowship = Fellowship.create_for_user(user=self.user, name="The Silver Compass")
+        for number in range(1, 80):
+            FellowshipActivity.objects.create(
+                fellowship=fellowship,
+                actor=self.user,
+                event=FellowshipActivity.Event.MEMBER_JOINED,
+                created_at=timezone.now() + timedelta(minutes=number),
+            )
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("profiles:detail"), {"activity_page": 9999})
+
+        capped = MAX_RESTORED_ACTIVITY_PAGES * ACTIVITY_PAGE_SIZE
+        self.assertEqual(len(response.context["fellowship_activity_items"]), capped)
+        # The reader can still click on from where the link left them.
+        self.assertContains(response, "Show more activity")
+
+    def test_past_gatherings_panel_is_deep_linked(self):
+        today = timezone.localdate()
+        Gathering.objects.create(
+            creator=self.user,
+            game_system="Dragonbane",
+            session_name="Past Gathering",
+            minimum_players=2,
+            gathering_day=today - timedelta(days=1),
+        )
+        self.client.force_login(self.user)
+
+        collapsed = self.client.get(reverse("profiles:detail"))
+        self.assertFalse(collapsed.context["show_past_gatherings"])
+        self.assertContains(collapsed, 'aria-expanded="false"')
+        self.assertNotContains(collapsed, 'class="collapse mt-3 show"')
+
+        expanded = self.client.get(reverse("profiles:detail"), {"past": "1"})
+        self.assertTrue(expanded.context["show_past_gatherings"])
+        self.assertContains(expanded, 'aria-expanded="true"')
+        self.assertContains(expanded, 'class="collapse mt-3 show"')
 
     def test_email_change_requires_confirmation_from_new_address(self):
         self.client.force_login(self.user)

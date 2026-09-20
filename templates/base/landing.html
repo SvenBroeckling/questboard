@@ -95,13 +95,10 @@
 </section>
 {% if user.is_authenticated %}
 <section class="container py-5">
-    <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-3 mb-3">
-        <div>
-            <h2 class="h3 mb-1">{% translate "My Fellowships" %}</h2>
-            <p class="text-muted mb-0">{% translate "Your groups and their current members." %}</p>
-        </div>
-        <a class="btn btn-sm btn-outline-primary qb-section-action" href="{% url 'profiles:detail' %}">{% translate "My Fellowships" %}</a>
-    </div>
+    {% url 'profiles:detail' as profile_url %}
+    {% translate "My Fellowships" as my_fellowships_title %}
+    {% translate "Your groups and their current members." as my_fellowships_subtitle %}
+    {% include "includes/section_header.html" with title=my_fellowships_title subtitle=my_fellowships_subtitle heading_class="h3" plain=True action_url=profile_url action_label=my_fellowships_title %}
     {% if my_fellowships %}
         <div class="row g-3">
             {% for membership in my_fellowships %}
@@ -138,10 +135,10 @@
     <div class="row g-4">
         {% if public_fellowships %}
         <div class="{% if public_profiles %}col-lg-6{% else %}col-lg-8 mx-auto{% endif %}">
-            <div class="d-flex justify-content-between align-items-baseline mb-3">
-                <h2 class="h3 mb-0">{% translate "Public Fellowships" %}</h2>
-                {% if user.is_authenticated %}<a class="btn btn-sm btn-outline-primary qb-section-action" href="{% url 'profiles:detail' %}">{% translate "My Fellowships" %}</a>{% endif %}
-            </div>
+            {% if user.is_authenticated %}{% url 'profiles:detail' as public_fellowships_action %}{% endif %}
+            {% translate "Public Fellowships" as public_fellowships_title %}
+            {% translate "My Fellowships" as public_fellowships_action_label %}
+            {% include "includes/section_header.html" with title=public_fellowships_title heading_class="h3" plain=True action_url=public_fellowships_action action_label=public_fellowships_action_label %}
             <div class="row g-3">
                 {% for fellowship in public_fellowships %}
                     <div class="col-sm-6 d-flex">
@@ -156,7 +153,8 @@
         {% endif %}
         {% if public_profiles %}
         <div class="{% if public_fellowships %}col-lg-6{% else %}col-lg-8 mx-auto{% endif %}">
-            <h2 class="h3 mb-3">{% translate "Public profiles" %}</h2>
+            {% translate "Public Profiles" as public_profiles_title %}
+            {% include "includes/section_header.html" with title=public_profiles_title heading_class="h3" plain=True %}
             <div class="qb-panel">
                 <div class="qb-session-list">
                     {% for profile in public_profiles %}
@@ -177,10 +175,10 @@
         <div class="row">
             <div class="col-lg-8 mx-auto">
                 <div class="qb-panel">
-                    <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
-                        <h2 class="h4 mb-0">{% translate "Fellowship activity" %}</h2>
-                        <a class="btn btn-sm btn-outline-primary qb-section-action" href="{% url 'profiles:detail' %}">{% translate "My Fellowships" %}</a>
-                    </div>
+                    {% url 'profiles:detail' as activity_action_url %}
+                    {% translate "Fellowship Activity" as landing_activity_title %}
+                    {% translate "My Fellowships" as activity_action_label %}
+                    {% include "includes/section_header.html" with title=landing_activity_title action_url=activity_action_url action_label=activity_action_label %}
                     {% include "profiles/partials/fellowship_activity_feed.html" %}
                 </div>
             </div>

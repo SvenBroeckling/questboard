@@ -135,7 +135,7 @@ class LandingViewTests(TestCase):
         self.client.force_login(user)
         response = self.client.get(reverse("base:landing"))
 
-        self.assertContains(response, "Fellowship activity")
+        self.assertContains(response, "Fellowship Activity")
         self.assertContains(response, first_fellowship.name)
         self.assertContains(response, second_fellowship.name)
         self.assertNotContains(response, unrelated_fellowship.name)
@@ -185,6 +185,28 @@ class LandingViewTests(TestCase):
         self.assertTemplateUsed(activity_response, "profiles/partials/fellowship_activity_feed.html")
         self.assertEqual(activity_response.context["fellowship_activity_page"].number, 2)
         self.assertNotContains(activity_response, "Show more activity")
+
+    def test_landing_activity_feed_honours_the_activity_page_parameter(self):
+        user = get_user_model().objects.create_user(
+            username="mira",
+            email="mira@example.com",
+            password="secret-pass",
+        )
+        fellowship = Fellowship.create_for_user(user=user, name="Lantern Company")
+        for _ in range(11):
+            FellowshipActivity.objects.create(
+                fellowship=fellowship,
+                actor=user,
+                event=FellowshipActivity.Event.MEMBER_JOINED,
+            )
+
+        self.client.force_login(user)
+        response = self.client.get(reverse("base:landing"), {"activity_page": 2})
+
+        # The landing page embeds the same feed, so it deep-links the same way.
+        self.assertEqual(response.context["fellowship_activity_page"].number, 2)
+        self.assertEqual(len(response.context["fellowship_activity_items"]), 10)
+        self.assertContains(response, 'data-activity-page="2"')
 
     def test_authenticated_user_sees_current_open_fellowship_gatherings(self):
         user = get_user_model().objects.create_user(

@@ -741,8 +741,13 @@ a {
   width: 3.5rem;
 }
 
+.qb-avatar-xl {
+  height: 6rem;
+  width: 6rem;
+}
+
 .qb-session-link:hover,
-.qb-session-link:focus {
+.qb-session-link:focus-visible {
   border-color: rgba(201, 155, 63, 0.82);
   box-shadow: 0 10px 24px rgba(18, 13, 10, 0.14);
   color: inherit;
@@ -764,7 +769,9 @@ a {
 }
 
 .qb-activity-link:hover,
-.qb-activity-link:focus {
+.qb-activity-link:focus-visible {
+  background: rgba(201, 155, 63, 0.12);
+  box-shadow: inset 2px 0 0 var(--qb-gold);
   color: inherit;
 }
 
@@ -836,7 +843,7 @@ a {
 .qb-profile-gathering-grid {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
 }
 
 .qb-profile-gathering-grid .qb-gathering-card {
@@ -853,6 +860,7 @@ a {
 }
 
 .qb-profile-gathering-grid .qb-gathering-card-content > .d-flex {
+  flex-wrap: wrap;
   min-width: 0;
 }
 
@@ -875,7 +883,7 @@ a {
 }
 
 .qb-gathering-card:hover,
-.qb-gathering-card:focus {
+.qb-gathering-card:focus-visible {
   border-color: rgba(201, 155, 63, 0.82);
   box-shadow: 0 10px 24px rgba(18, 13, 10, 0.14);
   color: inherit;
@@ -941,6 +949,137 @@ a {
   border-radius: 999px;
   font-weight: 700;
   padding-inline: 0.8rem;
+}
+
+.qb-section-head {
+  align-items: baseline;
+  border-bottom: 1px solid rgba(34, 24, 17, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.7rem;
+}
+
+.qb-section-head-copy {
+  min-width: 0;
+}
+
+.qb-section-head h2 {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+/* Sections that sit on the page background rather than inside a panel. */
+.qb-section-head--plain {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.qb-section-footer {
+  border-top: 1px solid rgba(34, 24, 17, 0.12);
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+}
+
+.qb-collapse-label-hide {
+  display: none;
+}
+
+.qb-collapse-toggle[aria-expanded="true"] .qb-collapse-label-show {
+  display: none;
+}
+
+.qb-collapse-toggle[aria-expanded="true"] .qb-collapse-label-hide {
+  display: inline;
+}
+
+.qb-past-gathering-grid .qb-gathering-card {
+  opacity: 0.72;
+  transition: opacity 160ms ease;
+}
+
+.qb-past-gathering-grid .qb-gathering-card:hover,
+.qb-past-gathering-grid .qb-gathering-card:focus-visible {
+  opacity: 1;
+}
+
+.qb-dashboard-header {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.qb-dashboard-identity {
+  align-items: center;
+  display: flex;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.qb-dashboard-identity-copy {
+  min-width: 0;
+}
+
+.qb-dashboard-identity-copy h1 {
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.qb-dashboard-handle {
+  color: rgba(34, 24, 17, 0.68);
+  font-size: 0.9rem;
+  overflow-wrap: break-word;
+}
+
+.qb-dashboard-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.qb-dashboard-meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.15rem;
+}
+
+@media (max-width: 575.98px) {
+  .qb-dashboard-identity {
+    gap: 0.85rem;
+  }
+
+  .qb-dashboard-actions {
+    width: 100%;
+  }
+}
+
+.qb-rpg-display-groups--rail {
+  display: grid;
+  gap: 1rem;
+}
+
+.qb-rpg-rail-group {
+  background: rgba(242, 234, 216, 0.62);
+  border: 1px solid rgba(34, 24, 17, 0.12);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+
+.qb-rpg-rail-group h3 {
+  color: rgba(34, 24, 17, 0.72);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .qb-rpg-category {
@@ -1367,6 +1506,7 @@ footer {
 [data-theme="dark"] .qb-session-link,
 [data-theme="dark"] .qb-gathering-card,
 [data-theme="dark"] .qb-stat-grid div,
+[data-theme="dark"] .qb-rpg-rail-group,
 [data-theme="dark"] .qb-rpg-results {
   background: rgba(24, 32, 28, 0.82);
   border-color: rgba(247, 239, 220, 0.18);
@@ -1378,6 +1518,13 @@ footer {
 [data-theme="dark"] .form-control:focus,
 [data-theme="dark"] .form-select:focus,
 [data-theme="dark"] .list-group-item,
+[data-theme="dark"] .qb-section-head,
+[data-theme="dark"] .qb-section-footer,
+[data-theme="dark"] .qb-activity-list,
+[data-theme="dark"] .qb-activity-link {
+  border-color: rgba(247, 239, 220, 0.18);
+}
+
 [data-theme="dark"] .qb-panel .list-group-item {
   background-color: #202c26;
   border-color: rgba(247, 239, 220, 0.18);
@@ -1428,6 +1575,8 @@ footer {
 }
 
 [data-theme="dark"] .text-muted,
+[data-theme="dark"] .qb-dashboard-handle,
+[data-theme="dark"] .qb-rpg-rail-group h3,
 [data-theme="dark"] .qb-session-meta,
 [data-theme="dark"] .qb-gathering-card-system,
 [data-theme="dark"] .qb-gathering-card-meta,

@@ -1,5 +1,8 @@
 {% load i18n %}
-<div class="col-12 mt-4">
-    <h2 class="h4 mb-3">{% translate "RPG preferences" %}</h2>
-    {% include "profiles/partials/rpg_preference_groups.html" with groups=rpg_preference_groups show_empty_groups=True %}
-</div>
+<section class="qb-panel" aria-labelledby="dashboard-rpg-heading">
+    {% url 'profiles:edit' as profile_edit_url %}
+    {% translate "RPG Preferences" as rpg_title %}
+    {% translate "Edit Preferences" as rpg_action %}
+    {% include "includes/section_header.html" with heading_id="dashboard-rpg-heading" title=rpg_title action_url=profile_edit_url action_label=rpg_action %}
+    {% include "profiles/partials/rpg_preference_groups.html" with groups=rpg_preference_groups show_empty_groups=True variant="rail" %}
+</section>

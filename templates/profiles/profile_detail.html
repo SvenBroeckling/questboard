@@ -1,23 +1,21 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}{% translate "Profile - QuestBoard" %}{% endblock %}
-
-{% block hero %}
-    {% translate "Profile" as hero_title %}
-    {% translate "Manage your profile, gatherings, and Fellowship activity." as hero_subtitle %}
-    {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
-{% endblock %}
+{% block title %}{{ request.user.display_name }} - QuestBoard{% endblock %}
 
 {% block content %}
-    <div class="container py-5">
+    <div class="container py-4 py-lg-5">
+        {% include "profiles/partials/dashboard_header.html" %}
         {% include "profiles/partials/dashboard_claimable_gathering_alert.html" %}
-        <div class="row g-3">
-            {% include "profiles/partials/dashboard_account_settings.html" %}
-            {% include "profiles/partials/dashboard_gatherings.html" %}
-            {% include "profiles/partials/dashboard_fellowship_activity.html" %}
-            {% include "profiles/partials/dashboard_fellowship_memberships.html" %}
-            {% include "profiles/partials/dashboard_rpg_preferences.html" %}
+        <div class="row g-4 mt-0">
+            <div class="col-lg-8 d-flex flex-column gap-4">
+                {% include "profiles/partials/dashboard_gatherings.html" %}
+                {% include "profiles/partials/dashboard_fellowship_activity.html" %}
+            </div>
+            <div class="col-lg-4 d-flex flex-column gap-4">
+                {% include "profiles/partials/dashboard_fellowship_memberships.html" %}
+                {% include "profiles/partials/dashboard_rpg_preferences.html" %}
+            </div>
         </div>
     </div>
 
