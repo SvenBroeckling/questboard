@@ -1,16 +1,12 @@
 import calendar
 from datetime import date, datetime
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
-
 from django.db.models import Count
 from django.http import Http404, JsonResponse
-from django.shortcuts import get_object_or_404, redirect
-from django.template.loader import render_to_string
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
@@ -36,6 +32,7 @@ from .models import (
     FellowshipInvitation,
     FellowshipMembership,
 )
+from .services import send_access_request_notification, send_invitation_email
 
 
 def calendar_months_for(fellowship, user, year, month_numbers):
@@ -107,9 +104,6 @@ class FellowshipDetailView(DetailView):
     model = Fellowship
     template_name = "fellowships/fellowship_detail.html"
 
-    def get_object(self, queryset=None):
-        return super().get_object(queryset)
-
     def get_template_names(self):
         is_member = self.request.user.is_authenticated and FellowshipMembership.objects.filter(
             fellowship=self.object,
@@ -180,7 +174,7 @@ class FellowshipCalendarView(LoginRequiredMixin, DetailView):
         return fellowship
 
     def get_template_names(self):
-        if self.request.headers.get("HX-Request") == "true":
+        if self.request.htmx:
             return ["fellowships/partials/calendar_months.html"]
         return [self.template_name]
 
@@ -290,14 +284,18 @@ class FixedFellowshipGatheringCreateView(LoginRequiredMixin, View):
 class FellowshipAccessRequestView(LoginRequiredMixin, View):
     def dispatch(self, request, *args, **kwargs):
         self.fellowship = get_object_or_404(Fellowship, slug=kwargs["slug"])
+        if request.user.is_authenticated and self._already_has_access(request.user):
+            return redirect(self.fellowship)
         return super().dispatch(request, *args, **kwargs)
 
-    def get(self, request, *args, **kwargs):
-        if self.fellowship.is_public or FellowshipMembership.objects.filter(
+    def _already_has_access(self, user):
+        """A public Fellowship, or one the user is already in, needs no request."""
+        return self.fellowship.is_public or FellowshipMembership.objects.filter(
             fellowship=self.fellowship,
-            user=request.user,
-        ).exists():
-            return redirect(self.fellowship)
+            user=user,
+        ).exists()
+
+    def get(self, request, *args, **kwargs):
         access_request = FellowshipAccessRequest.objects.filter(
             fellowship=self.fellowship,
             user=request.user,
@@ -305,11 +303,6 @@ class FellowshipAccessRequestView(LoginRequiredMixin, View):
         return self.render_confirm(access_request)
 
     def post(self, request, *args, **kwargs):
-        if self.fellowship.is_public or FellowshipMembership.objects.filter(
-            fellowship=self.fellowship,
-            user=request.user,
-        ).exists():
-            return redirect(self.fellowship)
         if self.fellowship.is_closed:
             messages.error(request, _("This Fellowship is closed."))
             return redirect(self.fellowship)
@@ -323,8 +316,6 @@ class FellowshipAccessRequestView(LoginRequiredMixin, View):
         return redirect(self.fellowship)
 
     def render_confirm(self, access_request):
-        from django.shortcuts import render
-
         return render(
             self.request,
             "fellowships/access_request_confirm.html",
@@ -332,33 +323,7 @@ class FellowshipAccessRequestView(LoginRequiredMixin, View):
         )
 
     def notify_admins(self, access_request):
-        recipients = list(
-            self.fellowship.memberships.filter(
-                membership_type=FellowshipMembership.Type.ADMIN,
-                user__email__gt="",
-            ).values_list("user__email", flat=True)
-        )
-        if not recipients:
-            return
-        management_url = self.request.build_absolute_uri(
-            reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk})
-        )
-        context = {
-            "fellowship": self.fellowship,
-            "requester": access_request.user,
-            "management_url": management_url,
-        }
-        email = EmailMultiAlternatives(
-            render_to_string("fellowships/email/access_request_subject.txt", context).strip(),
-            render_to_string("fellowships/email/access_request.txt", context),
-            settings.DEFAULT_FROM_EMAIL,
-            recipients,
-        )
-        email.attach_alternative(
-            render_to_string("fellowships/email/access_request.html", context),
-            "text/html",
-        )
-        email.send(fail_silently=True)
+        send_access_request_notification(access_request, self.request)
 
 
 class FellowshipManageView(LoginRequiredMixin, DetailView):
@@ -506,18 +471,7 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
             actor=self.request.user,
             payload={"email": invitation.email},
         )
-        invitation_url = self.request.build_absolute_uri(
-            reverse("fellowships:accept", kwargs={"token": invitation.token})
-        )
-        context = {"fellowship": self.object, "invitation_url": invitation_url, "expires_at": invitation.expires_at}
-        email = EmailMultiAlternatives(
-            render_to_string("fellowships/email/invitation_subject.txt", context).strip(),
-            render_to_string("fellowships/email/invitation.txt", context),
-            settings.DEFAULT_FROM_EMAIL,
-            [invitation.email],
-        )
-        email.attach_alternative(render_to_string("fellowships/email/invitation.html", context), "text/html")
-        email.send(fail_silently=True)
+        send_invitation_email(invitation, self.request)
         messages.success(self.request, _("Email invitation sent."))
         return redirect("fellowships:manage", pk=self.object.pk)
 
@@ -533,24 +487,24 @@ class FellowshipInvitationAcceptView(View):
         self.invitation = get_object_or_404(FellowshipInvitation.objects.select_related("fellowship"), token=kwargs["token"])
         if not request.user.is_authenticated:
             return redirect(f"{reverse('django_registration_register')}?invitation={self.invitation.token}")
+        if rejection := self._rejection_for(request.user):
+            return rejection
         return super().dispatch(request, *args, **kwargs)
 
+    def _rejection_for(self, user):
+        """Return a redirect when this user may not act on the invitation."""
+        if not self.invitation.can_be_accepted_by(user):
+            messages.error(self.request, _("This invitation is no longer valid."))
+            return redirect("profiles:detail")
+        if self.invitation.email and self.invitation.email.casefold() != user.email.casefold():
+            messages.error(self.request, _("This invitation was sent to a different email address."))
+            return redirect("profiles:detail")
+        return None
+
     def get(self, request, *args, **kwargs):
-        if not self.invitation.can_be_accepted_by(request.user):
-            messages.error(request, _("This invitation is no longer valid."))
-            return redirect("profiles:detail")
-        if self.invitation.email and self.invitation.email.casefold() != request.user.email.casefold():
-            messages.error(request, _("This invitation was sent to a different email address."))
-            return redirect("profiles:detail")
         return self.render_confirm()
 
     def post(self, request, *args, **kwargs):
-        if not self.invitation.can_be_accepted_by(request.user):
-            messages.error(request, _("This invitation is no longer valid."))
-            return redirect("profiles:detail")
-        if self.invitation.email and self.invitation.email.casefold() != request.user.email.casefold():
-            messages.error(request, _("This invitation was sent to a different email address."))
-            return redirect("profiles:detail")
         fellowship, created = self.invitation.accept_for_user(request.user)
         if not fellowship:
             messages.error(request, _("This invitation is no longer valid."))
@@ -559,6 +513,4 @@ class FellowshipInvitationAcceptView(View):
         return redirect(fellowship)
 
     def render_confirm(self):
-        from django.shortcuts import render
-
         return render(self.request, "fellowships/invitation_confirm.html", {"invitation": self.invitation})

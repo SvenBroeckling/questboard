@@ -313,4 +313,3 @@ class LandingViewTests(TestCase):
 
         self.assertNotContains(response, "RPG systems to unlock")
 
-# Create your tests here.

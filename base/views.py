@@ -70,4 +70,3 @@ class ImprintView(TemplateView):
 class PrivacyView(TemplateView):
     template_name = "base/privacy.html"
 
-# Create your views here.

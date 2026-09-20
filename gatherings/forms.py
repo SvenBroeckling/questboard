@@ -1,4 +1,4 @@
-from datetime import datetime, time, timedelta
+from datetime import timedelta
 
 from django import forms
 from django.forms import formset_factory
@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as _
 
 from fellowships.models import Fellowship, FellowshipMembership
 
-from .models import Gathering, Participation, SchedulingDateSuggestion
+from .models import Gathering, Participation, SchedulingDateSuggestion, combine_local
 
 
 class GatheringCreateForm(forms.ModelForm):
@@ -48,20 +48,13 @@ class GatheringCreateForm(forms.ModelForm):
             self.fields["gm_name"].initial = _("Sir Unknown")
             self.fields.pop("fellowship")
 
-    def clean(self):
-        cleaned = super().clean()
-        return cleaned
-
     def save(self, commit=True):
         gathering = super().save(commit=False)
         if self.user and self.user.is_authenticated:
             gathering.gm_name = self.user.display_name
         gathering.gathering_day = self.cleaned_data["gathering_date_day"]
         gathering.gathering_time = self.cleaned_data.get("gathering_time")
-        starts_at = datetime.combine(gathering.gathering_day, gathering.gathering_time or time.min)
-        if timezone.is_naive(starts_at):
-            starts_at = timezone.make_aware(starts_at, timezone.get_current_timezone())
-        gathering.registration_deadline = starts_at - timedelta(days=3)
+        gathering.registration_deadline = gathering.starts_at - timedelta(days=3)
         gathering.minimum_players = 4
         gathering.game_system = "Custom RPG"
         gathering.status = Gathering.Status.OPEN
@@ -206,21 +199,15 @@ class GatheringAdminSettingsForm(forms.ModelForm):
         deadline_day = cleaned.get("registration_deadline_day")
         deadline_time = cleaned.get("registration_deadline_time")
         if deadline_day:
-            deadline = datetime.combine(deadline_day, deadline_time or time.min)
-            if timezone.is_naive(deadline):
-                deadline = timezone.make_aware(deadline, timezone.get_current_timezone())
+            deadline = combine_local(deadline_day, deadline_time)
         else:
             deadline = None
         cleaned["registration_deadline"] = deadline
-        status = cleaned.get("status")
-        if status is None:
-            status = self.instance.status
+        status = self.instance.status
         if status != Gathering.Status.SCHEDULING and not gathering_day:
             self.add_error("gathering_day", _("A gathering date is required outside scheduling mode."))
         if gathering_day and deadline:
-            starts_at = datetime.combine(gathering_day, gathering_time or time.min)
-            if timezone.is_naive(starts_at):
-                starts_at = timezone.make_aware(starts_at, timezone.get_current_timezone())
+            starts_at = combine_local(gathering_day, gathering_time)
         else:
             starts_at = None
         if starts_at and deadline and deadline >= starts_at:
@@ -301,17 +288,19 @@ class GatheringAdminDiscordForm(forms.ModelForm):
         return cleaned
 
 
-class ParticipationForm(forms.ModelForm):
-    class SchedulingDateSuggestionChoiceField(forms.ModelMultipleChoiceField):
-        def label_from_instance(self, obj):
-            weekday = formats.date_format(obj.date, "l")
-            date_label = formats.date_format(obj.date, "SHORT_DATE_FORMAT")
-            date_label = f"{weekday}, {date_label}"
-            if obj.time:
-                return f"{date_label} {formats.time_format(obj.time, 'TIME_FORMAT')}"
-            return date_label
+class DateSuggestionChoiceField(forms.ModelMultipleChoiceField):
+    """Labels a date suggestion as "Weekday, date" with an optional time."""
 
-    date_suggestions = forms.ModelMultipleChoiceField(
+    def label_from_instance(self, obj):
+        weekday = formats.date_format(obj.date, "l")
+        date_label = f"{weekday}, {formats.date_format(obj.date, 'SHORT_DATE_FORMAT')}"
+        if obj.time:
+            return f"{date_label} {formats.time_format(obj.time, 'TIME_FORMAT')}"
+        return date_label
+
+
+class ParticipationForm(forms.ModelForm):
+    date_suggestions = DateSuggestionChoiceField(
         label=_("Dates that work for you"),
         queryset=SchedulingDateSuggestion.objects.none(),
         widget=forms.CheckboxSelectMultiple,
@@ -329,12 +318,7 @@ class ParticipationForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.gathering = gathering
         if gathering and gathering.is_scheduling:
-            self.fields["date_suggestions"] = self.SchedulingDateSuggestionChoiceField(
-                label=_("Dates that work for you"),
-                queryset=gathering.date_suggestions.all(),
-                widget=forms.CheckboxSelectMultiple,
-                required=False,
-            )
+            self.fields["date_suggestions"].queryset = gathering.date_suggestions.all()
         else:
             self.fields.pop("date_suggestions")
 
@@ -348,16 +332,7 @@ class ParticipationForm(forms.ModelForm):
 
 
 class SchedulingDateSelectionForm(forms.Form):
-    class ChoiceField(forms.ModelMultipleChoiceField):
-        def label_from_instance(self, obj):
-            weekday = formats.date_format(obj.date, "l")
-            date_label = formats.date_format(obj.date, "SHORT_DATE_FORMAT")
-            date_label = f"{weekday}, {date_label}"
-            if obj.time:
-                return f"{date_label} {formats.time_format(obj.time, 'TIME_FORMAT')}"
-            return date_label
-
-    date_suggestions = ChoiceField(
+    date_suggestions = DateSuggestionChoiceField(
         label=_("Dates that work for you"),
         queryset=SchedulingDateSuggestion.objects.none(),
         widget=forms.CheckboxSelectMultiple,

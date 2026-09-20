@@ -17,6 +17,7 @@ from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
 from .models import Gathering, NotificationEvent
+from .validators import is_valid_discord_webhook
 
 logger = logging.getLogger(__name__)
 
@@ -239,7 +240,7 @@ class NotificationService:
             "event": self._notification_title(event),
             "session_name": gathering.session_name,
         }
-        public_url = urljoin(f"{settings.BASE_URL}/", gathering.public_url().lstrip("/"))
+        public_url = self._absolute_url(gathering.public_url())
         calendar_method = self._calendar_method(gathering, event)
         context = {
             "gathering": gathering,
@@ -409,8 +410,13 @@ class NotificationService:
             avatar_url = self._discord_avatar_url(request=request)
             if avatar_url:
                 payload["avatar_url"] = avatar_url
+        # Rows stored before the field was validated may still hold a
+        # non-Discord URL, so re-check here rather than trusting the database.
+        if not is_valid_discord_webhook(webhook):
+            logger.warning("Refusing to post to a non-Discord webhook URL")
+            return
         try:
-            response = requests.post(webhook, json=payload, timeout=5)
+            response = requests.post(webhook, json=payload, timeout=5, allow_redirects=False)
             response.raise_for_status()
         except requests.RequestException:
             logger.exception("Discord webhook notification failed")

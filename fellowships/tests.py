@@ -208,6 +208,30 @@ class FellowshipWorkflowTests(TestCase):
         response = self.client.get(self.fellowship.get_absolute_url())
         self.assertContains(response, self.fellowship.name)
 
+    def test_access_request_mails_each_admin_separately(self):
+        """Admins must not see one another's addresses in To:."""
+        second_admin = get_user_model().objects.create_user(
+            username="quartermaster",
+            email="quartermaster@example.org",
+            password="pw",
+        )
+        FellowshipMembership.objects.create(
+            fellowship=self.fellowship,
+            user=second_admin,
+            membership_type=FellowshipMembership.Type.ADMIN,
+        )
+        self.client.force_login(self.member)
+
+        self.client.post(reverse("fellowships:request_access", kwargs={"slug": self.fellowship.slug}))
+
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertEqual(
+            sorted(recipient for message in mail.outbox for recipient in message.to),
+            sorted([self.admin.email, second_admin.email]),
+        )
+        for message in mail.outbox:
+            self.assertEqual(len(message.to), 1)
+
     def test_member_can_request_and_admin_can_approve_access(self):
         self.client.force_login(self.member)
         request_url = reverse("fellowships:request_access", kwargs={"slug": self.fellowship.slug})

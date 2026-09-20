@@ -8,6 +8,14 @@
 __pycache__
 *.py[cod]
 db.sqlite3
+
+# Database dumps and backups must never enter the build context. The Dockerfile
+# does `COPY . /app`, so anything left here is baked into the published image.
+*.sql
+*.sql.*
+*.dump
+*.bak
+
 media/*
 !media/.gitkeep
 staticfiles

@@ -1,6 +1,5 @@
 from django.contrib import messages
-from django.db import transaction
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -502,4 +501,3 @@ class ParticipateView(FormView):
         messages.success(self.request, _("You joined the gathering."))
         return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
 
-# Create your views here.

@@ -10,9 +10,22 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from .validators import validate_discord_webhook
+
 
 def secure_hash():
     return secrets.token_urlsafe(32)
+
+
+def combine_local(day, clock_time=None):
+    """Combine a date and an optional time into an aware local datetime.
+
+    A missing time means midnight, matching how an all-day gathering is stored.
+    """
+    combined = datetime.combine(day, clock_time or time.min)
+    if timezone.is_naive(combined):
+        combined = timezone.make_aware(combined, timezone.get_current_timezone())
+    return combined
 
 
 class Gathering(models.Model):
@@ -55,7 +68,7 @@ class Gathering(models.Model):
     )
     location = models.CharField(_("location"), max_length=240, blank=True)
     image = models.ImageField(_("gathering image"), upload_to="gatherings/", blank=True)
-    discord_webhook = models.URLField(_("Discord webhook"), blank=True)
+    discord_webhook = models.URLField(_("Discord webhook"), blank=True, validators=[validate_discord_webhook])
     post_to_discord = models.BooleanField(_("post to Discord"), default=False)
     discord_notify_participant_joined = models.BooleanField(_("Notify when a participant enters"), default=True)
     discord_notify_participant_left = models.BooleanField(_("Notify when a participant leaves"), default=False)
@@ -95,10 +108,7 @@ class Gathering(models.Model):
     def starts_at(self):
         if not self.gathering_day:
             return None
-        starts_at = datetime.combine(self.gathering_day, self.gathering_time or time.min)
-        if timezone.is_naive(starts_at):
-            starts_at = timezone.make_aware(starts_at, timezone.get_current_timezone())
-        return starts_at
+        return combine_local(self.gathering_day, self.gathering_time)
 
     @property
     def gathering_date(self):
@@ -297,4 +307,3 @@ class NotificationEvent(models.Model):
         verbose_name = _("notification event")
         verbose_name_plural = _("notification events")
 
-# Create your models here.

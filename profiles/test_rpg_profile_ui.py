@@ -57,7 +57,8 @@ class RPGProfileUITests(TestCase):
         self.assertContains(response, 'type="search"', count=3)
         self.assertContains(response, 'hx-trigger="input changed delay:300ms, search"', count=3)
         self.assertContains(response, 'hx-sync="this:replace"', count=3)
-        self.assertContains(response, 'aria-live="polite"', count=3)
+        # Three category search regions plus the global messages region in base.html.
+        self.assertContains(response, 'aria-live="polite"', count=4)
         self.assertContains(response, self.family.name)
         self.assertContains(response, "Remove Quest Realms from")
 

@@ -5,6 +5,7 @@ from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -13,9 +14,10 @@ from django.utils import timezone
 
 from fellowships.models import Fellowship, FellowshipActivity, FellowshipMembership
 
-from .forms import GatheringAdminSettingsForm, GatheringCreateForm
+from .forms import GatheringAdminDiscordForm, GatheringAdminSettingsForm, GatheringCreateForm
 from .models import Gathering, NotificationEvent, SchedulingDateSelection
 from .services import NotificationService
+from .validators import validate_discord_webhook
 from .tasks import process_registration_deadlines, send_due_reminders
 
 
@@ -99,7 +101,10 @@ class GatheringWorkflowTests(TestCase):
 
         self.assertContains(response, f'<option value="{gm_fellowship.pk}" selected>')
 
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        ADMINS=[("Ops", "ops@example.org")],
+    )
     def test_anonymous_creator_gets_public_and_admin_links(self):
         gathering_date = (timezone.localtime(timezone.now()) + timedelta(days=10)).replace(second=0, microsecond=0)
 
@@ -128,13 +133,16 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(admin_response, gathering.full_public_url(admin_response.wsgi_request))
         self.assertContains(admin_response, gathering.full_admin_url(admin_response.wsgi_request))
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, ["sven@nimbostratus.de"])
+        self.assertEqual(mail.outbox[0].to, ["ops@example.org"])
         self.assertIn("QuestBoard gathering created: Storm Keep", mail.outbox[0].subject)
         self.assertIn("A gathering was created.", mail.outbox[0].body)
         self.assertIn(gathering.full_public_url(admin_response.wsgi_request), mail.outbox[0].body)
         self.assertIn(gathering.full_admin_url(admin_response.wsgi_request), mail.outbox[0].body)
 
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        ADMINS=[("Ops", "ops@example.org")],
+    )
     def test_admin_can_upload_gathering_image_for_pages_and_cards(self):
         media_root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, media_root)
@@ -180,7 +188,7 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(profile_response, "qb-card-image")
         self.assertContains(profile_response, "/media/cache/")
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, ["sven@nimbostratus.de"])
+        self.assertEqual(mail.outbox[0].to, ["ops@example.org"])
         self.assertIn("QuestBoard gathering image uploaded: Misty Vale", mail.outbox[0].subject)
         self.assertIn("A gathering image was uploaded.", mail.outbox[0].body)
         self.assertIn(gathering.image.url, mail.outbox[0].body)
@@ -450,7 +458,10 @@ class GatheringWorkflowTests(TestCase):
         self.assertEqual(gathering.gm_name, "Mira Stone")
         self.assertNotIn("claimable_gathering_ids", self.client.session)
 
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        ADMINS=[("Ops", "ops@example.org")],
+    )
     def test_anonymous_creator_can_create_scheduling_poll(self):
         first_date = timezone.localdate() + timedelta(days=10)
         second_date = timezone.localdate() + timedelta(days=11)
@@ -479,7 +490,7 @@ class GatheringWorkflowTests(TestCase):
         self.assertEqual(gathering.date_suggestions.count(), 2)
         self.assertIn(gathering.pk, self.client.session["claimable_gathering_ids"])
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, ["sven@nimbostratus.de"])
+        self.assertEqual(mail.outbox[0].to, ["ops@example.org"])
         self.assertIn("QuestBoard gathering created: Storm Keep", mail.outbox[0].subject)
         self.assertIn("When: Date poll", mail.outbox[0].body)
 
@@ -580,7 +591,7 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(response, "Change selection")
         self.assertContains(response, 'id="change-date-selection"')
         self.assertContains(response, 'value="%s"' % first.pk)
-        self.assertContains(response, 'checked="checked"')
+        self.assertContains(response, 'id="id_date_suggestions_0" checked')
 
         response = self.client.post(
             reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}),
@@ -682,7 +693,7 @@ class GatheringWorkflowTests(TestCase):
             session_name="Misty Vale",
             status=Gathering.Status.SCHEDULING,
             minimum_players=2,
-            discord_webhook="https://discord.example/webhook",
+            discord_webhook="https://discord.com/api/webhooks/123/abc",
             post_to_discord=True,
         )
         suggestion = gathering.date_suggestions.create(
@@ -1000,7 +1011,7 @@ class GatheringWorkflowTests(TestCase):
 
     @override_settings(
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
-        BASE_URL="https://questboard.example",
+        SITE_URL="https://questboard.example",
     )
     def test_one_shot_notifications_are_not_emailed_twice(self):
         gathering = Gathering.objects.create(
@@ -1046,7 +1057,7 @@ class GatheringWorkflowTests(TestCase):
 
     @override_settings(
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
-        BASE_URL="https://questboard.example",
+        SITE_URL="https://questboard.example",
         DEFAULT_FROM_EMAIL="QuestBoard <quests@questboard.example>",
     )
     def test_confirmed_notification_includes_calendar_invite(self):
@@ -1331,7 +1342,7 @@ class GatheringWorkflowTests(TestCase):
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
-            discord_webhook="https://discord.example/webhook",
+            discord_webhook="https://discord.com/api/webhooks/123/abc",
             post_to_discord=True,
         )
 
@@ -1345,6 +1356,7 @@ class GatheringWorkflowTests(TestCase):
                 "avatar_url": "https://questboard.example/static/img/favicon.png",
             },
             timeout=5,
+            allow_redirects=False,
         )
 
     @patch("gatherings.services.requests.post")
@@ -1356,7 +1368,7 @@ class GatheringWorkflowTests(TestCase):
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
-            discord_webhook="https://discord.example/webhook",
+            discord_webhook="https://discord.com/api/webhooks/123/abc",
             post_to_discord=True,
         )
         request = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash})).wsgi_request
@@ -1382,7 +1394,7 @@ class GatheringWorkflowTests(TestCase):
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
-            discord_webhook="https://discord.example/webhook",
+            discord_webhook="https://discord.com/api/webhooks/123/abc",
             post_to_discord=True,
         )
         participation = gathering.participations.create(nickname="Mira")
@@ -1419,7 +1431,7 @@ class GatheringWorkflowTests(TestCase):
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
-            discord_webhook="https://discord.example/webhook",
+            discord_webhook="https://discord.com/api/webhooks/123/abc",
             post_to_discord=True,
             discord_notify_participant_joined=False,
             discord_notify_participant_left=True,
@@ -1451,7 +1463,7 @@ class GatheringWorkflowTests(TestCase):
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
-            discord_webhook="https://discord.example/webhook",
+            discord_webhook="https://discord.com/api/webhooks/123/abc",
             post_to_discord=True,
         )
 
@@ -1475,7 +1487,7 @@ class GatheringWorkflowTests(TestCase):
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
-            discord_webhook="https://discord.example/webhook",
+            discord_webhook="https://discord.com/api/webhooks/123/abc",
             post_to_discord=True,
             image="gatherings/misty.gif",
         )
@@ -1513,7 +1525,7 @@ class GatheringWorkflowTests(TestCase):
             gathering_date=timezone.now() + timedelta(days=10),
             registration_deadline=timezone.now() + timedelta(days=5),
             minimum_players=2,
-            discord_webhook="https://discord.example/webhook",
+            discord_webhook="https://discord.com/api/webhooks/123/abc",
             post_to_discord=True,
         )
 
@@ -1534,4 +1546,74 @@ class GatheringWorkflowTests(TestCase):
         self.assertContains(response, "A Discord webhook URL is required when Discord notifications are enabled.")
         self.assertNotContains(response, "This field is required.")
 
-# Create your tests here.
+
+class DiscordWebhookValidationTests(TestCase):
+    """The webhook is attacker-controllable, so it must not address arbitrary hosts."""
+
+    def test_accepts_official_discord_hosts(self):
+        for url in (
+            "https://discord.com/api/webhooks/123/abc",
+            "https://discordapp.com/api/webhooks/123/abc",
+            "https://canary.discord.com/api/webhooks/123/abc",
+            "https://ptb.discord.com/api/webhooks/123/abc",
+        ):
+            with self.subTest(url=url):
+                validate_discord_webhook(url)
+
+    def test_blank_webhook_is_allowed(self):
+        validate_discord_webhook("")
+
+    def test_rejects_internal_and_spoofed_targets(self):
+        for url in (
+            "http://169.254.169.254/latest/meta-data/",
+            "https://localhost:6379/",
+            "https://10.0.0.5/webhook",
+            "http://discord.com/api/webhooks/123/abc",
+            "https://discord.com.evil.example/webhook",
+            "https://evil.example/discord.com/webhook",
+            "https://discord.com@evil.example/webhook",
+            "https://discord.com:8443/api/webhooks/123/abc",
+        ):
+            with self.subTest(url=url):
+                with self.assertRaises(ValidationError):
+                    validate_discord_webhook(url)
+
+    def test_admin_form_rejects_an_internal_webhook(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            gathering_day=timezone.localdate() + timedelta(days=7),
+            minimum_players=2,
+        )
+        form = GatheringAdminDiscordForm(
+            {"discord_webhook": "http://169.254.169.254/", "post_to_discord": True},
+            instance=gathering,
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("discord_webhook", form.errors)
+
+    @patch("gatherings.services.requests.post")
+    def test_service_refuses_a_stored_non_discord_webhook(self, mock_post):
+        """Rows predating the validator must not be posted to either."""
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Misty Vale",
+            gathering_day=timezone.localdate() + timedelta(days=7),
+            minimum_players=2,
+            post_to_discord=True,
+            discord_webhook="http://169.254.169.254/latest/meta-data/",
+        )
+
+        NotificationService()._post_discord(gathering.discord_webhook, content="hi", gathering=gathering)
+
+        mock_post.assert_not_called()
+
+    @patch("gatherings.services.requests.post")
+    def test_service_does_not_follow_redirects(self, mock_post):
+        NotificationService()._post_discord("https://discord.com/api/webhooks/123/abc", content="hi")
+
+        mock_post.assert_called_once()
+        self.assertFalse(mock_post.call_args.kwargs["allow_redirects"])

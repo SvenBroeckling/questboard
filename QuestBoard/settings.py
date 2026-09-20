@@ -16,12 +16,12 @@ from urllib.parse import quote
 from environs import Env
 from django.utils.translation import gettext_lazy as _
 
+from base.envparse import parse_admins
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 env = Env()
 env.read_env(BASE_DIR / ".env")
-
-BASE_URL = env.str("BASE_URL", "http://localhost:8000")
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
@@ -204,7 +204,9 @@ EMAIL_BACKEND = env.str(
     "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
 )
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", "QuestBoard <noreply@localhost>")
-ADMINS = [("Sven", "sven@nimbostratus.de")]
+# "Name <address>, Other <address>". Server error mail and the notification
+# service's admin alerts both go here, so an empty value disables them.
+ADMINS = parse_admins(env.list("ADMINS", []))
 EMAIL_HOST = env.str("EMAIL_HOST", "localhost")
 EMAIL_PORT = env.int("EMAIL_PORT", 25)
 EMAIL_HOST_USER = env.str("EMAIL_HOST_USER", "")

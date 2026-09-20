@@ -14,6 +14,8 @@ from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+# gettext_now resolves immediately: these strings go into HTMX fragment
+# context, which is rendered before a lazy proxy would be evaluated.
 from django.utils.translation import gettext as gettext_now
 from django.utils.translation import gettext_lazy as _, ngettext
 from django.views.decorators.http import require_GET, require_POST
@@ -21,6 +23,7 @@ from django.views.generic import FormView, TemplateView, UpdateView, View
 
 from gatherings.models import Gathering
 from fellowships.models import FellowshipActivity
+from rpgs.models import RPGAlias, RPGSystem
 
 from .forms import EmailChangeForm, ProfileForm
 from .models import RPGSystemSuggestion, User, UserRPGPreference
@@ -46,8 +49,6 @@ def visible_rpg_preferences(user, *, owner_private=False):
 
 def visible_rpg_systems(user, *, category):
     """The active catalog plus private pending drafts belonging to this user."""
-    from rpgs.models import RPGSystem
-
     return RPGSystem.objects.filter(
         Q(is_active=True)
         | Q(
@@ -127,7 +128,7 @@ def _rpg_endpoint_login_response(request):
     return response
 
 
-class ProfiledetailView(LoginRequiredMixin, TemplateView):
+class ProfileDetailView(LoginRequiredMixin, TemplateView):
     template_name = "profiles/profile_detail.html"
 
     def get_context_data(self, **kwargs):
@@ -214,8 +215,6 @@ def rpg_system_search(request):
     if login_response:
         return login_response
 
-    from rpgs.models import RPGAlias, RPGSystem
-
     query = request.GET.get("q", "").strip()[:200]
     category = _preference_category(request.GET.get("category", ""))
     context = {
@@ -288,8 +287,6 @@ def rpg_preference_update(request):
     login_response = _rpg_endpoint_login_response(request)
     if login_response:
         return login_response
-
-    from rpgs.models import RPGSystem
 
     category = _preference_category(request.POST.get("category", ""))
     action = request.POST.get("action", "")

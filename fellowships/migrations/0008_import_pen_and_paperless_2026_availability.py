@@ -50,7 +50,13 @@ def import_availability(apps, schema_editor):
     FellowshipAvailability = apps.get_model("fellowships", "FellowshipAvailability")
     User = apps.get_model("profiles", "User")
 
-    fellowship = Fellowship.objects.get(pk=1, name="Pen&Paperless")
+    # This is a one-off import of real Pen&Paperless data. A fresh database
+    # (a new deployment, or the throwaway database Django builds for the test
+    # suite) has no such Fellowship, and there is nothing to import there.
+    fellowship = Fellowship.objects.filter(pk=1, name="Pen&Paperless").first()
+    if fellowship is None:
+        return
+
     users_by_username = User.objects.in_bulk(USERNAMES_BY_CSV_NAME.values(), field_name="username")
     missing_usernames = set(USERNAMES_BY_CSV_NAME.values()) - set(users_by_username)
     if missing_usernames:
