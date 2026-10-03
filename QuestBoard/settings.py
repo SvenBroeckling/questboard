@@ -215,6 +215,13 @@ EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", False)
 EMAIL_USE_SSL = env.bool("EMAIL_USE_SSL", False)
 EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", 10)
 
+# Sender of error mail to ADMINS; Django's default of root@localhost is
+# rejected by most relays.
+SERVER_EMAIL = env.str("SERVER_EMAIL", DEFAULT_FROM_EMAIL)
+
+# Everything ERROR and above, from Django, the apps, and Celery tasks, is
+# mailed to ADMINS outside of DEBUG and always written to the console so it
+# also lands in the container log.
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -223,18 +230,34 @@ LOGGING = {
             "()": "django.utils.log.RequireDebugFalse",
         },
     },
+    "formatters": {
+        "verbose": {
+            "format": "{asctime} {levelname} {name} {message}",
+            "style": "{",
+        },
+    },
     "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
         "mail_admins": {
             "level": "ERROR",
             "filters": ["require_debug_false"],
             "class": "django.utils.log.AdminEmailHandler",
         },
     },
+    "root": {
+        "handlers": ["console", "mail_admins"],
+        "level": env.str("LOG_LEVEL", "INFO"),
+    },
     "loggers": {
-        "django.request": {
-            "handlers": ["mail_admins"],
-            "level": "ERROR",
-            "propagate": False,
+        # Django's default config attaches its own console and mail_admins
+        # handlers here; drop them so records reach the root handlers once.
+        "django": {
+            "handlers": [],
+            "level": "INFO",
+            "propagate": True,
         },
     },
 }
@@ -242,6 +265,8 @@ LOGGING = {
 CELERY_BROKER_URL = env.str("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = env.str("CELERY_RESULT_BACKEND", CELERY_BROKER_URL)
 CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", False)
+# Keep LOGGING in the worker, so failed tasks are mailed to ADMINS as well.
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
     "process-registration-deadlines": {
