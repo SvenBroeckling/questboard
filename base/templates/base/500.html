@@ -1,0 +1,16 @@
+{% extends "base/error_layout.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Server error - QuestBoard" %}{% endblock %}
+{% block kicker %}{% translate "Error 500" %}{% endblock %}
+{% block heading %}{% translate "Critical failure" %}{% endblock %}
+{% block lead %}{% translate "We rolled a natural 1 on this one. Something went wrong on our side." %}{% endblock %}
+
+{% block body %}
+  <p>{% translate "The error has been reported to the people running QuestBoard, so there is no need to tell us about it." %}</p>
+  <p class="mb-0">{% translate "Please try again in a moment. If the problem persists, come back a little later." %}</p>
+{% endblock %}
+
+{% block extra_actions %}
+  <a class="btn btn-outline-primary" href="">{% translate "Try again" %}</a>
+{% endblock %}

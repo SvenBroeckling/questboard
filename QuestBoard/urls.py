@@ -17,5 +17,8 @@ urlpatterns = [
     path('profile/', include('profiles.urls')),
 ]
 
+handler400 = 'base.views.bad_request'
+handler500 = 'base.views.server_error'
+
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

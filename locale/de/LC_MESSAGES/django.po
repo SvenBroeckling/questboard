@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-20 18:23+0200\n"
+"POT-Creation-Date: 2026-10-03 23:33+0200\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -26,6 +26,64 @@ msgstr "Englisch"
 #: QuestBoard/settings.py:158
 msgid "German"
 msgstr "Deutsch"
+
+#: base/templates/base/400.html:4
+msgid "Bad request - QuestBoard"
+msgstr "Ungültige Anfrage - QuestBoard"
+
+#: base/templates/base/400.html:5
+msgid "Error 400"
+msgstr "Fehler 400"
+
+#: base/templates/base/400.html:6
+msgid "That roll does not count"
+msgstr "Dieser Wurf zählt nicht"
+
+#: base/templates/base/400.html:7
+msgid "Your browser sent a request we could not understand."
+msgstr "Dein Browser hat eine Anfrage geschickt, mit der wir nichts anfangen können."
+
+#: base/templates/base/400.html:10
+msgid ""
+"This can happen with an outdated or mistyped link. Go back to the start page "
+"and try again from there."
+msgstr "Das passiert zum Beispiel bei einem veralteten oder vertippten Link. Geh zurück zur Startseite und versuch es von dort aus noch einmal."
+
+#: base/templates/base/500.html:4
+msgid "Server error - QuestBoard"
+msgstr "Serverfehler - QuestBoard"
+
+#: base/templates/base/500.html:5
+msgid "Error 500"
+msgstr "Fehler 500"
+
+#: base/templates/base/500.html:6
+msgid "Critical failure"
+msgstr "Kritischer Patzer"
+
+#: base/templates/base/500.html:7
+msgid "We rolled a natural 1 on this one. Something went wrong on our side."
+msgstr "Da haben wir eine natürliche 1 gewürfelt. Bei uns ist etwas schiefgelaufen."
+
+#: base/templates/base/500.html:10
+msgid ""
+"The error has been reported to the people running QuestBoard, so there is no "
+"need to tell us about it."
+msgstr "Der Fehler wurde automatisch an das QuestBoard-Team gemeldet, du musst uns also nicht extra Bescheid geben."
+
+#: base/templates/base/500.html:11
+msgid ""
+"Please try again in a moment. If the problem persists, come back a little "
+"later."
+msgstr "Versuch es gleich noch einmal. Wenn das Problem bleibt, schau etwas später wieder vorbei."
+
+#: base/templates/base/500.html:15
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+#: base/templates/base/error_layout.html:59
+msgid "Back to the start page"
+msgstr "Zurück zur Startseite"
 
 #: base/templates/base/partials/pending_rpg_unlocks.html:4
 msgid "RPG systems to unlock"
@@ -313,7 +371,8 @@ msgstr ""
 #: fellowships/templates/fellowships/partials/availability_edit_switch.html:11
 #: templates/fellowships/fellowship_calendar.html:24
 msgid "Click or drag across days. Your availability is saved immediately."
-msgstr "Klicke oder ziehe über Tage. Deine Verfügbarkeit wird sofort gespeichert."
+msgstr ""
+"Klicke oder ziehe über Tage. Deine Verfügbarkeit wird sofort gespeichert."
 
 #: fellowships/templates/fellowships/partials/availability_edit_switch.html:13
 msgid "Edit my availability"

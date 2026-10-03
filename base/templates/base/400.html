@@ -1,0 +1,11 @@
+{% extends "base/error_layout.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Bad request - QuestBoard" %}{% endblock %}
+{% block kicker %}{% translate "Error 400" %}{% endblock %}
+{% block heading %}{% translate "That roll does not count" %}{% endblock %}
+{% block lead %}{% translate "Your browser sent a request we could not understand." %}{% endblock %}
+
+{% block body %}
+  <p class="mb-0">{% translate "This can happen with an outdated or mistyped link. Go back to the start page and try again from there." %}</p>
+{% endblock %}
