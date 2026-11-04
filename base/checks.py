@@ -1,5 +1,9 @@
+from email.utils import parseaddr
+
 from django.conf import settings
 from django.core.checks import Error, Tags, Warning, register
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 
 
 @register(Tags.security, deploy=True)
@@ -49,3 +53,29 @@ def check_admins_configured(app_configs, **kwargs):
         )
     ]
 
+
+@register(Tags.security, deploy=True)
+def check_sender_addresses(app_configs, **kwargs):
+    """Catch sender addresses the SMTP server will refuse.
+
+    Docker's ``env_file`` keeps quotes, so ``DEFAULT_FROM_EMAIL="Name <addr>"``
+    arrives with the quotes and parses as one bogus address. Error mail is sent
+    with ``fail_silently=True``, so without this check it just never arrives.
+    """
+    errors = []
+    for name in ("DEFAULT_FROM_EMAIL", "SERVER_EMAIL"):
+        value = getattr(settings, name)
+        try:
+            validate_email(parseaddr(value)[1])
+        except ValidationError:
+            errors.append(
+                Error(
+                    f"{name} is not a valid sender address: {value!r}.",
+                    hint=(
+                        'Use "Name <address>" or a bare address, without '
+                        "surrounding quotes when the value comes from a Docker env_file."
+                    ),
+                    id="base.E003",
+                )
+            )
+    return errors

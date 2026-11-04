@@ -2,10 +2,15 @@ from django.core.checks import Error, Warning
 from django.core.checks.registry import registry
 from django.test import SimpleTestCase, override_settings
 
-from .checks import check_admins_configured, check_secret_key, check_site_url
+from .checks import (
+    check_admins_configured,
+    check_secret_key,
+    check_sender_addresses,
+    check_site_url,
+)
 from .envparse import parse_admins
 
-DEPLOY_CHECKS = {check_site_url, check_secret_key, check_admins_configured}
+DEPLOY_CHECKS = {check_site_url, check_secret_key, check_admins_configured, check_sender_addresses}
 
 
 class DeploymentCheckRegistrationTests(SimpleTestCase):
@@ -66,6 +71,27 @@ class AdminsCheckTests(SimpleTestCase):
         self.assertEqual(len(messages), 1)
         self.assertIsInstance(messages[0], Warning)
         self.assertEqual(messages[0].id, "base.W001")
+
+
+class SenderAddressCheckTests(SimpleTestCase):
+    @override_settings(
+        DEFAULT_FROM_EMAIL="QuestBoard <noreply@example.org>",
+        SERVER_EMAIL="errors@example.org",
+    )
+    def test_named_and_bare_addresses_pass(self):
+        self.assertEqual(check_sender_addresses(None), [])
+
+    @override_settings(
+        DEFAULT_FROM_EMAIL='"QuestBoard <noreply@example.org>"',
+        SERVER_EMAIL="QuestBoard <noreply@example.org>",
+    )
+    def test_quoted_env_file_value_is_an_error(self):
+        messages = check_sender_addresses(None)
+
+        self.assertEqual(len(messages), 1)
+        self.assertIsInstance(messages[0], Error)
+        self.assertEqual(messages[0].id, "base.E003")
+        self.assertIn("DEFAULT_FROM_EMAIL", messages[0].msg)
 
 
 class ParseAdminsTests(SimpleTestCase):
