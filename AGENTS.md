@@ -218,7 +218,7 @@ Keep the suite small. Every task touches tests, so it grows with each feature un
 - Delete or rewrite the tests your change makes obsolete in the same change.
 - Do not write tests for migrations: no `MigrationExecutor`, no importing migration modules, no schema round trips. Validate a new or changed migration on the local development database instead: run `uv run python manage.py migrate`, check the data it changed (`uv run python manage.py shell` or the running app), and for a reversible data migration migrate back to the previous migration and forward again. An agent working next to others uses its own copy of the development database instead of migrating the shared one: on PostgreSQL `createdb -T <dev db> <dev db>_<agent>` (which needs no open connections to `<dev db>`) with `POSTGRES_DB` set to the copy; on SQLite a copy of the development `db.sqlite3` in its own checkout (the path is fixed to the project root).
 
-During a task, run the tests of the apps you touched. Workers and reviewers do not run the full suite; it runs once per session, at the end (by the orchestrator, or by you before committing when working alone).
+While working, run only the tests of the apps you touched. Run the full suite once, before committing.
 
 Tests run on SQLite (`USE_SQLITE=True`) by default. Use PostgreSQL (the configured `POSTGRES_*` variables) when changing database-specific behaviour and for the final full run. The test database has all migrations applied, but tests must not rely on data created by data migrations (such as the `rpgs` seed catalog); create what they need in `setUpTestData`.
 

@@ -2,18 +2,16 @@ import json
 import tempfile
 from datetime import UTC, date, datetime, timedelta
 from email.utils import format_datetime
-from importlib import import_module
 from io import StringIO
 from unittest.mock import Mock, patch
 
 import requests
-from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.core.management import CommandError, call_command, get_commands, load_command_class
 from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 
-from .models import CatalogLanguage, Genre, PopularitySnapshot, RPGSystem, WikipediaArticleMapping
+from .models import PopularitySnapshot, RPGSystem, WikipediaArticleMapping
 from .popularity import (
     MAX_RETRY_DELAY_SECONDS,
     ProviderError,
@@ -157,25 +155,6 @@ class SeedCatalogTests(TestCase):
         self.assertTrue(RPGSystem.objects.filter(slug="wushu", name="Wushu").exists())
         self.assertTrue(RPGSystem.objects.filter(slug="the-23rd-letter", name="The 23rd Letter").exists())
         self.assertFalse(RPGSystem.objects.filter(slug__in={"waushu", "twenty-four-rpg"}).exists())
-
-    def test_seed_forward_and_reverse_policy_are_reapplication_safe(self):
-        references = import_module("rpgs.migrations.0002_seed_reference_data")
-        catalog = import_module("rpgs.migrations.0003_seed_initial_catalog")
-        before = (RPGSystem.objects.count(), Genre.objects.count(), CatalogLanguage.objects.count())
-
-        catalog.preserve_catalog_on_reverse(apps, None)
-        references.preserve_reference_data_on_reverse(apps, None)
-        self.assertEqual(
-            (RPGSystem.objects.count(), Genre.objects.count(), CatalogLanguage.objects.count()),
-            before,
-        )
-
-        references.seed_reference_data(apps, None)
-        catalog.seed_catalog(apps, None)
-        self.assertEqual(
-            (RPGSystem.objects.count(), Genre.objects.count(), CatalogLanguage.objects.count()),
-            before,
-        )
 
 
 class AttentionIndexTests(TestCase):

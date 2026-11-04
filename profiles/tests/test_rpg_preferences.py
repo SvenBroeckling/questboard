@@ -1,4 +1,3 @@
-from importlib import import_module
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
@@ -52,12 +51,6 @@ class RPGPreferenceModelTests(RPGPreferenceTestMixin, TestCase):
                 rpg_system=self.system,
                 category=UserRPGPreference.Category.GM_AVAILABLE,
             )
-
-    def test_profile_migration_depends_on_catalog_schema_not_seed_state(self):
-        migration = import_module("profiles.migrations.0008_rpg_preferences").Migration
-
-        self.assertIn(("rpgs", "0001_initial"), migration.dependencies)
-        self.assertFalse(any(app == "rpgs" and name.startswith("0003_") for app, name in migration.dependencies))
 
     def test_same_system_can_be_selected_in_all_three_overlapping_categories(self):
         for category in UserRPGPreference.Category.values:
