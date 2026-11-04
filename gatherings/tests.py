@@ -591,7 +591,7 @@ class GatheringWorkflowTests(TestCase):
 
         self.assertContains(response, "Change selection")
         self.assertContains(response, 'id="change-date-selection"')
-        self.assertContains(response, 'value="%s"' % first.pk)
+        self.assertContains(response, f'value="{first.pk}"')
         self.assertContains(response, 'id="id_date_suggestions_0" checked')
 
         response = self.client.post(
@@ -961,7 +961,7 @@ class GatheringWorkflowTests(TestCase):
     @patch("gatherings.tasks.notification_service.notify")
     def test_gathering_reminder_task_marks_sent_before_notifying(self, notify):
         starts_at = timezone.localtime(timezone.now() + timedelta(days=1)).replace(second=0, microsecond=0)
-        gathering = Gathering.objects.create(
+        Gathering.objects.create(
             game_system="Mothership",
             session_name="Cold Orbit",
             gathering_date=starts_at,

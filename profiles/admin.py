@@ -127,7 +127,7 @@ class RPGSystemSuggestionAdmin(admin.ModelAdmin):
                 with transaction.atomic():
                     system.save()
                 return system
-            except IntegrityError:
+            except IntegrityError as err:
                 matching_ids = (
                     RPGSystem.objects.filter(
                         Q(name__iexact=name) | Q(original_name__iexact=name) | Q(aliases__name__iexact=name)
@@ -137,7 +137,7 @@ class RPGSystemSuggestionAdmin(admin.ModelAdmin):
                 )
                 matches = list(RPGSystem.objects.select_for_update().filter(pk__in=matching_ids))
                 if len(matches) > 1:
-                    raise ValidationError("Ambiguous RPG system match.")
+                    raise ValidationError("Ambiguous RPG system match.") from err
                 if matches:
                     return matches[0]
 

@@ -1,7 +1,7 @@
 from django.core import mail
 from django.test import SimpleTestCase, override_settings
 
-from .mail import send_templated_mail
+from ..mail import send_templated_mail
 
 
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")

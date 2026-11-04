@@ -15,7 +15,7 @@ urlpatterns = project_urlpatterns + [path("bad-request/", raise_bad_request)]
 
 
 @override_settings(
-    ROOT_URLCONF="base.test_error_pages",
+    ROOT_URLCONF="base.tests.test_error_pages",
     DEBUG=False,
     ADMINS=[("Ops", "ops@example.org")],
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",

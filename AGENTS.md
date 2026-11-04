@@ -20,7 +20,7 @@ QuestBoard is a lightweight Django app for scheduling tabletop RPG gatherings. I
 - Python 3.12
 - Django 6
 - PostgreSQL for normal development/production, configured from the `POSTGRES_*` variables (an explicit `DATABASE_URL` overrides them)
-- SQLite only for quick local smoke tests with `USE_SQLITE=True`
+- SQLite with `USE_SQLITE=True` for local test runs and quick smoke tests
 - Celery with Redis
 - HTMX
 - Vanilla JavaScript
@@ -176,12 +176,14 @@ USE_SQLITE=True uv run python manage.py runserver 127.0.0.1:8000 --noreload
 
 ## Checks and Tests
 
-Preferred quick verification:
+Quick verification on SQLite, the default:
 
 ```bash
 USE_SQLITE=True uv run python manage.py check
 USE_SQLITE=True uv run python manage.py makemigrations --check --dry-run
 USE_SQLITE=True uv run python manage.py test
+uv run ruff check .
+uv run ruff format .
 ```
 
 PostgreSQL-backed verification:
@@ -192,21 +194,33 @@ uv run python manage.py makemigrations --check --dry-run
 uv run python manage.py test
 ```
 
-Use PostgreSQL verification when changing database-specific behavior. SQLite is acceptable for view/form/service smoke tests.
-
-Narrow a run to one app, class, or method:
+Narrow a run to one app, module, class, or method:
 
 ```bash
 USE_SQLITE=True uv run python manage.py test gatherings
 USE_SQLITE=True uv run python manage.py test gatherings.tests.GatheringWorkflowTests
-USE_SQLITE=True uv run python manage.py test profiles.test_rpg_preferences.RPGPreferenceModelTests
+USE_SQLITE=True uv run python manage.py test profiles.tests.test_rpg_preferences.RPGPreferenceModelTests
 ```
 
-There is no linter or formatter in this project, and CI does not run the tests. Run the checks above locally before handing work back.
+Run `ruff check`, `ruff format` and `makemigrations --check --dry-run` locally before committing; CI runs none of them, nor the tests.
 
-Known blocker: `manage.py test` currently fails while creating the test database. `fellowships/migrations/0008_import_pen_and_paperless_2026_availability.py` is a one-off production data import that looks up `Fellowship.objects.get(pk=1, name="Pen&Paperless")` and raises `DoesNotExist` on an empty database. Work that needs a green suite has to make that import tolerate a missing Fellowship or missing users first. Do not delete the migration.
+### Writing Tests
 
-Tests live in each app's `tests.py`, with focused extra modules where one file grew too large (`profiles/test_rpg_preferences.py`, `profiles/test_rpg_profile_ui.py`). Use `@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")` when asserting on sent mail.
+Tests use Django's test runner. An app with one test module keeps it in `<app>/tests.py`. Once an app needs more, they go into an `<app>/tests/` package (`__init__.py`, `test_<topic>.py` modules, shared helpers in `tests/utils.py`, as in `base/tests/` and `profiles/tests/`) instead of `test_*.py` files next to the app code.
+
+Name test methods `test_<expected_behavior>` and use Django `TestCase` (`SimpleTestCase` when no database is needed) or the closest existing local pattern. Use `@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")` when asserting on sent mail.
+
+Keep the suite small. Every task touches tests, so it grows with each feature unless tests are extended and removed as often as they are added:
+
+- Before writing a test, find the closest existing one. Extend it, or add the new variant to it with `subTest`, instead of adding a test per variant.
+- Add a new test only for behaviour no existing test covers: a permission, a scoping rule (fellowship membership roles, the `public_hash`/`admin_hash` capability of a gathering, participation identity by user, session key and nickname), model or queryset logic, a notification or Celery task outcome, or the bug a fix addresses. Test permissions and scoping where they are implemented (querysets and model methods such as `FellowshipInvitation.can_be_accepted_by()`, `FellowshipMembership.is_admin`, `Gathering.claim_for_user()`, `profiles.views.visible_rpg_systems()`), not again through every view that uses them.
+- Do not write tests that render a view and only check that a word or a markup snippet appears in the response. One render test per page is enough; assert on `response.context`, the database, the sent mail or the JSON payload instead of HTML fragments.
+- Delete or rewrite the tests your change makes obsolete in the same change.
+- Do not write tests for migrations: no `MigrationExecutor`, no importing migration modules, no schema round trips. Validate a new or changed migration on the local development database instead: run `uv run python manage.py migrate`, check the data it changed (`uv run python manage.py shell` or the running app), and for a reversible data migration migrate back to the previous migration and forward again. An agent working next to others uses its own copy of the development database instead of migrating the shared one: on PostgreSQL `createdb -T <dev db> <dev db>_<agent>` (which needs no open connections to `<dev db>`) with `POSTGRES_DB` set to the copy; on SQLite a copy of the development `db.sqlite3` in its own checkout (the path is fixed to the project root).
+
+During a task, run the tests of the apps you touched. Workers and reviewers do not run the full suite; it runs once per session, at the end (by the orchestrator, or by you before committing when working alone).
+
+Tests run on SQLite (`USE_SQLITE=True`) by default. Use PostgreSQL (the configured `POSTGRES_*` variables) when changing database-specific behaviour and for the final full run. The test database has all migrations applied, but tests must not rely on data created by data migrations (such as the `rpgs` seed catalog); create what they need in `setUpTestData`.
 
 ## Celery Commands
 
@@ -307,7 +321,7 @@ USE_SQLITE=True uv run python manage.py compilemessages
 - Use class-based generic views where practical.
 - Keep business logic in models/services/tasks, not templates.
 - Add model validation when enforcing domain rules.
-- Add tests for workflow changes, especially anonymous creation, claiming, participation, and deadline processing.
+- Cover workflow changes (anonymous creation, claiming, participation, deadline processing) by extending the closest existing test, following "Writing Tests" under "Checks and Tests".
 - Generate migrations after model changes and verify with `makemigrations --check --dry-run`.
 - Do not remove existing migrations.
 - Commit subjects are short sentence-case descriptions such as "Added fellowship cards to the start page". Do not use conventional-commit prefixes.

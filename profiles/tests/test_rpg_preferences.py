@@ -15,9 +15,9 @@ from django.utils import timezone
 
 from rpgs.models import RPGAlias, RPGLink, RPGSystem
 
-from .models import RPGSystemSuggestion, User, UserRPGPreference
-from .services import create_private_rpg_suggestion
-from .views import build_rpg_preference_groups
+from ..models import RPGSystemSuggestion, User, UserRPGPreference
+from ..services import create_private_rpg_suggestion
+from ..views import build_rpg_preference_groups
 
 
 class RPGPreferenceTestMixin:
@@ -904,9 +904,7 @@ class RPGPreferenceEndpointTests(RPGPreferenceTestMixin, TestCase):
         )
 
     def test_staff_notification_header_failure_does_not_undo_submission(self):
-        staff = User.objects.create_user(
-            username="staff", email="staff@example.com", password="secret-pass", is_staff=True
-        )
+        User.objects.create_user(username="staff", email="staff@example.com", password="secret-pass", is_staff=True)
         self.client.force_login(self.user)
         with patch("profiles.services.EmailMultiAlternatives.send", side_effect=BadHeaderError("bad")):
             response = self.client.post(

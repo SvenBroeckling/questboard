@@ -2,13 +2,13 @@ from django.core.checks import Error, Warning
 from django.core.checks.registry import registry
 from django.test import SimpleTestCase, override_settings
 
-from .checks import (
+from ..checks import (
     check_admins_configured,
     check_secret_key,
     check_sender_addresses,
     check_site_url,
 )
-from .envparse import parse_admins
+from ..envparse import parse_admins
 
 DEPLOY_CHECKS = {check_site_url, check_secret_key, check_admins_configured, check_sender_addresses}
 
