@@ -114,9 +114,7 @@ class RPGProfileUITests(TestCase):
             self.assertContains(response, content)
 
     def test_public_profile_omits_empty_categories_and_has_empty_state(self):
-        response = self.client.get(
-            reverse("profiles:public_detail", kwargs={"username": self.user.username})
-        )
+        response = self.client.get(reverse("profiles:public_detail", kwargs={"username": self.user.username}))
 
         groups = response.context["rpg_preference_groups"]
         self.assertContains(response, groups[0]["label"])
@@ -125,9 +123,7 @@ class RPGProfileUITests(TestCase):
         self.assertContains(response, self.family.name)
 
         self.preference.delete()
-        response = self.client.get(
-            reverse("profiles:public_detail", kwargs={"username": self.user.username})
-        )
+        response = self.client.get(reverse("profiles:public_detail", kwargs={"username": self.user.username}))
         self.assertContains(response, "No RPG preferences shared yet.")
 
     def test_owner_only_pending_system_has_an_accessible_private_marker(self):
@@ -152,9 +148,7 @@ class RPGProfileUITests(TestCase):
         self.client.force_login(self.user)
         private_response = self.client.get(reverse("profiles:detail"))
         edit_response = self.client.get(reverse("profiles:edit"))
-        public_response = self.client.get(
-            reverse("profiles:public_detail", kwargs={"username": self.user.username})
-        )
+        public_response = self.client.get(reverse("profiles:public_detail", kwargs={"username": self.user.username}))
 
         self.assertContains(private_response, draft.name)
         self.assertContains(private_response, "qb-rpg-pending-marker")
@@ -244,9 +238,7 @@ class RPGProfileUITests(TestCase):
             "error": None,
         }
 
-        discovery_html = render_to_string(
-            "profiles/partials/rpg_search_results.html", context
-        )
+        discovery_html = render_to_string("profiles/partials/rpg_search_results.html", context)
         initial_html = render_to_string(
             "profiles/partials/rpg_search_results.html",
             {
@@ -301,6 +293,6 @@ class RPGProfileUITests(TestCase):
         self.assertIn(">Backend GM label</option>", html)
         self.assertIn('name="reference_url"', html)
         self.assertIn('name="notes"', html)
-        self.assertIn('role="status"', render_to_string(
-            "profiles/partials/rpg_suggestion_form.html", {"success": "Submitted."}
-        ))
+        self.assertIn(
+            'role="status"', render_to_string("profiles/partials/rpg_suggestion_form.html", {"success": "Submitted."})
+        )

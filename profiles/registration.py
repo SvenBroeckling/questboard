@@ -1,8 +1,8 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
-from django.conf import settings
-from django.db import transaction
 from django.core.mail import EmailMultiAlternatives
+from django.db import transaction
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
 from django.urls import reverse_lazy
@@ -45,7 +45,9 @@ class InvitationRegistrationView(RegistrationView):
         if not self.invitation:
             return super().form_valid(form)
         with transaction.atomic():
-            self.invitation = FellowshipInvitation.objects.select_for_update().select_related("fellowship").get(pk=self.invitation.pk)
+            self.invitation = (
+                FellowshipInvitation.objects.select_for_update().select_related("fellowship").get(pk=self.invitation.pk)
+            )
             if not self.invitation.is_valid or (self.invitation.email and self.invitation.registration_user_id):
                 form.add_error(None, _("This invitation is no longer valid."))
                 return self.form_invalid(form)
@@ -65,9 +67,7 @@ class InvitationRegistrationView(RegistrationView):
         activation_key = self.get_activation_key(user)
         context = self.get_email_context(activation_key)
         context["user"] = user
-        subject = "".join(
-            render_to_string(self.email_subject_template, context, request=self.request).splitlines()
-        )
+        subject = "".join(render_to_string(self.email_subject_template, context, request=self.request).splitlines())
         message = render_to_string(self.email_body_template, context, request=self.request)
         email = EmailMultiAlternatives(subject, message, settings.DEFAULT_FROM_EMAIL, [user.email])
         email.attach_alternative(
@@ -90,7 +90,9 @@ class InvitationActivationView(ActivationView):
                     _("Your account is active and you joined %(fellowship)s.") % {"fellowship": self.fellowship.name},
                 )
             else:
-                messages.error(self.request, _("Your account is active, but the Fellowship invitation is no longer valid."))
+                messages.error(
+                    self.request, _("Your account is active, but the Fellowship invitation is no longer valid.")
+                )
         login(self.request, user)
         return user
 

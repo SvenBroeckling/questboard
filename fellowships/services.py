@@ -5,7 +5,6 @@ from base.mail import send_templated_mail
 
 from .models import FellowshipActivity, FellowshipMembership
 
-
 ACTIVITY_PAGE_SIZE = 5
 # A shared link restores what the reader had already revealed, but only so far:
 # one request should not have to render an entire account's history.
@@ -51,11 +50,7 @@ def fellowship_activity_context(user, page_number, *, cumulative):
     if cumulative:
         requested = min(requested, MAX_RESTORED_ACTIVITY_PAGES)
     page = fellowship_activity_page(user, requested)
-    items = (
-        page.paginator.object_list[: page.number * ACTIVITY_PAGE_SIZE]
-        if cumulative
-        else page.object_list
-    )
+    items = page.paginator.object_list[: page.number * ACTIVITY_PAGE_SIZE] if cumulative else page.object_list
     return {"fellowship_activity_page": page, "fellowship_activity_items": items}
 
 
@@ -74,9 +69,7 @@ def send_access_request_notification(access_request, request):
     context = {
         "fellowship": fellowship,
         "requester": access_request.user,
-        "management_url": request.build_absolute_uri(
-            reverse("fellowships:manage", kwargs={"pk": fellowship.pk})
-        ),
+        "management_url": request.build_absolute_uri(reverse("fellowships:manage", kwargs={"pk": fellowship.pk})),
     }
     return send_templated_mail(
         "fellowships/email/access_request",
@@ -90,9 +83,7 @@ def send_invitation_email(invitation, request):
     """Send one Fellowship invitation to its recipient address."""
     context = {
         "fellowship": invitation.fellowship,
-        "invitation_url": request.build_absolute_uri(
-            reverse("fellowships:accept", kwargs={"token": invitation.token})
-        ),
+        "invitation_url": request.build_absolute_uri(reverse("fellowships:accept", kwargs={"token": invitation.token})),
         "expires_at": invitation.expires_at,
     }
     return send_templated_mail(

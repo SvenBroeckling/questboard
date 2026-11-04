@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('gatherings', '0003_alter_gathering_options_and_more'),
+        ("gatherings", "0003_alter_gathering_options_and_more"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='gathering',
-            name='gm_name',
-            field=models.CharField(default='unknown', max_length=150, verbose_name='Your name'),
+            model_name="gathering",
+            name="gm_name",
+            field=models.CharField(default="unknown", max_length=150, verbose_name="Your name"),
         ),
     ]

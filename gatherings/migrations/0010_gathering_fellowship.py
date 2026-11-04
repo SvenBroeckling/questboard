@@ -5,7 +5,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("fellowships", "0001_initial"),
         ("gatherings", "0009_rename_campaign_session_name"),

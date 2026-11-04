@@ -13,7 +13,6 @@ def populate_slugs(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("fellowships", "0003_fellowshipinvitation_registration_user"),
     ]

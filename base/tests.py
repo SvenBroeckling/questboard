@@ -6,8 +6,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from gatherings.models import Gathering, Participation
 from fellowships.models import Fellowship, FellowshipActivity, FellowshipAvailability, FellowshipMembership
+from gatherings.models import Gathering, Participation
 from profiles.models import RPGSystemSuggestion
 
 
@@ -194,7 +194,7 @@ class LandingViewTests(TestCase):
         self.assertContains(response, fellowship.name)
         self.assertContains(response, fellowship.get_absolute_url())
         self.assertContains(response, "Admin")
-        self.assertContains(response, 'qb-fellowship-card--create')
+        self.assertContains(response, "qb-fellowship-card--create")
         self.assertContains(response, reverse("fellowships:create"))
 
     def test_fellowship_activity_uses_paginated_htmx_feed(self):
@@ -329,9 +329,7 @@ class LandingViewTests(TestCase):
             password="secret-pass",
             is_staff=True,
         )
-        staff.user_permissions.add(
-            Permission.objects.get(codename="change_rpgsystemsuggestion")
-        )
+        staff.user_permissions.add(Permission.objects.get(codename="change_rpgsystemsuggestion"))
         submitter = get_user_model().objects.create_user(
             username="mira",
             email="mira@example.com",
@@ -363,12 +361,9 @@ class LandingViewTests(TestCase):
             submitted_by=user,
             suggested_name="Moonlit Realms",
         )
-        user.user_permissions.add(
-            Permission.objects.get(codename="change_rpgsystemsuggestion")
-        )
+        user.user_permissions.add(Permission.objects.get(codename="change_rpgsystemsuggestion"))
 
         self.client.force_login(user)
         response = self.client.get(reverse("base:landing"))
 
         self.assertNotContains(response, "RPG systems to unlock")
-

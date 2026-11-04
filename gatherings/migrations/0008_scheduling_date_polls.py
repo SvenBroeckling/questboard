@@ -15,7 +15,6 @@ def split_gathering_date(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("gatherings", "0007_gathering_image"),
     ]
@@ -118,10 +117,14 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name="schedulingdatesuggestion",
-            constraint=models.UniqueConstraint(fields=("gathering", "date", "time"), name="unique_suggestion_per_gathering"),
+            constraint=models.UniqueConstraint(
+                fields=("gathering", "date", "time"), name="unique_suggestion_per_gathering"
+            ),
         ),
         migrations.AddConstraint(
             model_name="schedulingdateselection",
-            constraint=models.UniqueConstraint(fields=("participation", "suggestion"), name="unique_scheduling_selection"),
+            constraint=models.UniqueConstraint(
+                fields=("participation", "suggestion"), name="unique_scheduling_selection"
+            ),
         ),
     ]

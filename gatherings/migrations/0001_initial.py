@@ -2,62 +2,89 @@
 
 import django.core.validators
 import django.utils.timezone
-import gatherings.models
 from django.db import migrations, models
+
+import gatherings.models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='Gathering',
+            name="Gathering",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('public_hash', models.CharField(default=gatherings.models.secure_hash, editable=False, max_length=96, unique=True)),
-                ('admin_hash', models.CharField(default=gatherings.models.secure_hash, editable=False, max_length=96, unique=True)),
-                ('game_system', models.CharField(max_length=160)),
-                ('campaign', models.CharField(max_length=200)),
-                ('gathering_date', models.DateTimeField()),
-                ('registration_deadline', models.DateTimeField()),
-                ('minimum_players', models.PositiveSmallIntegerField(validators=[django.core.validators.MinValueValidator(1)])),
-                ('location', models.CharField(blank=True, max_length=240)),
-                ('discord_webhook', models.URLField(blank=True)),
-                ('post_to_discord', models.BooleanField(default=False)),
-                ('status', models.CharField(choices=[('open', 'Open'), ('confirmed', 'Confirmed'), ('cancelled', 'Cancelled')], default='open', max_length=24)),
-                ('deadline_reminder_sent_at', models.DateTimeField(blank=True, null=True)),
-                ('gathering_reminder_sent_at', models.DateTimeField(blank=True, null=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                (
+                    "public_hash",
+                    models.CharField(default=gatherings.models.secure_hash, editable=False, max_length=96, unique=True),
+                ),
+                (
+                    "admin_hash",
+                    models.CharField(default=gatherings.models.secure_hash, editable=False, max_length=96, unique=True),
+                ),
+                ("game_system", models.CharField(max_length=160)),
+                ("campaign", models.CharField(max_length=200)),
+                ("gathering_date", models.DateTimeField()),
+                ("registration_deadline", models.DateTimeField()),
+                (
+                    "minimum_players",
+                    models.PositiveSmallIntegerField(validators=[django.core.validators.MinValueValidator(1)]),
+                ),
+                ("location", models.CharField(blank=True, max_length=240)),
+                ("discord_webhook", models.URLField(blank=True)),
+                ("post_to_discord", models.BooleanField(default=False)),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[("open", "Open"), ("confirmed", "Confirmed"), ("cancelled", "Cancelled")],
+                        default="open",
+                        max_length=24,
+                    ),
+                ),
+                ("deadline_reminder_sent_at", models.DateTimeField(blank=True, null=True)),
+                ("gathering_reminder_sent_at", models.DateTimeField(blank=True, null=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
             ],
             options={
-                'ordering': ['registration_deadline', 'gathering_date'],
+                "ordering": ["registration_deadline", "gathering_date"],
             },
         ),
         migrations.CreateModel(
-            name='NotificationEvent',
+            name="NotificationEvent",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('event', models.CharField(choices=[('participant_joined', 'New participant joined'), ('confirmed', 'Gathering confirmed'), ('cancelled', 'Gathering cancelled'), ('deadline_approaching', 'Registration deadline approaching'), ('gathering_reminder', 'Gathering reminder')], max_length=48)),
-                ('payload', models.JSONField(blank=True, default=dict)),
-                ('created_at', models.DateTimeField(default=django.utils.timezone.now)),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                (
+                    "event",
+                    models.CharField(
+                        choices=[
+                            ("participant_joined", "New participant joined"),
+                            ("confirmed", "Gathering confirmed"),
+                            ("cancelled", "Gathering cancelled"),
+                            ("deadline_approaching", "Registration deadline approaching"),
+                            ("gathering_reminder", "Gathering reminder"),
+                        ],
+                        max_length=48,
+                    ),
+                ),
+                ("payload", models.JSONField(blank=True, default=dict)),
+                ("created_at", models.DateTimeField(default=django.utils.timezone.now)),
             ],
         ),
         migrations.CreateModel(
-            name='Participation',
+            name="Participation",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('nickname', models.CharField(max_length=120)),
-                ('email', models.EmailField(blank=True, max_length=254)),
-                ('notifications_enabled', models.BooleanField(default=False)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("nickname", models.CharField(max_length=120)),
+                ("email", models.EmailField(blank=True, max_length=254)),
+                ("notifications_enabled", models.BooleanField(default=False)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
             ],
             options={
-                'ordering': ['created_at'],
+                "ordering": ["created_at"],
             },
         ),
     ]

@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("gatherings", "0006_gathering_discord_notification_settings"),
     ]

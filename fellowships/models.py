@@ -101,9 +101,7 @@ class FellowshipMembership(models.Model):
 
     class Meta:
         ordering = ["joined_at"]
-        constraints = [
-            models.UniqueConstraint(fields=["fellowship", "user"], name="unique_fellowship_membership")
-        ]
+        constraints = [models.UniqueConstraint(fields=["fellowship", "user"], name="unique_fellowship_membership")]
         verbose_name = _("fellowship membership")
         verbose_name_plural = _("fellowship memberships")
 
@@ -177,9 +175,7 @@ class FellowshipAccessRequest(models.Model):
 
     class Meta:
         ordering = ["-requested_at"]
-        constraints = [
-            models.UniqueConstraint(fields=["fellowship", "user"], name="unique_fellowship_access_request")
-        ]
+        constraints = [models.UniqueConstraint(fields=["fellowship", "user"], name="unique_fellowship_access_request")]
         verbose_name = _("fellowship access request")
         verbose_name_plural = _("fellowship access requests")
 
@@ -198,7 +194,9 @@ class FellowshipInvitation(models.Model):
         on_delete=models.PROTECT,
     )
     email = models.EmailField(_("email address"), blank=True)
-    token = models.CharField(_("invitation token"), max_length=96, unique=True, default=secure_invitation_token, editable=False)
+    token = models.CharField(
+        _("invitation token"), max_length=96, unique=True, default=secure_invitation_token, editable=False
+    )
     expires_at = models.DateTimeField(_("expires at"), default=invitation_expiry)
     accepted_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -282,9 +280,25 @@ class FellowshipActivity(models.Model):
         GATHERING_CONFIRMED = "gathering_confirmed", _("Gathering confirmed")
         GATHERING_CANCELLED = "gathering_cancelled", _("Gathering cancelled")
 
-    fellowship = models.ForeignKey(Fellowship, verbose_name=_("fellowship"), related_name="activities", on_delete=models.CASCADE)
-    gathering = models.ForeignKey("gatherings.Gathering", verbose_name=_("gathering"), related_name="fellowship_activities", null=True, blank=True, on_delete=models.CASCADE)
-    actor = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name=_("actor"), related_name="fellowship_activities", null=True, blank=True, on_delete=models.SET_NULL)
+    fellowship = models.ForeignKey(
+        Fellowship, verbose_name=_("fellowship"), related_name="activities", on_delete=models.CASCADE
+    )
+    gathering = models.ForeignKey(
+        "gatherings.Gathering",
+        verbose_name=_("gathering"),
+        related_name="fellowship_activities",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("actor"),
+        related_name="fellowship_activities",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
     event = models.CharField(_("event"), max_length=48, choices=Event.choices)
     payload = models.JSONField(_("payload"), default=dict, blank=True)
     created_at = models.DateTimeField(_("created at"), default=timezone.now)

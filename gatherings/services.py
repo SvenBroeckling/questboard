@@ -1,5 +1,5 @@
 import logging
-from datetime import timedelta, timezone as datetime_timezone
+from datetime import UTC, timedelta
 from email.mime.text import MIMEText
 from email.utils import parseaddr
 from urllib.parse import urljoin
@@ -8,11 +8,10 @@ import requests
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives, mail_admins
 from django.db import transaction
-from django.utils import formats
-from django.templatetags.static import static
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import formats, timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
@@ -48,13 +47,7 @@ ICAL_EVENT_STATUS = {
 
 
 def _escape_ical(value):
-    return (
-        value.replace("\\", "\\\\")
-        .replace(";", "\\;")
-        .replace(",", "\\,")
-        .replace("\n", "\\n")
-        .replace("\r", "")
-    )
+    return value.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n").replace("\r", "")
 
 
 def _ical_param(value):
@@ -90,7 +83,7 @@ def build_gathering_ical(gathering, absolute_url, *, method=None, attendees=(), 
     """
 
     def utc_timestamp(value):
-        return value.astimezone(datetime_timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        return value.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
 
     lines = [
         "BEGIN:VCALENDAR",
@@ -118,7 +111,7 @@ def build_gathering_ical(gathering, absolute_url, *, method=None, attendees=(), 
     if gathering.location:
         lines.append(f"LOCATION:{_escape_ical(gathering.location)}")
     if gathering.gathering_time:
-        starts_at = gathering.starts_at.astimezone(datetime_timezone.utc)
+        starts_at = gathering.starts_at.astimezone(UTC)
         lines.extend(
             [
                 f"DTSTART:{starts_at:%Y%m%dT%H%M%SZ}",
@@ -436,7 +429,9 @@ class NotificationService:
     def _discord_embed(self, gathering, title, description, public_url, request=None, event=None):
         avatar_url = self._discord_avatar_url(request=request)
         image_url = self._discord_gathering_image_url(gathering, request=request)
-        local_deadline = timezone.localtime(gathering.registration_deadline) if gathering.registration_deadline else None
+        local_deadline = (
+            timezone.localtime(gathering.registration_deadline) if gathering.registration_deadline else None
+        )
         embed = {
             "title": title,
             "url": public_url,

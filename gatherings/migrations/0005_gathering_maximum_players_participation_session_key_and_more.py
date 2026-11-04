@@ -7,7 +7,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("gatherings", "0004_gathering_gm_name"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
@@ -27,9 +26,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="participation",
             name="session_key",
-            field=models.CharField(
-                blank=True, db_index=True, max_length=40, verbose_name="session key"
-            ),
+            field=models.CharField(blank=True, db_index=True, max_length=40, verbose_name="session key"),
         ),
         migrations.AddField(
             model_name="participation",

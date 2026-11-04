@@ -342,15 +342,9 @@ class RPGPreferenceModelTests(RPGPreferenceTestMixin, TestCase):
         )
 
     def test_preference_ordering_uses_popularity_then_curated_rank_with_null_last(self):
-        most_popular = self.create_system(
-            "Ordering High Popularity", popularity=90, curated_rank=999
-        )
-        curated_first = self.create_system(
-            "Ordering Curated Z", popularity=50, curated_rank=1
-        )
-        curated_second = self.create_system(
-            "Ordering Curated A", popularity=50, curated_rank=2
-        )
+        most_popular = self.create_system("Ordering High Popularity", popularity=90, curated_rank=999)
+        curated_first = self.create_system("Ordering Curated Z", popularity=50, curated_rank=1)
+        curated_second = self.create_system("Ordering Curated A", popularity=50, curated_rank=2)
         uncurated = self.create_system("Ordering Uncurated", popularity=50)
         expected = [most_popular, curated_first, curated_second, uncurated]
         for system in expected:
@@ -362,16 +356,14 @@ class RPGPreferenceModelTests(RPGPreferenceTestMixin, TestCase):
 
         default_order = [
             preference.rpg_system
-            for preference in self.user.rpg_preferences.filter(
-                category=UserRPGPreference.Category.PLAYER_SEEKING_GROUP
-            )
+            for preference in self.user.rpg_preferences.filter(category=UserRPGPreference.Category.PLAYER_SEEKING_GROUP)
         ]
         groups = build_rpg_preference_groups(self.user)
         grouped_order = [
             preference.rpg_system
-            for preference in next(
-                group for group in groups if group["category"] == "player_seeking_group"
-            )["preferences"]
+            for preference in next(group for group in groups if group["category"] == "player_seeking_group")[
+                "preferences"
+            ]
         ]
 
         self.assertEqual(default_order, expected)
@@ -390,9 +382,7 @@ class RPGSystemSuggestionAdminActionTests(RPGPreferenceTestMixin, TestCase):
         self.url = reverse("admin:profiles_rpgsystemsuggestion_changelist")
 
     def suggestion(self, name, **kwargs):
-        return RPGSystemSuggestion.objects.create(
-            submitted_by=self.submitter, suggested_name=name, **kwargs
-        )
+        return RPGSystemSuggestion.objects.create(submitted_by=self.submitter, suggested_name=name, **kwargs)
 
     def accept(self, *suggestions):
         return self.client.post(
@@ -516,12 +506,17 @@ class RPGSystemSuggestionAdminActionTests(RPGPreferenceTestMixin, TestCase):
         pending = self.suggestion("Pending Game")
         approved_system = self.create_system("Approved Game")
         approved = self.suggestion(
-            "Already Approved", status=RPGSystemSuggestion.Status.APPROVED,
-            approved_system=approved_system, reviewed_by=self.reviewer, reviewed_at=timezone.now(),
+            "Already Approved",
+            status=RPGSystemSuggestion.Status.APPROVED,
+            approved_system=approved_system,
+            reviewed_by=self.reviewer,
+            reviewed_at=timezone.now(),
         )
         rejected = self.suggestion(
-            "Already Rejected", status=RPGSystemSuggestion.Status.REJECTED,
-            reviewed_by=self.reviewer, reviewed_at=timezone.now(),
+            "Already Rejected",
+            status=RPGSystemSuggestion.Status.REJECTED,
+            reviewed_by=self.reviewer,
+            reviewed_at=timezone.now(),
         )
         response = self.accept(pending, approved, rejected)
         approved.refresh_from_db()
@@ -556,9 +551,7 @@ class RPGSystemSuggestionAdminActionTests(RPGPreferenceTestMixin, TestCase):
             username="viewer", email="viewer@example.com", password="secret-pass", is_staff=True
         )
         viewer.user_permissions.add(
-            Permission.objects.get(
-                content_type__app_label="profiles", codename="view_rpgsystemsuggestion"
-            )
+            Permission.objects.get(content_type__app_label="profiles", codename="view_rpgsystemsuggestion")
         )
         self.client.force_login(viewer)
         response = self.client.get(self.url)
@@ -612,9 +605,7 @@ class RPGSystemSuggestionAdminActionTests(RPGPreferenceTestMixin, TestCase):
             category=UserRPGPreference.Category.GM_AVAILABLE,
             suggested_system=draft,
         )
-        response = self.client.get(
-            reverse("admin:profiles_rpgsystemsuggestion_change", args=[suggestion.pk])
-        )
+        response = self.client.get(reverse("admin:profiles_rpgsystemsuggestion_change", args=[suggestion.pk]))
 
         self.assertNotContains(response, 'name="suggested_name"')
         self.assertNotContains(response, 'name="category"')
@@ -622,9 +613,7 @@ class RPGSystemSuggestionAdminActionTests(RPGPreferenceTestMixin, TestCase):
 
 class RPGPreferenceEndpointTests(RPGPreferenceTestMixin, TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(
-            username="mira", email="mira@example.com", password="secret-pass"
-        )
+        self.user = User.objects.create_user(username="mira", email="mira@example.com", password="secret-pass")
         self.other_user = User.objects.create_user(username="ash", email="ash@example.com")
         self.popular = self.create_system("Test Dragonbane", popularity=100)
         self.less_popular = self.create_system(
@@ -695,24 +684,16 @@ class RPGPreferenceEndpointTests(RPGPreferenceTestMixin, TestCase):
         )
         self.client.force_login(self.user)
 
-        response = self.client.get(
-            reverse("profiles:rpg_system_search"), {"q": "", "category": self.category}
-        )
+        response = self.client.get(reverse("profiles:rpg_system_search"), {"q": "", "category": self.category})
 
         results = list(response.context["search_results"])
         self.assertNotIn(self.popular, results)
         self.assertIn(self.less_popular, results)
 
     def test_search_ties_use_curated_rank_after_popularity_with_null_last(self):
-        most_popular = self.create_system(
-            "Ordering Match Popular", popularity=90, curated_rank=999
-        )
-        curated_first = self.create_system(
-            "Ordering Match Z", popularity=50, curated_rank=1
-        )
-        curated_second = self.create_system(
-            "Ordering Match A", popularity=50, curated_rank=2
-        )
+        most_popular = self.create_system("Ordering Match Popular", popularity=90, curated_rank=999)
+        curated_first = self.create_system("Ordering Match Z", popularity=50, curated_rank=1)
+        curated_second = self.create_system("Ordering Match A", popularity=50, curated_rank=2)
         uncurated = self.create_system("Ordering Match Uncurated", popularity=50)
         expected = [most_popular, curated_first, curated_second, uncurated]
         self.client.force_login(self.user)
@@ -723,9 +704,7 @@ class RPGPreferenceEndpointTests(RPGPreferenceTestMixin, TestCase):
                 {"q": query, "category": self.category},
             )
             result_ids = {system.pk for system in expected}
-            ordered_test_systems = [
-                system for system in response.context["search_results"] if system.pk in result_ids
-            ]
+            ordered_test_systems = [system for system in response.context["search_results"] if system.pk in result_ids]
             self.assertEqual(ordered_test_systems, expected)
 
     def test_search_excludes_inactive_systems_and_has_bounded_query_count(self):
@@ -921,9 +900,7 @@ class RPGPreferenceEndpointTests(RPGPreferenceTestMixin, TestCase):
 
         self.assertRedirects(response, reverse("profiles:edit"))
         self.assertTrue(
-            RPGSystemSuggestion.objects.filter(
-                submitted_by=self.user, suggested_name="Fallback System"
-            ).exists()
+            RPGSystemSuggestion.objects.filter(submitted_by=self.user, suggested_name="Fallback System").exists()
         )
 
     def test_staff_notification_header_failure_does_not_undo_submission(self):
@@ -988,8 +965,6 @@ class RPGPreferenceProfileContextTests(RPGPreferenceTestMixin, TestCase):
         self.user.is_public = False
         self.user.save(update_fields=["is_public"])
 
-        response = self.client.get(
-            reverse("profiles:public_detail", kwargs={"username": self.user.username})
-        )
+        response = self.client.get(reverse("profiles:public_detail", kwargs={"username": self.user.username}))
 
         self.assertEqual(response.status_code, 404)

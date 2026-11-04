@@ -3,7 +3,8 @@ from django.core.exceptions import SuspiciousOperation
 from django.test import TestCase, override_settings
 from django.urls import path
 
-from QuestBoard.urls import handler400, handler500, urlpatterns as project_urlpatterns
+from QuestBoard.urls import handler400, handler500  # noqa: F401 - this module is the test urlconf
+from QuestBoard.urls import urlpatterns as project_urlpatterns
 
 
 def raise_bad_request(request):

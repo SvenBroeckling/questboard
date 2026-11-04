@@ -2,14 +2,13 @@ import re
 from datetime import timedelta
 
 from django.core import mail
-
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from gatherings.models import Gathering, Participation
 from fellowships.models import Fellowship, FellowshipActivity, FellowshipAvailability
 from fellowships.services import ACTIVITY_PAGE_SIZE, MAX_RESTORED_ACTIVITY_PAGES
+from gatherings.models import Gathering, Participation
 
 from .forms import EmailChangeForm, ProfileForm, QuestBoardRegistrationForm
 from .models import User
@@ -522,11 +521,7 @@ class ProfileAccountViewTests(TestCase):
         self.assertEqual(mail.outbox[0].alternatives[0].mimetype, "text/html")
         self.assertIn("Confirm email address", mail.outbox[0].alternatives[0].content)
 
-        confirmation_url = next(
-            line
-            for line in mail.outbox[0].body.splitlines()
-            if "/profile/email/confirm/" in line
-        )
+        confirmation_url = next(line for line in mail.outbox[0].body.splitlines() if "/profile/email/confirm/" in line)
         response = self.client.get(confirmation_url, follow=True)
 
         self.assertRedirects(response, reverse("profiles:detail"))
@@ -536,11 +531,7 @@ class ProfileAccountViewTests(TestCase):
     def test_email_change_confirmation_rejects_address_claimed_after_request(self):
         self.client.force_login(self.user)
         self.client.post(reverse("profiles:email_change"), {"email": "new@example.com"})
-        confirmation_url = next(
-            line
-            for line in mail.outbox[0].body.splitlines()
-            if "/profile/email/confirm/" in line
-        )
+        confirmation_url = next(line for line in mail.outbox[0].body.splitlines() if "/profile/email/confirm/" in line)
         User.objects.create_user(
             username="ash",
             email="new@example.com",

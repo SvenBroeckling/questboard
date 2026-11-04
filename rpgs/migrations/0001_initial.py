@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = []
@@ -112,16 +111,12 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "original_name",
-                    models.CharField(
-                        blank=True, max_length=200, verbose_name="original name"
-                    ),
+                    models.CharField(blank=True, max_length=200, verbose_name="original name"),
                 ),
                 ("summary", models.TextField(blank=True, verbose_name="summary")),
                 (
                     "publisher",
-                    models.CharField(
-                        blank=True, max_length=200, verbose_name="publisher"
-                    ),
+                    models.CharField(blank=True, max_length=200, verbose_name="publisher"),
                 ),
                 (
                     "first_release_year",
@@ -173,9 +168,7 @@ class Migration(migrations.Migration):
                 ("is_active", models.BooleanField(default=True, verbose_name="active")),
                 (
                     "metadata_checked_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="metadata checked at"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="metadata checked at"),
                 ),
                 (
                     "popularity_index",
@@ -191,9 +184,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "popularity_updated_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="popularity updated at"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="popularity updated at"),
                 ),
                 (
                     "curated_rank",
@@ -371,15 +362,11 @@ class Migration(migrations.Migration):
                 ("as_of", models.DateField(verbose_name="as of")),
                 (
                     "pageviews_365d",
-                    models.PositiveBigIntegerField(
-                        default=0, verbose_name="365-day pageviews"
-                    ),
+                    models.PositiveBigIntegerField(default=0, verbose_name="365-day pageviews"),
                 ),
                 (
                     "wikipedia_language_count",
-                    models.PositiveSmallIntegerField(
-                        default=0, verbose_name="Wikipedia language count"
-                    ),
+                    models.PositiveSmallIntegerField(default=0, verbose_name="Wikipedia language count"),
                 ),
                 (
                     "score",
@@ -407,9 +394,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "provider_complete",
-                    models.BooleanField(
-                        default=True, verbose_name="provider response complete"
-                    ),
+                    models.BooleanField(default=True, verbose_name="provider response complete"),
                 ),
                 (
                     "details",
@@ -530,15 +515,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "page_id",
-                    models.PositiveBigIntegerField(
-                        blank=True, null=True, verbose_name="page ID"
-                    ),
+                    models.PositiveBigIntegerField(blank=True, null=True, verbose_name="page ID"),
                 ),
                 (
                     "is_approved",
-                    models.BooleanField(
-                        db_index=True, default=False, verbose_name="approved"
-                    ),
+                    models.BooleanField(db_index=True, default=False, verbose_name="approved"),
                 ),
                 (
                     "created_at",
@@ -578,9 +559,7 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="rpgsystem",
             constraint=models.CheckConstraint(
-                condition=models.Q(
-                    ("popularity_index__gte", 0), ("popularity_index__lte", 1000)
-                ),
+                condition=models.Q(("popularity_index__gte", 0), ("popularity_index__lte", 1000)),
                 name="rpg_popularity_0_1000",
             ),
         ),
@@ -615,9 +594,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name="rpglink",
-            constraint=models.UniqueConstraint(
-                fields=("system", "url"), name="unique_rpg_link_url"
-            ),
+            constraint=models.UniqueConstraint(fields=("system", "url"), name="unique_rpg_link_url"),
         ),
         migrations.AddIndex(
             model_name="rpgalias",
@@ -625,21 +602,15 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name="rpgalias",
-            constraint=models.UniqueConstraint(
-                fields=("system", "name", "language_code"), name="unique_rpg_alias"
-            ),
+            constraint=models.UniqueConstraint(fields=("system", "name", "language_code"), name="unique_rpg_alias"),
         ),
         migrations.AddIndex(
             model_name="popularitysnapshot",
-            index=models.Index(
-                fields=["as_of", "score"], name="rpg_snapshot_date_score_idx"
-            ),
+            index=models.Index(fields=["as_of", "score"], name="rpg_snapshot_date_score_idx"),
         ),
         migrations.AddConstraint(
             model_name="popularitysnapshot",
-            constraint=models.UniqueConstraint(
-                fields=("system", "as_of"), name="unique_rpg_popularity_snapshot"
-            ),
+            constraint=models.UniqueConstraint(fields=("system", "as_of"), name="unique_rpg_popularity_snapshot"),
         ),
         migrations.AddConstraint(
             model_name="popularitysnapshot",
@@ -650,21 +621,15 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="languageavailability",
-            index=models.Index(
-                fields=["language", "status"], name="rpg_lang_status_idx"
-            ),
+            index=models.Index(fields=["language", "status"], name="rpg_lang_status_idx"),
         ),
         migrations.AddConstraint(
             model_name="languageavailability",
-            constraint=models.UniqueConstraint(
-                fields=("system", "language"), name="unique_rpg_language"
-            ),
+            constraint=models.UniqueConstraint(fields=("system", "language"), name="unique_rpg_language"),
         ),
         migrations.AddIndex(
             model_name="wikipediaarticlemapping",
-            index=models.Index(
-                fields=["system", "is_approved"], name="rpg_wiki_approved_idx"
-            ),
+            index=models.Index(fields=["system", "is_approved"], name="rpg_wiki_approved_idx"),
         ),
         migrations.AddConstraint(
             model_name="wikipediaarticlemapping",

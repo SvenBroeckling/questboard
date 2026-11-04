@@ -240,7 +240,7 @@ class Participation(models.Model):
                 fields=["gathering", "session_key"],
                 condition=Q(session_key__gt=""),
                 name="unique_participant_session_per_gathering",
-            )
+            ),
         ]
 
     def __str__(self):
@@ -306,4 +306,3 @@ class NotificationEvent(models.Model):
     class Meta:
         verbose_name = _("notification event")
         verbose_name_plural = _("notification events")
-

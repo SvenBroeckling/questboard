@@ -3,154 +3,208 @@
 import django.core.validators
 import django.db.models.deletion
 import django.utils.timezone
-import gatherings.models
 from django.conf import settings
 from django.db import migrations, models
 
+import gatherings.models
+
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('gatherings', '0002_initial'),
+        ("gatherings", "0002_initial"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='gathering',
-            options={'ordering': ['registration_deadline', 'gathering_date'], 'verbose_name': 'gathering', 'verbose_name_plural': 'gatherings'},
+            name="gathering",
+            options={
+                "ordering": ["registration_deadline", "gathering_date"],
+                "verbose_name": "gathering",
+                "verbose_name_plural": "gatherings",
+            },
         ),
         migrations.AlterModelOptions(
-            name='notificationevent',
-            options={'verbose_name': 'notification event', 'verbose_name_plural': 'notification events'},
+            name="notificationevent",
+            options={"verbose_name": "notification event", "verbose_name_plural": "notification events"},
         ),
         migrations.AlterModelOptions(
-            name='participation',
-            options={'ordering': ['created_at'], 'verbose_name': 'participation', 'verbose_name_plural': 'participations'},
+            name="participation",
+            options={
+                "ordering": ["created_at"],
+                "verbose_name": "participation",
+                "verbose_name_plural": "participations",
+            },
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='admin_hash',
-            field=models.CharField(default=gatherings.models.secure_hash, editable=False, max_length=96, unique=True, verbose_name='admin hash'),
+            model_name="gathering",
+            name="admin_hash",
+            field=models.CharField(
+                default=gatherings.models.secure_hash,
+                editable=False,
+                max_length=96,
+                unique=True,
+                verbose_name="admin hash",
+            ),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='campaign',
-            field=models.CharField(max_length=200, verbose_name='campaign'),
+            model_name="gathering",
+            name="campaign",
+            field=models.CharField(max_length=200, verbose_name="campaign"),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='created_at',
-            field=models.DateTimeField(auto_now_add=True, verbose_name='created at'),
+            model_name="gathering",
+            name="created_at",
+            field=models.DateTimeField(auto_now_add=True, verbose_name="created at"),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='creator',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='gatherings', to=settings.AUTH_USER_MODEL, verbose_name='creator'),
+            model_name="gathering",
+            name="creator",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="gatherings",
+                to=settings.AUTH_USER_MODEL,
+                verbose_name="creator",
+            ),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='deadline_reminder_sent_at',
-            field=models.DateTimeField(blank=True, null=True, verbose_name='deadline reminder sent at'),
+            model_name="gathering",
+            name="deadline_reminder_sent_at",
+            field=models.DateTimeField(blank=True, null=True, verbose_name="deadline reminder sent at"),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='discord_webhook',
-            field=models.URLField(blank=True, verbose_name='Discord webhook'),
+            model_name="gathering",
+            name="discord_webhook",
+            field=models.URLField(blank=True, verbose_name="Discord webhook"),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='game_system',
-            field=models.CharField(max_length=160, verbose_name='game system'),
+            model_name="gathering",
+            name="game_system",
+            field=models.CharField(max_length=160, verbose_name="game system"),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='gathering_date',
-            field=models.DateTimeField(verbose_name='gathering date'),
+            model_name="gathering",
+            name="gathering_date",
+            field=models.DateTimeField(verbose_name="gathering date"),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='gathering_reminder_sent_at',
-            field=models.DateTimeField(blank=True, null=True, verbose_name='gathering reminder sent at'),
+            model_name="gathering",
+            name="gathering_reminder_sent_at",
+            field=models.DateTimeField(blank=True, null=True, verbose_name="gathering reminder sent at"),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='location',
-            field=models.CharField(blank=True, max_length=240, verbose_name='location'),
+            model_name="gathering",
+            name="location",
+            field=models.CharField(blank=True, max_length=240, verbose_name="location"),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='minimum_players',
-            field=models.PositiveSmallIntegerField(validators=[django.core.validators.MinValueValidator(1)], verbose_name='minimum players'),
+            model_name="gathering",
+            name="minimum_players",
+            field=models.PositiveSmallIntegerField(
+                validators=[django.core.validators.MinValueValidator(1)], verbose_name="minimum players"
+            ),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='post_to_discord',
-            field=models.BooleanField(default=False, verbose_name='post to Discord'),
+            model_name="gathering",
+            name="post_to_discord",
+            field=models.BooleanField(default=False, verbose_name="post to Discord"),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='public_hash',
-            field=models.CharField(default=gatherings.models.secure_hash, editable=False, max_length=96, unique=True, verbose_name='public hash'),
+            model_name="gathering",
+            name="public_hash",
+            field=models.CharField(
+                default=gatherings.models.secure_hash,
+                editable=False,
+                max_length=96,
+                unique=True,
+                verbose_name="public hash",
+            ),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='registration_deadline',
-            field=models.DateTimeField(verbose_name='registration deadline'),
+            model_name="gathering",
+            name="registration_deadline",
+            field=models.DateTimeField(verbose_name="registration deadline"),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='status',
-            field=models.CharField(choices=[('open', 'Open'), ('confirmed', 'Confirmed'), ('cancelled', 'Cancelled')], default='open', max_length=24, verbose_name='status'),
+            model_name="gathering",
+            name="status",
+            field=models.CharField(
+                choices=[("open", "Open"), ("confirmed", "Confirmed"), ("cancelled", "Cancelled")],
+                default="open",
+                max_length=24,
+                verbose_name="status",
+            ),
         ),
         migrations.AlterField(
-            model_name='gathering',
-            name='updated_at',
-            field=models.DateTimeField(auto_now=True, verbose_name='updated at'),
+            model_name="gathering",
+            name="updated_at",
+            field=models.DateTimeField(auto_now=True, verbose_name="updated at"),
         ),
         migrations.AlterField(
-            model_name='notificationevent',
-            name='created_at',
-            field=models.DateTimeField(default=django.utils.timezone.now, verbose_name='created at'),
+            model_name="notificationevent",
+            name="created_at",
+            field=models.DateTimeField(default=django.utils.timezone.now, verbose_name="created at"),
         ),
         migrations.AlterField(
-            model_name='notificationevent',
-            name='event',
-            field=models.CharField(choices=[('participant_joined', 'New participant joined'), ('confirmed', 'Gathering confirmed'), ('cancelled', 'Gathering cancelled'), ('deadline_approaching', 'Registration deadline approaching'), ('gathering_reminder', 'Gathering reminder')], max_length=48, verbose_name='event'),
+            model_name="notificationevent",
+            name="event",
+            field=models.CharField(
+                choices=[
+                    ("participant_joined", "New participant joined"),
+                    ("confirmed", "Gathering confirmed"),
+                    ("cancelled", "Gathering cancelled"),
+                    ("deadline_approaching", "Registration deadline approaching"),
+                    ("gathering_reminder", "Gathering reminder"),
+                ],
+                max_length=48,
+                verbose_name="event",
+            ),
         ),
         migrations.AlterField(
-            model_name='notificationevent',
-            name='gathering',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='notification_events', to='gatherings.gathering', verbose_name='gathering'),
+            model_name="notificationevent",
+            name="gathering",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="notification_events",
+                to="gatherings.gathering",
+                verbose_name="gathering",
+            ),
         ),
         migrations.AlterField(
-            model_name='notificationevent',
-            name='payload',
-            field=models.JSONField(blank=True, default=dict, verbose_name='payload'),
+            model_name="notificationevent",
+            name="payload",
+            field=models.JSONField(blank=True, default=dict, verbose_name="payload"),
         ),
         migrations.AlterField(
-            model_name='participation',
-            name='created_at',
-            field=models.DateTimeField(auto_now_add=True, verbose_name='created at'),
+            model_name="participation",
+            name="created_at",
+            field=models.DateTimeField(auto_now_add=True, verbose_name="created at"),
         ),
         migrations.AlterField(
-            model_name='participation',
-            name='email',
-            field=models.EmailField(blank=True, max_length=254, verbose_name='email address'),
+            model_name="participation",
+            name="email",
+            field=models.EmailField(blank=True, max_length=254, verbose_name="email address"),
         ),
         migrations.AlterField(
-            model_name='participation',
-            name='gathering',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='participations', to='gatherings.gathering', verbose_name='gathering'),
+            model_name="participation",
+            name="gathering",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="participations",
+                to="gatherings.gathering",
+                verbose_name="gathering",
+            ),
         ),
         migrations.AlterField(
-            model_name='participation',
-            name='nickname',
-            field=models.CharField(max_length=120, verbose_name='nickname'),
+            model_name="participation",
+            name="nickname",
+            field=models.CharField(max_length=120, verbose_name="nickname"),
         ),
         migrations.AlterField(
-            model_name='participation',
-            name='notifications_enabled',
-            field=models.BooleanField(default=False, verbose_name='notifications enabled'),
+            model_name="participation",
+            name="notifications_enabled",
+            field=models.BooleanField(default=False, verbose_name="notifications enabled"),
         ),
     ]

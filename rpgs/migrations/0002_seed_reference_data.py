@@ -1,6 +1,5 @@
 from django.db import migrations
 
-
 GENRES = [
     ("fantasy", "Fantasy"),
     ("science-fiction", "Science fiction"),

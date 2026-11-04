@@ -4,8 +4,8 @@ from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
-from django.utils.formats import date_format
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView, UpdateView, View
@@ -175,7 +175,9 @@ class GatheringAdminView(UpdateView):
         context["date_suggestions"] = self.object.date_suggestions.prefetch_related("selections__participation")
         status_descriptions = {
             Gathering.Status.SCHEDULING: _("Players vote on possible dates. No fixed gathering date is required yet."),
-            Gathering.Status.OPEN: _("The gathering has a fixed date and accepts participants until the registration deadline."),
+            Gathering.Status.OPEN: _(
+                "The gathering has a fixed date and accepts participants until the registration deadline."
+            ),
             Gathering.Status.CONFIRMED: _("The gathering is happening on the selected date."),
             Gathering.Status.CANCELLED: _("The gathering is cancelled and no longer accepts participants."),
         }
@@ -447,7 +449,9 @@ class ParticipateView(FormView):
                 return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
             selection_form = self.get_selection_form(participation, request.POST)
             if selection_form.is_valid():
-                selected_suggestion_ids = set(selection_form.cleaned_data["date_suggestions"].values_list("pk", flat=True))
+                selected_suggestion_ids = set(
+                    selection_form.cleaned_data["date_suggestions"].values_list("pk", flat=True)
+                )
                 existing_suggestion_ids = set(participation.date_selections.values_list("suggestion_id", flat=True))
                 with transaction.atomic():
                     participation.date_selections.exclude(suggestion_id__in=selected_suggestion_ids).delete()
@@ -500,4 +504,3 @@ class ParticipateView(FormView):
         )
         messages.success(self.request, _("You joined the gathering."))
         return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
-

@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("gatherings", "0005_gathering_maximum_players_participation_session_key_and_more"),
     ]

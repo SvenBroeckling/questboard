@@ -2,14 +2,13 @@ import json
 import time
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import quote, urlparse
 
 import requests
 from django.conf import settings
-
 
 PAGEVIEW_CEILING = Decimal("10000000")
 SITELINK_CEILING = Decimal("100")
@@ -28,8 +27,7 @@ def calculate_attention_index(pageviews: int, wikipedia_language_count: int) -> 
     )
     languages = min(
         Decimal(1),
-        (Decimal(1) + Decimal(wikipedia_language_count)).ln()
-        / (Decimal(1) + SITELINK_CEILING).ln(),
+        (Decimal(1) + Decimal(wikipedia_language_count)).ln() / (Decimal(1) + SITELINK_CEILING).ln(),
     )
     score = Decimal(1000) * (Decimal("0.85") * views + Decimal("0.15") * languages)
     return int(score.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
@@ -274,11 +272,7 @@ def collect_popularity(system, client, as_of):
             failed=True,
         )
 
-    status = (
-        RPGSystem.EvidenceStatus.COMPLETE
-        if has_views and has_sitelinks
-        else RPGSystem.EvidenceStatus.PARTIAL
-    )
+    status = RPGSystem.EvidenceStatus.COMPLETE if has_views and has_sitelinks else RPGSystem.EvidenceStatus.PARTIAL
     return PopularityResult(
         views,
         language_count,

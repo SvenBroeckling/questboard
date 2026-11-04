@@ -7,9 +7,9 @@ from django.utils import timezone
 from django.views import View
 from django.views.generic import TemplateView
 
-from gatherings.models import Gathering
 from fellowships.models import Fellowship, FellowshipMembership
 from fellowships.services import fellowship_activity_context
+from gatherings.models import Gathering
 from profiles.models import RPGSystemSuggestion, User
 
 logger = logging.getLogger(__name__)
@@ -40,9 +40,7 @@ class LandingView(TemplateView):
                 .order_by("fellowship__name")[:6]
             )
             context["next_sessions"] = (
-                Gathering.objects.filter(
-                    Q(creator=self.request.user) | Q(participations__user=self.request.user)
-                )
+                Gathering.objects.filter(Q(creator=self.request.user) | Q(participations__user=self.request.user))
                 .exclude(status=Gathering.Status.CANCELLED)
                 .filter(gathering_day__isnull=False)
                 .filter(gathering_day__gte=timezone.localdate())
@@ -50,9 +48,7 @@ class LandingView(TemplateView):
                 .order_by("gathering_day", "gathering_time")[:3]
             )
             context.update(
-                fellowship_activity_context(
-                    self.request.user, self.request.GET.get("activity_page"), cumulative=True
-                )
+                fellowship_activity_context(self.request.user, self.request.GET.get("activity_page"), cumulative=True)
             )
             context["open_fellowship_gatherings"] = (
                 Gathering.objects.filter(
@@ -64,10 +60,7 @@ class LandingView(TemplateView):
                 .annotate(participant_count=Count("participations"))
                 .order_by("gathering_day", "gathering_time")[:5]
             )
-            if (
-                self.request.user.is_staff
-                and self.request.user.has_perm("profiles.change_rpgsystemsuggestion")
-            ):
+            if self.request.user.is_staff and self.request.user.has_perm("profiles.change_rpgsystemsuggestion"):
                 context["pending_rpg_suggestions"] = (
                     RPGSystemSuggestion.objects.filter(status=RPGSystemSuggestion.Status.PENDING)
                     .select_related("submitted_by", "suggested_system")
@@ -84,7 +77,6 @@ class ImprintView(TemplateView):
 
 class PrivacyView(TemplateView):
     template_name = "base/privacy.html"
-
 
 
 class ServerErrorTestView(View):
@@ -106,12 +98,8 @@ def _render_error_page(template_name, response_class, fallback):
 
 
 def bad_request(request, exception=None):
-    return _render_error_page(
-        "base/400.html", HttpResponseBadRequest, "<h1>Bad Request (400)</h1>"
-    )
+    return _render_error_page("base/400.html", HttpResponseBadRequest, "<h1>Bad Request (400)</h1>")
 
 
 def server_error(request):
-    return _render_error_page(
-        "base/500.html", HttpResponseServerError, "<h1>Server Error (500)</h1>"
-    )
+    return _render_error_page("base/500.html", HttpResponseServerError, "<h1>Server Error (500)</h1>")

@@ -55,7 +55,5 @@ class EmailChangeForm(forms.Form):
         if email.lower() == self.user.email.lower():
             raise forms.ValidationError(_("Enter a different email address."))
         if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError(
-                _("A user with that email address already exists.")
-            )
+            raise forms.ValidationError(_("A user with that email address already exists."))
         return email

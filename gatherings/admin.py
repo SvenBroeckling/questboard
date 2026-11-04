@@ -57,4 +57,3 @@ class SchedulingDateSelectionAdmin(admin.ModelAdmin):
 class NotificationEventAdmin(admin.ModelAdmin):
     list_display = ("event", "gathering", "created_at")
     list_filter = ("event",)
-

@@ -1,13 +1,13 @@
-from django.contrib import admin
-from django.contrib import messages
-from django.contrib.auth.admin import UserAdmin
 from django import forms
+from django.contrib import admin, messages
+from django.contrib.auth.admin import UserAdmin
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, router, transaction
 from django.db.models import Case, IntegerField, Q, Value, When
-from django.utils.text import slugify
 from django.utils import timezone
-from django.utils.translation import gettext_lazy as _, ngettext
+from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
 from rpgs.models import RPGLink, RPGSystem
 
@@ -55,7 +55,15 @@ class UserRPGPreferenceAdmin(admin.ModelAdmin):
 @admin.register(RPGSystemSuggestion)
 class RPGSystemSuggestionAdmin(admin.ModelAdmin):
     form = RPGSystemSuggestionModerationForm
-    list_display = ("suggested_name", "submitted_by", "category", "status", "suggested_system", "approved_system", "created_at")
+    list_display = (
+        "suggested_name",
+        "submitted_by",
+        "category",
+        "status",
+        "suggested_system",
+        "approved_system",
+        "created_at",
+    )
     list_filter = ("status", "created_at")
     search_fields = ("suggested_name", "reference_url", "notes", "submitted_by__username")
     autocomplete_fields = ("submitted_by", "suggested_system", "approved_system")
@@ -84,18 +92,20 @@ class RPGSystemSuggestionAdmin(admin.ModelAdmin):
         suffix = 1
         while True:
             suffix_text = "" if suffix == 1 else f"-{suffix}"
-            candidate = f"{base_slug[:160 - len(suffix_text)]}{suffix_text}"
+            candidate = f"{base_slug[: 160 - len(suffix_text)]}{suffix_text}"
             if not RPGSystem.objects.filter(slug=candidate).exists():
                 return candidate
             suffix += 1
 
     @classmethod
     def _get_or_create_system(cls, name):
-        matching_ids = RPGSystem.objects.filter(
-            Q(name__iexact=name)
-            | Q(original_name__iexact=name)
-            | Q(aliases__name__iexact=name)
-        ).values_list("pk", flat=True).distinct()
+        matching_ids = (
+            RPGSystem.objects.filter(
+                Q(name__iexact=name) | Q(original_name__iexact=name) | Q(aliases__name__iexact=name)
+            )
+            .values_list("pk", flat=True)
+            .distinct()
+        )
         matches = list(RPGSystem.objects.select_for_update().filter(pk__in=matching_ids))
         if len(matches) > 1:
             raise ValidationError("Ambiguous RPG system match.")
@@ -118,11 +128,13 @@ class RPGSystemSuggestionAdmin(admin.ModelAdmin):
                     system.save()
                 return system
             except IntegrityError:
-                matching_ids = RPGSystem.objects.filter(
-                    Q(name__iexact=name)
-                    | Q(original_name__iexact=name)
-                    | Q(aliases__name__iexact=name)
-                ).values_list("pk", flat=True).distinct()
+                matching_ids = (
+                    RPGSystem.objects.filter(
+                        Q(name__iexact=name) | Q(original_name__iexact=name) | Q(aliases__name__iexact=name)
+                    )
+                    .values_list("pk", flat=True)
+                    .distinct()
+                )
                 matches = list(RPGSystem.objects.select_for_update().filter(pk__in=matching_ids))
                 if len(matches) > 1:
                     raise ValidationError("Ambiguous RPG system match.")
@@ -131,10 +143,14 @@ class RPGSystemSuggestionAdmin(admin.ModelAdmin):
 
     @staticmethod
     def _active_matching_system(name, excluding_pk=None):
-        matching_ids = RPGSystem.objects.filter(
-            Q(name__iexact=name) | Q(original_name__iexact=name) | Q(aliases__name__iexact=name),
-            is_active=True,
-        ).values_list("pk", flat=True).distinct()
+        matching_ids = (
+            RPGSystem.objects.filter(
+                Q(name__iexact=name) | Q(original_name__iexact=name) | Q(aliases__name__iexact=name),
+                is_active=True,
+            )
+            .values_list("pk", flat=True)
+            .distinct()
+        )
         if excluding_pk:
             matching_ids = matching_ids.exclude(pk=excluding_pk)
         # Lock only RPGSystem rows. Locking the alias join is invalid on
@@ -255,9 +271,7 @@ class RPGSystemSuggestionAdmin(admin.ModelAdmin):
             )
 
     @staticmethod
-    def _apply_moderation_transition(
-        obj, previous_status, reviewer, *, stamp_transition=True
-    ):
+    def _apply_moderation_transition(obj, previous_status, reviewer, *, stamp_transition=True):
         if obj.status == obj.Status.PENDING:
             obj.approved_system = None
             obj.reviewed_by = None
@@ -267,11 +281,7 @@ class RPGSystemSuggestionAdmin(admin.ModelAdmin):
             if previous_status != obj.Status.REJECTED and stamp_transition:
                 obj.reviewed_by = reviewer
                 obj.reviewed_at = timezone.now()
-        elif (
-            obj.status == obj.Status.APPROVED
-            and previous_status != obj.Status.APPROVED
-            and stamp_transition
-        ):
+        elif obj.status == obj.Status.APPROVED and previous_status != obj.Status.APPROVED and stamp_transition:
             obj.reviewed_by = reviewer
             obj.reviewed_at = timezone.now()
 
@@ -331,9 +341,7 @@ class RPGSystemSuggestionAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         previous_status = (
-            type(obj).objects.filter(pk=obj.pk).values_list("status", flat=True).first()
-            if change
-            else None
+            type(obj).objects.filter(pk=obj.pk).values_list("status", flat=True).first() if change else None
         )
         self._apply_moderation_transition(
             obj,

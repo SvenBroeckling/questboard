@@ -9,8 +9,7 @@ from unittest.mock import Mock, patch
 import requests
 from django.apps import apps
 from django.core.exceptions import ValidationError
-from django.core.management import CommandError, call_command
-from django.core.management import get_commands, load_command_class
+from django.core.management import CommandError, call_command, get_commands, load_command_class
 from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 
@@ -26,10 +25,7 @@ from .popularity import (
 
 def complete_pageview_items(as_of, views=1):
     start = as_of - timedelta(days=364)
-    return [
-        {"timestamp": f"{start + timedelta(days=offset):%Y%m%d}00", "views": views}
-        for offset in range(365)
-    ]
+    return [{"timestamp": f"{start + timedelta(days=offset):%Y%m%d}00", "views": views} for offset in range(365)]
 
 
 class RPGSystemModelTests(TestCase):
@@ -60,22 +56,19 @@ class RPGSystemModelTests(TestCase):
         edition = RPGSystem.objects.create(
             slug="parent-edition", name="Edition", kind=RPGSystem.Kind.EDITION, parent=family
         )
-        invalid = RPGSystem(
-            slug="nested-edition", name="Nested", kind=RPGSystem.Kind.EDITION, parent=edition
-        )
+        invalid = RPGSystem(slug="nested-edition", name="Nested", kind=RPGSystem.Kind.EDITION, parent=edition)
         with self.assertRaises(ValidationError):
             invalid.full_clean()
 
     def test_default_ordering_uses_popularity_then_curated_rank_then_name(self):
-        popular = RPGSystem.objects.create(
-            slug="order-popular", name="Zulu", popularity_index=10, curated_rank=999
-        )
+        popular = RPGSystem.objects.create(slug="order-popular", name="Zulu", popularity_index=10, curated_rank=999)
         rank_two = RPGSystem.objects.create(slug="order-rank-two", name="Zulu", curated_rank=2)
         rank_ten = RPGSystem.objects.create(slug="order-rank-ten", name="Beta", curated_rank=10)
         unranked = RPGSystem.objects.create(slug="order-unranked", name="Alpha")
         ids = list(
-            RPGSystem.objects.filter(pk__in=[popular.pk, rank_two.pk, rank_ten.pk, unranked.pk])
-            .values_list("pk", flat=True)
+            RPGSystem.objects.filter(pk__in=[popular.pk, rank_two.pk, rank_ten.pk, unranked.pk]).values_list(
+                "pk", flat=True
+            )
         )
         self.assertEqual(ids, [popular.pk, rank_two.pk, rank_ten.pk, unranked.pk])
 
@@ -116,8 +109,9 @@ class SeedCatalogTests(TestCase):
             representatives,
         )
         language_codes = set(
-            RPGSystem.objects.filter(slug__in=representatives)
-            .values_list("language_availability__language__code", flat=True)
+            RPGSystem.objects.filter(slug__in=representatives).values_list(
+                "language_availability__language__code", flat=True
+            )
         )
         self.assertTrue({"de", "ja", "pt"}.issubset(language_codes))
 
@@ -161,9 +155,7 @@ class SeedCatalogTests(TestCase):
 
     def test_corrected_pre_release_slugs_are_seeded(self):
         self.assertTrue(RPGSystem.objects.filter(slug="wushu", name="Wushu").exists())
-        self.assertTrue(
-            RPGSystem.objects.filter(slug="the-23rd-letter", name="The 23rd Letter").exists()
-        )
+        self.assertTrue(RPGSystem.objects.filter(slug="the-23rd-letter", name="The 23rd Letter").exists())
         self.assertFalse(RPGSystem.objects.filter(slug__in={"waushu", "twenty-four-rpg"}).exists())
 
     def test_seed_forward_and_reverse_policy_are_reapplication_safe(self):
@@ -292,9 +284,7 @@ class AttentionIndexTests(TestCase):
         response.raise_for_status.return_value = None
         response.json.return_value = {"items": items}
         with self.assertRaises(ProviderError):
-            WikimediaClient(request_delay=0, http_get=Mock(return_value=response)).pageviews(
-                "en", "Example", as_of
-            )
+            WikimediaClient(request_delay=0, http_get=Mock(return_value=response)).pageviews("en", "Example", as_of)
 
     def test_pageviews_rejects_duplicate_day(self):
         as_of = date(2026, 7, 25)
@@ -304,9 +294,7 @@ class AttentionIndexTests(TestCase):
         response.raise_for_status.return_value = None
         response.json.return_value = {"items": items}
         with self.assertRaises(ProviderError):
-            WikimediaClient(request_delay=0, http_get=Mock(return_value=response)).pageviews(
-                "en", "Example", as_of
-            )
+            WikimediaClient(request_delay=0, http_get=Mock(return_value=response)).pageviews("en", "Example", as_of)
 
     def test_pageviews_rejects_out_of_window_day(self):
         as_of = date(2026, 7, 25)
@@ -316,9 +304,7 @@ class AttentionIndexTests(TestCase):
         response.raise_for_status.return_value = None
         response.json.return_value = {"items": items}
         with self.assertRaises(ProviderError):
-            WikimediaClient(request_delay=0, http_get=Mock(return_value=response)).pageviews(
-                "en", "Example", as_of
-            )
+            WikimediaClient(request_delay=0, http_get=Mock(return_value=response)).pageviews("en", "Example", as_of)
 
     def test_retry_after_http_date_is_supported_and_capped(self):
         now = datetime(2026, 7, 26, 12, 0, tzinfo=UTC)
@@ -380,15 +366,21 @@ class RefreshPopularityCommandTests(TestCase):
         command = load_command_class(app_name, "refresh_rpg_popularity")
         options = command.create_parser("manage.py", "refresh_rpg_popularity").parse_args(
             [
-                "--system", self.system.slug,
-                "--system", "another-system",
-                "--as-of", self.as_of,
+                "--system",
+                self.system.slug,
+                "--system",
+                "another-system",
+                "--as-of",
+                self.as_of,
                 "--dry-run",
                 "--no-publish",
                 "--force",
-                "--request-delay", "0",
-                "--max-attempts", "1",
-                "--offline-responses", "responses.json",
+                "--request-delay",
+                "0",
+                "--max-attempts",
+                "1",
+                "--offline-responses",
+                "responses.json",
                 "--fail-fast",
             ]
         )
@@ -413,9 +405,7 @@ class RefreshPopularityCommandTests(TestCase):
             system=[system.slug],
             offline_responses=fixture,
         )
-        self.assertTrue(
-            PopularitySnapshot.objects.filter(system=system, as_of=date(2026, 7, 24)).exists()
-        )
+        self.assertTrue(PopularitySnapshot.objects.filter(system=system, as_of=date(2026, 7, 24)).exists())
 
     def test_dry_run_reads_offline_data_without_writes(self):
         fixture = self.offline_file({"pageviews": {"en|Command System": 10_000}, "sitelinks": {}})
@@ -448,19 +438,13 @@ class RefreshPopularityCommandTests(TestCase):
         self.assertEqual(PopularitySnapshot.objects.filter(system=self.system).count(), 1)
 
     def test_force_replaces_same_day_snapshot_and_publishes_new_score(self):
-        first_fixture = self.offline_file(
-            {"pageviews": {"en|Command System": 1_000}, "sitelinks": {}}
-        )
-        second_fixture = self.offline_file(
-            {"pageviews": {"en|Command System": 1_000_000}, "sitelinks": {}}
-        )
+        first_fixture = self.offline_file({"pageviews": {"en|Command System": 1_000}, "sitelinks": {}})
+        second_fixture = self.offline_file({"pageviews": {"en|Command System": 1_000_000}, "sitelinks": {}})
         options = {"system": [self.system.slug], "as_of": self.as_of}
         call_command("refresh_rpg_popularity", offline_responses=first_fixture, **options)
         old_score = PopularitySnapshot.objects.get(system=self.system).score
 
-        call_command(
-            "refresh_rpg_popularity", offline_responses=second_fixture, force=True, **options
-        )
+        call_command("refresh_rpg_popularity", offline_responses=second_fixture, force=True, **options)
 
         snapshot = PopularitySnapshot.objects.get(system=self.system)
         self.system.refresh_from_db()

@@ -4,55 +4,54 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('profiles', '0001_initial'),
+        ("profiles", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='user',
-            name='avatar',
-            field=models.ImageField(blank=True, upload_to='avatars/', verbose_name='avatar'),
+            model_name="user",
+            name="avatar",
+            field=models.ImageField(blank=True, upload_to="avatars/", verbose_name="avatar"),
         ),
         migrations.AlterField(
-            model_name='user',
-            name='description',
-            field=models.TextField(blank=True, verbose_name='description'),
+            model_name="user",
+            name="description",
+            field=models.TextField(blank=True, verbose_name="description"),
         ),
         migrations.AlterField(
-            model_name='user',
-            name='discord_webhook',
-            field=models.URLField(blank=True, verbose_name='Discord webhook'),
+            model_name="user",
+            name="discord_webhook",
+            field=models.URLField(blank=True, verbose_name="Discord webhook"),
         ),
         migrations.AlterField(
-            model_name='user',
-            name='email',
-            field=models.EmailField(max_length=254, unique=True, verbose_name='email address'),
+            model_name="user",
+            name="email",
+            field=models.EmailField(max_length=254, unique=True, verbose_name="email address"),
         ),
         migrations.AlterField(
-            model_name='user',
-            name='location',
-            field=models.CharField(blank=True, max_length=160, verbose_name='location'),
+            model_name="user",
+            name="location",
+            field=models.CharField(blank=True, max_length=160, verbose_name="location"),
         ),
         migrations.AlterField(
-            model_name='user',
-            name='notify_by_discord',
-            field=models.BooleanField(default=False, verbose_name='notify by Discord'),
+            model_name="user",
+            name="notify_by_discord",
+            field=models.BooleanField(default=False, verbose_name="notify by Discord"),
         ),
         migrations.AlterField(
-            model_name='user',
-            name='notify_by_email',
-            field=models.BooleanField(default=True, verbose_name='notify by email'),
+            model_name="user",
+            name="notify_by_email",
+            field=models.BooleanField(default=True, verbose_name="notify by email"),
         ),
         migrations.AlterField(
-            model_name='user',
-            name='remind_before_deadline',
-            field=models.BooleanField(default=True, verbose_name='remind before deadline'),
+            model_name="user",
+            name="remind_before_deadline",
+            field=models.BooleanField(default=True, verbose_name="remind before deadline"),
         ),
         migrations.AlterField(
-            model_name='user',
-            name='remind_before_gathering',
-            field=models.BooleanField(default=True, verbose_name='remind before gathering'),
+            model_name="user",
+            name="remind_before_gathering",
+            field=models.BooleanField(default=True, verbose_name="remind before gathering"),
         ),
     ]

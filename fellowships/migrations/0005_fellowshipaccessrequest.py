@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("fellowships", "0004_fellowship_slug"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
@@ -40,15 +39,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "requested_at",
-                    models.DateTimeField(
-                        auto_now_add=True, verbose_name="requested at"
-                    ),
+                    models.DateTimeField(auto_now_add=True, verbose_name="requested at"),
                 ),
                 (
                     "resolved_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="resolved at"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="resolved at"),
                 ),
                 (
                     "fellowship",

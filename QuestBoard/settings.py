@@ -13,8 +13,8 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 from pathlib import Path
 from urllib.parse import quote
 
-from environs import Env
 from django.utils.translation import gettext_lazy as _
+from environs import Env
 
 from base.envparse import parse_admins
 
@@ -200,9 +200,7 @@ LOGOUT_REDIRECT_URL = "base:landing"
 REGISTRATION_OPEN = env.bool("REGISTRATION_OPEN", True)
 ACCOUNT_ACTIVATION_DAYS = env.int("ACCOUNT_ACTIVATION_DAYS", 7)
 
-EMAIL_BACKEND = env.str(
-    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
-)
+EMAIL_BACKEND = env.str("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", "QuestBoard <noreply@localhost>")
 # "Name <address>, Other <address>". Server error mail and the notification
 # service's admin alerts both go here, so an empty value disables them.

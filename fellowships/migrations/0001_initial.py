@@ -2,13 +2,13 @@
 
 import django.db.models.deletion
 import django.utils.timezone
-import fellowships.models
 from django.conf import settings
 from django.db import migrations, models
 
+import fellowships.models
+
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
@@ -48,9 +48,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "closed_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="closed at"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="closed at"),
                 ),
             ],
             options={
@@ -99,9 +97,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "created_at",
-                    models.DateTimeField(
-                        default=django.utils.timezone.now, verbose_name="created at"
-                    ),
+                    models.DateTimeField(default=django.utils.timezone.now, verbose_name="created at"),
                 ),
                 (
                     "actor",
@@ -155,9 +151,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "email",
-                    models.EmailField(
-                        blank=True, max_length=254, verbose_name="email address"
-                    ),
+                    models.EmailField(blank=True, max_length=254, verbose_name="email address"),
                 ),
                 (
                     "token",
@@ -178,15 +172,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "accepted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="accepted at"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="accepted at"),
                 ),
                 (
                     "revoked_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="revoked at"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="revoked at"),
                 ),
                 (
                     "created_at",

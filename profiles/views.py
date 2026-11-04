@@ -14,15 +14,17 @@ from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+
 # gettext_now resolves immediately: these strings go into HTMX fragment
 # context, which is rendered before a lazy proxy would be evaluated.
 from django.utils.translation import gettext as gettext_now
-from django.utils.translation import gettext_lazy as _, ngettext
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_GET, require_POST
 from django.views.generic import FormView, TemplateView, UpdateView, View
 
-from gatherings.models import Gathering
 from fellowships.services import fellowship_activity_context
+from gatherings.models import Gathering
 from rpgs.models import RPGAlias, RPGSystem
 
 from .forms import EmailChangeForm, ProfileForm
@@ -88,7 +90,8 @@ def _preference_category_label(category):
 
 def _category_context(user, category, **extra):
     preferences = (
-        visible_rpg_preferences(user, owner_private=True).filter(category=category)
+        visible_rpg_preferences(user, owner_private=True)
+        .filter(category=category)
         .order_by(
             "-rpg_system__popularity_index",
             F("rpg_system__curated_rank").asc(nulls_last=True),
@@ -138,9 +141,7 @@ class ProfileDetailView(LoginRequiredMixin, TemplateView):
         # can be linked, reloaded and navigated back to in the state it was in.
         context["show_past_gatherings"] = self.request.GET.get("past") == "1"
         context.update(
-            fellowship_activity_context(
-                self.request.user, self.request.GET.get("activity_page"), cumulative=True
-            )
+            fellowship_activity_context(self.request.user, self.request.GET.get("activity_page"), cumulative=True)
         )
         context["fellowship_memberships"] = self.request.user.fellowship_memberships.select_related(
             "fellowship"
@@ -176,11 +177,7 @@ class FellowshipActivityView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context.update(
-            fellowship_activity_context(
-                self.request.user, self.request.GET.get("page"), cumulative=False
-            )
-        )
+        context.update(fellowship_activity_context(self.request.user, self.request.GET.get("page"), cumulative=False))
         context["activity_fragment"] = _is_htmx(self.request)
         return context
 
@@ -253,33 +250,29 @@ def rpg_system_search(request):
             alias_exact=Exists(alias_exact),
             alias_prefix=Exists(alias_prefix),
         )
-        matches = (
-            Q(name__icontains=query)
-            | Q(original_name__icontains=query)
-            | Q(alias_matches=True)
-        )
-        systems = systems.filter(matches).annotate(
-            search_rank=Case(
-                When(
-                    Q(name__iexact=query)
-                    | Q(original_name__iexact=query)
-                    | Q(alias_exact=True),
-                    then=Value(0),
-                ),
-                When(
-                    Q(name__istartswith=query)
-                    | Q(original_name__istartswith=query)
-                    | Q(alias_prefix=True),
-                    then=Value(1),
-                ),
-                default=Value(2),
-                output_field=IntegerField(),
+        matches = Q(name__icontains=query) | Q(original_name__icontains=query) | Q(alias_matches=True)
+        systems = (
+            systems.filter(matches)
+            .annotate(
+                search_rank=Case(
+                    When(
+                        Q(name__iexact=query) | Q(original_name__iexact=query) | Q(alias_exact=True),
+                        then=Value(0),
+                    ),
+                    When(
+                        Q(name__istartswith=query) | Q(original_name__istartswith=query) | Q(alias_prefix=True),
+                        then=Value(1),
+                    ),
+                    default=Value(2),
+                    output_field=IntegerField(),
+                )
             )
-        ).order_by(
-            "search_rank",
-            "-popularity_index",
-            F("curated_rank").asc(nulls_last=True),
-            "name",
+            .order_by(
+                "search_rank",
+                "-popularity_index",
+                F("curated_rank").asc(nulls_last=True),
+                "name",
+            )
         )
     else:
         systems = systems.order_by(
@@ -287,11 +280,9 @@ def rpg_system_search(request):
             F("curated_rank").asc(nulls_last=True),
             "name",
         )
-    context["search_results"] = (
-        systems.select_related("parent")
-        .prefetch_related("genres", "language_availability__language")
-        [:20]
-    )
+    context["search_results"] = systems.select_related("parent").prefetch_related(
+        "genres", "language_availability__language"
+    )[:20]
     return render(request, "profiles/partials/rpg_search_results.html", context)
 
 
@@ -377,15 +368,16 @@ def rpg_system_suggest(request):
     }
     try:
         suggestion = create_private_rpg_suggestion(
-            user=request.user, name=context["suggested_name"], category=category,
-            reference_url=context["reference_url"], notes=context["notes"],
+            user=request.user,
+            name=context["suggested_name"],
+            category=category,
+            reference_url=context["reference_url"],
+            notes=context["notes"],
         )
     except ValidationError as exc:
         context["error"] = " ".join(exc.messages)
         if _is_htmx(request):
-            context["rpg_preference_groups"] = build_rpg_preference_groups(
-                request.user, owner_private=True
-            )
+            context["rpg_preference_groups"] = build_rpg_preference_groups(request.user, owner_private=True)
             return render(request, "profiles/partials/rpg_preference_editor.html", context)
         return render(request, "profiles/partials/rpg_suggestion_form.html", context)
     transaction.on_commit(lambda: notify_staff_of_rpg_suggestion(suggestion=suggestion, request=request))

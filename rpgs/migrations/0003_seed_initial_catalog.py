@@ -1,6 +1,5 @@
 from django.db import migrations
 
-
 # Names and slugs are intentionally kept as migration-local data. Long-tail
 # entries omit uncertain identity metadata rather than guessing identifiers.
 FAMILIES = [
@@ -304,12 +303,36 @@ EDITIONS = [
 ]
 
 BASIC_METADATA = {
-    "daggerheart": ("Darrington Press", 2025, "Fantasy role-playing game centered on heroic adventures and collaborative storytelling."),
-    "draw-steel": ("MCDM Productions", 2025, "Heroic fantasy role-playing game designed around tactical, cinematic encounters."),
-    "coyote-and-crow": ("Coyote & Crow LLC", 2021, "Science-fantasy role-playing game set in an uncolonized alternate future of the Americas."),
-    "wanderhome": ("Possum Creek Games", 2021, "Pastoral fantasy role-playing game about traveling animal-folk and the places they visit."),
-    "thousand-year-old-vampire": ("Tim Hutchings", 2020, "Solo journaling role-playing game about memory and an immortal vampire's long existence."),
-    "kult": ("Target Games", 1991, "Contemporary horror role-playing game about a hidden reality behind the everyday world."),
+    "daggerheart": (
+        "Darrington Press",
+        2025,
+        "Fantasy role-playing game centered on heroic adventures and collaborative storytelling.",
+    ),
+    "draw-steel": (
+        "MCDM Productions",
+        2025,
+        "Heroic fantasy role-playing game designed around tactical, cinematic encounters.",
+    ),
+    "coyote-and-crow": (
+        "Coyote & Crow LLC",
+        2021,
+        "Science-fantasy role-playing game set in an uncolonized alternate future of the Americas.",
+    ),
+    "wanderhome": (
+        "Possum Creek Games",
+        2021,
+        "Pastoral fantasy role-playing game about traveling animal-folk and the places they visit.",
+    ),
+    "thousand-year-old-vampire": (
+        "Tim Hutchings",
+        2020,
+        "Solo journaling role-playing game about memory and an immortal vampire's long existence.",
+    ),
+    "kult": (
+        "Target Games",
+        1991,
+        "Contemporary horror role-playing game about a hidden reality behind the everyday world.",
+    ),
 }
 
 ORIGINAL_NAMES = {
@@ -321,20 +344,104 @@ ALIASES = [
 ]
 
 DETAILS = {
-    "dungeons-and-dragons": ("Wizards of the Coast", 1974, "Fantasy role-playing game built around adventuring parties and class-based characters.", "https://dnd.wizards.com/", "fantasy"),
-    "pathfinder": ("Paizo", 2009, "Fantasy adventure role-playing game with detailed character-building options.", "https://paizo.com/pathfinder", "fantasy"),
-    "call-of-cthulhu": ("Chaosium", 1981, "Investigative horror role-playing game inspired by the Cthulhu Mythos.", "https://www.chaosium.com/call-of-cthulhu-rpg/", "horror"),
-    "traveller": ("Game Designers' Workshop", 1977, "Science-fiction role-playing game focused on interstellar travel and varied careers.", "https://www.mongoosepublishing.com/collections/traveller-rpgs", "science-fiction"),
-    "shadowrun": ("Catalyst Game Labs", 1989, "Cyberpunk fantasy role-playing game combining magic, technology, and corporate intrigue.", "https://www.shadowrunsixthworld.com/", "cyberpunk"),
-    "cyberpunk": ("R. Talsorian Games", 1988, "Near-future role-playing game about dangerous lives in a corporate dystopia.", "https://rtalsoriangames.com/cyberpunk/", "cyberpunk"),
-    "vampire-the-masquerade": ("White Wolf Publishing", 1991, "Personal-horror role-playing game about vampires navigating secret societies.", "https://www.paradoxinteractive.com/games/world-of-darkness/about", "horror"),
-    "savage-worlds": ("Pinnacle Entertainment Group", 2003, "Multi-genre role-playing rules designed for fast action and flexible settings.", "https://peginc.com/savage-settings/savage-worlds/", "generic"),
-    "fate": ("Evil Hat Productions", 2003, "Narrative role-playing system centered on descriptive aspects and consequential choices.", "https://fate-srd.com/", "generic"),
-    "runequest": ("Chaosium", 1978, "Fantasy role-playing game known for skill-based characters and the world of Glorantha.", "https://www.chaosium.com/runequest-rpg/", "fantasy"),
-    "warhammer-fantasy-roleplay": ("Games Workshop", 1986, "Dark fantasy role-playing game set in the perilous Old World.", "https://cubicle7games.com/our-games/warhammer-fantasy-roleplay", "fantasy"),
-    "blades-in-the-dark": ("One Seven Design", 2017, "Narrative role-playing game about a criminal crew operating in a haunted industrial city.", "https://bladesinthedark.com/", "crime"),
-    "apocalypse-world": ("Lumpley Games", 2010, "Post-apocalyptic role-playing game whose rules drive volatile relationships and hard choices.", "https://lumpley.games/apocalypseworld/", "post-apocalyptic"),
-    "mork-borg": ("Free League Publishing", 2020, "Rules-light doom-metal fantasy role-playing game about a dying world.", "https://morkborg.com/", "fantasy"),
+    "dungeons-and-dragons": (
+        "Wizards of the Coast",
+        1974,
+        "Fantasy role-playing game built around adventuring parties and class-based characters.",
+        "https://dnd.wizards.com/",
+        "fantasy",
+    ),
+    "pathfinder": (
+        "Paizo",
+        2009,
+        "Fantasy adventure role-playing game with detailed character-building options.",
+        "https://paizo.com/pathfinder",
+        "fantasy",
+    ),
+    "call-of-cthulhu": (
+        "Chaosium",
+        1981,
+        "Investigative horror role-playing game inspired by the Cthulhu Mythos.",
+        "https://www.chaosium.com/call-of-cthulhu-rpg/",
+        "horror",
+    ),
+    "traveller": (
+        "Game Designers' Workshop",
+        1977,
+        "Science-fiction role-playing game focused on interstellar travel and varied careers.",
+        "https://www.mongoosepublishing.com/collections/traveller-rpgs",
+        "science-fiction",
+    ),
+    "shadowrun": (
+        "Catalyst Game Labs",
+        1989,
+        "Cyberpunk fantasy role-playing game combining magic, technology, and corporate intrigue.",
+        "https://www.shadowrunsixthworld.com/",
+        "cyberpunk",
+    ),
+    "cyberpunk": (
+        "R. Talsorian Games",
+        1988,
+        "Near-future role-playing game about dangerous lives in a corporate dystopia.",
+        "https://rtalsoriangames.com/cyberpunk/",
+        "cyberpunk",
+    ),
+    "vampire-the-masquerade": (
+        "White Wolf Publishing",
+        1991,
+        "Personal-horror role-playing game about vampires navigating secret societies.",
+        "https://www.paradoxinteractive.com/games/world-of-darkness/about",
+        "horror",
+    ),
+    "savage-worlds": (
+        "Pinnacle Entertainment Group",
+        2003,
+        "Multi-genre role-playing rules designed for fast action and flexible settings.",
+        "https://peginc.com/savage-settings/savage-worlds/",
+        "generic",
+    ),
+    "fate": (
+        "Evil Hat Productions",
+        2003,
+        "Narrative role-playing system centered on descriptive aspects and consequential choices.",
+        "https://fate-srd.com/",
+        "generic",
+    ),
+    "runequest": (
+        "Chaosium",
+        1978,
+        "Fantasy role-playing game known for skill-based characters and the world of Glorantha.",
+        "https://www.chaosium.com/runequest-rpg/",
+        "fantasy",
+    ),
+    "warhammer-fantasy-roleplay": (
+        "Games Workshop",
+        1986,
+        "Dark fantasy role-playing game set in the perilous Old World.",
+        "https://cubicle7games.com/our-games/warhammer-fantasy-roleplay",
+        "fantasy",
+    ),
+    "blades-in-the-dark": (
+        "One Seven Design",
+        2017,
+        "Narrative role-playing game about a criminal crew operating in a haunted industrial city.",
+        "https://bladesinthedark.com/",
+        "crime",
+    ),
+    "apocalypse-world": (
+        "Lumpley Games",
+        2010,
+        "Post-apocalyptic role-playing game whose rules drive volatile relationships and hard choices.",
+        "https://lumpley.games/apocalypseworld/",
+        "post-apocalyptic",
+    ),
+    "mork-borg": (
+        "Free League Publishing",
+        2020,
+        "Rules-light doom-metal fantasy role-playing game about a dying world.",
+        "https://morkborg.com/",
+        "fantasy",
+    ),
 }
 
 WIKIPEDIA = {
@@ -354,20 +461,58 @@ WIKIPEDIA = {
 }
 
 ORIGINAL_LANGUAGES = {
-    "the-dark-eye": "de", "midgard": "de", "splittermond": "de", "hexxen-1733": "de",
-    "dungeonslayers": "de", "arcane-codex": "de", "degenesis": "de", "private-eye": "de",
-    "malmsturm": "de", "nephilim": "fr", "reve-de-dragon": "fr",
-    "in-nomine-satanis-magna-veritas": "fr", "polaris-fr": "fr", "shaan": "fr", "crimes": "fr",
-    "drakar-och-demoner": "sv", "trudvang-chronicles": "sv", "kult": "sv",
-    "lex-arcana": "it", "household": "it", "not-the-end": "it", "sine-requie": "it",
-    "brancalonia": "it", "ultima-torcia": "it", "aquelarre": "es", "mutantes-en-la-sombra": "es",
-    "la-puerta-de-ishtar": "es", "hitos": "es", "tormenta20": "pt", "3det": "pt",
-    "tagmar": "pt", "desafio-dos-bandeirantes": "pt", "old-dragon": "pt", "terra-devastada": "pt",
-    "wolsung": "pl", "neuroshima": "pl", "dzikie-pola": "pl", "crystals-of-time": "pl",
-    "draci-doupe": "cs", "jeskyne-a-draci": "cs", "praedor": "fi", "stalker-rpg": "fi",
-    "ryuutama": "ja", "shinobigami": "ja", "tenra-bansho-zero": "ja", "double-cross": "ja",
-    "sword-world": "ja", "kamigakari": "ja", "golden-sky-stories": "ja", "maid-rpg": "ja",
-    "tokyo-nova": "ja", "nechronica": "ja",
+    "the-dark-eye": "de",
+    "midgard": "de",
+    "splittermond": "de",
+    "hexxen-1733": "de",
+    "dungeonslayers": "de",
+    "arcane-codex": "de",
+    "degenesis": "de",
+    "private-eye": "de",
+    "malmsturm": "de",
+    "nephilim": "fr",
+    "reve-de-dragon": "fr",
+    "in-nomine-satanis-magna-veritas": "fr",
+    "polaris-fr": "fr",
+    "shaan": "fr",
+    "crimes": "fr",
+    "drakar-och-demoner": "sv",
+    "trudvang-chronicles": "sv",
+    "kult": "sv",
+    "lex-arcana": "it",
+    "household": "it",
+    "not-the-end": "it",
+    "sine-requie": "it",
+    "brancalonia": "it",
+    "ultima-torcia": "it",
+    "aquelarre": "es",
+    "mutantes-en-la-sombra": "es",
+    "la-puerta-de-ishtar": "es",
+    "hitos": "es",
+    "tormenta20": "pt",
+    "3det": "pt",
+    "tagmar": "pt",
+    "desafio-dos-bandeirantes": "pt",
+    "old-dragon": "pt",
+    "terra-devastada": "pt",
+    "wolsung": "pl",
+    "neuroshima": "pl",
+    "dzikie-pola": "pl",
+    "crystals-of-time": "pl",
+    "draci-doupe": "cs",
+    "jeskyne-a-draci": "cs",
+    "praedor": "fi",
+    "stalker-rpg": "fi",
+    "ryuutama": "ja",
+    "shinobigami": "ja",
+    "tenra-bansho-zero": "ja",
+    "double-cross": "ja",
+    "sword-world": "ja",
+    "kamigakari": "ja",
+    "golden-sky-stories": "ja",
+    "maid-rpg": "ja",
+    "tokyo-nova": "ja",
+    "nechronica": "ja",
 }
 
 
@@ -422,10 +567,7 @@ def seed_catalog(apps, schema_editor):
     through = RPGSystem.genres.through
     genres = {item.slug: item for item in Genre.objects.all()}
     through.objects.bulk_create(
-        [
-            through(rpgsystem_id=systems[slug].pk, genre_id=genres[values[4]].pk)
-            for slug, values in DETAILS.items()
-        ],
+        [through(rpgsystem_id=systems[slug].pk, genre_id=genres[values[4]].pk) for slug, values in DETAILS.items()],
         ignore_conflicts=True,
     )
 
@@ -438,21 +580,24 @@ def seed_catalog(apps, schema_editor):
     Availability.objects.bulk_create(availability, ignore_conflicts=True)
 
     Alias.objects.bulk_create(
-        [
-            Alias(system=systems[slug], name=name, language_code=language_code)
-            for slug, name, language_code in ALIASES
-        ],
+        [Alias(system=systems[slug], name=name, language_code=language_code) for slug, name, language_code in ALIASES],
         ignore_conflicts=True,
     )
 
-    Link.objects.bulk_create([
-        Link(system=systems[slug], kind="official", label="Official website", url=values[3])
-        for slug, values in DETAILS.items()
-    ], ignore_conflicts=True)
-    Mapping.objects.bulk_create([
-        Mapping(system=systems[slug], language_code="en", title=title, is_approved=True)
-        for slug, title in WIKIPEDIA.items()
-    ], ignore_conflicts=True)
+    Link.objects.bulk_create(
+        [
+            Link(system=systems[slug], kind="official", label="Official website", url=values[3])
+            for slug, values in DETAILS.items()
+        ],
+        ignore_conflicts=True,
+    )
+    Mapping.objects.bulk_create(
+        [
+            Mapping(system=systems[slug], language_code="en", title=title, is_approved=True)
+            for slug, title in WIKIPEDIA.items()
+        ],
+        ignore_conflicts=True,
+    )
 
 
 def preserve_catalog_on_reverse(apps, schema_editor):

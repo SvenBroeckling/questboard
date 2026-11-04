@@ -4,7 +4,6 @@ from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
-
 bcp47_validator = RegexValidator(
     regex=r"^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$",
     message=_("Enter a valid BCP-47 language code."),
@@ -181,8 +180,12 @@ class LanguageAvailability(models.Model):
         PLANNED = "planned", _("Planned")
         UNOFFICIAL = "unofficial", _("Unofficial translation")
 
-    system = models.ForeignKey(RPGSystem, verbose_name=_("RPG system"), related_name="language_availability", on_delete=models.CASCADE)
-    language = models.ForeignKey(CatalogLanguage, verbose_name=_("language"), related_name="system_availability", on_delete=models.PROTECT)
+    system = models.ForeignKey(
+        RPGSystem, verbose_name=_("RPG system"), related_name="language_availability", on_delete=models.CASCADE
+    )
+    language = models.ForeignKey(
+        CatalogLanguage, verbose_name=_("language"), related_name="system_availability", on_delete=models.PROTECT
+    )
     status = models.CharField(_("availability status"), max_length=12, choices=Status.choices)
     source_url = models.URLField(_("source URL"), blank=True)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
@@ -200,7 +203,9 @@ class LanguageAvailability(models.Model):
 
 
 class RPGAlias(models.Model):
-    system = models.ForeignKey(RPGSystem, verbose_name=_("RPG system"), related_name="aliases", on_delete=models.CASCADE)
+    system = models.ForeignKey(
+        RPGSystem, verbose_name=_("RPG system"), related_name="aliases", on_delete=models.CASCADE
+    )
     name = models.CharField(_("alias"), max_length=200)
     language_code = models.CharField(_("language code"), max_length=35, blank=True, validators=[bcp47_validator])
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
@@ -242,7 +247,9 @@ class RPGLink(models.Model):
 
 
 class WikipediaArticleMapping(models.Model):
-    system = models.ForeignKey(RPGSystem, verbose_name=_("RPG system"), related_name="wikipedia_mappings", on_delete=models.CASCADE)
+    system = models.ForeignKey(
+        RPGSystem, verbose_name=_("RPG system"), related_name="wikipedia_mappings", on_delete=models.CASCADE
+    )
     language_code = models.CharField(_("Wikipedia language code"), max_length=20, validators=[bcp47_validator])
     title = models.CharField(_("article title"), max_length=255)
     page_id = models.PositiveBigIntegerField(_("page ID"), null=True, blank=True)
@@ -269,13 +276,13 @@ class WikipediaArticleMapping(models.Model):
 
 
 class PopularitySnapshot(models.Model):
-    system = models.ForeignKey(RPGSystem, verbose_name=_("RPG system"), related_name="popularity_snapshots", on_delete=models.CASCADE)
+    system = models.ForeignKey(
+        RPGSystem, verbose_name=_("RPG system"), related_name="popularity_snapshots", on_delete=models.CASCADE
+    )
     as_of = models.DateField(_("as of"))
     pageviews_365d = models.PositiveBigIntegerField(_("365-day pageviews"), default=0)
     wikipedia_language_count = models.PositiveSmallIntegerField(_("Wikipedia language count"), default=0)
-    score = models.PositiveSmallIntegerField(
-        _("score"), validators=[MinValueValidator(0), MaxValueValidator(1000)]
-    )
+    score = models.PositiveSmallIntegerField(_("score"), validators=[MinValueValidator(0), MaxValueValidator(1000)])
     evidence_status = models.CharField(_("evidence status"), max_length=12, choices=RPGSystem.EvidenceStatus.choices)
     provider_complete = models.BooleanField(_("provider response complete"), default=True)
     details = models.JSONField(_("details"), default=dict, blank=True)

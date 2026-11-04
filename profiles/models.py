@@ -157,9 +157,7 @@ class RPGSystemSuggestion(models.Model):
             raise ValidationError({"suggested_name": _("System names cannot contain line breaks.")})
         errors = {}
         previous_status = (
-            type(self).objects.filter(pk=self.pk).values_list("status", flat=True).first()
-            if self.pk
-            else None
+            type(self).objects.filter(pk=self.pk).values_list("status", flat=True).first() if self.pk else None
         )
         if self.status == self.Status.APPROVED:
             if self.approved_system_id is None:

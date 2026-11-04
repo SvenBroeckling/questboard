@@ -1,12 +1,12 @@
-from datetime import date, timedelta
 import shutil
 import tempfile
+from datetime import date, timedelta
 from urllib.parse import parse_qs, urlparse
 
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -98,7 +98,7 @@ class FellowshipWorkflowTests(TestCase):
 
         self.assertContains(
             response,
-            f'{reverse("gatherings:create")}?fellowship={self.fellowship.pk}',
+            f"{reverse('gatherings:create')}?fellowship={self.fellowship.pk}",
         )
         self.assertContains(response, 'id="calendar-create-gathering-modal"')
 
@@ -118,14 +118,16 @@ class FellowshipWorkflowTests(TestCase):
         )
         self.client.force_login(self.admin)
 
-        response = self.client.get(reverse("fellowships:calendar", kwargs={"slug": self.fellowship.slug}) + "?year=2026")
+        response = self.client.get(
+            reverse("fellowships:calendar", kwargs={"slug": self.fellowship.slug}) + "?year=2026"
+        )
 
         self.assertContains(response, "The Crystal Caves")
         self.assertContains(response, "1 member is available")
         self.assertContains(response, self.member.display_name)
         self.assertContains(
             response,
-            f'{reverse("gatherings:create")}?fellowship={self.fellowship.pk}&amp;date=2026-07-20',
+            f"{reverse('gatherings:create')}?fellowship={self.fellowship.pk}&amp;date=2026-07-20",
         )
 
     def test_member_can_toggle_own_calendar_availability(self):
@@ -155,7 +157,10 @@ class FellowshipWorkflowTests(TestCase):
                 "session_name": "A fixed expedition",
                 "gathering_date": "2026-07-20",
                 "gathering_time": "19:30",
-                "members": [self.fellowship.memberships.get(user=self.admin).pk, self.fellowship.memberships.get(user=self.member).pk],
+                "members": [
+                    self.fellowship.memberships.get(user=self.admin).pk,
+                    self.fellowship.memberships.get(user=self.member).pk,
+                ],
             },
         )
 
@@ -202,7 +207,7 @@ class FellowshipWorkflowTests(TestCase):
         self.assertContains(response, "data-availability-hint-filled hidden")
         self.assertContains(
             response,
-            f'{reverse("fellowships:calendar", kwargs={"slug": self.fellowship.slug})}?edit=1',
+            f"{reverse('fellowships:calendar', kwargs={'slug': self.fellowship.slug})}?edit=1",
         )
         # The preview calendar carries the same input switch as the full calendar.
         self.assertContains(response, "data-calendar-edit-toggle")
@@ -514,7 +519,9 @@ class FellowshipWorkflowTests(TestCase):
     def test_only_admin_can_manage_and_last_admin_must_remain_admin(self):
         FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
         self.client.force_login(self.member)
-        self.assertEqual(self.client.get(reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk})).status_code, 404)
+        self.assertEqual(
+            self.client.get(reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk})).status_code, 404
+        )
 
         self.client.force_login(self.admin)
         admin_membership = FellowshipMembership.objects.get(fellowship=self.fellowship, user=self.admin)

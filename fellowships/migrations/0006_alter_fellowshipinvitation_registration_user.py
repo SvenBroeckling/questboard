@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("fellowships", "0005_fellowshipaccessrequest"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),

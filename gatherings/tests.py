@@ -1,6 +1,6 @@
-from datetime import time, timedelta
 import shutil
 import tempfile
+from datetime import time, timedelta
 from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
@@ -9,16 +9,15 @@ from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils import translation
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from fellowships.models import Fellowship, FellowshipActivity, FellowshipMembership
 
 from .forms import GatheringAdminDiscordForm, GatheringAdminSettingsForm, GatheringCreateForm
 from .models import Gathering, NotificationEvent, SchedulingDateSelection
 from .services import NotificationService
-from .validators import validate_discord_webhook
 from .tasks import process_registration_deadlines, send_due_reminders
+from .validators import validate_discord_webhook
 
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
@@ -178,7 +177,9 @@ class GatheringWorkflowTests(TestCase):
             self.assertTrue(gathering.image)
 
             admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
-            public_response = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+            public_response = self.client.get(
+                reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash})
+            )
             self.client.force_login(user)
             profile_response = self.client.get(reverse("profiles:detail"))
 
@@ -538,7 +539,7 @@ class GatheringWorkflowTests(TestCase):
         response = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
 
         self.assertContains(response, "Select all dates")
-        self.assertContains(response, 'data-select-all-date-suggestions')
+        self.assertContains(response, "data-select-all-date-suggestions")
         self.assertContains(response, "Saturday")
         self.assertContains(response, str(suggestion.date.year))
 
@@ -644,9 +645,7 @@ class GatheringWorkflowTests(TestCase):
         self.assertEqual(gathering.status, Gathering.Status.CONFIRMED)
         self.assertEqual(gathering.gathering_day, suggestion.date)
         self.assertEqual(gathering.gathering_time, suggestion.time)
-        self.assertTrue(
-            gathering.notification_events.filter(event=NotificationEvent.Event.CONFIRMED).exists()
-        )
+        self.assertTrue(gathering.notification_events.filter(event=NotificationEvent.Event.CONFIRMED).exists())
 
     def test_gathering_pages_link_to_attached_fellowship(self):
         fellowship = Fellowship.objects.create(name="Lantern Company")
@@ -816,7 +815,9 @@ class GatheringWorkflowTests(TestCase):
             {"nickname": "Mira"},
         )
 
-        self.assertRedirects(join_response, reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+        self.assertRedirects(
+            join_response, reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash})
+        )
         participation = gathering.participations.get()
         self.assertEqual(participation.session_key, self.client.session.session_key)
 
@@ -831,7 +832,9 @@ class GatheringWorkflowTests(TestCase):
             {"action": "remove"},
         )
 
-        self.assertRedirects(remove_response, reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
+        self.assertRedirects(
+            remove_response, reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash})
+        )
         self.assertEqual(gathering.participations.count(), 0)
 
     def test_existing_user_participant_can_leave_instead_of_joining_again(self):
@@ -1299,9 +1302,7 @@ class GatheringWorkflowTests(TestCase):
         self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
         gathering.refresh_from_db()
         self.assertEqual(gathering.status, Gathering.Status.CANCELLED)
-        self.assertTrue(
-            gathering.notification_events.filter(event=NotificationEvent.Event.CANCELLED).exists()
-        )
+        self.assertTrue(gathering.notification_events.filter(event=NotificationEvent.Event.CANCELLED).exists())
         self.assertEqual(len(mail.outbox), 1)
         invite = self._only_attachment(mail.outbox[0])
         self.assertEqual(invite.get_param("method"), "CANCEL")
@@ -1371,7 +1372,9 @@ class GatheringWorkflowTests(TestCase):
             discord_webhook="https://discord.com/api/webhooks/123/abc",
             post_to_discord=True,
         )
-        request = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash})).wsgi_request
+        request = self.client.get(
+            reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash})
+        ).wsgi_request
 
         NotificationService()._post_discord(
             gathering.discord_webhook,

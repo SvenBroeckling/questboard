@@ -13,7 +13,6 @@ from rpgs.models import RPGSystem
 
 from .models import RPGSystemSuggestion, User, UserRPGPreference
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -22,7 +21,7 @@ def _next_slug(name):
     number = 1
     while True:
         suffix = "" if number == 1 else f"-{number}"
-        candidate = f"{base[:160 - len(suffix)]}{suffix}"
+        candidate = f"{base[: 160 - len(suffix)]}{suffix}"
         if not RPGSystem.objects.filter(slug=candidate).exists():
             return candidate
         number += 1
@@ -37,8 +36,10 @@ def create_private_rpg_suggestion(*, user, name, category, reference_url="", not
     if category not in UserRPGPreference.Category.values:
         raise ValidationError({"category": _("Select a valid preference category.")})
     if RPGSystemSuggestion.objects.filter(
-        submitted_by=user, status=RPGSystemSuggestion.Status.PENDING,
-        category=category, suggested_name__iexact=name,
+        submitted_by=user,
+        status=RPGSystemSuggestion.Status.PENDING,
+        category=category,
+        suggested_name__iexact=name,
     ).exists():
         raise ValidationError({"suggested_name": _("You already have this suggestion pending review.")})
 
@@ -46,8 +47,11 @@ def create_private_rpg_suggestion(*, user, name, category, reference_url="", not
     # transaction claims the candidate between lookup and insert.
     while True:
         system = RPGSystem(
-            slug=_next_slug(name), name=name, kind=RPGSystem.Kind.FAMILY,
-            lifecycle_status=RPGSystem.LifecycleStatus.UNKNOWN, is_active=False,
+            slug=_next_slug(name),
+            name=name,
+            kind=RPGSystem.Kind.FAMILY,
+            lifecycle_status=RPGSystem.LifecycleStatus.UNKNOWN,
+            is_active=False,
         )
         system.full_clean(validate_unique=False)
         try:
@@ -57,8 +61,12 @@ def create_private_rpg_suggestion(*, user, name, category, reference_url="", not
         except IntegrityError:
             continue
     suggestion = RPGSystemSuggestion(
-        submitted_by=user, suggested_name=name, category=category, suggested_system=system,
-        reference_url=(reference_url or "").strip(), notes=(notes or "").strip(),
+        submitted_by=user,
+        suggested_name=name,
+        category=category,
+        suggested_system=system,
+        reference_url=(reference_url or "").strip(),
+        notes=(notes or "").strip(),
     )
     suggestion.full_clean()
     try:
@@ -67,23 +75,25 @@ def create_private_rpg_suggestion(*, user, name, category, reference_url="", not
         with transaction.atomic():
             suggestion.save()
     except IntegrityError:
-        raise ValidationError(
-            {"suggested_name": _("You already have this suggestion pending review.")}
-        )
+        raise ValidationError({"suggested_name": _("You already have this suggestion pending review.")})
     UserRPGPreference.objects.create(user=user, rpg_system=system, category=category)
     return suggestion
 
 
 def notify_staff_of_rpg_suggestion(*, suggestion, request):
     """Send one workflow alert per active staff address, without recipients leaking."""
-    recipients = list(User.objects.filter(is_active=True, is_staff=True).exclude(email="").values_list("email", flat=True))
+    recipients = list(
+        User.objects.filter(is_active=True, is_staff=True).exclude(email="").values_list("email", flat=True)
+    )
     if not recipients:
         return
     try:
         context = {
             "suggestion": suggestion,
             "admin_list_url": request.build_absolute_uri(reverse("admin:profiles_rpgsystemsuggestion_changelist")),
-            "admin_change_url": request.build_absolute_uri(reverse("admin:profiles_rpgsystemsuggestion_change", args=[suggestion.pk])),
+            "admin_change_url": request.build_absolute_uri(
+                reverse("admin:profiles_rpgsystemsuggestion_change", args=[suggestion.pk])
+            ),
         }
         subject = _("New RPG system suggestion: %(name)s") % {"name": suggestion.suggested_name}
         text = render_to_string("profiles/email/rpg_suggestion_staff.txt", context)

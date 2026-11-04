@@ -44,14 +44,17 @@ def calendar_months_for(fellowship, user, year, month_numbers):
     availability_counts = {
         row["date"]: row["count"]
         for row in fellowship.availabilities.filter(date__gte=start, date__lt=end)
-        .values("date").annotate(count=Count("id"))
+        .values("date")
+        .annotate(count=Count("id"))
     }
     own_dates = set(
         fellowship.availabilities.filter(user=user, date__gte=start, date__lt=end).values_list("date", flat=True)
     )
     available_members_by_date = {}
-    for availability in fellowship.availabilities.filter(date__gte=start, date__lt=end).select_related("user").order_by(
-        "user__name", "user__username"
+    for availability in (
+        fellowship.availabilities.filter(date__gte=start, date__lt=end)
+        .select_related("user")
+        .order_by("user__name", "user__username")
     ):
         available_members_by_date.setdefault(availability.date, []).append(availability.user)
     gatherings_by_date = {}
@@ -68,30 +71,32 @@ def calendar_months_for(fellowship, user, year, month_numbers):
             days = []
             for current_date in week:
                 gatherings = gatherings_by_date.get(current_date, [])
-                days.append({
-                    "date": current_date,
-                    "in_month": current_date.month == month,
-                    "is_today": current_date == today,
-                    "availability_count": availability_counts.get(current_date, 0),
-                    "all_members_available": (
-                            member_count > 0
-                            and availability_counts.get(current_date, 0) == member_count
-                    ),
-                    "member_count": member_count,
-                    "available_members": available_members_by_date.get(current_date, []),
-                    "is_own_availability": current_date in own_dates,
-                    "gatherings": gatherings,
-                    "create_url": "%s?fellowship=%s&date=%s" % (
-                        reverse("gatherings:create"), fellowship.pk, current_date.isoformat()
-                    ),
-                    "label": date_format(current_date, "l, j. F Y"),
-                })
+                days.append(
+                    {
+                        "date": current_date,
+                        "in_month": current_date.month == month,
+                        "is_today": current_date == today,
+                        "availability_count": availability_counts.get(current_date, 0),
+                        "all_members_available": (
+                            member_count > 0 and availability_counts.get(current_date, 0) == member_count
+                        ),
+                        "member_count": member_count,
+                        "available_members": available_members_by_date.get(current_date, []),
+                        "is_own_availability": current_date in own_dates,
+                        "gatherings": gatherings,
+                        "create_url": "%s?fellowship=%s&date=%s"
+                        % (reverse("gatherings:create"), fellowship.pk, current_date.isoformat()),
+                        "label": date_format(current_date, "l, j. F Y"),
+                    }
+                )
             weeks.append(days)
-        result.append({
-            "label": date_format(date(year, month, 1), "F Y"),
-            "weeks": weeks,
-            "is_current_month": (year, month) == (today.year, today.month),
-        })
+        result.append(
+            {
+                "label": date_format(date(year, month, 1), "F Y"),
+                "weeks": weeks,
+                "is_current_month": (year, month) == (today.year, today.month),
+            }
+        )
     return result
 
 
@@ -127,20 +132,26 @@ class FellowshipDetailView(DetailView):
     template_name = "fellowships/fellowship_detail.html"
 
     def get_template_names(self):
-        is_member = self.request.user.is_authenticated and FellowshipMembership.objects.filter(
-            fellowship=self.object,
-            user=self.request.user,
-        ).exists()
+        is_member = (
+            self.request.user.is_authenticated
+            and FellowshipMembership.objects.filter(
+                fellowship=self.object,
+                user=self.request.user,
+            ).exists()
+        )
         if not self.object.is_public and not is_member:
             return ["fellowships/fellowship_private.html"]
         return [self.template_name]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        is_member = self.request.user.is_authenticated and FellowshipMembership.objects.filter(
-            fellowship=self.object,
-            user=self.request.user,
-        ).exists()
+        is_member = (
+            self.request.user.is_authenticated
+            and FellowshipMembership.objects.filter(
+                fellowship=self.object,
+                user=self.request.user,
+            ).exists()
+        )
         context["is_member"] = is_member
         context["can_view_fellowship"] = self.object.is_public or is_member
         if not context["can_view_fellowship"]:
@@ -158,20 +169,26 @@ class FellowshipDetailView(DetailView):
             participant_count=Count("participations")
         )
         context["activities"] = self.object.activities.select_related("actor", "gathering")[:10]
-        context["is_admin"] = self.request.user.is_authenticated and FellowshipMembership.objects.filter(
-            fellowship=self.object,
-            user=self.request.user,
-            membership_type=FellowshipMembership.Type.ADMIN,
-        ).exists()
+        context["is_admin"] = (
+            self.request.user.is_authenticated
+            and FellowshipMembership.objects.filter(
+                fellowship=self.object,
+                user=self.request.user,
+                membership_type=FellowshipMembership.Type.ADMIN,
+            ).exists()
+        )
         if context["is_admin"]:
             context["pending_access_request_count"] = self.object.access_requests.filter(
                 status=FellowshipAccessRequest.Status.PENDING
             ).count()
-        context["can_create_gathering"] = self.request.user.is_authenticated and FellowshipMembership.objects.filter(
-            fellowship=self.object,
-            user=self.request.user,
-            membership_type__in=[FellowshipMembership.Type.ADMIN, FellowshipMembership.Type.GM],
-        ).exists()
+        context["can_create_gathering"] = (
+            self.request.user.is_authenticated
+            and FellowshipMembership.objects.filter(
+                fellowship=self.object,
+                user=self.request.user,
+                membership_type__in=[FellowshipMembership.Type.ADMIN, FellowshipMembership.Type.GM],
+            ).exists()
+        )
         if is_member:
             today = timezone.localdate()
             preview_months, preview_start, preview_end = preview_month_range(today)
@@ -209,24 +226,27 @@ class FellowshipCalendarView(LoginRequiredMixin, DetailView):
         except (TypeError, ValueError):
             year = timezone.localdate().year
         year = max(2000, min(2100, year))
-        context.update({
-            "calendar_months": calendar_months_for(self.object, self.request.user, year, range(1, 13)),
-            "calendar_year": year,
-            "previous_year": year - 1,
-            "next_year": year + 1,
-            # Deep links such as the Fellowship page hint may open the calendar ready for input.
-            "calendar_editing": self.request.GET.get("edit") == "1",
-            "own_availability_count": own_availability_count(
-                self.object, self.request.user, date(year, 1, 1), date(year + 1, 1, 1)
-            ),
-            "calendar_memberships": self.object.memberships.select_related("user").order_by(
-                "user__name", "user__username"
-            ),
-            "can_create_gathering": FellowshipMembership.objects.filter(
-                fellowship=self.object, user=self.request.user,
-                membership_type__in=[FellowshipMembership.Type.ADMIN, FellowshipMembership.Type.GM],
-            ).exists(),
-        })
+        context.update(
+            {
+                "calendar_months": calendar_months_for(self.object, self.request.user, year, range(1, 13)),
+                "calendar_year": year,
+                "previous_year": year - 1,
+                "next_year": year + 1,
+                # Deep links such as the Fellowship page hint may open the calendar ready for input.
+                "calendar_editing": self.request.GET.get("edit") == "1",
+                "own_availability_count": own_availability_count(
+                    self.object, self.request.user, date(year, 1, 1), date(year + 1, 1, 1)
+                ),
+                "calendar_memberships": self.object.memberships.select_related("user").order_by(
+                    "user__name", "user__username"
+                ),
+                "can_create_gathering": FellowshipMembership.objects.filter(
+                    fellowship=self.object,
+                    user=self.request.user,
+                    membership_type__in=[FellowshipMembership.Type.ADMIN, FellowshipMembership.Type.GM],
+                ).exists(),
+            }
+        )
         return context
 
 
@@ -319,10 +339,13 @@ class FellowshipAccessRequestView(LoginRequiredMixin, View):
 
     def _already_has_access(self, user):
         """A public Fellowship, or one the user is already in, needs no request."""
-        return self.fellowship.is_public or FellowshipMembership.objects.filter(
-            fellowship=self.fellowship,
-            user=user,
-        ).exists()
+        return (
+            self.fellowship.is_public
+            or FellowshipMembership.objects.filter(
+                fellowship=self.fellowship,
+                user=user,
+            ).exists()
+        )
 
     def get(self, request, *args, **kwargs):
         access_request = FellowshipAccessRequest.objects.filter(
@@ -437,14 +460,19 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
                         self.object.record_activity(FellowshipActivity.Event.MEMBER_JOINED, actor=access_request.user)
             messages.success(
                 request,
-                _("Access request approved.") if access_request.status == FellowshipAccessRequest.Status.APPROVED else _("Access request rejected."),
+                _("Access request approved.")
+                if access_request.status == FellowshipAccessRequest.Status.APPROVED
+                else _("Access request rejected."),
             )
             return redirect("fellowships:manage", pk=self.object.pk)
         if action == "remove_member":
             membership = get_object_or_404(self.object.memberships, pk=request.POST.get("membership_id"))
-            if membership.is_admin and not self.object.memberships.exclude(pk=membership.pk).filter(
-                membership_type=FellowshipMembership.Type.ADMIN
-            ).exists():
+            if (
+                membership.is_admin
+                and not self.object.memberships.exclude(pk=membership.pk)
+                .filter(membership_type=FellowshipMembership.Type.ADMIN)
+                .exists()
+            ):
                 messages.error(request, _("The last Fellowship admin cannot be removed."))
             else:
                 removed_user = membership.user
@@ -464,9 +492,13 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
                 messages.error(request, _("Choose a valid membership type."))
                 return redirect("fellowships:manage", pk=self.object.pk)
             new_type = form.cleaned_data["membership_type"]
-            if previous_type == FellowshipMembership.Type.ADMIN and new_type != FellowshipMembership.Type.ADMIN and not self.object.memberships.exclude(
-                pk=membership.pk
-            ).filter(membership_type=FellowshipMembership.Type.ADMIN).exists():
+            if (
+                previous_type == FellowshipMembership.Type.ADMIN
+                and new_type != FellowshipMembership.Type.ADMIN
+                and not self.object.memberships.exclude(pk=membership.pk)
+                .filter(membership_type=FellowshipMembership.Type.ADMIN)
+                .exists()
+            ):
                 messages.error(request, _("The last Fellowship admin must remain an admin."))
                 return redirect("fellowships:manage", pk=self.object.pk)
             if previous_type != new_type:
@@ -513,7 +545,9 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
 
 class FellowshipInvitationAcceptView(View):
     def dispatch(self, request, *args, **kwargs):
-        self.invitation = get_object_or_404(FellowshipInvitation.objects.select_related("fellowship"), token=kwargs["token"])
+        self.invitation = get_object_or_404(
+            FellowshipInvitation.objects.select_related("fellowship"), token=kwargs["token"]
+        )
         if not request.user.is_authenticated:
             return redirect(f"{reverse('django_registration_register')}?invitation={self.invitation.token}")
         if rejection := self._rejection_for(request.user):

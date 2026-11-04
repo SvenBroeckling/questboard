@@ -2,8 +2,7 @@ from datetime import timedelta
 
 from django import forms
 from django.forms import formset_factory
-from django.utils import formats
-from django.utils import timezone
+from django.utils import formats, timezone
 from django.utils.translation import gettext_lazy as _
 
 from fellowships.models import Fellowship, FellowshipMembership
@@ -211,9 +210,13 @@ class GatheringAdminSettingsForm(forms.ModelForm):
         else:
             starts_at = None
         if starts_at and deadline and deadline >= starts_at:
-            self.add_error("registration_deadline_day", _("The registration deadline must be before the gathering date."))
+            self.add_error(
+                "registration_deadline_day", _("The registration deadline must be before the gathering date.")
+            )
         if status == Gathering.Status.OPEN and not deadline:
-            self.add_error("registration_deadline_day", _("A registration deadline is required for open fixed-date gatherings."))
+            self.add_error(
+                "registration_deadline_day", _("A registration deadline is required for open fixed-date gatherings.")
+            )
         minimum_players = cleaned.get("minimum_players")
         maximum_players = cleaned.get("maximum_players")
         if minimum_players and maximum_players and maximum_players < minimum_players:
@@ -258,9 +261,7 @@ class GatheringAdminOptionalInfoForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["location"].label = _("%(label)s (optional)") % {
-            "label": self.fields["location"].label
-        }
+        self.fields["location"].label = _("%(label)s (optional)") % {"label": self.fields["location"].label}
 
 
 class GatheringAdminDiscordForm(forms.ModelForm):
@@ -284,7 +285,9 @@ class GatheringAdminDiscordForm(forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         if cleaned.get("post_to_discord") and not cleaned.get("discord_webhook"):
-            self.add_error("discord_webhook", _("A Discord webhook URL is required when Discord notifications are enabled."))
+            self.add_error(
+                "discord_webhook", _("A Discord webhook URL is required when Discord notifications are enabled.")
+            )
         return cleaned
 
 
