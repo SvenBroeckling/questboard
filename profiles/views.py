@@ -450,7 +450,7 @@ class EmailChangeConfirmView(View):
                 max_age=settings.ACCOUNT_ACTIVATION_DAYS * 24 * 60 * 60,
             )
         except (signing.BadSignature, UnicodeDecodeError, ValueError):
-            raise Http404(_("Invalid email change link."))
+            raise Http404(_("Invalid email change link.")) from None
 
         if str(signed_data.get("user_pk")) != str(user_pk):
             raise Http404(_("Invalid email change link."))
@@ -458,7 +458,7 @@ class EmailChangeConfirmView(View):
         try:
             user = User.objects.get(pk=user_pk)
         except User.DoesNotExist:
-            raise Http404(_("Invalid email change link."))
+            raise Http404(_("Invalid email change link.")) from None
 
         if not email_change_token_generator.check_token(user, token):
             raise Http404(_("Invalid email change link."))

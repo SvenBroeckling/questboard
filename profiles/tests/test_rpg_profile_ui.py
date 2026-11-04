@@ -6,7 +6,7 @@ from django.urls import reverse
 
 from rpgs.models import RPGSystem
 
-from .models import RPGSystemSuggestion, User, UserRPGPreference
+from ..models import RPGSystemSuggestion, User, UserRPGPreference
 
 
 class _FormNestingParser(HTMLParser):

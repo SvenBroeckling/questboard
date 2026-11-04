@@ -74,8 +74,8 @@ def create_private_rpg_suggestion(*, user, name, category, reference_url="", not
         # turn a concurrent partial-unique conflict into a form error.
         with transaction.atomic():
             suggestion.save()
-    except IntegrityError:
-        raise ValidationError({"suggested_name": _("You already have this suggestion pending review.")})
+    except IntegrityError as err:
+        raise ValidationError({"suggested_name": _("You already have this suggestion pending review.")}) from err
     UserRPGPreference.objects.create(user=user, rpg_system=system, category=category)
     return suggestion
 

@@ -10,8 +10,8 @@ from fellowships.models import Fellowship, FellowshipActivity, FellowshipAvailab
 from fellowships.services import ACTIVITY_PAGE_SIZE, MAX_RESTORED_ACTIVITY_PAGES
 from gatherings.models import Gathering, Participation
 
-from .forms import EmailChangeForm, ProfileForm, QuestBoardRegistrationForm
-from .models import User
+from ..forms import EmailChangeForm, ProfileForm, QuestBoardRegistrationForm
+from ..models import User
 
 
 class ProfileFormTests(TestCase):

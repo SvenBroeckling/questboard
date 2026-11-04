@@ -84,8 +84,9 @@ def calendar_months_for(fellowship, user, year, month_numbers):
                         "available_members": available_members_by_date.get(current_date, []),
                         "is_own_availability": current_date in own_dates,
                         "gatherings": gatherings,
-                        "create_url": "%s?fellowship=%s&date=%s"
-                        % (reverse("gatherings:create"), fellowship.pk, current_date.isoformat()),
+                        "create_url": (
+                            f"{reverse('gatherings:create')}?fellowship={fellowship.pk}&date={current_date.isoformat()}"
+                        ),
                         "label": date_format(current_date, "l, j. F Y"),
                     }
                 )
@@ -198,9 +199,8 @@ class FellowshipDetailView(DetailView):
             context["own_availability_count"] = own_availability_count(
                 self.object, self.request.user, preview_start, preview_end
             )
-            context["calendar_edit_url"] = "%s?edit=1" % reverse(
-                "fellowships:calendar", kwargs={"slug": self.object.slug}
-            )
+            calendar_url = reverse("fellowships:calendar", kwargs={"slug": self.object.slug})
+            context["calendar_edit_url"] = f"{calendar_url}?edit=1"
         return context
 
 
@@ -537,7 +537,7 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
         return redirect("fellowships:manage", pk=self.object.pk)
 
     def create_link_invitation(self):
-        invitation = FellowshipInvitation.objects.create(fellowship=self.object, invited_by=self.request.user)
+        FellowshipInvitation.objects.create(fellowship=self.object, invited_by=self.request.user)
         self.object.record_activity(FellowshipActivity.Event.INVITATION_CREATED, actor=self.request.user)
         messages.success(self.request, _("Shareable invitation link created."))
         return redirect("fellowships:manage", pk=self.object.pk)

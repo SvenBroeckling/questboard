@@ -23,11 +23,13 @@ cp .env.example .env
 USE_SQLITE=True uv run python manage.py check
 USE_SQLITE=True uv run python manage.py makemigrations --check --dry-run
 USE_SQLITE=True uv run python manage.py test
+uv run ruff check .
+uv run ruff format .
 
-# single app / class / method
+# single app / module / class / method
 USE_SQLITE=True uv run python manage.py test gatherings
 USE_SQLITE=True uv run python manage.py test gatherings.tests.GatheringWorkflowTests
-USE_SQLITE=True uv run python manage.py test profiles.test_rpg_preferences.SomeTests.test_x
+USE_SQLITE=True uv run python manage.py test profiles.tests.test_rpg_preferences.SomeTests.test_x
 
 # sandboxes where the autoreloader or socket binding fails
 USE_SQLITE=True uv run python manage.py runserver 127.0.0.1:8000 --noreload
@@ -37,18 +39,10 @@ uv run celery -A QuestBoard beat -l info
 uv run python manage.py refresh_rpg_popularity   # see docs/rpg-catalog.md for flags
 ```
 
-There is no linter or formatter configured, and CI (`.forgejo/workflows/publish-image.yml`) only
-builds and pushes the container image on `main` — it never runs the test suite. Verification is
-entirely local, so run the three checks above yourself.
-
-### Test suite is currently blocked
-
-`manage.py test` fails during test-database creation, before any test runs:
-`fellowships/migrations/0008_import_pen_and_paperless_2026_availability.py` is a one-off production
-data import that does `Fellowship.objects.get(pk=1, name="Pen&Paperless")` and raises
-`DoesNotExist` on an empty database. Any work that needs a green suite has to deal with that
-migration first (make the import a no-op when the fellowship or the users are absent). Migrations
-must not be removed — see `AGENTS.md`.
+CI (`.forgejo/workflows/publish-image.yml`) only builds and pushes the container image on `main`.
+Run `ruff check`, `ruff format` and `makemigrations --check --dry-run` locally before committing; CI
+runs none of them, nor the tests. The rules for writing tests (where they live, what to test, keeping
+the suite small, no migration tests) are in `AGENTS.md` under "Checks and Tests".
 
 ## Architecture
 
@@ -109,8 +103,8 @@ what `docker-entrypoint.sh` does alongside `migrate`.
 
 - Commit subjects are short sentence-case descriptions ("Added fellowship cards to the start page").
   No conventional-commit prefixes.
-- Tests are Django `TestCase` in per-app `tests.py`, with focused extra modules where one file got
-  too big (`profiles/test_rpg_preferences.py`, `profiles/test_rpg_profile_ui.py`). Use
+- Tests are Django `TestCase` in `<app>/tests.py`, or in an `<app>/tests/` package of
+  `test_<topic>.py` modules once an app needs more than one (`base/tests/`, `profiles/tests/`). Use
   `@override_settings(EMAIL_BACKEND=...locmem...)` for mail assertions and
   `@override_settings(CELERY_TASK_ALWAYS_EAGER=True)` or direct task calls instead of a broker.
 - `static/js/questboard.js` is one delegated-listener file covering theme toggle, copy buttons, the
