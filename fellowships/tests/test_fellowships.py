@@ -370,6 +370,123 @@ class FellowshipWorkflowTests(TestCase):
             ).exists()
         )
 
+    def test_invite_control_on_detail_page_is_for_admins_of_open_fellowships(self):
+        FellowshipMembership.objects.create(
+            fellowship=self.fellowship, user=self.member, membership_type=FellowshipMembership.Type.GM
+        )
+        detail_url = self.fellowship.get_absolute_url()
+
+        self.client.force_login(self.admin)
+        response = self.client.get(detail_url)
+        self.assertTrue(response.context["can_invite"])
+        self.assertContains(response, 'id="invite-member-modal"')
+
+        self.client.force_login(self.member)
+        self.assertFalse(self.client.get(detail_url).context["can_invite"])
+
+        self.fellowship.closed_at = timezone.now()
+        self.fellowship.save()
+        self.client.force_login(self.admin)
+        self.assertFalse(self.client.get(detail_url).context["can_invite"])
+
+    def test_detail_page_invite_sends_the_email_invitation(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("fellowships:invite", kwargs={"slug": self.fellowship.slug}),
+            {"invite-email": " Vale@Example.com "},
+        )
+
+        self.assertRedirects(response, self.fellowship.get_absolute_url())
+        invitation = FellowshipInvitation.objects.get(fellowship=self.fellowship)
+        self.assertEqual((invitation.email, invitation.invited_by), ("vale@example.com", self.admin))
+        self.assertEqual(mail.outbox[0].to, ["vale@example.com"])
+        self.assertTrue(
+            FellowshipActivity.objects.filter(
+                fellowship=self.fellowship, event=FellowshipActivity.Event.INVITATION_CREATED
+            ).exists()
+        )
+
+    def test_detail_page_invite_is_refused_to_non_admins_and_closed_fellowships(self):
+        invite_url = reverse("fellowships:invite", kwargs={"slug": self.fellowship.slug})
+        FellowshipMembership.objects.create(
+            fellowship=self.fellowship, user=self.member, membership_type=FellowshipMembership.Type.GM
+        )
+        self.client.force_login(self.member)
+        self.assertEqual(self.client.post(invite_url, {"invite-email": "vale@example.com"}).status_code, 404)
+
+        self.fellowship.closed_at = timezone.now()
+        self.fellowship.save()
+        self.client.force_login(self.admin)
+        response = self.client.post(invite_url, {"invite-email": "vale@example.com"})
+
+        self.assertRedirects(response, self.fellowship.get_absolute_url())
+        self.assertFalse(FellowshipInvitation.objects.exists())
+        self.assertEqual(mail.outbox, [])
+
+    def test_detail_page_invite_over_htmx_shows_errors_in_the_modal_and_redirects_on_success(self):
+        invite_url = reverse("fellowships:invite", kwargs={"slug": self.fellowship.slug})
+        self.client.force_login(self.admin)
+
+        response = self.client.post(invite_url, {"invite-email": "not-an-address"}, HTTP_HX_REQUEST="true")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["invite_form"].errors)
+        self.assertFalse(FellowshipInvitation.objects.exists())
+
+        response = self.client.post(invite_url, {"invite-email": "vale@example.com"}, HTTP_HX_REQUEST="true")
+        self.assertEqual(response["HX-Redirect"], self.fellowship.get_absolute_url())
+        self.assertEqual(FellowshipInvitation.objects.get().email, "vale@example.com")
+
+    def test_invite_modal_creates_one_share_link_and_shows_it_again(self):
+        link_url = reverse("fellowships:invite_link", kwargs={"slug": self.fellowship.slug})
+        self.client.force_login(self.admin)
+
+        response = self.client.post(link_url, HTTP_HX_REQUEST="true")
+        invitation = FellowshipInvitation.objects.get(fellowship=self.fellowship)
+        self.assertTrue(invitation.is_link_invitation)
+        self.assertTrue(response.context["share_link_created"])
+        self.assertEqual(
+            response.context["share_url"],
+            f"http://testserver{reverse('fellowships:accept', kwargs={'token': invitation.token})}",
+        )
+        self.assertEqual(
+            FellowshipActivity.objects.filter(event=FellowshipActivity.Event.INVITATION_CREATED).count(), 1
+        )
+
+        response = self.client.post(link_url, HTTP_HX_REQUEST="true")
+        self.assertFalse(response.context["share_link_created"])
+        self.assertEqual(response.context["share_link"], invitation)
+        self.assertEqual(FellowshipInvitation.objects.count(), 1)
+
+        invitation.revoked_at = timezone.now()
+        invitation.save()
+        response = self.client.post(link_url, HTTP_HX_REQUEST="true")
+        self.assertTrue(response.context["share_link_created"])
+        self.assertEqual(FellowshipInvitation.objects.filter(revoked_at__isnull=True).count(), 1)
+
+    def test_share_link_is_post_only_for_admins_of_open_fellowships(self):
+        link_url = reverse("fellowships:invite_link", kwargs={"slug": self.fellowship.slug})
+        FellowshipMembership.objects.create(
+            fellowship=self.fellowship, user=self.member, membership_type=FellowshipMembership.Type.GM
+        )
+        self.client.force_login(self.member)
+        self.assertEqual(self.client.post(link_url).status_code, 404)
+
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(link_url).status_code, 405)
+        response = self.client.post(link_url)
+        self.assertRedirects(
+            response,
+            f"{reverse('fellowships:manage', kwargs={'pk': self.fellowship.pk})}#invitations",
+            fetch_redirect_response=False,
+        )
+        self.assertEqual(FellowshipInvitation.objects.count(), 1)
+
+        self.fellowship.closed_at = timezone.now()
+        self.fellowship.save()
+        FellowshipInvitation.objects.all().delete()
+        self.assertRedirects(self.client.post(link_url), self.fellowship.get_absolute_url())
+        self.assertFalse(FellowshipInvitation.objects.exists())
+
     def test_email_invitation_is_delivered_and_email_bound(self):
         self.client.force_login(self.admin)
         response = self.client.post(

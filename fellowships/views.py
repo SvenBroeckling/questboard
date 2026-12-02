@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DetailView, View
+from django_htmx.http import HttpResponseClientRedirect
 
 from gatherings.forms import FixedFellowshipGatheringCreateForm
 from gatherings.models import Gathering, NotificationEvent, Participation
@@ -27,6 +28,7 @@ from .forms import (
     FellowshipVisibilityForm,
 )
 from .models import (
+    INVITATION_VALID_DAYS,
     Fellowship,
     FellowshipAccessRequest,
     FellowshipActivity,
@@ -102,6 +104,44 @@ def calendar_months_for(fellowship, user, year, month_numbers):
             }
         )
     return result
+
+
+def invite_by_email(fellowship, form, request):
+    """Create, log and mail the invitation of a valid EmailInvitationForm; returns it."""
+    invitation = form.save(commit=False)
+    invitation.fellowship = fellowship
+    invitation.invited_by = request.user
+    invitation.save()
+    fellowship.record_activity(
+        FellowshipActivity.Event.INVITATION_CREATED,
+        actor=request.user,
+        payload={"email": invitation.email},
+    )
+    send_invitation_email(invitation, request)
+    return invitation
+
+
+def create_share_link(fellowship, user):
+    """Create and log a share-link invitation: no email, anyone with the link may join."""
+    invitation = FellowshipInvitation.objects.create(fellowship=fellowship, invited_by=user)
+    fellowship.record_activity(FellowshipActivity.Event.INVITATION_CREATED, actor=user)
+    return invitation
+
+
+def share_link_for(fellowship, user):
+    """The share link with the latest expiry that still works, else a new one; returns (link, created).
+
+    Reusing a live link keeps the number of links in circulation down. The manage page lists
+    and revokes them.
+    """
+    current = (
+        fellowship.invitations.filter(email="", revoked_at__isnull=True, expires_at__gt=timezone.now())
+        .order_by("-expires_at")
+        .first()
+    )
+    if current:
+        return current, False
+    return create_share_link(fellowship, user), True
 
 
 def preview_month_range(today):
@@ -185,6 +225,11 @@ class FellowshipDetailView(DetailView):
             context["pending_access_request_count"] = self.object.access_requests.filter(
                 status=FellowshipAccessRequest.Status.PENDING
             ).count()
+        # Inviting is an admin right, as on the manage page.
+        context["can_invite"] = context["is_admin"] and not self.object.is_closed
+        if context["can_invite"]:
+            context["invite_form"] = EmailInvitationForm(prefix=FellowshipInviteView.form_prefix)
+            context["invitation_valid_days"] = INVITATION_VALID_DAYS
         context["can_create_gathering"] = (
             self.request.user.is_authenticated
             and FellowshipMembership.objects.filter(
@@ -536,24 +581,95 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
         form = EmailInvitationForm(self.request.POST)
         if not form.is_valid():
             return self.render_to_response(self.get_context_data(email_form=form))
-        invitation = form.save(commit=False)
-        invitation.fellowship = self.object
-        invitation.invited_by = self.request.user
-        invitation.save()
-        self.object.record_activity(
-            FellowshipActivity.Event.INVITATION_CREATED,
-            actor=self.request.user,
-            payload={"email": invitation.email},
-        )
-        send_invitation_email(invitation, self.request)
+        invite_by_email(self.object, form, self.request)
         messages.success(self.request, _("Email invitation sent."))
         return redirect("fellowships:manage", pk=self.object.pk)
 
     def create_link_invitation(self):
-        FellowshipInvitation.objects.create(fellowship=self.object, invited_by=self.request.user)
-        self.object.record_activity(FellowshipActivity.Event.INVITATION_CREATED, actor=self.request.user)
+        create_share_link(self.object, self.request.user)
         messages.success(self.request, _("Shareable invitation link created."))
         return redirect("fellowships:manage", pk=self.object.pk)
+
+
+class FellowshipAdminActionMixin(LoginRequiredMixin):
+    """POST-only actions of the detail page for admins of an open Fellowship."""
+
+    http_method_names = ["post"]
+
+    def get_fellowship(self, slug):
+        fellowship = get_object_or_404(Fellowship, slug=slug)
+        if not FellowshipMembership.objects.filter(
+            fellowship=fellowship,
+            user=self.request.user,
+            membership_type=FellowshipMembership.Type.ADMIN,
+        ).exists():
+            raise Http404
+        return fellowship
+
+    def back_to(self, fellowship):
+        if self.request.htmx:
+            return HttpResponseClientRedirect(fellowship.get_absolute_url())
+        return redirect(fellowship)
+
+
+class FellowshipInviteView(FellowshipAdminActionMixin, View):
+    """The invite modal of the detail page: the manage page's email invitation, for admins only.
+
+    With HTMX an invalid address re-renders the form inside the modal; everything else returns
+    to the detail page with a message.
+    """
+
+    form_prefix = "invite"
+
+    def post(self, request, slug):
+        fellowship = self.get_fellowship(slug)
+        if fellowship.is_closed:
+            messages.error(request, _("This Fellowship is closed."))
+            return self.back_to(fellowship)
+        form = EmailInvitationForm(request.POST, prefix=self.form_prefix)
+        if not form.is_valid():
+            if request.htmx:
+                return render(
+                    request,
+                    "fellowships/partials/invite_member_form.html",
+                    {"fellowship": fellowship, "invite_form": form, "invitation_valid_days": INVITATION_VALID_DAYS},
+                )
+            messages.error(request, _("The invitation was not sent. Please check the email address."))
+            return self.back_to(fellowship)
+        invitation = invite_by_email(fellowship, form, request)
+        messages.success(request, _("Invitation sent to %(email)s.") % {"email": invitation.email})
+        return self.back_to(fellowship)
+
+
+class FellowshipShareLinkView(FellowshipAdminActionMixin, View):
+    """The share-link part of the invite modal: shows the live share link, or creates one.
+
+    With HTMX the link replaces the button inside the modal; without it the admin lands on
+    the manage page, which lists the link with a copy button.
+    """
+
+    def post(self, request, slug):
+        fellowship = self.get_fellowship(slug)
+        if fellowship.is_closed:
+            messages.error(request, _("This Fellowship is closed."))
+            return self.back_to(fellowship)
+        invitation, created = share_link_for(fellowship, request.user)
+        if not request.htmx:
+            if created:
+                messages.success(request, _("Shareable invitation link created."))
+            return redirect(f"{reverse('fellowships:manage', kwargs={'pk': fellowship.pk})}#invitations")
+        return render(
+            request,
+            "fellowships/partials/invite_share_link.html",
+            {
+                "fellowship": fellowship,
+                "share_link": invitation,
+                "share_link_created": created,
+                "share_url": request.build_absolute_uri(
+                    reverse("fellowships:accept", kwargs={"token": invitation.token})
+                ),
+            },
+        )
 
 
 class FellowshipJoinView(View):

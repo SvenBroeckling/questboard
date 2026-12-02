@@ -1,0 +1,8 @@
+{% load i18n django_bootstrap5 %}
+{% url 'fellowships:invite' fellowship.slug as invite_url %}
+<form method="post" action="{{ invite_url }}" hx-post="{{ invite_url }}" hx-swap="outerHTML" class="qb-form" id="invite-member-form">
+  {% csrf_token %}
+  <p class="qb-invite-lead">{% blocktranslate count days=invitation_valid_days %}We email an invitation link to this address. It is valid for {{ days }} day and only works for an account with this address.{% plural %}We email an invitation link to this address. It is valid for {{ days }} days and only works for an account with this address.{% endblocktranslate %}</p>
+  {% bootstrap_field invite_form.email %}
+  <div class="qb-form-actions"><button class="btn btn-primary" type="submit">{% translate "Send invitation" %}</button></div>
+</form>
