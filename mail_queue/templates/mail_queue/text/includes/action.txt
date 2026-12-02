@@ -1,0 +1,2 @@
+{% comment %}Plain-text call to action: label, then the URL on its own line. label, url (required).{% endcomment %}{% autoescape off %}{{ label }}:
+{{ url }}{% endautoescape %}

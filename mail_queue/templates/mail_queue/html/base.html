@@ -1,16 +1,117 @@
-{% load i18n %}<!doctype html>
-<html lang="{{ LANGUAGE_CODE }}">
-  <body style="margin: 0; padding: 0; background: #f4f1ea; color: #2e2a24; font-family: Arial, sans-serif; line-height: 1.5;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding: 32px 16px;">
-      <tr><td align="center">
-        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width: 600px; width: 100%; background: #ffffff; border: 1px solid #ded7c8; border-radius: 8px; overflow: hidden;">
-          <tr><td style="padding: 24px 32px; background: #263f2f; color: #ffffff;"><strong style="font-size: 22px;">QuestBoard</strong></td></tr>
-          <tr><td style="padding: 32px;">
-            <h1 style="margin: 0 0 16px; font-size: 24px; color: #263f2f;">{% block heading %}{% endblock %}</h1>
-            {% block content %}{% endblock %}
-          </td></tr>
+{% load i18n static %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>{% block title %}QuestBoard{% endblock %}</title>
+  {% comment %}
+    QuestBoard mail layout. premailer inlines the plain rules in the first <style>. The
+    @font-face and @media blocks sit in a second <style data-premailer="ignore"> that premailer
+    leaves alone (it would drop their !important), so they still win over the inlined styles.
+    Colours follow the app tokens (static/css/questboard.css): felt, ember, moss, gold as a
+    fill only. Fonts fall back to Georgia (headings) and the system UI stack.
+    Context: base_url, logo_url (PNG), optional avatar_url (see email/includes/actor.html).
+    Blocks: preheader, heading, actor, content, action, footer.
+  {% endcomment %}
+  <style>
+    body { margin: 0; padding: 0; width: 100%; background-color: #eef0ec; color: #1b1f1c; -webkit-text-size-adjust: 100%; }
+    table { border-collapse: collapse; }
+    img { border: 0; display: block; outline: none; text-decoration: none; }
+    .qb-ground { background-color: #eef0ec; }
+    .qb-brand { background-color: #1f3a2e; border-radius: 12px 12px 0 0; padding: 20px 32px; }
+    .qb-brand-name { color: #ffffff; font-family: "Bitter", Georgia, "Times New Roman", serif; font-size: 22px; font-weight: 700; line-height: 1.2; text-decoration: none; }
+    .qb-brand-rule { background-color: #c99b3f; font-size: 0; height: 4px; line-height: 4px; }
+    .qb-card { background-color: #ffffff; border: 1px solid #dfe2dd; border-top: 0; border-radius: 0 0 12px 12px; padding: 32px; }
+    .qb-text { color: #1b1f1c; font-family: "Atkinson Hyperlegible Next", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.55; }
+    .qb-heading { color: #1b1f1c; font-family: "Bitter", Georgia, "Times New Roman", serif; font-size: 26px; font-weight: 700; line-height: 1.25; margin: 0 0 16px; }
+    .qb-p { margin: 0 0 16px; }
+    .qb-muted { color: #5c665f; }
+    .qb-small { font-size: 14px; line-height: 1.5; }
+    .qb-link { color: #2b5a40; text-decoration: underline; }
+    .qb-actor-name { color: #1b1f1c; font-weight: 700; }
+    .qb-avatar { border-radius: 50%; }
+    .qb-event { background-color: #f6f7f4; border: 1px solid #dfe2dd; border-collapse: separate; border-radius: 12px; }
+    .qb-tile { background-color: #ffffff; border: 1px solid #c9cec8; border-collapse: separate; border-radius: 8px; text-align: center; width: 64px; }
+    .qb-tile-cap { background-color: #1f3a2e; border-radius: 7px 7px 0 0; font-size: 0; height: 5px; line-height: 5px; }
+    .qb-tile-weekday { color: #5c665f; font-size: 12px; font-weight: 700; line-height: 1.2; padding-top: 6px; }
+    .qb-tile-day { color: #1b1f1c; font-family: "Bitter", Georgia, "Times New Roman", serif; font-size: 28px; font-weight: 700; line-height: 1.05; }
+    .qb-tile-month { color: #5c665f; font-size: 12px; font-weight: 700; line-height: 1.2; padding-bottom: 6px; }
+    .qb-tile-time { border-top: 1px solid #dfe2dd; color: #1b1f1c; font-size: 12px; font-weight: 700; line-height: 1.2; padding: 4px 0 6px; }
+    .qb-event-title { color: #1b1f1c; font-family: "Bitter", Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 700; line-height: 1.3; }
+    .qb-fact-label { color: #5c665f; font-size: 14px; padding: 8px 16px 8px 0; vertical-align: top; white-space: nowrap; width: 1%; }
+    .qb-fact-value { color: #1b1f1c; font-size: 15px; padding: 8px 0; vertical-align: top; }
+    .qb-fact-row { border-top: 1px solid #e6e9e4; }
+    .qb-button { background-color: #a03a2d; border-radius: 6px; }
+    .qb-button-link { border: 1px solid #a03a2d; border-radius: 6px; color: #ffffff; display: inline-block; font-family: "Atkinson Hyperlegible Next", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; line-height: 1.2; padding: 13px 22px; text-decoration: none; }
+    .qb-fallback { color: #5c665f; font-size: 13px; line-height: 1.5; word-break: break-all; }
+    .qb-footer { color: #5c665f; font-family: "Atkinson Hyperlegible Next", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; padding: 20px 32px 0; }
+    .qb-preheader { display: none; font-size: 1px; line-height: 1px; max-height: 0; max-width: 0; opacity: 0; overflow: hidden; }
+  </style>
+  <style data-premailer="ignore">
+    @font-face { font-family: "Bitter"; font-style: normal; font-weight: 100 900; src: url("{{ base_url }}{% static 'vendor/fonts/bitter/bitter-latin-wght-normal.woff2' %}") format("woff2"); }
+    @font-face { font-family: "Atkinson Hyperlegible Next"; font-style: normal; font-weight: 200 800; src: url("{{ base_url }}{% static 'vendor/fonts/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-wght-normal.woff2' %}") format("woff2"); }
+
+    @media only screen and (max-width: 620px) {
+      .qb-outer { padding: 12px 8px !important; }
+      .qb-brand { padding: 16px 20px !important; }
+      .qb-card { padding: 24px 20px !important; }
+      .qb-footer { padding: 16px 20px 0 !important; }
+      .qb-heading { font-size: 23px !important; }
+      .qb-button-link { display: block !important; text-align: center !important; }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body, .qb-ground { background-color: #121915 !important; }
+      .qb-card { background-color: #1a231e !important; border-color: #2c3731 !important; }
+      .qb-text, .qb-heading, .qb-actor-name, .qb-event-title, .qb-tile-day, .qb-tile-time, .qb-fact-value { color: #e8ece7 !important; }
+      .qb-muted, .qb-tile-weekday, .qb-tile-month, .qb-fact-label, .qb-fallback, .qb-footer { color: #9aa59d !important; }
+      .qb-link { color: #8fbf98 !important; }
+      .qb-event { background-color: #212c26 !important; border-color: #2c3731 !important; }
+      .qb-tile { background-color: #1a231e !important; border-color: #3a463f !important; }
+      .qb-tile-cap { background-color: #8fbf98 !important; }
+      .qb-tile-time, .qb-fact-row { border-color: #2c3731 !important; }
+      .qb-button { background-color: #e58a78 !important; }
+      .qb-button-link { background-color: #e58a78 !important; border-color: #e58a78 !important; color: #1a231e !important; }
+    }
+  </style>
+</head>
+<body class="qb-ground">
+  <div class="qb-preheader">{% block preheader %}{% endblock %}&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="qb-ground">
+    <tr>
+      <td align="center" class="qb-outer" style="padding: 32px 16px;">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width: 600px; width: 100%;">
+          <tr>
+            <td class="qb-brand">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="padding-right: 12px; vertical-align: middle;"><a href="{{ base_url }}/"><img src="{{ logo_url }}" width="40" height="40" alt="" style="border-radius: 9px;"></a></td>
+                  <td style="vertical-align: middle;"><a href="{{ base_url }}/" class="qb-brand-name">QuestBoard</a></td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr><td class="qb-brand-rule">&nbsp;</td></tr>
+          <tr>
+            <td class="qb-card qb-text">
+              {% block actor %}{% endblock %}
+              <h1 class="qb-heading">{% block heading %}{% endblock %}</h1>
+              {% block content %}{% endblock %}
+              {% block action %}{% endblock %}
+            </td>
+          </tr>
+          <tr>
+            <td class="qb-footer">
+              {% block footer %}{% endblock %}
+              <p style="margin: 0;"><a href="{{ base_url }}/" class="qb-link qb-muted">QuestBoard</a>: {% translate "plan your next session together" %}</p>
+            </td>
+          </tr>
         </table>
-      </td></tr>
-    </table>
-  </body>
+      </td>
+    </tr>
+  </table>
+</body>
 </html>

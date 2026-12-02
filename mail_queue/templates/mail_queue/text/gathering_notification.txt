@@ -1,14 +1,19 @@
-{% load i18n %}{% if event == "participant_joined" %}{% blocktranslate with session_name=gathering.session_name %}A participant joined {{ session_name }}.{% endblocktranslate %}{% elif event == "participant_left" %}{% blocktranslate with session_name=gathering.session_name %}A participant left {{ session_name }}.{% endblocktranslate %}{% elif event == "confirmed" %}{% blocktranslate with session_name=gathering.session_name %}{{ session_name }} has been confirmed.{% endblocktranslate %}{% elif event == "cancelled" %}{% blocktranslate with session_name=gathering.session_name %}{{ session_name }} has been cancelled.{% endblocktranslate %}{% elif event == "deadline_approaching" %}{% blocktranslate with session_name=gathering.session_name %}Registration for {{ session_name }} closes soon.{% endblocktranslate %}{% else %}{% blocktranslate with session_name=gathering.session_name %}{{ session_name }} is coming up soon.{% endblocktranslate %}{% endif %}
+{% extends "mail_queue/text/base.txt" %}{% load i18n %}
+{% block heading %}{% if event == "participant_joined" %}{% translate "Participant joined" %}{% elif event == "participant_left" %}{% translate "Participant left" %}{% elif event == "confirmed" %}{% translate "Gathering confirmed" %}{% elif event == "cancelled" %}{% translate "Gathering cancelled" %}{% elif event == "deadline_approaching" %}{% translate "Registration closes soon" %}{% else %}{% translate "Gathering reminder" %}{% endif %}{% endblock %}
+{% block content %}{% if event == "participant_joined" %}{% blocktranslate with session_name=gathering.session_name %}A participant joined {{ session_name }}.{% endblocktranslate %}{% elif event == "participant_left" %}{% blocktranslate with session_name=gathering.session_name %}A participant left {{ session_name }}.{% endblocktranslate %}{% elif event == "confirmed" %}{% blocktranslate with session_name=gathering.session_name %}{{ session_name }} has been confirmed.{% endblocktranslate %}{% elif event == "cancelled" %}{% blocktranslate with session_name=gathering.session_name %}{{ session_name }} has been cancelled.{% endblocktranslate %}{% elif event == "deadline_approaching" %}{% blocktranslate with session_name=gathering.session_name %}Registration for {{ session_name }} closes soon.{% endblocktranslate %}{% else %}{% blocktranslate with session_name=gathering.session_name %}{{ session_name }} is coming up soon.{% endblocktranslate %}{% endif %}
 
-{% translate "Event" %}: {{ event }}
-{% translate "Status" %}: {{ gathering.get_status_display }}
-{% translate "Game master" %}: {{ gathering.gm_name }}
-{% translate "Game system" %}: {{ gathering.game_system }}
-{% translate "Gathering date" %}: {% if gathering.is_scheduling %}{% translate "Date poll" %}{% elif gathering.gathering_time %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }} {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% else %}{{ gathering.gathering_day|date:"SHORT_DATE_FORMAT" }}{% endif %}
-
-{% if public_url %}{% translate "View the gathering" %}: {{ public_url }}{% endif %}
+  {% translate "Gathering" %}:  {{ gathering.session_name }}
+  {% translate "Status" %}:  {{ gathering.get_status_display }}
+  {% translate "Game master" %}:  {{ gathering.gm_name }}
+  {% translate "Game system" %}:  {{ gathering.game_system }}
+  {% translate "Gathering date" %}:  {% if gathering.is_scheduling %}{% translate "Date poll" %}{% elif gathering.gathering_time %}{{ gathering.gathering_day|date:"l" }}, {{ gathering.gathering_day|date:"DATE_FORMAT" }}, {{ gathering.gathering_time|time:"TIME_FORMAT" }}{% elif gathering.gathering_day %}{{ gathering.gathering_day|date:"l" }}, {{ gathering.gathering_day|date:"DATE_FORMAT" }}{% endif %}{% if gathering.location %}
+  {% translate "Location" %}:  {{ gathering.location }}{% endif %}
 {% if calendar_method == "REQUEST" %}
 {% translate "A calendar invitation is attached to this email, so you can save the gathering to your calendar." %}
 {% elif calendar_method == "CANCEL" %}
 {% translate "A calendar cancellation is attached to this email, so you can remove the gathering from your calendar." %}
 {% endif %}
+{% endblock %}{% block action %}{% if public_url %}{% include "mail_queue/text/includes/action.txt" with url=public_url label=_("View the gathering") %}
+{% endif %}{% endblock %}
+{% block footer %}{% translate "You get this email because you signed up for this gathering with notifications turned on." %}
+{% endblock %}

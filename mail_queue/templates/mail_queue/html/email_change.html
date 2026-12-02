@@ -1,9 +1,13 @@
 {% extends "mail_queue/html/base.html" %}
 {% load i18n %}
+{% block preheader %}{% blocktranslate with email=new_email %}Confirm {{ email }} as your new QuestBoard email address.{% endblocktranslate %}{% endblock %}
 {% block heading %}{% translate "Confirm your new email address" %}{% endblock %}
 {% block content %}
-  <p style="margin: 0 0 24px;">{% blocktranslate with username=user.get_username %}Hello {{ username }},{% endblocktranslate %}</p>
-  <p style="margin: 0 0 28px;">{% blocktranslate with email=new_email %}Confirm {{ email }} as your new QuestBoard email address.{% endblocktranslate %}</p>
-  <p style="margin: 0 0 28px;"><a href="{{ confirmation_url }}" style="display: inline-block; padding: 12px 20px; background: #c99b3f; border-radius: 4px; color: #1f1a12; font-weight: bold; text-decoration: none;">{% translate "Confirm email address" %}</a></p>
-  <p style="margin: 0; color: #665f55;">{% blocktranslate count days=expiration_days %}This link expires in {{ days }} day.{% plural %}This link expires in {{ days }} days.{% endblocktranslate %}</p>
+  <p class="qb-p">{% blocktranslate with username=user.get_username %}Hello {{ username }},{% endblocktranslate %}</p>
+  <p class="qb-p">{% blocktranslate with email=new_email %}Confirm {{ email }} as your new QuestBoard email address.{% endblocktranslate %}</p>
 {% endblock %}
+{% block action %}
+  {% include "mail_queue/html/includes/button.html" with url=confirmation_url label=_("Confirm email address") %}
+  <p class="qb-muted qb-small" style="margin: 16px 0 0;">{% blocktranslate count days=expiration_days %}This link expires in {{ days }} day.{% plural %}This link expires in {{ days }} days.{% endblocktranslate %}</p>
+{% endblock %}
+{% block footer %}<p style="margin: 0 0 8px;">{% translate "If you did not ask to change your email address, ignore this email. Your account keeps its current address." %}</p>{% endblock %}

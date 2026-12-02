@@ -1,6 +1,12 @@
-{% load i18n %}{% blocktranslate with username=user.get_username %}Hello {{ username }},{% endblocktranslate %}
+{% extends "mail_queue/text/base.txt" %}{% load i18n %}
+{% block heading %}{% translate "Confirm your new email address" %}{% endblock %}
+{% block content %}{% blocktranslate with username=user.get_username %}Hello {{ username }},{% endblocktranslate %}
 
-{% blocktranslate with email=new_email %}Confirm {{ email }} as your new QuestBoard email address here:{% endblocktranslate %}
-{{ confirmation_url }}
+{% blocktranslate with email=new_email %}Confirm {{ email }} as your new QuestBoard email address.{% endblocktranslate %}
+
+{% endblock %}{% block action %}{% include "mail_queue/text/includes/action.txt" with url=confirmation_url label=_("Confirm email address") %}
 
 {% blocktranslate count days=expiration_days %}This link expires in {{ days }} day.{% plural %}This link expires in {{ days }} days.{% endblocktranslate %}
+{% endblock %}
+{% block footer %}{% translate "If you did not ask to change your email address, ignore this email. Your account keeps its current address." %}
+{% endblock %}

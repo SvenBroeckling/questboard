@@ -1,7 +1,10 @@
 {% extends "mail_queue/html/base.html" %}
 {% load i18n %}
+{% block preheader %}{% blocktranslate with name=requester.display_name fellowship_name=fellowship.name %}{{ name }} has requested access to {{ fellowship_name }} on QuestBoard.{% endblocktranslate %}{% endblock %}
+{% block actor %}{% blocktranslate with name=fellowship.name asvar actor_line %}wants to join {{ name }}{% endblocktranslate %}{% include "mail_queue/html/includes/actor.html" with name=requester.display_name line=actor_line %}{% endblock %}
 {% block heading %}{% translate "New access request" %}{% endblock %}
 {% block content %}
-  <p style="margin: 0 0 28px;">{% blocktranslate with name=requester.display_name fellowship_name=fellowship.name %}{{ name }} has requested access to {{ fellowship_name }} on QuestBoard.{% endblocktranslate %}</p>
-  <p style="margin: 0;"><a href="{{ management_url }}" style="display: inline-block; padding: 12px 20px; background: #c99b3f; border-radius: 4px; color: #1f1a12; font-weight: bold; text-decoration: none;">{% translate "Review request" %}</a></p>
+  <p class="qb-p">{% blocktranslate with name=requester.display_name fellowship_name=fellowship.name %}{{ name }} has requested access to {{ fellowship_name }} on QuestBoard.{% endblocktranslate %}</p>
 {% endblock %}
+{% block action %}{% include "mail_queue/html/includes/button.html" with url=management_url label=_("Review request") %}{% endblock %}
+{% block footer %}<p style="margin: 0 0 8px;">{% blocktranslate with name=fellowship.name %}You get this email because you are an admin of {{ name }}.{% endblocktranslate %}</p>{% endblock %}

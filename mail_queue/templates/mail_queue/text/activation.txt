@@ -1,6 +1,12 @@
-{% load i18n %}{% blocktranslate with username=user.get_username %}Hello {{ username }},{% endblocktranslate %}
+{% extends "mail_queue/text/base.txt" %}{% load i18n %}
+{% block heading %}{% translate "Activate your account" %}{% endblock %}
+{% block content %}{% blocktranslate with username=user.get_username %}Hello {{ username }},{% endblocktranslate %}
 
-{% translate "Activate your QuestBoard account here:" %}
-{{ scheme }}://{{ site.domain }}{% url 'django_registration_activate' %}?activation_key={{ activation_key }}{% if next_url %}&next={{ next_url|urlencode:'' }}{% endif %}
+{% translate "Confirm your email address to activate your QuestBoard account." %}
+
+{% endblock %}{% block action %}{% url 'django_registration_activate' as activate_path %}{% with next_query=next_url|urlencode:'' %}{% if next_url %}{% include "mail_queue/text/includes/action.txt" with url=scheme|add:"://"|add:site.domain|add:activate_path|add:"?activation_key="|add:activation_key|add:"&next="|add:next_query label=_("Activate account") %}{% else %}{% include "mail_queue/text/includes/action.txt" with url=scheme|add:"://"|add:site.domain|add:activate_path|add:"?activation_key="|add:activation_key label=_("Activate account") %}{% endif %}{% endwith %}
 
 {% blocktranslate count days=expiration_days %}This link expires in {{ days }} day.{% plural %}This link expires in {{ days }} days.{% endblocktranslate %}
+{% endblock %}
+{% block footer %}{% translate "Someone registered on QuestBoard with this address. If that was not you, ignore this email and nothing happens." %}
+{% endblock %}

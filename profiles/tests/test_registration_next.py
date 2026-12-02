@@ -38,9 +38,12 @@ class RegistrationNextTests(TestCase):
 
         query = self.register("poll-visitor", {"next": POLL_URL})
         self.assertEqual(query["next"], [POLL_URL])
-        html_link = urlparse(
-            mail.outbox[-1].alternatives[0].content.split('href="')[1].split('"')[0].replace("&amp;", "&")
+        html_href = next(
+            part.split('"')[0]
+            for part in mail.outbox[-1].alternatives[0].content.split('href="')[1:]
+            if "/accounts/activate/" in part.split('"')[0]
         )
+        html_link = urlparse(html_href.replace("&amp;", "&"))
         self.assertEqual(parse_qs(html_link.query)["next"], [POLL_URL])
 
         response = self.client.get(reverse("django_registration_activate"), query)
