@@ -1,12 +1,26 @@
 import traceback
+from datetime import timedelta
 from email.message import MIMEPart
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.core.mail import EmailMultiAlternatives
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
+# The worker retries a failed mail after this many seconds.
+SEND_RETRY_DELAY_SECONDS = 300
+
+
+def send_lease():
+    """How long a claimed send attempt blocks other runs: three SMTP timeouts, at least 60 s.
+
+    It must stay below SEND_RETRY_DELAY_SECONDS, or a retry would find its own lease still
+    held; the mail_queue.E001 check enforces that.
+    """
+    return timedelta(seconds=max(60, 3 * (settings.EMAIL_TIMEOUT or 0)))
 
 
 def inline_css(html):
@@ -110,12 +124,15 @@ class Email(models.Model):
     def claim_try(self):
         """Claim the next send attempt with a conditional UPDATE; returns whether this run won.
 
-        A broker redelivery or a second queue() of the same row reads the same last_try_at,
-        and only one of them can move it on, so the mail cannot go out twice.
+        The claim is a lease: it succeeds only if no attempt started within send_lease(). A
+        broker redelivery or a second "Queue again" that arrives while another run is still
+        talking to the SMTP server therefore loses, and the mail goes out once.
         """
         now = timezone.now()
-        claimed = Email.objects.filter(pk=self.pk, sent_at__isnull=True, last_try_at=self.last_try_at).update(
-            last_try_at=now
+        claimed = (
+            Email.objects.filter(pk=self.pk, sent_at__isnull=True)
+            .filter(Q(last_try_at__isnull=True) | Q(last_try_at__lt=now - send_lease()))
+            .update(last_try_at=now)
         )
         if claimed:
             self.last_try_at = now
