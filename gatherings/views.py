@@ -2,6 +2,7 @@ from datetime import date
 from urllib.parse import urlencode
 
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.http import Http404, HttpResponse
@@ -11,7 +12,7 @@ from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
-from django.views.generic import FormView, UpdateView, View
+from django.views.generic import DetailView, FormView, View
 
 from fellowships.models import (
     FellowshipAccessRequest,
@@ -163,6 +164,11 @@ def prefilled_dates(values):
     return dates
 
 
+def after_create_url(gathering):
+    """Where a new gathering lands: its page inside the Fellowship, else its private admin link."""
+    return gathering.public_url() if gathering.fellowship_id else gathering.admin_url()
+
+
 class GatheringCreateView(FormView):
     form_class = GatheringCreateForm
     template_name = "gatherings/gathering_form.html"
@@ -196,7 +202,7 @@ class GatheringCreateView(FormView):
             Gathering.remember_in_session(self.request, gathering)
         if gathering.post_to_discord:
             notification_service.announce_public_link(gathering, self.request)
-        return redirect("gatherings:admin", admin_hash=gathering.admin_hash)
+        return redirect(after_create_url(gathering))
 
 
 class SchedulingGatheringCreateView(FormView):
@@ -263,67 +269,72 @@ class SchedulingGatheringCreateView(FormView):
             notification_service.announce_public_link(gathering, self.request)
         if gathering.fellowship_id:
             notification_service.notify_fellowship_poll_created(gathering, self.request)
-        return redirect("gatherings:admin", admin_hash=gathering.admin_hash)
+        return redirect(after_create_url(gathering))
 
 
-class GatheringAdminView(UpdateView):
-    model = Gathering
-    form_class = GatheringAdminSettingsForm
-    slug_field = "admin_hash"
-    slug_url_kwarg = "admin_hash"
-    template_name = "gatherings/gathering_admin.html"
+class GatheringManagement:
+    """What a manager can change on a gathering: details, settings, the date poll, the status,
+    Discord, and deleting it.
 
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        if self.request.method in {"POST", "PUT"} and self.request.POST.get("action"):
-            kwargs.pop("data", None)
-            kwargs.pop("files", None)
-        kwargs["user"] = self.request.user
-        return kwargs
+    Two pages use it. A gathering without a Fellowship is managed through its private admin link,
+    where holding the hash is the right to manage. A Fellowship gathering is managed on its own page
+    by the Fellowship admins and GMs. Every form posts an ``action``. ``handle()`` answers with a
+    redirect, or with the forms to show again with their errors.
+    """
 
-    def get_optional_info_form(self):
-        kwargs = {"instance": self.object}
-        if self.request.method == "POST" and self.request.POST.get("action") == "save_optional_info":
-            kwargs["data"] = self.request.POST
-        return GatheringAdminOptionalInfoForm(**kwargs)
-
-    def get_status_form(self):
-        kwargs = {"instance": self.object}
-        if self.request.method == "POST" and self.request.POST.get("action") == "save_status":
-            kwargs["data"] = self.request.POST
-        return GatheringAdminStatusForm(**kwargs)
-
-    def get_discord_form(self):
-        kwargs = {"instance": self.object}
-        if self.request.method == "POST" and self.request.POST.get("action") in {
+    ACTIONS = frozenset(
+        {
+            "save_settings",
+            "save_optional_info",
+            "save_status",
+            "discard_scheduling",
+            "confirm_suggestion",
+            "remove_suggestion",
+            "add_date_suggestions",
             "save_discord_settings",
             "announce_discord",
-        }:
-            kwargs["data"] = self.request.POST
-        return GatheringAdminDiscordForm(**kwargs)
+            "delete",
+        }
+    )
 
-    def get_suggestion_formset(self):
-        kwargs = {"prefix": "admin_suggestions"}
-        if self.request.method == "POST" and self.request.POST.get("action") == "add_date_suggestions":
-            kwargs["data"] = self.request.POST
-        return SchedulingDateSuggestionFormSet(**kwargs)
+    def __init__(self, request, gathering, *, success_url, deleted_url):
+        self.request = request
+        self.gathering = gathering
+        self.success_url = success_url
+        self.deleted_url = deleted_url
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.setdefault("optional_info_form", self.get_optional_info_form())
-        context.setdefault("status_form", self.get_status_form())
-        context.setdefault("discord_form", self.get_discord_form())
-        context.setdefault("suggestion_formset", self.get_suggestion_formset())
-        context["public_link"] = self.object.full_public_url(self.request)
-        context["admin_link"] = self.object.full_admin_url(self.request)
-        context["can_upload_image"] = self.request.user.is_authenticated
-        context["date_suggestions"] = self.object.date_suggestions.prefetch_related("selections__participation")
-        # People who ticked at least one date; a participation without votes has not voted.
-        context["poll_voter_count"] = (
-            self.object.participations.filter(date_selections__isnull=False).distinct().count()
-        )
-        if is_fellowship_poll(self.object):
-            context["missing_members"] = fellowship_missing_members(self.object)
+    def settings_form(self, bound=False):
+        data, files = (self.request.POST, self.request.FILES) if bound else (None, None)
+        return GatheringAdminSettingsForm(data, files, instance=self.gathering, user=self.request.user)
+
+    def optional_info_form(self, bound=False):
+        return GatheringAdminOptionalInfoForm(self.request.POST if bound else None, instance=self.gathering)
+
+    def status_form(self, bound=False):
+        return GatheringAdminStatusForm(self.request.POST if bound else None, instance=self.gathering)
+
+    def discord_form(self, bound=False):
+        return GatheringAdminDiscordForm(self.request.POST if bound else None, instance=self.gathering)
+
+    def suggestion_formset(self, bound=False):
+        return SchedulingDateSuggestionFormSet(self.request.POST if bound else None, prefix="admin_suggestions")
+
+    def context(self, **forms):
+        """Template context of the manage panels; ``forms`` holds forms to show with their errors."""
+        gathering = self.gathering
+        context = {
+            "settings_form": forms.get("settings_form") or self.settings_form(),
+            "optional_info_form": forms.get("optional_info_form") or self.optional_info_form(),
+            "status_form": forms.get("status_form") or self.status_form(),
+            "discord_form": forms.get("discord_form") or self.discord_form(),
+            "suggestion_formset": forms.get("suggestion_formset") or self.suggestion_formset(),
+            "can_upload_image": self.request.user.is_authenticated,
+            "date_suggestions": gathering.date_suggestions.prefetch_related("selections__participation"),
+            # People who ticked at least one date; a participation without votes has not voted.
+            "poll_voter_count": gathering.participations.filter(date_selections__isnull=False).distinct().count(),
+        }
+        if is_fellowship_poll(gathering):
+            context["missing_members"] = fellowship_missing_members(gathering)
         status_descriptions = {
             Gathering.Status.SCHEDULING: _("Players vote on possible dates. No fixed gathering date is required yet."),
             Gathering.Status.OPEN: _(
@@ -337,165 +348,213 @@ class GatheringAdminView(UpdateView):
                 "value": value,
                 "label": label,
                 "description": status_descriptions[value],
-                "checked": self.object.status == value,
+                "checked": gathering.status == value,
             }
             for value, label in Gathering.Status.choices
         ]
         return context
 
-    def get_success_url(self):
-        return reverse("gatherings:admin", kwargs={"admin_hash": self.object.admin_hash})
+    def done(self):
+        return redirect(self.success_url)
+
+    def handle(self, action):
+        """Run a manage ``action``: a response, or a dict of forms to render again with errors."""
+        return getattr(self, f"do_{action}")()
+
+    def do_delete(self):
+        request = self.request
+        if request.POST.get("confirmation") != "delete":
+            messages.error(request, _("Please confirm that you want to permanently delete this gathering."))
+            return self.done()
+        gathering_id = self.gathering.pk
+        self.gathering.delete()
+        request.session["claimable_gathering_ids"] = [
+            pk for pk in request.session.get("claimable_gathering_ids", []) if pk != gathering_id
+        ]
+        request.session.modified = True
+        messages.success(request, _("Gathering deleted."))
+        return redirect(self.deleted_url)
+
+    def do_confirm_suggestion(self):
+        request = self.request
+        gathering = self.gathering
+        suggestion = get_object_or_404(gathering.date_suggestions, pk=request.POST.get("suggestion_id"))
+        with transaction.atomic():
+            # Claim the poll: of two managers confirming at once, only one gets here, so the other
+            # cannot prune the voters of the date that wins.
+            claimed = Gathering.objects.filter(pk=gathering.pk, status=Gathering.Status.SCHEDULING).update(
+                gathering_day=suggestion.date,
+                gathering_time=suggestion.time,
+                status=Gathering.Status.CONFIRMED,
+                updated_at=timezone.now(),
+            )
+            if not claimed:
+                messages.error(request, _("This gathering is no longer in scheduling mode."))
+                return self.done()
+            # Only those who can make the picked date stay in the party, so the confirmation and its
+            # calendar invitation reach exactly them.
+            gathering.participations.exclude(date_selections__suggestion=suggestion).delete()
+        gathering.refresh_from_db()
+        notification_service.notify(gathering, NotificationEvent.Event.CONFIRMED, request=request)
+        messages.success(request, _("Gathering confirmed."))
+        return self.done()
+
+    def do_remove_suggestion(self):
+        if not self.gathering.is_scheduling:
+            messages.error(self.request, _("Date suggestions can only be removed while scheduling is active."))
+            return self.done()
+        suggestion = get_object_or_404(self.gathering.date_suggestions, pk=self.request.POST.get("suggestion_id"))
+        suggestion.delete()
+        messages.success(self.request, _("Date suggestion removed."))
+        return self.done()
+
+    def do_add_date_suggestions(self):
+        suggestion_formset = self.suggestion_formset(bound=True)
+        if not self.gathering.is_scheduling:
+            messages.error(self.request, _("Date suggestions can only be added while scheduling is active."))
+            return self.done()
+        if not suggestion_formset.is_valid():
+            return {"suggestion_formset": suggestion_formset}
+        created_count = 0
+        for suggestion_form in suggestion_formset:
+            if not suggestion_form.cleaned_data:
+                continue
+            created = self.gathering.date_suggestions.get_or_create(
+                date=suggestion_form.cleaned_data["date"],
+                time=suggestion_form.cleaned_data.get("time"),
+            )[1]
+            if created:
+                created_count += 1
+        if created_count:
+            messages.success(self.request, _("Date suggestions added."))
+        else:
+            messages.info(self.request, _("No new date suggestions were added."))
+        return self.done()
+
+    def do_save_status(self):
+        request = self.request
+        status_form = self.status_form(bound=True)
+        previous_status = self.gathering.status
+        if self.gathering.is_scheduling and request.POST.get("status") != Gathering.Status.SCHEDULING:
+            messages.error(request, _("Confirm that you want to remove the date poll before leaving scheduling mode."))
+            return self.done()
+        if not status_form.is_valid():
+            for error in status_form.errors.get("status", []):
+                messages.error(request, error)
+            return self.done()
+        gathering = self.gathering = status_form.save()
+        notified = False
+        if gathering.status != previous_status and gathering.is_fixed_date:
+            notification_event = {
+                Gathering.Status.CONFIRMED: NotificationEvent.Event.CONFIRMED,
+                Gathering.Status.CANCELLED: NotificationEvent.Event.CANCELLED,
+            }.get(gathering.status)
+            if notification_event:
+                notified = notification_service.notify(gathering, notification_event, request=request)
+        if not notified and gathering.fellowship_id and gathering.status != previous_status:
+            event = {
+                Gathering.Status.CONFIRMED: FellowshipActivity.Event.GATHERING_CONFIRMED,
+                Gathering.Status.CANCELLED: FellowshipActivity.Event.GATHERING_CANCELLED,
+            }.get(gathering.status)
+            if event:
+                gathering.fellowship.record_activity(
+                    event,
+                    actor=request.user if request.user.is_authenticated else None,
+                    gathering=gathering,
+                )
+        messages.success(request, _("Gathering status saved."))
+        return self.done()
+
+    def do_discard_scheduling(self):
+        if not self.gathering.is_scheduling:
+            messages.error(self.request, _("This gathering is no longer in scheduling mode."))
+            return self.done()
+        with transaction.atomic():
+            self.gathering.discard_scheduling_dates()
+            self.gathering.status = Gathering.Status.OPEN
+            self.gathering.save(update_fields=["status", "updated_at"])
+        messages.success(self.request, _("Date poll removed. The gathering is now open."))
+        return self.done()
+
+    def do_save_optional_info(self):
+        optional_info_form = self.optional_info_form(bound=True)
+        if not optional_info_form.is_valid():
+            return {"optional_info_form": optional_info_form}
+        self.gathering = optional_info_form.save()
+        messages.success(self.request, _("Gathering information saved."))
+        return self.done()
+
+    def do_save_discord_settings(self):
+        discord_form = self.discord_form(bound=True)
+        if not discord_form.is_valid():
+            return {"discord_form": discord_form}
+        self.gathering = discord_form.save()
+        messages.success(self.request, _("Discord notification settings saved."))
+        return self.done()
+
+    def do_announce_discord(self):
+        discord_form = self.discord_form(bound=True)
+        if not discord_form.is_valid():
+            return {"discord_form": discord_form}
+        self.gathering = discord_form.save()
+        if not self.gathering.post_to_discord or not discord_webhook_for(self.gathering):
+            messages.error(self.request, _("Enable Discord notifications and add a webhook before announcing."))
+        else:
+            notification_service.announce_public_link(self.gathering, self.request)
+            messages.success(self.request, _("Gathering announced on Discord."))
+        return self.done()
+
+    def do_save_settings(self):
+        settings_form = self.settings_form(bound=True)
+        if not settings_form.is_valid():
+            return {"settings_form": settings_form}
+        image_uploaded = "image" in self.request.FILES
+        self.gathering = settings_form.save()
+        if image_uploaded:
+            notification_service.notify_admins_image_uploaded(self.gathering, self.request)
+        messages.success(self.request, _("Gathering settings saved."))
+        return self.done()
+
+
+class GatheringAdminView(DetailView):
+    """The private admin link of a gathering without a Fellowship."""
+
+    model = Gathering
+    slug_field = "admin_hash"
+    slug_url_kwarg = "admin_hash"
+    template_name = "gatherings/gathering_admin.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        if self.object.fellowship_id:
+            # Fellowship gatherings are managed on their page by role. An old admin link leads there
+            # and grants nothing.
+            return redirect(self.object.public_url())
+        self.management = GatheringManagement(
+            request, self.object, success_url=self.object.admin_url(), deleted_url=reverse("base:landing")
+        )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request, *args, **kwargs):
+        return self.render_to_response(self.get_context_data())
+
+    def get_context_data(self, **kwargs):
+        forms = {key: kwargs.pop(key) for key in list(kwargs) if key.endswith(("_form", "_formset"))}
+        context = super().get_context_data(**kwargs)
+        context.update(self.management.context(**forms))
+        context["public_link"] = self.object.full_public_url(self.request)
+        context["admin_link"] = self.object.full_admin_url(self.request)
+        return context
 
     def post(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        if request.POST.get("action") == "delete":
-            if request.POST.get("confirmation") != "delete":
-                messages.error(request, _("Please confirm that you want to permanently delete this gathering."))
-                return redirect(self.get_success_url())
-            gathering_id = self.object.pk
-            self.object.delete()
-            request.session["claimable_gathering_ids"] = [
-                pk for pk in request.session.get("claimable_gathering_ids", []) if pk != gathering_id
-            ]
-            request.session.modified = True
-            messages.success(request, _("Gathering deleted."))
-            return redirect("base:landing")
-        if request.POST.get("action") == "confirm_suggestion":
-            suggestion = get_object_or_404(
-                self.object.date_suggestions,
-                pk=request.POST.get("suggestion_id"),
-            )
-            with transaction.atomic():
-                # Claim the poll: of two managers confirming at once, only one gets here, so the other
-                # cannot prune the voters of the date that wins.
-                claimed = Gathering.objects.filter(pk=self.object.pk, status=Gathering.Status.SCHEDULING).update(
-                    gathering_day=suggestion.date,
-                    gathering_time=suggestion.time,
-                    status=Gathering.Status.CONFIRMED,
-                    updated_at=timezone.now(),
-                )
-                if not claimed:
-                    messages.error(request, _("This gathering is no longer in scheduling mode."))
-                    return redirect(self.get_success_url())
-                # Only those who can make the picked date stay in the party, so the confirmation and its
-                # calendar invitation reach exactly them.
-                self.object.participations.exclude(date_selections__suggestion=suggestion).delete()
-            self.object.refresh_from_db()
-            notification_service.notify(self.object, NotificationEvent.Event.CONFIRMED, request=request)
-            messages.success(request, _("Gathering confirmed."))
-            return redirect(self.get_success_url())
-        if request.POST.get("action") == "remove_suggestion":
-            if not self.object.is_scheduling:
-                messages.error(request, _("Date suggestions can only be removed while scheduling is active."))
-                return redirect(self.get_success_url())
-            suggestion = get_object_or_404(
-                self.object.date_suggestions,
-                pk=request.POST.get("suggestion_id"),
-            )
-            suggestion.delete()
-            messages.success(request, _("Date suggestion removed."))
-            return redirect(self.get_success_url())
-        if request.POST.get("action") == "add_date_suggestions":
-            suggestion_formset = self.get_suggestion_formset()
-            if not self.object.is_scheduling:
-                messages.error(request, _("Date suggestions can only be added while scheduling is active."))
-                return redirect(self.get_success_url())
-            if not suggestion_formset.is_valid():
-                return self.render_to_response(self.get_context_data(suggestion_formset=suggestion_formset))
-            created_count = 0
-            for suggestion_form in suggestion_formset:
-                if not suggestion_form.cleaned_data:
-                    continue
-                created = self.object.date_suggestions.get_or_create(
-                    date=suggestion_form.cleaned_data["date"],
-                    time=suggestion_form.cleaned_data.get("time"),
-                )[1]
-                if created:
-                    created_count += 1
-            if created_count:
-                messages.success(request, _("Date suggestions added."))
-            else:
-                messages.info(request, _("No new date suggestions were added."))
-            return redirect(self.get_success_url())
-        if request.POST.get("action") == "save_status":
-            status_form = self.get_status_form()
-            previous_status = self.object.status
-            if self.object.is_scheduling and request.POST.get("status") != Gathering.Status.SCHEDULING:
-                messages.error(
-                    request,
-                    _("Confirm that you want to remove the date poll before leaving scheduling mode."),
-                )
-                return redirect(self.get_success_url())
-            if not status_form.is_valid():
-                for error in status_form.errors.get("status", []):
-                    messages.error(request, error)
-                return redirect(self.get_success_url())
-            self.object = status_form.save()
-            notified = False
-            if self.object.status != previous_status and self.object.is_fixed_date:
-                notification_event = {
-                    Gathering.Status.CONFIRMED: NotificationEvent.Event.CONFIRMED,
-                    Gathering.Status.CANCELLED: NotificationEvent.Event.CANCELLED,
-                }.get(self.object.status)
-                if notification_event:
-                    notified = notification_service.notify(self.object, notification_event, request=request)
-            if not notified and self.object.fellowship_id and self.object.status != previous_status:
-                event = {
-                    Gathering.Status.CONFIRMED: FellowshipActivity.Event.GATHERING_CONFIRMED,
-                    Gathering.Status.CANCELLED: FellowshipActivity.Event.GATHERING_CANCELLED,
-                }.get(self.object.status)
-                if event:
-                    self.object.fellowship.record_activity(
-                        event,
-                        actor=request.user if request.user.is_authenticated else None,
-                        gathering=self.object,
-                    )
-            messages.success(request, _("Gathering status saved."))
-            return redirect(self.get_success_url())
-        if request.POST.get("action") == "discard_scheduling":
-            if not self.object.is_scheduling:
-                messages.error(request, _("This gathering is no longer in scheduling mode."))
-                return redirect(self.get_success_url())
-            with transaction.atomic():
-                self.object.discard_scheduling_dates()
-                self.object.status = Gathering.Status.OPEN
-                self.object.save(update_fields=["status", "updated_at"])
-            messages.success(request, _("Date poll removed. The gathering is now open."))
-            return redirect(self.get_success_url())
-        if request.POST.get("action") == "save_optional_info":
-            optional_info_form = self.get_optional_info_form()
-            if not optional_info_form.is_valid():
-                return self.render_to_response(self.get_context_data(optional_info_form=optional_info_form))
-            self.object = optional_info_form.save()
-            messages.success(request, _("Gathering information saved."))
-            return redirect(self.get_success_url())
-        if request.POST.get("action") == "save_discord_settings":
-            discord_form = self.get_discord_form()
-            if not discord_form.is_valid():
-                return self.render_to_response(self.get_context_data(discord_form=discord_form))
-            self.object = discord_form.save()
-            messages.success(request, _("Discord notification settings saved."))
-            return redirect(self.get_success_url())
-        if request.POST.get("action") == "announce_discord":
-            discord_form = self.get_discord_form()
-            if not discord_form.is_valid():
-                return self.render_to_response(self.get_context_data(discord_form=discord_form))
-            self.object = discord_form.save()
-            if not self.object.post_to_discord or not discord_webhook_for(self.object):
-                messages.error(request, _("Enable Discord notifications and add a webhook before announcing."))
-            else:
-                notification_service.announce_public_link(self.object, request)
-                messages.success(request, _("Gathering announced on Discord."))
-            return redirect(self.get_success_url())
-        return super().post(request, *args, **kwargs)
-
-    def form_valid(self, form):
-        image_uploaded = "image" in self.request.FILES
-        gathering = form.save()
-        if image_uploaded:
-            notification_service.notify_admins_image_uploaded(gathering, self.request)
-        messages.success(self.request, _("Gathering settings saved."))
-        return redirect(self.get_success_url())
+        # The settings form of this page posts without an action.
+        action = request.POST.get("action") or "save_settings"
+        if action not in GatheringManagement.ACTIONS:
+            return self.management.done()
+        result = self.management.handle(action)
+        if isinstance(result, dict):
+            return self.render_to_response(self.get_context_data(**result))
+        return result
 
 
 class GatheringCalendarView(View):
@@ -512,6 +571,12 @@ class GatheringCalendarView(View):
 
 
 class ParticipateView(FormView):
+    """The public page of a gathering: join it, vote on its dates, leave it.
+
+    A Fellowship gathering lives on its page inside the Fellowship (``FellowshipGatheringView``);
+    links to this URL from before lead there.
+    """
+
     form_class = ParticipationForm
     template_name = "gatherings/participate.html"
 
@@ -519,8 +584,22 @@ class ParticipateView(FormView):
         self.gathering = get_object_or_404(
             Gathering.objects.select_related("fellowship"), public_hash=kwargs["public_hash"]
         )
+        if redirect_url := self.canonical_redirect_url():
+            return redirect(redirect_url)
         self.membership = fellowship_membership_for(self.gathering, request.user)
         return super().dispatch(request, *args, **kwargs)
+
+    def canonical_redirect_url(self):
+        # Only page views move; a form posted from a page that was open before the move still works.
+        if self.gathering.fellowship_id and self.request.method == "GET":
+            query = self.request.META.get("QUERY_STRING")
+            return f"{self.gathering.public_url()}?{query}" if query else self.gathering.public_url()
+        return None
+
+    def can_edit_gathering(self):
+        if self.gathering.fellowship_id:
+            return self.membership is not None and self.membership.membership_type in MANAGING_MEMBERSHIP_TYPES
+        return self.request.user.is_authenticated and self.gathering.creator_id == self.request.user.pk
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -567,9 +646,7 @@ class ParticipateView(FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["gathering"] = self.gathering
-        context["can_edit_gathering"] = (
-            self.request.user.is_authenticated and self.gathering.creator_id == self.request.user.pk
-        ) or (self.membership is not None and self.membership.membership_type in MANAGING_MEMBERSHIP_TYPES)
+        context["can_edit_gathering"] = self.can_edit_gathering()
         context["participations"] = self.gathering.participations.all()
         context["current_participation"] = self.get_current_participation()
         if is_fellowship_poll(self.gathering) and self.membership:
@@ -605,14 +682,14 @@ class ParticipateView(FormView):
                     participation=participation,
                 )
                 messages.success(request, _("You left the gathering."))
-            return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
+            return redirect(self.gathering.public_url())
         if request.POST.get("action") == "update_dates":
             participation = self.get_current_participation()
             if not participation or not self.gathering.is_scheduling:
-                return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
+                return redirect(self.gathering.public_url())
             if error := poll_voting_error(self.gathering, self.membership):
                 messages.error(request, error)
-                return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
+                return redirect(self.gathering.public_url())
             selection_form = self.get_selection_form(participation, request.POST)
             if selection_form.is_valid():
                 selected_suggestion_ids = set(
@@ -628,7 +705,7 @@ class ParticipateView(FormView):
                         ]
                     )
                 messages.success(request, _("Your date selection was updated."))
-                return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
+                return redirect(self.gathering.public_url())
             return self.render_to_response(self.get_context_data(form=self.get_form(), selection_form=selection_form))
         return super().post(request, *args, **kwargs)
 
@@ -641,7 +718,7 @@ class ParticipateView(FormView):
             return self.form_invalid(form)
         if self.get_current_participation():
             messages.info(self.request, _("You are already signed up for this gathering."))
-            return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
+            return redirect(self.gathering.public_url())
         if self.gathering.has_reached_maximum:
             form.add_error(None, _("This gathering is full."))
             return self.form_invalid(form)
@@ -672,7 +749,60 @@ class ParticipateView(FormView):
             participation=participation,
         )
         messages.success(self.request, _("You joined the gathering."))
-        return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
+        return redirect(self.gathering.public_url())
+
+
+class FellowshipGatheringView(ParticipateView):
+    """The one page of a Fellowship gathering, at ``/fellowships/<slug>/<public_hash>/``.
+
+    Members take part as on any gathering page, and visitors who are not members get their way in.
+    Fellowship admins and GMs also manage the gathering here, by their role: there is no admin
+    link to share. Manage actions from anyone else are refused.
+    """
+
+    def canonical_redirect_url(self):
+        # A wrong slug (the gathering moved) or a gathering without a Fellowship: go to its real page.
+        url = self.gathering.public_url()
+        return url if self.request.path != url else None
+
+    def get_management(self):
+        if not hasattr(self, "_management"):
+            self._management = None
+            if self.can_edit_gathering():
+                self._management = GatheringManagement(
+                    self.request,
+                    self.gathering,
+                    success_url=self.gathering.public_url(),
+                    deleted_url=self.gathering.fellowship.get_absolute_url(),
+                )
+        return self._management
+
+    def get_context_data(self, **kwargs):
+        forms = {
+            key: kwargs.pop(key)
+            for key in list(kwargs)
+            if key.endswith(("_form", "_formset")) and key != "selection_form"
+        }
+        context = super().get_context_data(**kwargs)
+        context["page_link"] = self.request.build_absolute_uri(self.gathering.public_url())
+        context["fellowship_member"] = self.membership is not None
+        if management := self.get_management():
+            context.update(management.context(**forms))
+            context["can_manage"] = True
+        return context
+
+    def post(self, request, *args, **kwargs):
+        action = request.POST.get("action")
+        if action not in GatheringManagement.ACTIONS:
+            return super().post(request, *args, **kwargs)
+        management = self.get_management()
+        if not management:
+            raise PermissionDenied
+        result = management.handle(action)
+        if isinstance(result, dict):
+            form = self.form_class(gathering=self.gathering)
+            return self.render_to_response(self.get_context_data(form=form, **result))
+        return result
 
 
 class PollVoteView(View):
@@ -738,7 +868,7 @@ class PollVoteView(View):
                 messages.error(self.request, error)
             elif saved:
                 messages.success(self.request, _("Your date selection was updated."))
-            return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
+            return redirect(self.gathering.public_url())
         context = {
             "gathering": self.gathering,
             "poll_error": error,

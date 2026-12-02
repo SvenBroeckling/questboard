@@ -52,7 +52,7 @@ class FellowshipPollCreateTests(FellowshipPollFixtures, TestCase):
         )
 
         gathering = Gathering.objects.get(session_name="Tomb")
-        self.assertRedirects(response, gathering.admin_url())
+        self.assertRedirects(response, gathering.public_url())
         self.assertTrue(gathering.post_to_discord)
         self.assertEqual(gathering.discord_webhook, "")
         self.assertEqual(post.call_args.args[0], FELLOWSHIP_WEBHOOK)
@@ -78,10 +78,12 @@ class FellowshipPollCreateTests(FellowshipPollFixtures, TestCase):
         form = GatheringAdminDiscordForm(data={"post_to_discord": "on"}, instance=self.poll)
         self.assertTrue(form.is_valid(), form.errors)
 
-        response = self.client.get(self.poll.admin_url())
+        self.client.force_login(self.gm)
+        response = self.client.get(self.poll.public_url())
+        self.assertContains(response, 'value="announce_discord"')
         self.assertNotContains(response, "fellowship-secret")
 
-        self.client.post(self.poll.admin_url(), {"action": "announce_discord", "post_to_discord": "on"})
+        self.client.post(self.poll.public_url(), {"action": "announce_discord", "post_to_discord": "on"})
 
         self.assertEqual(post.call_args.args[0], FELLOWSHIP_WEBHOOK)
         self.poll.refresh_from_db()

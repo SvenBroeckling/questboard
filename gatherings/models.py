@@ -130,9 +130,25 @@ class Gathering(models.Model):
             raise ValidationError({"maximum_players": _("Maximum players must be at least the minimum players.")})
 
     def public_url(self):
+        """The page of the gathering.
+
+        A Fellowship gathering has one page inside its Fellowship. The public hash in that URL still
+        lets someone who is not a member yet find the way in (join, access request, register).
+        """
+        if self.fellowship_id:
+            return reverse(
+                "fellowships:gathering", kwargs={"slug": self.fellowship.slug, "public_hash": self.public_hash}
+            )
         return reverse("gatherings:participate", kwargs={"public_hash": self.public_hash})
 
     def admin_url(self):
+        """Where the gathering is managed.
+
+        Without a Fellowship the private admin link is the right to manage. A Fellowship gathering is
+        managed on its page by the Fellowship admins and GMs; its admin link grants nothing.
+        """
+        if self.fellowship_id:
+            return f"{self.public_url()}#manage"
         return reverse("gatherings:admin", kwargs={"admin_hash": self.admin_hash})
 
     def full_public_url(self, request):

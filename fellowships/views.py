@@ -63,9 +63,11 @@ def calendar_months_for(fellowship, user, year, month_numbers):
     ):
         available_members_by_date.setdefault(availability.date, []).append(availability.user)
     gatherings_by_date = {}
-    for gathering in Gathering.objects.filter(
-        fellowship=fellowship, gathering_day__gte=start, gathering_day__lt=end
-    ).exclude(status=Gathering.Status.CANCELLED):
+    for gathering in (
+        Gathering.objects.filter(fellowship=fellowship, gathering_day__gte=start, gathering_day__lt=end)
+        .exclude(status=Gathering.Status.CANCELLED)
+        .select_related("fellowship")
+    ):
         gatherings_by_date.setdefault(gathering.gathering_day, []).append(gathering)
 
     today = timezone.localdate()
@@ -212,7 +214,7 @@ class FellowshipDetailView(DetailView):
         context["gatherings"] = self.object.gatherings.select_related("creator").annotate(
             participant_count=Count("participations")
         )
-        context["activities"] = self.object.activities.select_related("actor", "gathering")[:10]
+        context["activities"] = self.object.activities.select_related("actor", "gathering__fellowship")[:10]
         context["is_admin"] = (
             self.request.user.is_authenticated
             and FellowshipMembership.objects.filter(
@@ -375,7 +377,7 @@ class FixedFellowshipGatheringCreateView(LoginRequiredMixin, View):
         if form.cleaned_data["notify_participants"]:
             notification_service.notify(gathering, NotificationEvent.Event.CONFIRMED, request=request)
         messages.success(request, _("Fixed gathering created."))
-        return redirect("gatherings:admin", admin_hash=gathering.admin_hash)
+        return redirect(gathering.public_url())
 
 
 class FellowshipAccessRequestView(LoginRequiredMixin, View):

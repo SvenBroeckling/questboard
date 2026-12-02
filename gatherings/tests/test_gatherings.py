@@ -708,14 +708,9 @@ class GatheringWorkflowTests(TestCase):
             minimum_players=2,
         )
 
-        public_response = self.client.get(
-            reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash})
-        )
-        admin_response = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        public_response = self.client.get(gathering.public_url())
 
-        expected_link = fellowship.get_absolute_url()
-        self.assertContains(public_response, expected_link)
-        self.assertContains(admin_response, expected_link)
+        self.assertContains(public_response, fellowship.get_absolute_url())
 
     def test_admin_removes_scheduling_date_suggestion(self):
         gathering = Gathering.objects.create(
@@ -1302,12 +1297,17 @@ class GatheringWorkflowTests(TestCase):
             notifications_enabled=True,
         )
 
+        gm = get_user_model().objects.create_user(username="mira", password="pw")
+        FellowshipMembership.objects.create(
+            fellowship=fellowship, user=gm, membership_type=FellowshipMembership.Type.GM
+        )
+        self.client.force_login(gm)
+
         response = self.client.post(
-            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
-            {"action": "save_status", "status": Gathering.Status.CONFIRMED},
+            gathering.public_url(), {"action": "save_status", "status": Gathering.Status.CONFIRMED}
         )
 
-        self.assertRedirects(response, reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        self.assertRedirects(response, gathering.public_url())
         gathering.refresh_from_db()
         self.assertEqual(gathering.status, Gathering.Status.CONFIRMED)
         self.assertEqual(
@@ -1595,7 +1595,7 @@ class GatheringWorkflowTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(response.context["form"].is_bound)
+        self.assertFalse(response.context["settings_form"].is_bound)
         self.assertContains(response, "A Discord webhook URL is required when Discord notifications are enabled.")
         self.assertNotContains(response, "This field is required.")
 

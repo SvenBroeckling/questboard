@@ -8,7 +8,6 @@ from django.conf import settings
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.templatetags.static import static
-from django.urls import reverse
 from django.utils import formats, timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
@@ -377,10 +376,7 @@ class NotificationService:
             return
         if not self._should_notify_discord(gathering, event):
             return
-        public_url = self._absolute_url(
-            reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}),
-            request=request,
-        )
+        public_url = self._absolute_url(gathering.public_url(), request=request)
         if event == NotificationEvent.Event.PARTICIPANT_JOINED:
             message = _("%(nickname)s joined %(session_name)s, a gathering by %(gm_name)s.") % {
                 "nickname": participation.nickname,

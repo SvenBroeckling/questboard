@@ -1,0 +1,12 @@
+{% load django_bootstrap5 i18n thumbnail %}{% comment %}
+  Manage section: delete the gathering (opens #deleteGatheringModal).
+  Shared by the admin link page (gathering_admin.html) and the page of a Fellowship gathering
+  (participate.html), see gatherings.views.GatheringManagement. The forms post to the page they are on.
+{% endcomment %}
+<section class="qb-danger-section" aria-labelledby="delete-heading">
+  <div>
+    <h2 id="delete-heading">{% translate "Delete gathering" %}</h2>
+    <p class="mb-0 text-muted">{% translate "Permanently remove this gathering, including its participants, date suggestions, and notification history." %}</p>
+  </div>
+  <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteGatheringModal">{% translate "Delete gathering" %}</button>
+</section>

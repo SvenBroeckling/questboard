@@ -28,7 +28,7 @@ def fellowship_activity_page(user, page_number):
     """One page of the activity from every Fellowship ``user`` belongs to."""
     activities = (
         FellowshipActivity.objects.filter(fellowship__memberships__user=user)
-        .select_related("fellowship", "gathering", "actor")
+        .select_related("fellowship", "gathering__fellowship", "actor")
         .distinct()
         .order_by("-created_at", "-pk")
     )

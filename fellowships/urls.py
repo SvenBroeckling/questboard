@@ -1,4 +1,6 @@
-from django.urls import path
+from django.urls import path, re_path
+
+from gatherings.views import FellowshipGatheringView
 
 from . import views
 
@@ -22,4 +24,7 @@ urlpatterns = [
     path("<slug:slug>/invite/link/", views.FellowshipShareLinkView.as_view(), name="invite_link"),
     path("<slug:slug>/", views.FellowshipDetailView.as_view(), name="detail"),
     path("<int:pk>/manage/", views.FellowshipManageView.as_view(), name="manage"),
+    # The page of a Fellowship gathering. The public hash is long, so it never collides with the
+    # fixed paths above.
+    re_path(r"^(?P<slug>[-\w]+)/(?P<public_hash>[-\w]{32,})/$", FellowshipGatheringView.as_view(), name="gathering"),
 ]

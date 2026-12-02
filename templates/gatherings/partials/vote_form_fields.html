@@ -8,7 +8,7 @@
 <fieldset class="qb-vote-fieldset"{% if field.errors %} aria-describedby="{{ field.auto_id }}-errors"{% endif %}>
   <legend class="visually-hidden">{{ field.label }}</legend>
   <div class="form-check qb-select-all">
-    <input class="form-check-input" type="checkbox" id="select-all-date-suggestions" data-select-all-date-suggestions{% if row_post_url %} data-select-all-url="{{ row_post_url }}"{% endif %}{% if disabled %} disabled{% endif %}>
+    <input class="form-check-input" type="checkbox" id="select-all-date-suggestions" data-select-all-date-suggestions{% if row_post_url %} data-select-all-url="{{ row_post_url }}"{% endif %}{% if disabled %} disabled data-vote-closed{% endif %}>
     <label class="form-check-label" for="select-all-date-suggestions">{% translate "Select all dates" %}</label>
   </div>
   {% include "gatherings/partials/vote_list.html" with field=field toggle=True %}
