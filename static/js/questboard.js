@@ -1,9 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Theme: Bootstrap reads data-bs-theme, data-theme is kept for older selectors. Every
-  // [data-theme-toggle] (account menu, footer) reflects the state through aria-pressed.
+  // Theme: Bootstrap reads data-bs-theme on <html>. Every [data-theme-toggle] (account menu,
+  // footer) reflects the state through aria-pressed.
   const applyTheme = (theme) => {
     document.documentElement.dataset.bsTheme = theme;
-    document.documentElement.dataset.theme = theme;
     document.querySelectorAll("[data-theme-toggle]").forEach((toggle) => {
       toggle.setAttribute("aria-pressed", String(theme === "dark"));
     });
@@ -320,7 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // "instant" because Bootstrap sets scroll-behavior: smooth on the root: a smooth scroll
     // would animate a thousand pixels on every page open, and it is driven by the compositor,
     // so it never runs at all while the tab is in the background.
-    document.querySelector("[data-calendar-current-month]")?.scrollIntoView({ block: "start", behavior: "instant" });
+    document.querySelector("[data-calendar-current-month]")?.scrollIntoView({ block: "start", inline: "start", behavior: "instant" });
   };
   if (document.readyState === "complete") {
     scrollToCurrentMonth();
@@ -368,7 +367,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const suggestionRows = document.querySelector("[data-suggestion-rows]");
   const suggestionTemplate = document.getElementById("date-suggestion-template");
   const addSuggestionButton = document.querySelector("[data-add-suggestion]");
-  const totalSuggestionForms = document.getElementById("id_suggestions-TOTAL_FORMS");
+  // The management form sits next to the rows; its name gives the formset prefix
+  // ("suggestions" on the poll form, "admin_suggestions" on the gathering admin page).
+  const totalSuggestionForms = suggestionRows?.parentElement.querySelector('input[name$="-TOTAL_FORMS"]');
+  const suggestionPrefix = totalSuggestionForms?.name.replace(/-TOTAL_FORMS$/, "");
   const applySeriesButton = document.querySelector("[data-apply-series]");
   const seriesStart = document.querySelector("[data-series-start]");
   const seriesEnd = document.querySelector("[data-series-end]");
@@ -410,7 +412,10 @@ document.addEventListener("DOMContentLoaded", () => {
         ["name", "id", "for"].forEach((attribute) => {
           const value = element.getAttribute(attribute);
           if (value) {
-            element.setAttribute(attribute, value.replace(/suggestions-\d+-/g, `suggestions-${index}-`));
+            element.setAttribute(
+              attribute,
+              value.replace(new RegExp(`${suggestionPrefix}-\\d+-`, "g"), `${suggestionPrefix}-${index}-`),
+            );
           }
         });
       });
@@ -462,7 +467,8 @@ document.addEventListener("DOMContentLoaded", () => {
         dates.push(new Date(current));
         current = addDays(current, 2);
       } else if (pattern === "weekend_days") {
-        if ([5, 6].includes(current.getDay())) {
+        // Saturday and Sunday, as the option label says.
+        if ([6, 0].includes(current.getDay())) {
           dates.push(new Date(current));
         }
         current = addDays(current, 1);

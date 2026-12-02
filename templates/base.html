@@ -2,7 +2,7 @@
 {% get_current_language as LANGUAGE_CODE %}
 {% get_available_languages as LANGUAGES %}
 <!doctype html>
-<html lang="{{ LANGUAGE_CODE }}" data-bs-theme="light" data-theme="light">
+<html lang="{{ LANGUAGE_CODE }}" data-bs-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,7 +34,6 @@
       } catch (error) {}
       theme = theme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       document.documentElement.dataset.bsTheme = theme;
-      document.documentElement.dataset.theme = theme;
     })();
   </script>
   {% compress css %}

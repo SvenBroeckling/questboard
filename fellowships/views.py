@@ -612,10 +612,10 @@ class FellowshipInvitationAcceptView(View):
         """Return a redirect when this user may not act on the invitation."""
         if not self.invitation.can_be_accepted_by(user):
             messages.error(self.request, _("This invitation is no longer valid."))
-            return redirect("profiles:detail")
+            return redirect("base:landing")
         if self.invitation.email and self.invitation.email.casefold() != user.email.casefold():
             messages.error(self.request, _("This invitation was sent to a different email address."))
-            return redirect("profiles:detail")
+            return redirect("base:landing")
         return None
 
     def get(self, request, *args, **kwargs):
@@ -625,7 +625,7 @@ class FellowshipInvitationAcceptView(View):
         fellowship, created = self.invitation.accept_for_user(request.user)
         if not fellowship:
             messages.error(request, _("This invitation is no longer valid."))
-            return redirect("profiles:detail")
+            return redirect("base:landing")
         messages.success(request, _("You joined %(fellowship)s.") % {"fellowship": fellowship.name})
         return redirect(fellowship)
 
