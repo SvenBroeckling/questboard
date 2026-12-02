@@ -1,6 +1,7 @@
 import logging
 from datetime import time, timedelta
 
+from django.conf import settings
 from django.db.models import Count, F, Q
 from django.http import HttpResponseBadRequest, HttpResponseServerError
 from django.template import loader
@@ -129,6 +130,13 @@ class ImprintView(TemplateView):
 
 class PrivacyView(TemplateView):
     template_name = "base/privacy.html"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            mail_keep_sent_days=settings.MAIL_QUEUE_KEEP_SENT_DAYS,
+            mail_keep_unsent_days=settings.MAIL_QUEUE_KEEP_UNSENT_DAYS,
+            **kwargs,
+        )
 
 
 class ServerErrorTestView(View):

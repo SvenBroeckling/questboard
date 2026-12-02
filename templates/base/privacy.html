@@ -18,6 +18,7 @@
     <div class="container qb-page">
         <div class="qb-panel qb-prose">
             <p>{% translate "QuestBoard stores gathering details, participant nicknames, optional email addresses, and optional Discord webhook URLs to operate RPG scheduling polls." %}</p>
+            <p>{% blocktranslate with sent_days=mail_keep_sent_days unsent_days=mail_keep_unsent_days %}QuestBoard keeps a copy of every email it sends, such as notifications, invitations and account links, for {{ sent_days }} days and then deletes it. Emails that could not be delivered are deleted after {{ unsent_days }} days.{% endblocktranslate %}</p>
             {% blocktrans %}
                 <h2 class="wp-block-heading">Privacy Policy</h2>
                 <p>Personal data (usually referred to just as „data“ below) will only be processed by us to the extent

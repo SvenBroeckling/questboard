@@ -1,11 +1,13 @@
+from datetime import timedelta
 from unittest import mock
 
 from django.core import mail
 from django.test import TestCase, override_settings
+from django.utils import timezone
 
 from mail_queue.mails import MailAttachment, mail_context, queue_mail, queue_mail_to_each
-from mail_queue.models import Email
-from mail_queue.tasks import send_email
+from mail_queue.models import Attachment, Email
+from mail_queue.tasks import purge_old_emails, send_email
 from profiles.models import User
 
 LOCMEM = "django.core.mail.backends.locmem.EmailBackend"
@@ -147,3 +149,43 @@ class WorkerTests(TestCase):
         email.refresh_from_db()
         self.assertIsNone(email.sent_at)
         self.assertIn("relay down", email.last_result)
+
+    def test_only_one_of_two_concurrent_runs_claims_the_try(self):
+        with mock.patch("mail_queue.tasks.send_email.apply_async"):
+            with self.captureOnCommitCallbacks(execute=True):
+                email = queue_mail("fellowship_invitation", "one@example.org", context=INVITATION_CONTEXT)
+        first_run, second_run = Email.objects.get(pk=email.pk), Email.objects.get(pk=email.pk)
+
+        self.assertTrue(first_run.claim_try())
+        self.assertFalse(second_run.claim_try())
+
+
+@override_settings(EMAIL_BACKEND=LOCMEM, MAIL_QUEUE_KEEP_SENT_DAYS=30, MAIL_QUEUE_KEEP_UNSENT_DAYS=90)
+class PurgeTests(TestCase):
+    def _email(self, *, age_days, sent=True, eta_in_days=None):
+        created = timezone.now() - timedelta(days=age_days)
+        email = Email.objects.create(receivers="one@example.org", subject="s", text="t")
+        email.attachments.create(filename="a.ics", content=b"x", content_type="text/calendar")
+        Email.objects.filter(pk=email.pk).update(
+            created_at=created,
+            sent_at=created if sent else None,
+            eta=timezone.now() + timedelta(days=eta_in_days) if eta_in_days is not None else None,
+        )
+        return email
+
+    def test_purge_deletes_old_sent_and_long_failed_mails_with_their_attachments(self):
+        old_sent = self._email(age_days=31)
+        recent_sent = self._email(age_days=29)
+        old_failed = self._email(age_days=91, sent=False)
+        recent_failed = self._email(age_days=31, sent=False)
+        still_due = self._email(age_days=91, sent=False, eta_in_days=1)
+
+        self.assertEqual(purge_old_emails(), {"sent": 1, "unsent": 1})
+
+        remaining = set(Email.objects.values_list("pk", flat=True))
+        self.assertEqual(remaining, {recent_sent.pk, recent_failed.pk, still_due.pk})
+        self.assertNotIn(old_sent.pk, remaining)
+        self.assertNotIn(old_failed.pk, remaining)
+        self.assertEqual(
+            set(Attachment.objects.values_list("email_id", flat=True)), {recent_sent.pk, recent_failed.pk, still_due.pk}
+        )

@@ -18,7 +18,8 @@ def inline_css(html):
     """
     import premailer
 
-    inlined = premailer.transform(html, disable_validation=True) or html
+    # allow_network=False: a <link rel="stylesheet"> is never fetched at send time.
+    inlined = premailer.transform(html, disable_validation=True, allow_network=False) or html
     stripped = html.lstrip()
     if stripped[:9].lower() == "<!doctype" and inlined.lstrip()[:9].lower() != "<!doctype":
         inlined = stripped[: stripped.index(">") + 1] + "\n" + inlined
@@ -105,6 +106,20 @@ class Email(models.Model):
         from .tasks import send_email
 
         send_email.apply_async(args=(self.pk,), eta=self.eta)
+
+    def claim_try(self):
+        """Claim the next send attempt with a conditional UPDATE; returns whether this run won.
+
+        A broker redelivery or a second queue() of the same row reads the same last_try_at,
+        and only one of them can move it on, so the mail cannot go out twice.
+        """
+        now = timezone.now()
+        claimed = Email.objects.filter(pk=self.pk, sent_at__isnull=True, last_try_at=self.last_try_at).update(
+            last_try_at=now
+        )
+        if claimed:
+            self.last_try_at = now
+        return bool(claimed)
 
     def deliver(self):
         """Send once, record the outcome and return whether the mail went out. Never raises."""

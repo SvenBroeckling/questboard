@@ -55,6 +55,20 @@ def check_admins_configured(app_configs, **kwargs):
 
 
 @register(Tags.security, deploy=True)
+def check_debug_email(app_configs, **kwargs):
+    """A development .env copied to production would send every mail to one inbox."""
+    if not settings.DEBUG_EMAIL:
+        return []
+    return [
+        Warning(
+            "DEBUG_EMAIL is on, so every mail goes to DEBUG_EMAIL_RECIPIENT instead of its recipient.",
+            hint="Set DEBUG_EMAIL=False in production.",
+            id="base.W002",
+        )
+    ]
+
+
+@register(Tags.security, deploy=True)
 def check_sender_addresses(app_configs, **kwargs):
     """Catch sender addresses the SMTP server will refuse.
 

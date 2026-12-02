@@ -4,13 +4,14 @@ from django.test import SimpleTestCase, override_settings
 
 from ..checks import (
     check_admins_configured,
+    check_debug_email,
     check_secret_key,
     check_sender_addresses,
     check_site_url,
 )
 from ..envparse import parse_admins
 
-DEPLOY_CHECKS = {check_site_url, check_secret_key, check_admins_configured, check_sender_addresses}
+DEPLOY_CHECKS = {check_site_url, check_secret_key, check_admins_configured, check_debug_email, check_sender_addresses}
 
 
 class DeploymentCheckRegistrationTests(SimpleTestCase):
@@ -71,6 +72,20 @@ class AdminsCheckTests(SimpleTestCase):
         self.assertEqual(len(messages), 1)
         self.assertIsInstance(messages[0], Warning)
         self.assertEqual(messages[0].id, "base.W001")
+
+
+class DebugEmailCheckTests(SimpleTestCase):
+    @override_settings(DEBUG_EMAIL=False)
+    def test_debug_email_off_passes(self):
+        self.assertEqual(check_debug_email(None), [])
+
+    @override_settings(DEBUG_EMAIL=True)
+    def test_debug_email_on_is_a_warning(self):
+        messages = check_debug_email(None)
+
+        self.assertEqual(len(messages), 1)
+        self.assertIsInstance(messages[0], Warning)
+        self.assertEqual(messages[0].id, "base.W002")
 
 
 class SenderAddressCheckTests(SimpleTestCase):
