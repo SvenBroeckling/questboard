@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate with name=fellowship.name session_name=gathering.session_name %}{{ name }}: date poll for {{ session_name }}{% endblocktranslate %}

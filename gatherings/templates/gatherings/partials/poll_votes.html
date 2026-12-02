@@ -1,0 +1,20 @@
+{% load i18n %}{% comment %}
+  Vote list of a date poll, the swap target of the one-tap endpoints (gatherings:poll_vote_toggle,
+  gatherings:poll_vote_free_days). Minimal markup; P3 styles it.
+  Context: gathering, vote_rows, voter_count, poll_closed, can_vote_free_days, poll_error.
+{% endcomment %}<div id="poll-votes" class="qb-stack" hx-target="this" hx-swap="outerHTML">
+  {% if poll_error %}<p class="text-danger mb-0" role="alert">{{ poll_error }}</p>{% endif %}
+  <ul class="qb-votes">
+    {% for row in vote_rows %}
+      <li hx-post="{% url 'gatherings:poll_vote_toggle' gathering.public_hash row.suggestion.pk %}" hx-trigger="change">
+        {% include "includes/vote_row.html" with row_id=row.suggestion.pk date=row.suggestion.date time=row.suggestion.time count=row.count total=voter_count voters=row.names leading=row.is_leading input_name="date_suggestions" input_value=row.suggestion.pk checked=row.selected disabled=poll_closed %}
+        {% if row.is_free %}<span class="qb-vote-free small text-muted">{% translate "Free in your calendar" %}</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% if can_vote_free_days %}
+    <div class="qb-action-bar">
+      <button class="btn btn-outline-secondary" type="button" hx-post="{% url 'gatherings:poll_vote_free_days' gathering.public_hash %}">{% translate "Vote for my free days" %}</button>
+    </div>
+  {% endif %}
+</div>

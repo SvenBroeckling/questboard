@@ -15,6 +15,8 @@ from django.utils import formats, timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
+from base.mail import send_templated_mail
+
 from .models import Gathering, NotificationEvent
 from .validators import is_valid_discord_webhook
 
@@ -25,6 +27,7 @@ DISCORD_USERNAME_MAX_LENGTH = 80
 DISCORD_COLOR_CANCELLED = 0xA03A2D
 DISCORD_COLOR_CONFIRMED = 0x263F2F
 DISCORD_COLOR_DEFAULT = 0xC99B3F
+DISCORD_FIELD_MAX_LENGTH = 1024
 
 ONE_SHOT_EVENTS = {
     NotificationEvent.Event.CONFIRMED,
@@ -133,6 +136,27 @@ def build_gathering_ical(gathering, absolute_url, *, method=None, attendees=(), 
     return "\r\n".join(_fold_ical_line(line) for line in lines) + "\r\n"
 
 
+def discord_webhook_for(gathering):
+    """The webhook a gathering posts to: its own, else its Fellowship's.
+
+    The Fellowship webhook is resolved here at send time and never copied into the gathering, because
+    anyone holding the gathering's admin link can read the gathering's own webhook.
+    """
+    if gathering.discord_webhook:
+        return gathering.discord_webhook
+    if gathering.fellowship_id:
+        return gathering.fellowship.discord_webhook
+    return ""
+
+
+def format_suggestion(suggestion):
+    """ "Fri, 12/12/2026 19:00": weekday, short date and the optional time in the active locale."""
+    label = f"{formats.date_format(suggestion.date, 'D')}, {formats.date_format(suggestion.date, 'SHORT_DATE_FORMAT')}"
+    if suggestion.time:
+        label = f"{label} {formats.time_format(suggestion.time, 'TIME_FORMAT')}"
+    return label
+
+
 class NotificationService:
     def notify_admins_gathering_created(self, gathering, request):
         self._mail_admins(
@@ -211,16 +235,30 @@ class NotificationService:
         )
 
     def announce_public_link(self, gathering, request):
-        if not gathering.discord_webhook:
+        webhook = discord_webhook_for(gathering)
+        if not webhook:
             return
         public_url = request.build_absolute_uri(gathering.public_url())
+        if gathering.is_scheduling:
+            title = _("New date poll")
+            description = _(
+                "%(gm_name)s is looking for a date for %(session_name)s. Vote for the dates you can make."
+            ) % {
+                "gm_name": gathering.gm_name,
+                "session_name": gathering.session_name,
+            }
+        else:
+            title = _("New QuestBoard gathering")
+            description = _("%(gm_name)s has created a gathering for %(session_name)s.") % {
+                "gm_name": gathering.gm_name,
+                "session_name": gathering.session_name,
+            }
         self._post_discord(
-            gathering.discord_webhook,
+            webhook,
             embed=self._discord_embed(
                 gathering,
-                title=_("New QuestBoard gathering"),
-                description=_("%(gm_name)s has created a gathering for %(session_name)s.")
-                % {"gm_name": gathering.gm_name, "session_name": gathering.session_name},
+                title=title,
+                description=description,
                 public_url=public_url,
                 request=request,
             ),
@@ -329,7 +367,8 @@ class NotificationService:
         )
 
     def _notify_discord(self, gathering, event, request=None, participation=None):
-        if not gathering.post_to_discord or not gathering.discord_webhook:
+        webhook = discord_webhook_for(gathering)
+        if not gathering.post_to_discord or not webhook:
             return
         if not self._should_notify_discord(gathering, event):
             return
@@ -370,7 +409,7 @@ class NotificationService:
                 "gm_name": gathering.gm_name,
             }
         self._post_discord(
-            gathering.discord_webhook,
+            webhook,
             embed=self._discord_embed(
                 gathering,
                 title=self._notification_title(event),
@@ -432,24 +471,39 @@ class NotificationService:
         local_deadline = (
             timezone.localtime(gathering.registration_deadline) if gathering.registration_deadline else None
         )
+        fields = [
+            {"name": _("Session"), "value": gathering.session_name, "inline": True},
+            {"name": _("Game system"), "value": gathering.game_system, "inline": True},
+            {"name": _("Game master"), "value": gathering.gm_name, "inline": True},
+        ]
+        if gathering.fellowship_id:
+            fields.append({"name": _("Fellowship"), "value": gathering.fellowship.name, "inline": True})
+        if gathering.is_scheduling:
+            fields.extend(
+                [
+                    {"name": _("Suggested dates"), "value": self._discord_suggestion_list(gathering), "inline": False},
+                    {"name": _("Vote now"), "value": public_url, "inline": False},
+                ]
+            )
+        else:
+            fields.extend(
+                [
+                    {"name": _("When"), "value": self._format_gathering_when(gathering), "inline": True},
+                    {
+                        "name": _("Registration deadline"),
+                        "value": local_deadline.strftime("%Y-%m-%d %H:%M") if local_deadline else _("No deadline"),
+                        "inline": True,
+                    },
+                    {"name": _("Status"), "value": gathering.get_status_display(), "inline": True},
+                    {"name": _("Join the gathering"), "value": public_url, "inline": False},
+                ]
+            )
         embed = {
             "title": title,
             "url": public_url,
             "description": description,
             "color": self._discord_embed_color(event),
-            "fields": [
-                {"name": _("Session"), "value": gathering.session_name, "inline": True},
-                {"name": _("Game system"), "value": gathering.game_system, "inline": True},
-                {"name": _("Game master"), "value": gathering.gm_name, "inline": True},
-                {"name": _("When"), "value": self._format_gathering_when(gathering), "inline": True},
-                {
-                    "name": _("Registration deadline"),
-                    "value": local_deadline.strftime("%Y-%m-%d %H:%M") if local_deadline else _("No deadline"),
-                    "inline": True,
-                },
-                {"name": _("Status"), "value": gathering.get_status_display(), "inline": True},
-                {"name": _("Join the gathering"), "value": public_url, "inline": False},
-            ],
+            "fields": fields,
             "footer": {"text": _("QuestBoard")},
         }
         if avatar_url:
@@ -458,6 +512,44 @@ class NotificationService:
         if image_url:
             embed["image"] = {"url": image_url}
         return embed
+
+    def _discord_suggestion_list(self, gathering):
+        """One line per suggested date, cut to the length Discord accepts for a field value."""
+        lines = [format_suggestion(suggestion) for suggestion in gathering.date_suggestions.all()]
+        if not lines:
+            return _("No dates yet")
+        value = ""
+        for index, line in enumerate(lines):
+            more = "\n" + _("and %(count)s more") % {"count": len(lines) - index}
+            candidate = f"{value}\n{line}" if value else line
+            if len(candidate) + len(more) > DISCORD_FIELD_MAX_LENGTH and index < len(lines) - 1:
+                return value + more
+            value = candidate
+        return value[:DISCORD_FIELD_MAX_LENGTH]
+
+    def notify_fellowship_poll_created(self, gathering, request):
+        """Mail every Fellowship member who wants email about a new date poll, except its creator."""
+        if not gathering.fellowship_id:
+            return 0
+        from fellowships.models import FellowshipMembership
+
+        recipients = (
+            FellowshipMembership.objects.filter(
+                fellowship_id=gathering.fellowship_id,
+                user__notify_by_email=True,
+                user__is_active=True,
+                user__email__gt="",
+            )
+            .exclude(user_id=gathering.creator_id)
+            .values_list("user__email", flat=True)
+        )
+        context = {
+            "gathering": gathering,
+            "fellowship": gathering.fellowship,
+            "suggestions": [format_suggestion(suggestion) for suggestion in gathering.date_suggestions.all()],
+            "public_url": request.build_absolute_uri(gathering.public_url()),
+        }
+        return send_templated_mail("gatherings/email/poll_created", context, list(recipients), fail_silently=True)
 
     def _format_gathering_when(self, gathering):
         if gathering.is_scheduling:

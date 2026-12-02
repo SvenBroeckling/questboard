@@ -637,6 +637,11 @@ class GatheringWorkflowTests(TestCase):
             date=timezone.localdate() + timedelta(days=10),
             time=time(19, 0),
         )
+        other_suggestion = gathering.date_suggestions.create(date=timezone.localdate() + timedelta(days=11))
+        attending = gathering.participations.create(nickname="Ash")
+        attending.date_selections.create(suggestion=suggestion)
+        elsewhere = gathering.participations.create(nickname="Vale")
+        elsewhere.date_selections.create(suggestion=other_suggestion)
 
         response = self.client.post(
             reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
@@ -649,6 +654,16 @@ class GatheringWorkflowTests(TestCase):
         self.assertEqual(gathering.gathering_day, suggestion.date)
         self.assertEqual(gathering.gathering_time, suggestion.time)
         self.assertTrue(gathering.notification_events.filter(event=NotificationEvent.Event.CONFIRMED).exists())
+        # Only those who can make the picked date stay in the party.
+        self.assertEqual(list(gathering.participations.all()), [attending])
+
+        # A confirmed gathering is no longer a poll: picking another date changes nothing.
+        self.client.post(
+            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+            {"action": "confirm_suggestion", "suggestion_id": other_suggestion.pk},
+        )
+        gathering.refresh_from_db()
+        self.assertEqual(gathering.gathering_day, suggestion.date)
 
     def test_gathering_pages_link_to_attached_fellowship(self):
         fellowship = Fellowship.objects.create(name="Lantern Company")

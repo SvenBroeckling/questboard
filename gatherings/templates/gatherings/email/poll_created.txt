@@ -1,0 +1,7 @@
+{% load i18n %}{% blocktranslate with gm_name=gathering.gm_name session_name=gathering.session_name name=fellowship.name %}{{ gm_name }} is looking for a date for {{ session_name }} in {{ name }}.{% endblocktranslate %}
+
+{% translate "Suggested dates:" %}
+{% for suggestion in suggestions %}- {{ suggestion }}
+{% endfor %}
+{% translate "Vote for the dates you can make:" %}
+{{ public_url }}

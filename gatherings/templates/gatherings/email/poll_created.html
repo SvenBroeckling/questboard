@@ -1,0 +1,8 @@
+{% extends "email/base.html" %}
+{% load i18n %}
+{% block heading %}{% translate "New date poll" %}{% endblock %}
+{% block content %}
+  <p style="margin: 0 0 16px;">{% blocktranslate with gm_name=gathering.gm_name session_name=gathering.session_name name=fellowship.name %}{{ gm_name }} is looking for a date for {{ session_name }} in {{ name }}.{% endblocktranslate %}</p>
+  <ul style="margin: 0 0 28px; padding-left: 20px;">{% for suggestion in suggestions %}<li>{{ suggestion }}</li>{% endfor %}</ul>
+  <p style="margin: 0;"><a href="{{ public_url }}" style="display: inline-block; padding: 12px 20px; background: #c99b3f; border-radius: 4px; color: #1f1a12; font-weight: bold; text-decoration: none;">{% translate "Vote now" %}</a></p>
+{% endblock %}

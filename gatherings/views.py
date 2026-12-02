@@ -1,8 +1,11 @@
+from datetime import date
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.http import Http404, HttpResponse
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
@@ -10,7 +13,12 @@ from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView, UpdateView, View
 
-from fellowships.models import FellowshipActivity
+from fellowships.models import (
+    FellowshipAccessRequest,
+    FellowshipActivity,
+    FellowshipAvailability,
+    FellowshipMembership,
+)
 
 from .forms import (
     GatheringAdminDiscordForm,
@@ -23,8 +31,141 @@ from .forms import (
     SchedulingDateSuggestionFormSet,
     SchedulingGatheringCreateForm,
 )
-from .models import Gathering, NotificationEvent, SchedulingDateSelection
-from .services import build_gathering_ical, notification_service
+from .models import Gathering, NotificationEvent, Participation, SchedulingDateSelection
+from .services import build_gathering_ical, discord_webhook_for, notification_service
+
+MANAGING_MEMBERSHIP_TYPES = (FellowshipMembership.Type.ADMIN, FellowshipMembership.Type.GM)
+# A link from the fellowship calendar prefills the poll; more dates than this are ignored.
+MAX_PREFILLED_DATES = 20
+
+
+def current_participation(request, gathering):
+    """The participation of this visitor: by account, or by browser session for anonymous visitors."""
+    filters = Q()
+    if request.user.is_authenticated:
+        filters |= Q(user=request.user)
+    if request.session.session_key:
+        filters |= Q(session_key=request.session.session_key)
+    if not filters:
+        return None
+    return gathering.participations.filter(filters).first()
+
+
+def fellowship_membership_for(gathering, user):
+    if not gathering.fellowship_id or not user.is_authenticated:
+        return None
+    return FellowshipMembership.objects.filter(fellowship_id=gathering.fellowship_id, user=user).first()
+
+
+def is_fellowship_poll(gathering):
+    return bool(gathering.fellowship_id) and gathering.is_scheduling
+
+
+def poll_voting_error(gathering, membership):
+    """Why this visitor may not vote on the poll right now, or ``None``.
+
+    Fellowship polls take votes from members only (anyone else gets join / access request / register
+    offers on the poll page instead); other polls stay open to everyone holding the link.
+    """
+    if not gathering.is_scheduling:
+        return _("This poll no longer takes votes.")
+    if gathering.fellowship_id and not membership:
+        return _("Only members of %(fellowship)s can vote on this poll.") % {"fellowship": gathering.fellowship.name}
+    return None
+
+
+def poll_vote_context(gathering, participation, membership):
+    """Vote rows for the poll page and its HTMX partial.
+
+    ``is_free`` marks dates the member set as available in the Fellowship calendar; they are only
+    highlighted and offered through "vote for my free days", never voted for silently.
+    """
+    suggestions = list(gathering.date_suggestions.prefetch_related("selections__participation"))
+    selected_ids = (
+        set(participation.date_selections.values_list("suggestion_id", flat=True)) if participation else set()
+    )
+    free_dates = set()
+    if membership:
+        free_dates = set(
+            FellowshipAvailability.objects.filter(
+                fellowship_id=gathering.fellowship_id,
+                user_id=membership.user_id,
+                date__in=[suggestion.date for suggestion in suggestions],
+            ).values_list("date", flat=True)
+        )
+    counts = [len(suggestion.selections.all()) for suggestion in suggestions]
+    top_count = max(counts, default=0)
+    rows = [
+        {
+            "suggestion": suggestion,
+            "count": count,
+            "names": [selection.participation.nickname for selection in suggestion.selections.all()],
+            "selected": suggestion.pk in selected_ids,
+            "is_free": suggestion.date in free_dates,
+            "is_leading": top_count > 0 and count == top_count,
+        }
+        for suggestion, count in zip(suggestions, counts, strict=True)
+    ]
+    can_vote = poll_voting_error(gathering, membership) is None
+    return {
+        "vote_rows": rows,
+        "voter_count": gathering.participations.count(),
+        "poll_closed": not can_vote,
+        "can_vote_free_days": can_vote
+        and bool(membership)
+        and any(row["is_free"] and not row["selected"] for row in rows),
+    }
+
+
+def fellowship_poll_access(request, gathering, membership):
+    """What the poll page offers a visitor of a Fellowship poll.
+
+    Members see who has not answered yet. Everyone else gets the way in that applies to them:
+    joining through the poll link (when the Fellowship admits members that way), an access request
+    for a private Fellowship, or log in / register for anonymous visitors. Every URL leads back to
+    the poll.
+    """
+    fellowship = gathering.fellowship
+    poll_url = gathering.public_url()
+    next_query = urlencode({"next": poll_url})
+    access = {"fellowship": fellowship, "membership": membership, "is_member": membership is not None}
+    if membership:
+        answered_user_ids = gathering.participations.filter(user__isnull=False).values("user_id")
+        access["missing_members"] = [
+            other.user
+            for other in fellowship.memberships.select_related("user")
+            .exclude(user_id__in=answered_user_ids)
+            .order_by("user__name", "user__username")
+        ]
+        return access
+    can_join = fellowship.poll_links_admit_members and not fellowship.is_closed
+    access["join_url"] = reverse("fellowships:join", kwargs={"slug": fellowship.slug}) if can_join else ""
+    access["join_gathering"] = gathering.public_hash if can_join else ""
+    if request.user.is_authenticated:
+        access_request = None
+        if not can_join and not fellowship.is_public and not fellowship.is_closed:
+            access_request = FellowshipAccessRequest.objects.filter(fellowship=fellowship, user=request.user).first()
+            if not access_request:
+                request_url = reverse("fellowships:request_access", kwargs={"slug": fellowship.slug})
+                access["access_request_url"] = f"{request_url}?{next_query}"
+        access["access_request"] = access_request
+    else:
+        access["login_url"] = f"{reverse('login')}?{next_query}"
+        access["register_url"] = f"{reverse('django_registration_register')}?{next_query}"
+    return access
+
+
+def prefilled_dates(values):
+    """Valid ISO dates from ``?date=`` parameters, in order and without duplicates."""
+    dates = []
+    for value in values[:MAX_PREFILLED_DATES]:
+        try:
+            parsed = date.fromisoformat(value)
+        except ValueError:
+            continue
+        if parsed not in dates:
+            dates.append(parsed)
+    return dates
 
 
 class GatheringCreateView(FormView):
@@ -67,6 +208,12 @@ class SchedulingGatheringCreateView(FormView):
     form_class = SchedulingGatheringCreateForm
     template_name = "gatherings/scheduling_form.html"
 
+    def get_initial(self):
+        initial = super().get_initial()
+        if fellowship_id := self.request.GET.get("fellowship"):
+            initial["fellowship"] = fellowship_id
+        return initial
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["user"] = self.request.user
@@ -75,7 +222,8 @@ class SchedulingGatheringCreateView(FormView):
     def get_suggestion_formset(self):
         if self.request.method == "POST":
             return SchedulingDateSuggestionFormSet(self.request.POST, prefix="suggestions")
-        return SchedulingDateSuggestionFormSet(prefix="suggestions")
+        initial = [{"date": day} for day in prefilled_dates(self.request.GET.getlist("date"))]
+        return SchedulingDateSuggestionFormSet(prefix="suggestions", initial=initial)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -118,6 +266,8 @@ class SchedulingGatheringCreateView(FormView):
             Gathering.remember_in_session(self.request, gathering)
         if gathering.post_to_discord:
             notification_service.announce_public_link(gathering, self.request)
+        if gathering.fellowship_id:
+            notification_service.notify_fellowship_poll_created(gathering, self.request)
         return redirect("gatherings:admin", admin_hash=gathering.admin_hash)
 
 
@@ -210,14 +360,21 @@ class GatheringAdminView(UpdateView):
             messages.success(request, _("Gathering deleted."))
             return redirect("base:landing")
         if request.POST.get("action") == "confirm_suggestion":
+            if not self.object.is_scheduling:
+                messages.error(request, _("This gathering is no longer in scheduling mode."))
+                return redirect(self.get_success_url())
             suggestion = get_object_or_404(
                 self.object.date_suggestions,
                 pk=request.POST.get("suggestion_id"),
             )
-            self.object.gathering_day = suggestion.date
-            self.object.gathering_time = suggestion.time
-            self.object.status = Gathering.Status.CONFIRMED
-            self.object.save(update_fields=["gathering_day", "gathering_time", "status", "updated_at"])
+            with transaction.atomic():
+                self.object.gathering_day = suggestion.date
+                self.object.gathering_time = suggestion.time
+                self.object.status = Gathering.Status.CONFIRMED
+                self.object.save(update_fields=["gathering_day", "gathering_time", "status", "updated_at"])
+                # Only those who can make the picked date stay in the party, so the confirmation and its
+                # calendar invitation reach exactly them.
+                self.object.participations.exclude(date_selections__suggestion=suggestion).delete()
             notification_service.notify(self.object, NotificationEvent.Event.CONFIRMED, request=request)
             messages.success(request, _("Gathering confirmed."))
             return redirect(self.get_success_url())
@@ -318,7 +475,7 @@ class GatheringAdminView(UpdateView):
             if not discord_form.is_valid():
                 return self.render_to_response(self.get_context_data(discord_form=discord_form))
             self.object = discord_form.save()
-            if not self.object.post_to_discord or not self.object.discord_webhook:
+            if not self.object.post_to_discord or not discord_webhook_for(self.object):
                 messages.error(request, _("Enable Discord notifications and add a webhook before announcing."))
             else:
                 notification_service.announce_public_link(self.object, request)
@@ -353,7 +510,10 @@ class ParticipateView(FormView):
     template_name = "gatherings/participate.html"
 
     def dispatch(self, request, *args, **kwargs):
-        self.gathering = get_object_or_404(Gathering, public_hash=kwargs["public_hash"])
+        self.gathering = get_object_or_404(
+            Gathering.objects.select_related("fellowship"), public_hash=kwargs["public_hash"]
+        )
+        self.membership = fellowship_membership_for(self.gathering, request.user)
         return super().dispatch(request, *args, **kwargs)
 
     def get_form_kwargs(self):
@@ -364,14 +524,7 @@ class ParticipateView(FormView):
         return kwargs
 
     def get_current_participation(self):
-        filters = Q()
-        if self.request.user.is_authenticated:
-            filters |= Q(user=self.request.user)
-        if self.request.session.session_key:
-            filters |= Q(session_key=self.request.session.session_key)
-        if not filters:
-            return None
-        return self.gathering.participations.filter(filters).first()
+        return current_participation(self.request, self.gathering)
 
     def get_social_description(self):
         if self.gathering.is_scheduling:
@@ -410,9 +563,13 @@ class ParticipateView(FormView):
         context["gathering"] = self.gathering
         context["can_edit_gathering"] = (
             self.request.user.is_authenticated and self.gathering.creator_id == self.request.user.pk
-        )
+        ) or (self.membership is not None and self.membership.membership_type in MANAGING_MEMBERSHIP_TYPES)
         context["participations"] = self.gathering.participations.all()
         context["current_participation"] = self.get_current_participation()
+        if self.gathering.is_scheduling:
+            context.update(poll_vote_context(self.gathering, context["current_participation"], self.membership))
+        if is_fellowship_poll(self.gathering):
+            context["fellowship_poll"] = fellowship_poll_access(self.request, self.gathering, self.membership)
         if self.gathering.is_scheduling and context["current_participation"]:
             context.setdefault("selection_form", self.get_selection_form(context["current_participation"]))
         context["is_full"] = self.gathering.has_reached_maximum
@@ -447,6 +604,9 @@ class ParticipateView(FormView):
             participation = self.get_current_participation()
             if not participation or not self.gathering.is_scheduling:
                 return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
+            if error := poll_voting_error(self.gathering, self.membership):
+                messages.error(request, error)
+                return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
             selection_form = self.get_selection_form(participation, request.POST)
             if selection_form.is_valid():
                 selected_suggestion_ids = set(
@@ -469,6 +629,9 @@ class ParticipateView(FormView):
     def form_valid(self, form):
         if self.gathering.status not in [Gathering.Status.OPEN, Gathering.Status.SCHEDULING]:
             form.add_error(None, _("This gathering is no longer open for participation."))
+            return self.form_invalid(form)
+        if is_fellowship_poll(self.gathering) and (error := poll_voting_error(self.gathering, self.membership)):
+            form.add_error(None, error)
             return self.form_invalid(form)
         if self.get_current_participation():
             messages.info(self.request, _("You are already signed up for this gathering."))
@@ -504,3 +667,122 @@ class ParticipateView(FormView):
         )
         messages.success(self.request, _("You joined the gathering."))
         return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
+
+
+class PollVoteView(View):
+    """Base for the one-tap poll endpoints. They answer HTMX with the vote list partial."""
+
+    http_method_names = ["post"]
+
+    def dispatch(self, request, *args, **kwargs):
+        self.gathering = get_object_or_404(
+            Gathering.objects.select_related("fellowship"), public_hash=kwargs["public_hash"]
+        )
+        self.membership = fellowship_membership_for(self.gathering, request.user)
+        self.participation = current_participation(request, self.gathering)
+        return super().dispatch(request, *args, **kwargs)
+
+    def voting_error(self):
+        if error := poll_voting_error(self.gathering, self.membership):
+            return error
+        if not self.participation and not self.request.user.is_authenticated:
+            return _("Enter a nickname to vote.")
+        return None
+
+    def participation_for_vote(self):
+        """The visitor's participation, created from their account on the first vote.
+
+        Returns ``(participation, created)``; ``participation`` is ``None`` when the gathering is full.
+        """
+        if self.participation:
+            return self.participation, False
+        if self.gathering.has_reached_maximum:
+            return None, False
+        user = self.request.user
+        taken = set(self.gathering.participations.values_list("nickname", flat=True))
+        candidates = [user.display_name, user.get_username(), f"{user.display_name} ({user.get_username()})"]
+        nickname = next((candidate for candidate in candidates if candidate not in taken), candidates[-1])
+        try:
+            with transaction.atomic():
+                participation = Participation.objects.create(
+                    gathering=self.gathering,
+                    user=user,
+                    nickname=nickname,
+                    email=user.email,
+                    notifications_enabled=user.notify_by_email and bool(user.email),
+                )
+        except IntegrityError:
+            # A parallel request created it first.
+            return self.gathering.participations.filter(user=user).first(), False
+        self.participation = participation
+        return participation, True
+
+    def announce_new_participant(self, participation):
+        notification_service.notify(
+            self.gathering,
+            NotificationEvent.Event.PARTICIPANT_JOINED,
+            request=self.request,
+            participation=participation,
+        )
+
+    def respond(self, error=None):
+        if not self.request.htmx:
+            if error:
+                messages.error(self.request, error)
+            return redirect("gatherings:participate", public_hash=self.gathering.public_hash)
+        context = {
+            "gathering": self.gathering,
+            "poll_error": error,
+            **poll_vote_context(self.gathering, self.participation, self.membership),
+        }
+        return render(self.request, "gatherings/partials/poll_votes.html", context)
+
+
+class PollVoteToggleView(PollVoteView):
+    """Flip the visitor's yes for one suggested date."""
+
+    def post(self, request, *args, **kwargs):
+        suggestion = get_object_or_404(self.gathering.date_suggestions, pk=kwargs["suggestion_id"])
+        if error := self.voting_error():
+            return self.respond(error)
+        participation, created = self.participation_for_vote()
+        if not participation:
+            return self.respond(_("This gathering is full."))
+        removed, _details = participation.date_selections.filter(suggestion=suggestion).delete()
+        if not removed:
+            SchedulingDateSelection.objects.get_or_create(participation=participation, suggestion=suggestion)
+        if created:
+            self.announce_new_participant(participation)
+        return self.respond()
+
+
+class PollVoteFreeDaysView(PollVoteView):
+    """Vote yes for every suggested date the member marked free in the Fellowship calendar."""
+
+    def post(self, request, *args, **kwargs):
+        if error := self.voting_error():
+            return self.respond(error)
+        if not self.membership:
+            return self.respond(_("Only Fellowship polls know your free days."))
+        free_suggestions = list(
+            self.gathering.date_suggestions.filter(
+                date__in=FellowshipAvailability.objects.filter(
+                    fellowship_id=self.gathering.fellowship_id, user=request.user
+                ).values("date")
+            )
+        )
+        if not free_suggestions:
+            return self.respond(_("None of the suggested dates is marked free in your calendar."))
+        participation, created = self.participation_for_vote()
+        if not participation:
+            return self.respond(_("This gathering is full."))
+        SchedulingDateSelection.objects.bulk_create(
+            [
+                SchedulingDateSelection(participation=participation, suggestion=suggestion)
+                for suggestion in free_suggestions
+            ],
+            ignore_conflicts=True,
+        )
+        if created:
+            self.announce_new_participant(participation)
+        return self.respond()
