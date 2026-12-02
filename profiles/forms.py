@@ -1,6 +1,9 @@
 from django import forms
+from django.contrib.auth.forms import PasswordResetForm
 from django.utils.translation import gettext_lazy as _
 from django_registration.forms import RegistrationForm
+
+from mail_queue.mails import queue_mail
 
 from .models import User
 
@@ -60,3 +63,10 @@ class EmailChangeForm(forms.Form):
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError(_("A user with that email address already exists."))
         return email
+
+
+class QuestBoardPasswordResetForm(PasswordResetForm):
+    """Django's password reset, sent through the mail queue (mail_queue/*/password_reset)."""
+
+    def send_mail(self, subject_template_name, email_template_name, context, from_email, to_email, **kwargs):
+        queue_mail("password_reset", to_email, context=context, recipient=context.get("user"))

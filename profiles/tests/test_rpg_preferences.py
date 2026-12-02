@@ -899,7 +899,7 @@ class RPGPreferenceEndpointTests(RPGPreferenceTestMixin, TestCase):
     def test_staff_notification_header_failure_does_not_undo_submission(self):
         User.objects.create_user(username="staff", email="staff@example.com", password="secret-pass", is_staff=True)
         self.client.force_login(self.user)
-        with patch("profiles.services.EmailMultiAlternatives.send", side_effect=BadHeaderError("bad")):
+        with patch("mail_queue.models.Email.send", side_effect=BadHeaderError("bad")):
             response = self.client.post(
                 reverse("profiles:rpg_system_suggest"),
                 {"suggested_name": "Notification Safe", "category": self.category},

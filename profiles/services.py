@@ -1,14 +1,12 @@
 import logging
 
-from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.mail import BadHeaderError, EmailMultiAlternatives
 from django.db import IntegrityError, transaction
-from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
+from mail_queue.mails import queue_mail
 from rpgs.models import RPGSystem
 
 from .models import RPGSystemSuggestion, User, UserRPGPreference
@@ -82,9 +80,7 @@ def create_private_rpg_suggestion(*, user, name, category, reference_url="", not
 
 def notify_staff_of_rpg_suggestion(*, suggestion, request):
     """Send one workflow alert per active staff address, without recipients leaking."""
-    recipients = list(
-        User.objects.filter(is_active=True, is_staff=True).exclude(email="").values_list("email", flat=True)
-    )
+    recipients = list(User.objects.filter(is_active=True, is_staff=True).exclude(email=""))
     if not recipients:
         return
     try:
@@ -96,13 +92,14 @@ def notify_staff_of_rpg_suggestion(*, suggestion, request):
             ),
         }
         subject = _("New RPG system suggestion: %(name)s") % {"name": suggestion.suggested_name}
-        text = render_to_string("profiles/email/rpg_suggestion_staff.txt", context)
-        html = render_to_string("profiles/email/rpg_suggestion_staff.html", context)
         for recipient in recipients:
-            message = EmailMultiAlternatives(subject, text, settings.DEFAULT_FROM_EMAIL, [recipient])
-            message.attach_alternative(html, "text/html")
-            message.send(fail_silently=True)
-    except BadHeaderError:
-        logger.warning("Invalid header in staff alert for RPG system suggestion %s", suggestion.pk)
+            queue_mail(
+                "rpg_suggestion_staff",
+                recipient.email,
+                context=context,
+                subject=subject,
+                recipient=recipient,
+                user=suggestion.submitted_by,
+            )
     except Exception:
         logger.exception("Could not send staff alert for RPG system suggestion %s", suggestion.pk)

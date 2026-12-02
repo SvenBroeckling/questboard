@@ -1,7 +1,7 @@
 from django.core.paginator import Paginator
 from django.urls import reverse
 
-from base.mail import send_templated_mail
+from mail_queue.mails import queue_mail, queue_mail_to_each
 
 from .models import FellowshipActivity, FellowshipMembership
 
@@ -57,13 +57,14 @@ def fellowship_activity_context(user, page_number, *, cumulative):
 def send_access_request_notification(access_request, request):
     """Tell every Fellowship admin that somebody asked to join."""
     fellowship = access_request.fellowship
-    recipients = list(
-        fellowship.memberships.filter(
+    admins = [
+        membership.user
+        for membership in fellowship.memberships.filter(
             membership_type=FellowshipMembership.Type.ADMIN,
             user__email__gt="",
-        ).values_list("user__email", flat=True)
-    )
-    if not recipients:
+        ).select_related("user")
+    ]
+    if not admins:
         return 0
 
     context = {
@@ -71,12 +72,15 @@ def send_access_request_notification(access_request, request):
         "requester": access_request.user,
         "management_url": request.build_absolute_uri(reverse("fellowships:manage", kwargs={"pk": fellowship.pk})),
     }
-    return send_templated_mail(
-        "fellowships/email/access_request",
-        context,
-        recipients,
-        fail_silently=True,
-    )
+    for admin in admins:
+        queue_mail(
+            "fellowship_access_request",
+            admin.email,
+            context=context,
+            recipient=admin,
+            user=access_request.user,
+        )
+    return len(admins)
 
 
 def send_invitation_email(invitation, request):
@@ -86,9 +90,9 @@ def send_invitation_email(invitation, request):
         "invitation_url": request.build_absolute_uri(reverse("fellowships:accept", kwargs={"token": invitation.token})),
         "expires_at": invitation.expires_at,
     }
-    return send_templated_mail(
-        "fellowships/email/invitation",
-        context,
+    return queue_mail_to_each(
+        "fellowship_invitation",
         [invitation.email],
-        fail_silently=True,
+        context=context,
+        user=invitation.invited_by,
     )
