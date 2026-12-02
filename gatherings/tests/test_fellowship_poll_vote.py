@@ -55,6 +55,7 @@ class FellowshipPollVoteTests(FellowshipPollFixtures, TestCase):
                     self.client.force_login(user)
                 response = self.vote(self.first)
                 self.assertTrue(response.context["poll_error"])
+                self.assertEqual(response["HX-Trigger"], "qb:vote-refused")
 
                 response = self.client.post(
                     self.poll.public_url(), {"nickname": f"guest-{label}", "date_suggestions": [self.first.pk]}
