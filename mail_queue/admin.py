@@ -45,13 +45,13 @@ class EmailAdmin(admin.ModelAdmin):
     list_filter = ("created_at", "queued_at", "sent_at", IsSentListFilter)
     search_fields = ("subject", "text", "receivers")
     raw_id_fields = ("created_by",)
-    readonly_fields = ("created_at", "queued_at", "sent_at", "last_try_at", "last_result_display")
+    readonly_fields = ("created_at", "queued_at", "requeue_count", "sent_at", "last_try_at", "last_result_display")
     inlines = [AttachmentInline]
     actions = [queue_email, resend_email]
     fieldsets = [
         (_("Info"), {"fields": ("created_at", "created_by", "eta")}),
         (_("Mail"), {"fields": ("from_email", "receivers", "reply_receivers", "subject", "text", "html", "headers")}),
-        (_("Status"), {"fields": ("queued_at", "sent_at", "last_try_at", "last_result_display")}),
+        (_("Status"), {"fields": ("queued_at", "requeue_count", "sent_at", "last_try_at", "last_result_display")}),
     ]
 
     @admin.display(boolean=True, description=_("sent"))
