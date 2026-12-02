@@ -6,10 +6,11 @@ from django.core import mail
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
-from mail_queue.checks import check_send_lease
+from mail_queue import tasks
+from mail_queue.checks import check_requeue_after, check_send_lease
 from mail_queue.mails import MailAttachment, mail_context, queue_mail, queue_mail_to_each
 from mail_queue.models import Attachment, Email, send_lease
-from mail_queue.tasks import purge_old_emails, send_email
+from mail_queue.tasks import purge_old_emails, requeue_stale_emails, send_email
 from profiles.models import User
 
 LOCMEM = "django.core.mail.backends.locmem.EmailBackend"
@@ -176,6 +177,103 @@ class WorkerTests(TestCase):
         self.assertEqual([message.id for message in check_send_lease(None)], ["mail_queue.E001"])
         with override_settings(EMAIL_TIMEOUT=10):
             self.assertEqual(check_send_lease(None), [])
+
+
+@override_settings(
+    EMAIL_BACKEND=LOCMEM,
+    EMAIL_TIMEOUT=10,
+    MAIL_QUEUE_SEND_IMMEDIATELY=False,
+    MAIL_QUEUE_REQUEUE_AFTER_MINUTES=15,
+    MAIL_QUEUE_MAX_REQUEUES=3,
+)
+class RequeueTests(TestCase):
+    def _email(self, *, queued_minutes_ago=20, tried_minutes_ago=None, eta_minutes_ago=None, sent=False, requeues=0):
+        now = timezone.now()
+        email = Email.objects.create(receivers="one@example.org", subject="s", text="t")
+        Email.objects.filter(pk=email.pk).update(
+            queued_at=now - timedelta(minutes=queued_minutes_ago),
+            last_try_at=now - timedelta(minutes=tried_minutes_ago) if tried_minutes_ago is not None else None,
+            eta=now - timedelta(minutes=eta_minutes_ago) if eta_minutes_ago is not None else None,
+            sent_at=now if sent else None,
+            requeue_count=requeues,
+        )
+        return email
+
+    def _requeue(self):
+        with mock.patch("mail_queue.tasks.send_email.apply_async") as apply_async:
+            count = requeue_stale_emails()
+        return count, sorted(call.kwargs["args"][0] for call in apply_async.call_args_list)
+
+    def test_only_stale_mails_are_requeued(self):
+        never_tried = self._email()
+        tried_long_ago = self._email(queued_minutes_ago=60, tried_minutes_ago=30)
+        self._email(queued_minutes_ago=5)  # fresh
+        self._email(tried_minutes_ago=4)  # between two Celery retries, or claimed right now
+        self._email(eta_minutes_ago=-60)  # scheduled for later
+        self._email(eta_minutes_ago=5)  # its eta task may still be on its way
+        self._email(sent=True)
+        self._email(queued_minutes_ago=2 * 24 * 60)  # failed before the window, not sent months late
+        Email.objects.create(receivers="one@example.org", subject="never queued", text="t")
+
+        count, dispatched = self._requeue()
+
+        self.assertEqual(count, 2)
+        self.assertEqual(dispatched, sorted([never_tried.pk, tried_long_ago.pk]))
+        never_tried.refresh_from_db()
+        self.assertEqual(never_tried.requeue_count, 1)
+        self.assertGreater(never_tried.queued_at, timezone.now() - timedelta(minutes=1))
+
+    def test_a_second_run_does_not_queue_the_same_mail_again(self):
+        self._email()
+
+        self.assertEqual(self._requeue()[0], 1)
+        self.assertEqual(self._requeue(), (0, []))
+
+    def test_overlapping_runs_claim_each_mail_once(self):
+        email = self._email()
+        # Another beat run claims the row after this run selected it but before its UPDATE.
+        real_stale_emails, calls = tasks.stale_emails, []
+
+        def other_run_claims_first():
+            if calls:
+                Email.objects.filter(pk=email.pk).update(queued_at=timezone.now(), requeue_count=1)
+            calls.append(True)
+            return real_stale_emails()
+
+        with mock.patch("mail_queue.tasks.stale_emails", side_effect=other_run_claims_first):
+            self.assertEqual(self._requeue(), (0, []))
+        self.assertEqual(Email.objects.get(pk=email.pk).requeue_count, 1)
+
+    def test_permanent_failures_stop_after_the_requeue_limit(self):
+        email = self._email(requeues=2)
+
+        self.assertEqual(self._requeue()[0], 1)
+        Email.objects.filter(pk=email.pk).update(
+            queued_at=timezone.now() - timedelta(hours=1), last_try_at=timezone.now() - timedelta(minutes=30)
+        )
+        self.assertEqual(self._requeue(), (0, []))
+
+        # Queueing by hand ("Queue again" in the admin) gives it a fresh budget.
+        email.refresh_from_db()
+        with mock.patch("mail_queue.tasks.send_email.apply_async"):
+            email.queue()
+        email.refresh_from_db()
+        self.assertEqual(email.requeue_count, 0)
+
+    def test_requeued_mail_is_sent_by_the_worker(self):
+        email = self._email()
+        self._requeue()
+
+        send_email.apply(args=(email.pk,))
+
+        email.refresh_from_db()
+        self.assertIsNotNone(email.sent_at)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_requeue_window_shorter_than_a_retry_gap_is_an_error(self):
+        self.assertEqual(check_requeue_after(None), [])
+        with override_settings(MAIL_QUEUE_REQUEUE_AFTER_MINUTES=5):
+            self.assertEqual([message.id for message in check_requeue_after(None)], ["mail_queue.E002"])
 
 
 @override_settings(EMAIL_BACKEND=LOCMEM, MAIL_QUEUE_KEEP_SENT_DAYS=30, MAIL_QUEUE_KEEP_UNSENT_DAYS=90)

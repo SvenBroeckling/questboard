@@ -136,6 +136,7 @@ Mail:
 - `queue_mail()` stores an `Email` row and queues it after the surrounding transaction commits; the `send_email` task sends it, records failures in `last_result` and retries five times. Attachments are stored in the database (`MailAttachment`, `inline=True` for iTIP parts), so web and worker need no shared media.
 - With `DEBUG_EMAIL` (default: `DEBUG`) every mail goes only to `DEBUG_EMAIL_RECIPIENT`; without a recipient nothing is sent. With `MAIL_QUEUE_SEND_IMMEDIATELY` (default: `DEBUG`) mails are sent inside the request, so development needs no Celery worker. The test runner forces immediate sending and switches the redirect off.
 - The daily beat task `purge_old_emails` deletes sent mails after `MAIL_QUEUE_KEEP_SENT_DAYS` (30) and unsent ones after `MAIL_QUEUE_KEEP_UNSENT_DAYS` (90). The privacy page states both numbers, so change them only together with that text in mind.
+- Redis has no persistent volume, so a queued `send_email` task can get lost. The beat task `requeue_stale_emails` (every 10 minutes) queues an unsent mail again once its queue time, eta and last try all lie more than `MAIL_QUEUE_REQUEUE_AFTER_MINUTES` (15) back. It skips mails last queued more than a day ago and stops after `MAIL_QUEUE_MAX_REQUEUES` (3) re-queues; "Queue again" in the admin resets that count. Each row is claimed with a conditional `UPDATE`.
 
 Background jobs:
 
@@ -268,6 +269,7 @@ Relevant settings:
 - `DEFAULT_FROM_EMAIL`
 - `DEBUG_EMAIL`, `DEBUG_EMAIL_RECIPIENT`, `MAIL_QUEUE_SEND_IMMEDIATELY`
 - `MAIL_QUEUE_KEEP_SENT_DAYS`, `MAIL_QUEUE_KEEP_UNSENT_DAYS`
+- `MAIL_QUEUE_REQUEUE_AFTER_MINUTES`, `MAIL_QUEUE_MAX_REQUEUES`
 - `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `EMAIL_TIMEOUT`
 - `REGISTRATION_OPEN`
 - `ACCOUNT_ACTIVATION_DAYS`

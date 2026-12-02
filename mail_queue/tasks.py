@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from celery import shared_task
 from django.conf import settings
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils import timezone
 
 from .models import SEND_RETRY_DELAY_SECONDS, Email
@@ -45,3 +45,49 @@ def purge_old_emails():
         created_at__lt=unsent_cutoff,
     ).delete()
     return {"sent": sent.get("mail_queue.Email", 0), "unsent": unsent.get("mail_queue.Email", 0)}
+
+
+# Only mails queued within this window are re-queued automatically, so rows that failed long
+# before requeue_stale_emails existed (or before a long outage) are not sent months late.
+REQUEUE_WINDOW = timedelta(days=1)
+
+
+def stale_emails():
+    """Unsent mails whose send task is presumably lost, e.g. because Redis restarted empty.
+
+    Queued, scheduled (eta) and last tried all lie more than MAIL_QUEUE_REQUEUE_AFTER_MINUTES
+    back. That span is longer than a retry gap plus the send lease (mail_queue.E002), so a
+    mail between two Celery retries or with a live claim never counts as stale. Mails that
+    used up MAIL_QUEUE_MAX_REQUEUES are left alone; they fail for good until queued by hand.
+    """
+    now = timezone.now()
+    cutoff = now - timedelta(minutes=settings.MAIL_QUEUE_REQUEUE_AFTER_MINUTES)
+    return Email.objects.filter(
+        Q(eta__isnull=True) | Q(eta__lt=cutoff),
+        Q(last_try_at__isnull=True) | Q(last_try_at__lt=cutoff),
+        sent_at__isnull=True,
+        queued_at__lt=cutoff,
+        queued_at__gte=now - REQUEUE_WINDOW,
+        requeue_count__lt=settings.MAIL_QUEUE_MAX_REQUEUES,
+    )
+
+
+@shared_task
+def requeue_stale_emails():
+    """Dispatch send_email again for every stale mail; returns how many were re-queued.
+
+    Each row is claimed with a conditional UPDATE that repeats the stale filter and moves
+    queued_at to now, so an overlapping run finds it fresh and cannot queue it twice.
+    """
+    requeued = 0
+    for email_id in stale_emails().values_list("pk", flat=True):
+        now = timezone.now()
+        claimed = (
+            stale_emails()
+            .filter(pk=email_id)
+            .update(queued_at=now, updated_at=now, requeue_count=F("requeue_count") + 1)
+        )
+        if claimed:
+            send_email.apply_async(args=(email_id,))
+            requeued += 1
+    return requeued

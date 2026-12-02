@@ -78,6 +78,15 @@ class Email(models.Model):
     sent_at = models.DateTimeField(_("sent at"), null=True, blank=True, db_index=True)
     last_try_at = models.DateTimeField(_("last try at"), null=True, blank=True, editable=False, db_index=True)
     last_result = models.TextField(_("last result"), blank=True, editable=False)
+    requeue_count = models.PositiveSmallIntegerField(
+        _("automatic re-queues"),
+        default=0,
+        editable=False,
+        help_text=_(
+            "How often the mail was queued again automatically after its send task got lost. "
+            "Queueing it by hand resets this."
+        ),
+    )
 
     class Meta:
         ordering = ("-created_at",)
@@ -109,11 +118,13 @@ class Email(models.Model):
         """Hand the mail to the worker, or send it right away with MAIL_QUEUE_SEND_IMMEDIATELY.
 
         The row is marked queued before the task is dispatched, so a fast worker cannot mark it
-        sent and then have that overwritten here.
+        sent and then have that overwritten here. Queueing by hand gives the mail a fresh budget of
+        automatic re-queues (see tasks.requeue_stale_emails).
         """
         self.queued_at = timezone.now()
         self.sent_at = None
-        self.save(update_fields=("queued_at", "sent_at", "updated_at"))
+        self.requeue_count = 0
+        self.save(update_fields=("queued_at", "sent_at", "requeue_count", "updated_at"))
         if settings.MAIL_QUEUE_SEND_IMMEDIATELY:
             self.deliver()
             return
