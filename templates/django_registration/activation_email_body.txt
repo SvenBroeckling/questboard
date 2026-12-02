@@ -1,6 +1,6 @@
 {% load i18n %}{% blocktranslate with username=user.get_username %}Hello {{ username }},{% endblocktranslate %}
 
 {% translate "Activate your QuestBoard account here:" %}
-{{ scheme }}://{{ site.domain }}{% url 'django_registration_activate' %}?activation_key={{ activation_key }}
+{{ scheme }}://{{ site.domain }}{% url 'django_registration_activate' %}?activation_key={{ activation_key }}{% if next_url %}&next={{ next_url|urlencode:'' }}{% endif %}
 
 {% blocktranslate count days=expiration_days %}This link expires in {{ days }} day.{% plural %}This link expires in {{ days }} days.{% endblocktranslate %}

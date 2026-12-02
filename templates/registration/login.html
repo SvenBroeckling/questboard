@@ -27,7 +27,7 @@
         </p>
         <p class="mb-0 mt-2 text-muted">
           {% translate "No account yet?" %}
-          <a href="{% url 'django_registration_register' %}">{% translate "Create one here." %}</a>
+          <a href="{% url 'django_registration_register' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">{% translate "Create one here." %}</a>
         </p>
       </form>
     </div>

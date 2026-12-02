@@ -4,6 +4,6 @@
 {% block content %}
   <p style="margin: 0 0 24px;">{% blocktranslate with username=user.get_username %}Hello {{ username }},{% endblocktranslate %}</p>
   <p style="margin: 0 0 28px;">{% translate "Confirm your email address to activate your QuestBoard account." %}</p>
-  <p style="margin: 0 0 28px;"><a href="{{ scheme }}://{{ site.domain }}{% url 'django_registration_activate' %}?activation_key={{ activation_key }}" style="display: inline-block; padding: 12px 20px; background: #c99b3f; border-radius: 4px; color: #1f1a12; font-weight: bold; text-decoration: none;">{% translate "Activate account" %}</a></p>
+  <p style="margin: 0 0 28px;"><a href="{{ scheme }}://{{ site.domain }}{% url 'django_registration_activate' %}?activation_key={{ activation_key }}{% if next_url %}&amp;next={{ next_url|urlencode:'' }}{% endif %}" style="display: inline-block; padding: 12px 20px; background: #c99b3f; border-radius: 4px; color: #1f1a12; font-weight: bold; text-decoration: none;">{% translate "Activate account" %}</a></p>
   <p style="margin: 0; color: #665f55;">{% blocktranslate count days=expiration_days %}This link expires in {{ days }} day.{% plural %}This link expires in {{ days }} days.{% endblocktranslate %}</p>
 {% endblock %}
