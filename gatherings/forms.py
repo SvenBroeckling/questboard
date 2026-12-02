@@ -88,6 +88,10 @@ class FixedFellowshipGatheringCreateForm(forms.Form):
 
 
 class SchedulingGatheringCreateForm(forms.ModelForm):
+    post_to_discord = forms.BooleanField(
+        label=_("Post the poll to the Fellowship's Discord channel"), required=False, initial=True
+    )
+
     class Meta:
         model = Gathering
         fields = ["gm_name", "session_name", "fellowship"]
@@ -110,14 +114,21 @@ class SchedulingGatheringCreateForm(forms.ModelForm):
                 closed_at__isnull=True,
             ).distinct()
             self.fields["fellowship"].empty_label = _("No Fellowship")
+            if not self.fields["fellowship"].queryset.exclude(discord_webhook="").exists():
+                self.fields.pop("post_to_discord")
         else:
             self.fields["gm_name"].initial = _("Sir Unknown")
             self.fields.pop("fellowship")
+            self.fields.pop("post_to_discord")
 
     def save(self, commit=True):
         gathering = super().save(commit=False)
         if self.user and self.user.is_authenticated:
             gathering.gm_name = self.user.display_name
+        # Posts go to the Fellowship webhook, resolved at send time; the gathering keeps no copy.
+        gathering.post_to_discord = bool(
+            self.cleaned_data.get("post_to_discord") and gathering.fellowship and gathering.fellowship.discord_webhook
+        )
         gathering.minimum_players = 4
         gathering.game_system = "Custom RPG"
         gathering.status = Gathering.Status.SCHEDULING
@@ -284,7 +295,8 @@ class GatheringAdminDiscordForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        if cleaned.get("post_to_discord") and not cleaned.get("discord_webhook"):
+        fellowship_webhook = self.instance.fellowship.discord_webhook if self.instance.fellowship_id else ""
+        if cleaned.get("post_to_discord") and not cleaned.get("discord_webhook") and not fellowship_webhook:
             self.add_error(
                 "discord_webhook", _("A Discord webhook URL is required when Discord notifications are enabled.")
             )
