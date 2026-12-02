@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django import forms
+from django.db.models import prefetch_related_objects
 from django.forms import formset_factory
 from django.utils import formats, timezone
 from django.utils.translation import gettext_lazy as _
@@ -8,6 +9,13 @@ from django.utils.translation import gettext_lazy as _
 from fellowships.models import Fellowship, FellowshipMembership
 
 from .models import Gathering, Participation, SchedulingDateSuggestion, combine_local
+
+
+def anonymous_gm_name_field(form):
+    """Leave the GM name of an anonymous gathering empty, so nobody publishes the model default."""
+    form.initial["gm_name"] = ""
+    form.fields["gm_name"].widget.attrs["placeholder"] = _("e.g. Mara")
+    form.fields["gm_name"].help_text = _("Players see this name on the gathering page.")
 
 
 class GatheringCreateForm(forms.ModelForm):
@@ -44,7 +52,7 @@ class GatheringCreateForm(forms.ModelForm):
             ).distinct()
             self.fields["fellowship"].empty_label = _("No Fellowship")
         else:
-            self.fields["gm_name"].initial = _("Sir Unknown")
+            anonymous_gm_name_field(self)
             self.fields.pop("fellowship")
 
     def save(self, commit=True):
@@ -111,7 +119,7 @@ class SchedulingGatheringCreateForm(forms.ModelForm):
             ).distinct()
             self.fields["fellowship"].empty_label = _("No Fellowship")
         else:
-            self.fields["gm_name"].initial = _("Sir Unknown")
+            anonymous_gm_name_field(self)
             self.fields.pop("fellowship")
 
     def save(self, commit=True):
@@ -130,7 +138,7 @@ class SchedulingGatheringCreateForm(forms.ModelForm):
 class SchedulingDateSuggestionForm(forms.Form):
     date = forms.DateField(
         label=_("Date"),
-        widget=forms.DateInput(attrs={"type": "date"}),
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
     )
     time = forms.TimeField(
         label=_("Time"),
@@ -291,6 +299,49 @@ class GatheringAdminDiscordForm(forms.ModelForm):
         return cleaned
 
 
+class DateSuggestionVoteWidget(forms.CheckboxSelectMultiple):
+    """Checkboxes whose options also carry the votes so far, for includes/vote_row.html.
+
+    ``participation`` is the voter who fills in the form (None for a new participant). Their
+    stored votes are replaced by the current checkbox state, so the count stays right when the
+    page is shown again after a validation error. Each option gets:
+
+    - ``suggestion``: the SchedulingDateSuggestion,
+    - ``vote_count`` and ``voters``: yes votes and nicknames, the viewer's current choice included,
+    - ``leading``: most votes (ties included),
+    - ``voter_total``: people with at least one stored vote (bar scale for read-only rows),
+    - ``ballot_total``: the other voters plus the viewer (bar scale for toggle rows).
+    """
+
+    participation = None
+
+    def optgroups(self, name, value, attrs=None):
+        groups = super().optgroups(name, value, attrs)
+        options = [option for _group, group_options, _index in groups for option in group_options]
+        suggestions = [option["value"].instance for option in options]
+        prefetch_related_objects(suggestions, "selections__participation")
+        viewer_id = self.participation.pk if self.participation else None
+        voter_ids = set()
+        other_voter_ids = set()
+        for option, suggestion in zip(options, suggestions, strict=True):
+            selections = list(suggestion.selections.all())
+            voter_ids.update(selection.participation_id for selection in selections)
+            others = [selection for selection in selections if selection.participation_id != viewer_id]
+            other_voter_ids.update(selection.participation_id for selection in others)
+            voters = [selection.participation.nickname for selection in others]
+            if option["selected"] and self.participation:
+                voters.append(self.participation.nickname)
+            option["suggestion"] = suggestion
+            option["voters"] = voters
+            option["vote_count"] = len(others) + (1 if option["selected"] else 0)
+        top_count = max((option["vote_count"] for option in options), default=0)
+        for option in options:
+            option["leading"] = top_count > 0 and option["vote_count"] == top_count
+            option["voter_total"] = len(voter_ids)
+            option["ballot_total"] = len(other_voter_ids) + 1
+        return groups
+
+
 class DateSuggestionChoiceField(forms.ModelMultipleChoiceField):
     """Labels a date suggestion as "Weekday, date" with an optional time."""
 
@@ -306,7 +357,7 @@ class ParticipationForm(forms.ModelForm):
     date_suggestions = DateSuggestionChoiceField(
         label=_("Dates that work for you"),
         queryset=SchedulingDateSuggestion.objects.none(),
-        widget=forms.CheckboxSelectMultiple,
+        widget=DateSuggestionVoteWidget,
         required=False,
     )
 
@@ -338,11 +389,12 @@ class SchedulingDateSelectionForm(forms.Form):
     date_suggestions = DateSuggestionChoiceField(
         label=_("Dates that work for you"),
         queryset=SchedulingDateSuggestion.objects.none(),
-        widget=forms.CheckboxSelectMultiple,
+        widget=DateSuggestionVoteWidget,
     )
 
     def __init__(self, *args, gathering, participation=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["date_suggestions"].queryset = gathering.date_suggestions.all()
+        self.fields["date_suggestions"].widget.participation = participation
         if participation and not self.is_bound:
             self.initial["date_suggestions"] = participation.date_selections.values_list("suggestion_id", flat=True)

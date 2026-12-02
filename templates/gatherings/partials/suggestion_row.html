@@ -1,0 +1,9 @@
+{% load django_bootstrap5 i18n %}{% comment %}
+  One date + time row of a SchedulingDateSuggestionFormSet. questboard.js renumbers the
+  "suggestions-N-" names and ids when rows are added or removed ([data-suggestion-row]).
+  suggestion_form (required), removable: show the remove button.
+{% endcomment %}<div class="qb-suggestion-row" data-suggestion-row>
+  {% bootstrap_field suggestion_form.date wrapper_class="qb-suggestion-field" %}
+  {% bootstrap_field suggestion_form.time wrapper_class="qb-suggestion-field" %}
+  {% if removable %}<button class="btn btn-quiet qb-suggestion-remove" type="button" data-remove-suggestion aria-label="{% translate 'Remove date suggestion' %}">&times;</button>{% endif %}
+</div>

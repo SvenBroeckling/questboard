@@ -1,0 +1,10 @@
+{% comment %}
+  The dates of a poll as vote rows, built from a date_suggestions form field that uses
+  gatherings.forms.DateSuggestionVoteWidget.
+  field (required): the bound field, e.g. form.date_suggestions.
+  toggle: true renders checkboxes ("I can make it"), otherwise read-only results.
+{% endcomment %}<ul class="qb-votes">
+  {% for choice in field %}{% with option=choice.data %}
+    <li>{% if toggle %}{% include "includes/vote_row.html" with row_id=option.value date=option.suggestion.date time=option.suggestion.time count=option.vote_count total=option.ballot_total voters=option.voters leading=option.leading input_name=field.html_name input_value=option.value checked=option.selected %}{% else %}{% include "includes/vote_row.html" with row_id=option.value date=option.suggestion.date time=option.suggestion.time count=option.vote_count total=option.voter_total voters=option.voters leading=option.leading %}{% endif %}</li>
+  {% endwith %}{% endfor %}
+</ul>

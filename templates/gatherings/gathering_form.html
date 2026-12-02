@@ -8,20 +8,22 @@
 {% block twitter_title %}{% translate "Create gathering - QuestBoard" %}{% endblock %}
 {% block twitter_description %}{% translate "Plan the next session" %}{% endblock %}
 
+{% block hero %}
+  {% translate "Plan the next session" as page_title %}
+  {% translate "Pick a fixed date. You get a link for your players and a private link to manage the gathering." as page_lead %}
+  {% include "includes/page_header.html" with title=page_title lead=page_lead %}
+{% endblock %}
+
 {% block content %}
-<section class="qb-hero qb-form-hero">
-  <div class="container py-5">
-    <div class="row justify-content-end align-items-center">
-      <div class="col-lg-6 col-xl-5">
-        <form method="post" class="qb-panel qb-form-panel">
-          {% csrf_token %}
-          <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "New gathering" %}</p>
-          <h1 class="h2 mb-4">{% translate "Plan the next session" %}</h1>
-          {% bootstrap_form form layout="floating" %}
-          <button class="btn btn-primary" type="submit">{% translate "Create gathering" %}</button>
-        </form>
-      </div>
+<div class="container qb-page">
+  <form method="post" class="qb-panel qb-narrow">
+    {% csrf_token %}
+    <div class="qb-form">
+      {% bootstrap_form form %}
     </div>
-  </div>
-</section>
+    <div class="qb-form-actions">
+      <button class="btn btn-primary" type="submit">{% translate "Create gathering" %}</button>
+    </div>
+  </form>
+</div>
 {% endblock %}
