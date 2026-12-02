@@ -107,9 +107,45 @@ class FellowshipGatheringPageTests(FellowshipPollFixtures, TestCase):
                     self.poll.public_url(),
                     {"action": "save_optional_info", "session_name": f"Crypt of {user.username}", "game_system": "X"},
                 )
-                self.assertRedirects(response, self.poll.public_url())
+                # Panel forms return to the Manage tab.
+                self.assertRedirects(response, f"{self.poll.public_url()}#manage", fetch_redirect_response=False)
                 self.poll.refresh_from_db()
                 self.assertEqual(self.poll.session_name, f"Crypt of {user.username}")
+
+    def test_managers_get_gathering_and_manage_tabs(self):
+        tab_list = 'role="tablist"'
+        gathering_panel = '<div id="gathering" class="qb-tab-panel" role="tabpanel" aria-labelledby="tab-gathering">'
+        manage_panel = '<section id="manage" class="qb-tab-panel" role="tabpanel" aria-labelledby="tab-manage" hidden>'
+        for user in (None, self.outsider, self.player):
+            with self.subTest(user and user.username):
+                self.client.logout()
+                if user:
+                    self.client.force_login(user)
+                response = self.client.get(self.poll.public_url())
+                self.assertNotContains(response, tab_list)
+                self.assertNotContains(response, "qb-tab-panel")
+        open_table = Gathering.objects.create(session_name="Open table", game_system="Custom RPG", minimum_players=1)
+        self.assertNotContains(self.client.get(open_table.public_url()), tab_list)
+
+        # Managers open on the Gathering tab, with the poll's date picking on it.
+        self.client.force_login(self.gm)
+        response = self.client.get(self.poll.public_url())
+        self.assertContains(response, tab_list)
+        self.assertContains(response, gathering_panel)
+        self.assertContains(response, manage_panel)
+        self.assertContains(response, 'value="confirm_suggestion"')
+        content = response.content.decode()
+        self.assertLess(content.index('value="confirm_suggestion"'), content.index(manage_panel))
+
+        # A panel form with errors renders on the Manage tab, no JS needed.
+        response = self.client.post(self.poll.public_url(), {"action": "save_settings", "minimum_players": "-1"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response, 'id="tab-manage" href="#manage" role="tab" aria-controls="manage" aria-selected="true"'
+        )
+        self.assertContains(response, manage_panel.replace(" hidden>", ">"))
+        self.assertContains(response, gathering_panel.replace(">", " hidden>"))
+        self.assertContains(response, "is-invalid")
 
     def test_managers_confirm_a_date_and_delete_on_the_page(self):
         voter = self.poll.participations.create(user=self.player, nickname="ash")

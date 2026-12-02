@@ -297,11 +297,19 @@ class GatheringManagement:
         }
     )
 
-    def __init__(self, request, gathering, *, success_url, deleted_url):
+    # Actions of the forms in the manage panels (game and session, settings, Discord). The others
+    # belong to the poll, the status modal or deleting.
+    PANEL_ACTIONS = frozenset({"save_settings", "save_optional_info", "save_discord_settings", "announce_discord"})
+    PANEL_FORMS = frozenset({"settings_form", "optional_info_form", "discord_form"})
+
+    def __init__(self, request, gathering, *, success_url, deleted_url, panel_url=None):
+        """``panel_url`` is where the panel actions return to (default ``success_url``)."""
         self.request = request
         self.gathering = gathering
         self.success_url = success_url
+        self.panel_url = panel_url or success_url
         self.deleted_url = deleted_url
+        self.action = None
 
     def settings_form(self, bound=False):
         data, files = (self.request.POST, self.request.FILES) if bound else (None, None)
@@ -355,10 +363,11 @@ class GatheringManagement:
         return context
 
     def done(self):
-        return redirect(self.success_url)
+        return redirect(self.panel_url if self.action in self.PANEL_ACTIONS else self.success_url)
 
     def handle(self, action):
         """Run a manage ``action``: a response, or a dict of forms to render again with errors."""
+        self.action = action
         return getattr(self, f"do_{action}")()
 
     def do_delete(self):
@@ -772,10 +781,12 @@ class FellowshipGatheringView(ParticipateView):
         if not hasattr(self, "_management"):
             self._management = None
             if self.can_edit_gathering():
+                page = self.gathering.public_url()
                 self._management = GatheringManagement(
                     self.request,
                     self.gathering,
-                    success_url=self.gathering.public_url(),
+                    success_url=page,
+                    panel_url=f"{page}#manage",
                     deleted_url=self.gathering.fellowship.get_absolute_url(),
                 )
         return self._management
@@ -792,6 +803,8 @@ class FellowshipGatheringView(ParticipateView):
         if management := self.get_management():
             context.update(management.context(**forms))
             context["can_manage"] = True
+            # A panel form with errors opens on the Manage tab; without JS too.
+            context["manage_tab_active"] = bool(GatheringManagement.PANEL_FORMS & forms.keys())
         return context
 
     def post(self, request, *args, **kwargs):

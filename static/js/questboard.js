@@ -161,6 +161,81 @@ document.addEventListener("DOMContentLoaded", () => {
   syncAllSelectAlls();
   document.body.addEventListener("htmx:afterSettle", syncAllSelectAlls);
 
+  // Page tabs ([data-tabs] with role="tab" links to their panels, e.g. the fellowship gathering
+  // page). The URL hash names the open tab, so links to #manage, reloads and back/forward agree.
+  // A hash pointing inside a panel opens that panel. Without a hash the server's choice stays.
+  const tabsOf = (tabList) => [...tabList.querySelectorAll('[role="tab"]')];
+  const showTab = (tab) => {
+    tabsOf(tab.closest("[data-tabs]")).forEach((other) => {
+      const selected = other === tab;
+      other.setAttribute("aria-selected", String(selected));
+      other.tabIndex = selected ? 0 : -1;
+      const panel = document.getElementById(other.getAttribute("aria-controls"));
+      if (panel) panel.hidden = !selected;
+    });
+  };
+  const hashTarget = () => location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const tabForHash = (tabList) => {
+    const target = hashTarget();
+    if (!target) return null;
+    return tabsOf(tabList).find((tab) => {
+      const panel = document.getElementById(tab.getAttribute("aria-controls"));
+      return panel && panel.contains(target);
+    });
+  };
+  const syncTabsWithHash = (fallbackToFirst) => {
+    document.querySelectorAll("[data-tabs]").forEach((tabList) => {
+      const tab = tabForHash(tabList) || (fallbackToFirst ? tabsOf(tabList)[0] : null);
+      if (tab) {
+        const wasHidden = tab.getAttribute("aria-selected") !== "true";
+        showTab(tab);
+        // The browser could not scroll to an element of a hidden panel; do it now. A link to the
+        // panel itself keeps the page where it is, so the tabs stay in view.
+        const target = hashTarget();
+        if (wasHidden && target && target.id !== tab.getAttribute("aria-controls")) target.scrollIntoView();
+      } else {
+        const selected = tabsOf(tabList).find((other) => other.getAttribute("aria-selected") === "true");
+        if (selected) showTab(selected);
+      }
+    });
+  };
+  const selectTab = (tab, { focus = false, replace = false } = {}) => {
+    if (tab.getAttribute("aria-selected") !== "true") {
+      // pushState fires no hashchange and does not scroll: the tabs stay where they are. Arrow keys
+      // replace the entry, so going back skips the tabs passed on the way.
+      history[replace ? "replaceState" : "pushState"](null, "", tab.getAttribute("href"));
+      showTab(tab);
+    }
+    if (focus) tab.focus();
+  };
+  syncTabsWithHash(false);
+  window.addEventListener("hashchange", () => syncTabsWithHash(true));
+  document.addEventListener("click", (event) => {
+    const tab = event.target.closest('[data-tabs] [role="tab"]');
+    if (!tab || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    selectTab(tab);
+  });
+  document.addEventListener("keydown", (event) => {
+    const tab = event.target.closest('[data-tabs] [role="tab"]');
+    if (!tab) return;
+    const tabs = tabsOf(tab.closest("[data-tabs]"));
+    const index = tabs.indexOf(tab);
+    const next = {
+      ArrowLeft: tabs[(index - 1 + tabs.length) % tabs.length],
+      ArrowRight: tabs[(index + 1) % tabs.length],
+      Home: tabs[0],
+      End: tabs[tabs.length - 1],
+    }[event.key];
+    if (event.key === " ") {
+      event.preventDefault();
+      selectTab(tab);
+    } else if (next) {
+      event.preventDefault();
+      selectTab(next, { focus: true, replace: true });
+    }
+  });
+
   // RPG preference search dropdowns: close with Escape or an outside click.
   // Delegated listeners keep working after HTMX swaps the results or cards.
   document.addEventListener("keydown", (event) => {
