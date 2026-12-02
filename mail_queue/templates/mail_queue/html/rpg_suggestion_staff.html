@@ -1,6 +1,19 @@
+{% extends "mail_queue/html/base.html" %}
 {% load i18n %}
-<p><strong>{% blocktranslate with name=suggestion.suggested_name %}New RPG system suggestion: {{ name }}{% endblocktranslate %}</strong></p>
-<p>{% blocktranslate with name=suggestion.submitted_by.display_name %}Submitted by: {{ name }}{% endblocktranslate %}</p>
-{% if suggestion.reference_url %}<p>{% blocktranslate with url=suggestion.reference_url %}Reference: {{ url }}{% endblocktranslate %}</p>{% endif %}
-{% if suggestion.notes %}<p>{% blocktranslate with notes=suggestion.notes %}Notes: {{ notes }}{% endblocktranslate %}</p>{% endif %}
-<p><a href="{{ admin_change_url }}">{% translate "Review suggestion" %}</a> · <a href="{{ admin_list_url }}">{% translate "Review queue" %}</a></p>
+{% block preheader %}{% blocktranslate with name=suggestion.suggested_name %}New RPG system suggestion: {{ name }}{% endblocktranslate %}{% endblock %}
+{% block actor %}{% include "mail_queue/html/includes/actor.html" with name=suggestion.submitted_by.display_name line=_("suggested a game system") %}{% endblock %}
+{% block heading %}{{ suggestion.suggested_name }}{% endblock %}
+{% block content %}
+  <p class="qb-p">{% blocktranslate with name=suggestion.suggested_name %}New RPG system suggestion: {{ name }}{% endblocktranslate %}</p>
+  {% if suggestion.reference_url or suggestion.notes %}
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="qb-text" style="margin: 0 0 24px;">
+      {% if suggestion.reference_url %}{% include "mail_queue/html/includes/fact.html" with label=_("Reference") value=suggestion.reference_url first=True %}{% endif %}
+      {% if suggestion.notes %}{% if suggestion.reference_url %}{% include "mail_queue/html/includes/fact.html" with label=_("Notes") value=suggestion.notes %}{% else %}{% include "mail_queue/html/includes/fact.html" with label=_("Notes") value=suggestion.notes first=True %}{% endif %}{% endif %}
+    </table>
+  {% endif %}
+{% endblock %}
+{% block action %}
+  {% include "mail_queue/html/includes/button.html" with url=admin_change_url label=_("Review suggestion") fallback=False %}
+  <p class="qb-small" style="margin: 16px 0 0;"><a href="{{ admin_list_url }}" class="qb-link">{% translate "Review queue" %}</a></p>
+{% endblock %}
+{% block footer %}<p style="margin: 0 0 8px;">{% translate "You get this email because you review game system suggestions on QuestBoard." %}</p>{% endblock %}

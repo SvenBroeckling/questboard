@@ -1,8 +1,15 @@
 {% extends "mail_queue/html/base.html" %}
 {% load i18n %}
+{% block preheader %}{% blocktranslate with gm_name=gathering.gm_name session_name=gathering.session_name name=fellowship.name %}{{ gm_name }} is looking for a date for {{ session_name }} in {{ name }}.{% endblocktranslate %}{% endblock %}
+{% block actor %}{% blocktranslate with name=fellowship.name asvar actor_line %}is looking for a date in {{ name }}{% endblocktranslate %}{% include "mail_queue/html/includes/actor.html" with name=gathering.gm_name line=actor_line %}{% endblock %}
 {% block heading %}{% translate "New date poll" %}{% endblock %}
 {% block content %}
-  <p style="margin: 0 0 16px;">{% blocktranslate with gm_name=gathering.gm_name session_name=gathering.session_name name=fellowship.name %}{{ gm_name }} is looking for a date for {{ session_name }} in {{ name }}.{% endblocktranslate %}</p>
-  <ul style="margin: 0 0 28px; padding-left: 20px;">{% for suggestion in suggestions %}<li>{{ suggestion }}</li>{% endfor %}</ul>
-  <p style="margin: 0;"><a href="{{ public_url }}" style="display: inline-block; padding: 12px 20px; background: #c99b3f; border-radius: 4px; color: #1f1a12; font-weight: bold; text-decoration: none;">{% translate "Vote now" %}</a></p>
+  <p class="qb-p">{% blocktranslate with gm_name=gathering.gm_name session_name=gathering.session_name name=fellowship.name %}{{ gm_name }} is looking for a date for {{ session_name }} in {{ name }}.{% endblocktranslate %}</p>
+  {% blocktranslate count counter=suggestions|length asvar suggestion_line %}{{ counter }} suggested date{% plural %}{{ counter }} suggested dates{% endblocktranslate %}
+  {% include "mail_queue/html/includes/event.html" with date=None title=gathering.session_name meta=gathering.game_system meta2=suggestion_line %}
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="qb-text" style="margin: 0 0 24px;">
+    {% for suggestion in suggestions %}<tr{% if not forloop.first %} class="qb-fact-row"{% endif %}><td class="qb-text qb-fact-value">{{ suggestion }}</td></tr>{% endfor %}
+  </table>
 {% endblock %}
+{% block action %}{% include "mail_queue/html/includes/button.html" with url=public_url label=_("Vote now") %}{% endblock %}
+{% block footer %}<p style="margin: 0 0 8px;">{% blocktranslate with name=fellowship.name %}You get this email because you are a member of {{ name }} and get notifications by email. You can turn them off in your profile.{% endblocktranslate %}</p>{% endblock %}

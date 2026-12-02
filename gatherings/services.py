@@ -14,7 +14,7 @@ from django.utils import formats, timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
-from mail_queue.mails import MailAttachment, queue_mail
+from mail_queue.mails import MailAttachment, mail_context, queue_mail
 
 from .models import Gathering, NotificationEvent
 from .validators import is_valid_discord_webhook
@@ -345,7 +345,7 @@ class NotificationService:
             message,
             html_message=render_to_string(
                 "mail_queue/html/admin_notification.html",
-                {"subject": subject, "message": message},
+                {**mail_context(), "subject": subject, "message": message},
             ),
             fail_silently=True,
         )

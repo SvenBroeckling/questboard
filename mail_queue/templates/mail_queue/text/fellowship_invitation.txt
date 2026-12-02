@@ -1,6 +1,12 @@
-{% load i18n %}{% blocktranslate with name=fellowship.name %}You have been invited to join {{ name }} on QuestBoard.{% endblocktranslate %}
+{% extends "mail_queue/text/base.txt" %}{% load i18n %}
+{% block actor %}{% if user %}
+{% blocktranslate with inviter=user.display_name name=fellowship.name %}{{ inviter }} invites you to {{ name }}.{% endblocktranslate %}
+{% endif %}{% endblock %}{% block heading %}{% translate "You are invited" %}{% endblock %}
+{% block content %}{% blocktranslate with name=fellowship.name %}You have been invited to join {{ name }} on QuestBoard.{% endblocktranslate %} {% translate "A fellowship is a regular group: shared calendar, date polls and gatherings in one place." %}
 
-{% translate "Accept the invitation:" %}
-{{ invitation_url }}
+{% endblock %}{% block action %}{% include "mail_queue/text/includes/action.txt" with url=invitation_url label=_("Accept invitation") %}
 
-{% translate "This invitation expires:" %} {{ expires_at }}
+{% translate "This invitation expires:" %} {{ expires_at|date:"DATETIME_FORMAT" }}
+{% endblock %}
+{% block footer %}{% translate "If you do not want to join, ignore this email." %}
+{% endblock %}

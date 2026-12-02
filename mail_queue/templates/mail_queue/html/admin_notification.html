@@ -1,3 +1,4 @@
 {% extends "mail_queue/html/base.html" %}
+{% block preheader %}{{ subject }}{% endblock %}
 {% block heading %}{{ subject }}{% endblock %}
-{% block content %}<p style="margin: 0;">{{ message|linebreaksbr }}</p>{% endblock %}
+{% block content %}<p class="qb-p">{{ message|linebreaksbr }}</p>{% endblock %}

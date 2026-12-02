@@ -1,7 +1,12 @@
-{% load i18n %}{% blocktranslate with name=suggestion.suggested_name %}New RPG system suggestion: {{ name }}{% endblocktranslate %}
-
-{% blocktranslate with name=suggestion.submitted_by.display_name %}Submitted by: {{ name }}{% endblocktranslate %}
+{% extends "mail_queue/text/base.txt" %}{% load i18n %}
+{% block heading %}{% blocktranslate with name=suggestion.suggested_name %}New RPG system suggestion: {{ name }}{% endblocktranslate %}{% endblock %}
+{% block content %}{% blocktranslate with name=suggestion.submitted_by.display_name %}Submitted by: {{ name }}{% endblocktranslate %}
 {% if suggestion.reference_url %}{% blocktranslate with url=suggestion.reference_url %}Reference: {{ url }}{% endblocktranslate %}
 {% endif %}{% if suggestion.notes %}{% blocktranslate with notes=suggestion.notes %}Notes: {{ notes }}{% endblocktranslate %}
-{% endif %}{% translate "Review queue:" %} {{ admin_list_url }}
-{% translate "Suggestion:" %} {{ admin_change_url }}
+{% endif %}
+{% endblock %}{% block action %}{% include "mail_queue/text/includes/action.txt" with url=admin_change_url label=_("Review suggestion") %}
+
+{% include "mail_queue/text/includes/action.txt" with url=admin_list_url label=_("Review queue") %}
+{% endblock %}
+{% block footer %}{% translate "You get this email because you review game system suggestions on QuestBoard." %}
+{% endblock %}

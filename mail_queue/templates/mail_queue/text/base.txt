@@ -5,7 +5,6 @@
 ----------------------------------------
 
 {% block content %}{% endblock %}{% block action %}{% endblock %}
-
 ----------------------------------------
 {% block footer %}{% endblock %}QuestBoard: {{ base_url }}/
 {% endautoescape %}
