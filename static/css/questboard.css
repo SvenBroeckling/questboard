@@ -55,9 +55,14 @@
  * Dark theme: warm charcoal surfaces and neutral greys, green only as an accent (app bar,
  * links and quiet actions, checked controls, open chip, date tile cap). Contrast on the
  * darkest/lightest surface (#141312 page .. #2c2a27 raised): ink 15.6-12.0:1, ink-muted
- * 7.6-5.9:1, link 10.7-8.2:1, moss 8.9-6.9:1, gold 10.4-8.0:1, danger 10.9-8.4:1,
+ * 7.6-5.9:1 (5.1:1 on raised-hover), link 10.7-8.2:1, moss 8.9-6.9:1, gold 10.4-8.0:1, danger 10.9-8.4:1,
  * ember 7.3-5.6:1, on-ember on ember 6.7:1, placeholder (muted at 85%) on raised 4.7:1,
  * on-felt-muted on felt 8.0:1.
+ *
+ * --qb-control-border outlines controls whose border is their only boundary (inputs, selects,
+ * checkboxes, vote checks, outline and icon buttons) and meets WCAG 1.4.11 (>= 3:1) against
+ * every surface: light #828482 3.3-3.8:1, dark #807f7c 3.1 (raised-hover) - 4.6:1 (page).
+ * --qb-line-strong stays the lighter divider for tiles, chips, avatars and Bootstrap borders.
  */
 
 :root,
@@ -95,6 +100,7 @@
   --qb-link-hover-rgb: 31, 58, 46;
   --qb-line: rgba(27, 31, 28, 0.12);
   --qb-line-strong: rgba(27, 31, 28, 0.26);
+  --qb-control-border: #828482;
   --qb-hover: rgba(27, 31, 28, 0.05);
   --qb-focus: #765912;
   --qb-shadow-overlay: 0 12px 32px rgba(15, 25, 20, 0.18);
@@ -190,6 +196,7 @@
   --qb-link-hover-rgb: 196, 229, 203;
   --qb-line: rgba(236, 235, 232, 0.12);
   --qb-line-strong: rgba(236, 235, 232, 0.24);
+  --qb-control-border: #807f7c;
   --qb-hover: rgba(236, 235, 232, 0.06);
   --qb-focus: #e2bd6a;
   --qb-shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -602,7 +609,7 @@ hr {
 .qb-icon-button {
   align-items: center;
   background: transparent;
-  border: 1px solid var(--qb-line-strong);
+  border: 1px solid var(--qb-control-border);
   border-radius: var(--qb-radius-pill);
   color: var(--qb-ink);
   display: inline-flex;
@@ -830,7 +837,7 @@ hr {
 .btn-outline-secondary {
   --bs-btn-color: var(--qb-ink);
   --bs-btn-bg: var(--qb-surface-raised);
-  --bs-btn-border-color: var(--qb-line-strong);
+  --bs-btn-border-color: var(--qb-control-border);
   --bs-btn-hover-color: var(--qb-ink);
   --bs-btn-hover-bg: var(--qb-surface-raised-hover);
   --bs-btn-hover-border-color: var(--qb-ink-muted);
@@ -906,7 +913,7 @@ hr {
 .form-control,
 .form-select {
   background-color: var(--qb-surface-raised);
-  border-color: var(--qb-line-strong);
+  border-color: var(--qb-control-border);
   color: var(--qb-ink);
 }
 
@@ -930,7 +937,7 @@ hr {
 
 .form-check-input {
   background-color: var(--qb-surface-raised);
-  border-color: var(--qb-line-strong);
+  border-color: var(--qb-control-border);
 }
 
 .form-check-input:checked,
@@ -1427,7 +1434,7 @@ label.qb-vote-row:hover {
 
 .qb-vote-check {
   align-items: center;
-  border: 2px solid var(--qb-line-strong);
+  border: 2px solid var(--qb-control-border);
   border-radius: 50%;
   color: transparent;
   display: inline-flex;
