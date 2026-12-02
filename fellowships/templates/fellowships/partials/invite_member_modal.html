@@ -9,7 +9,23 @@
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
       </div>
-      {% include "fellowships/partials/invite_member_form.html" %}
+      <div class="modal-body qb-invite-body">
+        <section class="qb-invite-section" aria-labelledby="invite-email-title">
+          <h3 class="qb-invite-section-title" id="invite-email-title">{% translate "By email" %}</h3>
+          {% include "fellowships/partials/invite_member_form.html" %}
+        </section>
+        <section class="qb-invite-section" aria-labelledby="invite-share-title">
+          <h3 class="qb-invite-section-title" id="invite-share-title">{% translate "Share link" %}</h3>
+          <div class="qb-invite-share" id="invite-share-link">
+            <p class="qb-invite-lead">{% blocktranslate count days=invitation_valid_days %}Or create a link that anyone who has it can use to join. It is valid for {{ days }} day.{% plural %}Or create a link that anyone who has it can use to join. It is valid for {{ days }} days.{% endblocktranslate %}</p>
+            {% url 'fellowships:invite_link' fellowship.slug as share_link_url %}
+            <form method="post" action="{{ share_link_url }}" hx-post="{{ share_link_url }}" hx-target="#invite-share-link" hx-swap="outerHTML">
+              {% csrf_token %}
+              <button class="btn btn-outline-secondary" type="submit">{% translate "Create share link" %}</button>
+            </form>
+          </div>
+        </section>
+      </div>
     </div>
   </div>
 </div>

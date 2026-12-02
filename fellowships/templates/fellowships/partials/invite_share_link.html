@@ -1,0 +1,10 @@
+{% load i18n %}
+<div id="invite-share-link" class="qb-invite-share-result">
+  <label class="form-label" for="invite-share-url">{% if share_link_created %}{% translate "New share link" %}{% else %}{% translate "Active share link" %}{% endif %}</label>
+  <div class="input-group">
+    <input class="form-control" id="invite-share-url" type="text" value="{{ share_url }}" readonly>
+    <button class="btn btn-outline-secondary" type="button" data-copy-target="invite-share-url" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
+  </div>
+  {% url 'fellowships:manage' fellowship.pk as manage_url %}
+  <p class="qb-invite-lead">{% blocktranslate with date=share_link.expires_at|date:"SHORT_DATETIME_FORMAT" url=manage_url|add:"#invitations" %}Anyone who has this link can join until {{ date }}. You can revoke it under <a href="{{ url }}">Manage Fellowship</a>.{% endblocktranslate %}</p>
+</div>

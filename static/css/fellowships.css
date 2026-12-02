@@ -498,3 +498,29 @@
   font-size: 0.9375rem;
   margin: 0;
 }
+
+.qb-invite-body {
+  display: grid;
+  gap: var(--qb-space-5);
+}
+
+.qb-invite-section + .qb-invite-section {
+  border-top: 1px solid var(--qb-line);
+  padding-top: var(--qb-space-5);
+}
+
+.qb-invite-section-title {
+  font-size: 1rem;
+  margin: 0 0 var(--qb-space-2);
+}
+
+.qb-invite-share,
+.qb-invite-share-result {
+  display: grid;
+  gap: var(--qb-space-3);
+  justify-items: start;
+}
+
+.qb-invite-share-result .input-group {
+  width: 100%;
+}

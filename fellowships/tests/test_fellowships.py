@@ -436,6 +436,57 @@ class FellowshipWorkflowTests(TestCase):
         self.assertEqual(response["HX-Redirect"], self.fellowship.get_absolute_url())
         self.assertEqual(FellowshipInvitation.objects.get().email, "vale@example.com")
 
+    def test_invite_modal_creates_one_share_link_and_shows_it_again(self):
+        link_url = reverse("fellowships:invite_link", kwargs={"slug": self.fellowship.slug})
+        self.client.force_login(self.admin)
+
+        response = self.client.post(link_url, HTTP_HX_REQUEST="true")
+        invitation = FellowshipInvitation.objects.get(fellowship=self.fellowship)
+        self.assertTrue(invitation.is_link_invitation)
+        self.assertTrue(response.context["share_link_created"])
+        self.assertEqual(
+            response.context["share_url"],
+            f"http://testserver{reverse('fellowships:accept', kwargs={'token': invitation.token})}",
+        )
+        self.assertEqual(
+            FellowshipActivity.objects.filter(event=FellowshipActivity.Event.INVITATION_CREATED).count(), 1
+        )
+
+        response = self.client.post(link_url, HTTP_HX_REQUEST="true")
+        self.assertFalse(response.context["share_link_created"])
+        self.assertEqual(response.context["share_link"], invitation)
+        self.assertEqual(FellowshipInvitation.objects.count(), 1)
+
+        invitation.revoked_at = timezone.now()
+        invitation.save()
+        response = self.client.post(link_url, HTTP_HX_REQUEST="true")
+        self.assertTrue(response.context["share_link_created"])
+        self.assertEqual(FellowshipInvitation.objects.filter(revoked_at__isnull=True).count(), 1)
+
+    def test_share_link_is_post_only_for_admins_of_open_fellowships(self):
+        link_url = reverse("fellowships:invite_link", kwargs={"slug": self.fellowship.slug})
+        FellowshipMembership.objects.create(
+            fellowship=self.fellowship, user=self.member, membership_type=FellowshipMembership.Type.GM
+        )
+        self.client.force_login(self.member)
+        self.assertEqual(self.client.post(link_url).status_code, 404)
+
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(link_url).status_code, 405)
+        response = self.client.post(link_url)
+        self.assertRedirects(
+            response,
+            f"{reverse('fellowships:manage', kwargs={'pk': self.fellowship.pk})}#invitations",
+            fetch_redirect_response=False,
+        )
+        self.assertEqual(FellowshipInvitation.objects.count(), 1)
+
+        self.fellowship.closed_at = timezone.now()
+        self.fellowship.save()
+        FellowshipInvitation.objects.all().delete()
+        self.assertRedirects(self.client.post(link_url), self.fellowship.get_absolute_url())
+        self.assertFalse(FellowshipInvitation.objects.exists())
+
     def test_email_invitation_is_delivered_and_email_bound(self):
         self.client.force_login(self.admin)
         response = self.client.post(
