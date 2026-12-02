@@ -3,8 +3,11 @@
   gatherings.forms.DateSuggestionVoteWidget.
   field (required): the bound field, e.g. form.date_suggestions.
   toggle: true renders checkboxes ("I can make it"), otherwise read-only results.
+  disabled: render the checkboxes disabled (a poll that no longer takes votes).
+  row_post_url: with toggle, each row posts its own change there (HTMX, gatherings:poll_vote).
+  Options carry note: "Free in your calendar" for the viewer's free days in the Fellowship calendar.
 {% endcomment %}<ul class="qb-votes">
   {% for choice in field %}{% with option=choice.data %}
-    <li>{% if toggle %}{% include "includes/vote_row.html" with row_id=option.value date=option.suggestion.date time=option.suggestion.time count=option.vote_count total=option.ballot_total voters=option.voters leading=option.leading input_name=field.html_name input_value=option.value checked=option.selected %}{% else %}{% include "includes/vote_row.html" with row_id=option.value date=option.suggestion.date time=option.suggestion.time count=option.vote_count total=option.voter_total voters=option.voters leading=option.leading %}{% endif %}</li>
+    <li{% if toggle and row_post_url %} hx-post="{{ row_post_url }}" hx-trigger="change" hx-vals='{"suggestion": "{{ option.value }}"}' hx-sync="this:queue last"{% endif %}>{% if toggle %}{% include "includes/vote_row.html" with row_id=option.value date=option.suggestion.date time=option.suggestion.time count=option.vote_count total=option.ballot_total voters=option.voters leading=option.leading input_name=field.html_name input_value=option.value checked=option.selected disabled=disabled note=option.note %}{% else %}{% include "includes/vote_row.html" with row_id=option.value date=option.suggestion.date time=option.suggestion.time count=option.vote_count total=option.voter_total voters=option.voters leading=option.leading %}{% endif %}</li>
   {% endwith %}{% endfor %}
 </ul>

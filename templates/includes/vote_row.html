@@ -6,6 +6,7 @@
   voters: optional list of display names.
   leading: true for the date with the most votes.
   state: optional date tile state ("confirmed" for the picked date).
+  note: optional short line under the voters, e.g. "Free in your calendar".
   With input_name the row is a toggle (a label around a visually hidden checkbox):
     input_name, input_value, checked, disabled. Without input_name it renders read-only.
   questboard.js keeps the count and the bar in step when the checkbox changes.
@@ -16,6 +17,7 @@
     <span class="qb-vote-count" id="vote-{{ row_id }}-count"><span data-vote-count>{{ count|default:0 }}</span>{% if total %} / {{ total }}{% endif %} {% translate "can make it" %}</span>
     {% if total %}<span class="qb-vote-bar" aria-hidden="true"><span class="qb-vote-bar-fill" data-vote-bar style="--qb-vote-share: {% widthratio count|default:0 total 100 %}%"></span></span>{% endif %}
     {% if voters %}<span class="qb-vote-voters">{{ voters|join:", " }}</span>{% endif %}
+    {% if note %}<span class="qb-vote-note">{{ note }}</span>{% endif %}
   </span>
   {% if input_name %}<span class="qb-vote-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m5 10.5 3.2 3.2L15 7"/></svg></span>
 </label>{% else %}</div>{% endif %}

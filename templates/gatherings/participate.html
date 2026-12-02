@@ -49,7 +49,24 @@
   <div class="qb-gathering-layout">
     <div class="qb-stack">
       <section class="qb-panel" aria-labelledby="participation-heading">
-        {% if current_participation and gathering.is_scheduling %}
+        {% if fellowship_poll.is_member %}
+          {% translate "When can you make it?" as panel_title %}
+          {% translate "Tap every date that works for you." as panel_subtitle %}
+          {% include "includes/panel_header.html" with title=panel_title subtitle=panel_subtitle heading_id="participation-heading" %}
+          {% include "gatherings/partials/poll_votes.html" %}
+          {% if current_participation %}
+            <form method="post" class="qb-leave-form">
+              {% csrf_token %}
+              <button class="btn btn-quiet" type="submit" name="action" value="remove">{% translate "Take back my answer" %}</button>
+            </form>
+          {% endif %}
+        {% elif fellowship_poll %}
+          {% translate "Date poll" as panel_title %}
+          {% blocktranslate with name=fellowship_poll.fellowship.name asvar panel_subtitle %}{{ name }} is looking for a date.{% endblocktranslate %}
+          {% include "includes/panel_header.html" with title=panel_title subtitle=panel_subtitle heading_id="participation-heading" %}
+          {% include "gatherings/partials/poll_access.html" with access=fellowship_poll %}
+          {% include "gatherings/partials/vote_list.html" with field=form.date_suggestions %}
+        {% elif current_participation and gathering.is_scheduling %}
           {% translate "Your dates" as panel_title %}
           {% blocktranslate with nickname=current_participation.nickname asvar panel_subtitle %}You joined as {{ nickname }}. Tap every date that works for you.{% endblocktranslate %}
           {% include "includes/panel_header.html" with title=panel_title subtitle=panel_subtitle heading_id="participation-heading" %}
