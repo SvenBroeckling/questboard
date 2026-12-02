@@ -267,6 +267,28 @@
   margin: 0 0 var(--qb-space-3);
 }
 
+/* Date poll panel: whose poll it is, and the confirm modal's date and consequences. */
+.qb-poll-starter-note {
+  border-left: 3px solid var(--qb-gold);
+  color: var(--qb-ink-muted);
+  margin: 0 0 var(--qb-space-3);
+  padding-left: var(--qb-space-3);
+}
+
+.qb-confirm-date {
+  font-family: var(--qb-font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 var(--qb-space-3);
+}
+
+.qb-confirm-effects {
+  display: grid;
+  gap: var(--qb-space-2);
+  margin: 0;
+  padding-left: var(--qb-space-5);
+}
+
 /* Tabs of the fellowship gathering page (managers only). They sit on the header's bottom line. */
 .qb-page-header--tabs {
   padding-bottom: 0;

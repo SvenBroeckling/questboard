@@ -337,7 +337,8 @@ class GatheringManagement:
             "discord_form": forms.get("discord_form") or self.discord_form(),
             "suggestion_formset": forms.get("suggestion_formset") or self.suggestion_formset(),
             "can_upload_image": self.request.user.is_authenticated,
-            "date_suggestions": gathering.date_suggestions.prefetch_related("selections__participation"),
+            "date_suggestions": self.date_suggestions_with_effects(),
+            "confirm_effects": self.confirm_effects(),
             # People who ticked at least one date; a participation without votes has not voted.
             "poll_voter_count": gathering.participations.filter(date_selections__isnull=False).distinct().count(),
         }
@@ -361,6 +362,35 @@ class GatheringManagement:
             for value, label in Gathering.Status.choices
         ]
         return context
+
+    def date_suggestions_with_effects(self):
+        """The poll's dates, each with what confirming it does (see do_confirm_suggestion).
+
+        ``staying_count`` voted for the date and stays, ``leaving_count`` leaves the party, and
+        ``mail_count`` of those who stay get the confirmation mail (Participation.wants_email).
+        """
+        suggestions = list(self.gathering.date_suggestions.prefetch_related("selections__participation"))
+        party_size = self.gathering.participations.count()
+        for suggestion in suggestions:
+            staying = [selection.participation for selection in suggestion.selections.all()]
+            suggestion.staying_count = len(staying)
+            suggestion.leaving_count = party_size - len(staying)
+            suggestion.mail_count = sum(1 for participation in staying if participation.wants_email)
+        return suggestions
+
+    def confirm_effects(self):
+        """What confirming a date sends, as notification_service.notify does it.
+
+        CONFIRMED is a one-shot event: a gathering confirmed once before sends nothing again.
+        """
+        gathering = self.gathering
+        sent_before = NotificationEvent.objects.filter(
+            gathering=gathering, event=NotificationEvent.Event.CONFIRMED
+        ).exists()
+        return {
+            "sends_nothing": sent_before,
+            "posts_to_discord": not sent_before and gathering.post_to_discord and bool(discord_webhook_for(gathering)),
+        }
 
     def done(self):
         return redirect(self.panel_url if self.action in self.PANEL_ACTIONS else self.success_url)
@@ -805,6 +835,11 @@ class FellowshipGatheringView(ParticipateView):
             context["can_manage"] = True
             # A panel form with errors opens on the Manage tab; without JS too.
             context["manage_tab_active"] = bool(GatheringManagement.PANEL_FORMS & forms.keys())
+            # Someone else's poll: the poll panel says whose it is and why this manager may confirm it.
+            if self.gathering.creator_id != self.request.user.pk:
+                creator = self.gathering.creator
+                context["poll_starter"] = creator.display_name if creator else self.gathering.gm_name
+                context["manager_role"] = self.membership.membership_type
         return context
 
     def post(self, request, *args, **kwargs):

@@ -147,6 +147,65 @@ class FellowshipGatheringPageTests(FellowshipPollFixtures, TestCase):
         self.assertContains(response, gathering_panel.replace(">", " hidden>"))
         self.assertContains(response, "is-invalid")
 
+    def test_the_poll_panel_says_whose_poll_it_is_to_other_managers(self):
+        admin = get_user_model().objects.create_user(username="kesh", email="kesh@example.com", password="pw")
+        FellowshipMembership.objects.create(
+            fellowship=self.fellowship, user=admin, membership_type=FellowshipMembership.Type.ADMIN
+        )
+        started = "mira started this date poll. You can still confirm a date, because you are"
+        for user, note in (
+            (self.gm, None),
+            (self.second_gm, f"{started} a GM of Lantern Company."),
+            (admin, f"{started} an admin of Lantern Company."),
+        ):
+            with self.subTest(user.username):
+                self.client.force_login(user)
+                response = self.client.get(self.poll.public_url())
+                if note:
+                    self.assertContains(response, note)
+                else:
+                    self.assertNotContains(response, "started this date poll")
+        # Without a creator, the GM name stands in.
+        Gathering.objects.filter(pk=self.poll.pk).update(creator=None, gm_name="Old Mira")
+        self.assertContains(self.client.get(self.poll.public_url()), "Old Mira started this date poll.")
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    @patch("gatherings.services.requests.post")
+    def test_the_confirm_modal_says_what_confirming_does(self, post):
+        post.return_value = Mock()
+        notified = self.poll.participations.create(nickname="ash", email="ash@example.com", notifications_enabled=True)
+        quiet = self.poll.participations.create(nickname="quiet")
+        other = self.poll.participations.create(nickname="other", email="o@example.com", notifications_enabled=True)
+        notified.date_selections.create(suggestion=self.first)
+        quiet.date_selections.create(suggestion=self.first)
+        other.date_selections.create(suggestion=self.second)
+        self.client.force_login(self.second_gm)
+
+        response = self.client.get(self.poll.public_url())
+        self.assertContains(response, f'data-bs-target="#confirm-suggestion-{self.first.pk}"')
+        self.assertContains(response, f'id="confirm-suggestion-{self.first.pk}"')
+        self.assertContains(response, "2 people voted for this date and stay in the party.")
+        self.assertContains(response, "1 other person leaves the party and gets no mail.")
+        self.assertContains(response, "1 of them gets a mail with a calendar invitation.")
+        self.assertContains(response, "The others did not switch on mail notifications.")
+        self.assertContains(response, "Nothing is posted on Discord.")
+
+        # With Discord switched on, the Fellowship webhook posts the confirmation.
+        Gathering.objects.filter(pk=self.poll.pk).update(post_to_discord=True)
+        response = self.client.get(self.poll.public_url())
+        self.assertContains(response, "A message on Discord says that the gathering is confirmed.")
+
+        # The modal's form confirms, and the mails match what it said.
+        self.client.post(self.poll.public_url(), {"action": "confirm_suggestion", "suggestion_id": self.first.pk})
+        self.assertEqual([message.to for message in mail.outbox], [["ash@example.com"]])
+        self.assertEqual(post.call_count, 1)
+
+        # Confirmed once, a reopened poll sends nothing on the next confirmation.
+        Gathering.objects.filter(pk=self.poll.pk).update(status=Gathering.Status.SCHEDULING)
+        response = self.client.get(self.poll.public_url())
+        self.assertContains(response, "This gathering was confirmed once before")
+        self.assertNotContains(response, "A message on Discord says")
+
     def test_managers_confirm_a_date_and_delete_on_the_page(self):
         voter = self.poll.participations.create(user=self.player, nickname="ash")
         voter.date_selections.create(suggestion=self.second)
