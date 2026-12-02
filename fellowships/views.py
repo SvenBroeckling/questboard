@@ -3,6 +3,7 @@ from datetime import date, datetime
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import redirect_to_login
 from django.db import transaction
 from django.db.models import Count
 from django.http import Http404, JsonResponse
@@ -19,6 +20,7 @@ from gatherings.services import notification_service
 
 from .forms import (
     EmailInvitationForm,
+    FellowshipDiscordForm,
     FellowshipForm,
     FellowshipImageForm,
     FellowshipMembershipTypeForm,
@@ -33,6 +35,7 @@ from .models import (
     FellowshipMembership,
 )
 from .services import send_access_request_notification, send_invitation_email
+from .utils import safe_next_url
 
 
 def calendar_months_for(fellowship, user, year, month_numbers):
@@ -333,8 +336,10 @@ class FixedFellowshipGatheringCreateView(LoginRequiredMixin, View):
 class FellowshipAccessRequestView(LoginRequiredMixin, View):
     def dispatch(self, request, *args, **kwargs):
         self.fellowship = get_object_or_404(Fellowship, slug=kwargs["slug"])
+        # A poll page sends visitors here with ``next`` so they land back on the poll afterwards.
+        self.next_url = safe_next_url(request, self.fellowship.get_absolute_url())
         if request.user.is_authenticated and self._already_has_access(request.user):
-            return redirect(self.fellowship)
+            return redirect(self.next_url)
         return super().dispatch(request, *args, **kwargs)
 
     def _already_has_access(self, user):
@@ -357,7 +362,7 @@ class FellowshipAccessRequestView(LoginRequiredMixin, View):
     def post(self, request, *args, **kwargs):
         if self.fellowship.is_closed:
             messages.error(request, _("This Fellowship is closed."))
-            return redirect(self.fellowship)
+            return redirect(self.next_url)
         access_request, created = FellowshipAccessRequest.objects.get_or_create(
             fellowship=self.fellowship,
             user=request.user,
@@ -365,7 +370,7 @@ class FellowshipAccessRequestView(LoginRequiredMixin, View):
         if created:
             self.notify_admins(access_request)
             messages.success(request, _("Your access request has been sent."))
-        return redirect(self.fellowship)
+        return redirect(self.next_url)
 
     def render_confirm(self, access_request):
         return render(
@@ -403,6 +408,7 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
         context.setdefault("email_form", EmailInvitationForm())
         context.setdefault("image_form", FellowshipImageForm(instance=self.object))
         context.setdefault("visibility_form", FellowshipVisibilityForm(instance=self.object))
+        context.setdefault("discord_form", FellowshipDiscordForm(instance=self.object))
         return context
 
     def post(self, request, *args, **kwargs):
@@ -420,6 +426,13 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
             return redirect("fellowships:manage", pk=self.object.pk)
         if action == "email_invite":
             return self.create_email_invitation()
+        if action == "save_discord":
+            discord_form = FellowshipDiscordForm(request.POST, instance=self.object)
+            if not discord_form.is_valid():
+                return self.render_to_response(self.get_context_data(discord_form=discord_form))
+            discord_form.save()
+            messages.success(request, _("Discord settings saved."))
+            return redirect("fellowships:manage", pk=self.object.pk)
         if action == "save_image":
             image_form = FellowshipImageForm(self.request.POST, self.request.FILES, instance=self.object)
             if not image_form.is_valid():
@@ -541,6 +554,47 @@ class FellowshipManageView(LoginRequiredMixin, DetailView):
         self.object.record_activity(FellowshipActivity.Event.INVITATION_CREATED, actor=self.request.user)
         messages.success(self.request, _("Shareable invitation link created."))
         return redirect("fellowships:manage", pk=self.object.pk)
+
+
+class FellowshipJoinView(View):
+    """Join a Fellowship as a player through the link to one of its open date polls.
+
+    Fellowship admins opt in with ``poll_links_admit_members``. The poll's public hash is the
+    capability, so it has to name a date poll of this Fellowship that is still collecting votes.
+    """
+
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        fellowship = get_object_or_404(
+            Fellowship, slug=kwargs["slug"], closed_at__isnull=True, poll_links_admit_members=True
+        )
+        gathering = get_object_or_404(
+            Gathering,
+            fellowship=fellowship,
+            public_hash=request.POST.get("gathering") or request.GET.get("gathering") or "",
+            status=Gathering.Status.SCHEDULING,
+        )
+        next_url = safe_next_url(request, gathering.public_url())
+        if not request.user.is_authenticated:
+            return redirect_to_login(next_url)
+        with transaction.atomic():
+            membership, created = FellowshipMembership.objects.get_or_create(
+                fellowship=fellowship,
+                user=request.user,
+                defaults={"membership_type": FellowshipMembership.Type.PLAYER},
+            )
+            if created:
+                # An open request would otherwise wait for an admin although the user is already in.
+                fellowship.access_requests.filter(
+                    user=request.user, status=FellowshipAccessRequest.Status.PENDING
+                ).update(status=FellowshipAccessRequest.Status.APPROVED, resolved_at=timezone.now())
+                fellowship.record_activity(
+                    FellowshipActivity.Event.MEMBER_JOINED, actor=request.user, gathering=gathering
+                )
+        if created:
+            messages.success(request, _("You joined %(fellowship)s.") % {"fellowship": fellowship.name})
+        return redirect(next_url)
 
 
 class FellowshipInvitationAcceptView(View):

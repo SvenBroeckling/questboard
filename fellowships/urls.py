@@ -7,6 +7,7 @@ app_name = "fellowships"
 urlpatterns = [
     path("new/", views.FellowshipCreateView.as_view(), name="create"),
     path("invite/<str:token>/", views.FellowshipInvitationAcceptView.as_view(), name="accept"),
+    path("<slug:slug>/join/", views.FellowshipJoinView.as_view(), name="join"),
     path("<slug:slug>/request-access/", views.FellowshipAccessRequestView.as_view(), name="request_access"),
     path("<slug:slug>/calendar/", views.FellowshipCalendarView.as_view(), name="calendar"),
     path(
