@@ -97,7 +97,10 @@ class FixedFellowshipGatheringCreateForm(forms.Form):
 
 class SchedulingGatheringCreateForm(forms.ModelForm):
     post_to_discord = forms.BooleanField(
-        label=_("Post the poll to the Fellowship's Discord channel"), required=False, initial=True
+        label=_("Post the poll to the Fellowship's Discord channel"),
+        help_text=_("Only Fellowships with a Discord channel get the post."),
+        required=False,
+        initial=True,
     )
 
     class Meta:
@@ -322,10 +325,13 @@ class DateSuggestionVoteWidget(forms.CheckboxSelectMultiple):
     - ``vote_count`` and ``voters``: yes votes and nicknames, the viewer's current choice included,
     - ``leading``: most votes (ties included),
     - ``voter_total``: people with at least one stored vote (bar scale for read-only rows),
-    - ``ballot_total``: the other voters plus the viewer (bar scale for toggle rows).
+    - ``ballot_total``: the other voters plus the viewer (bar scale for toggle rows),
+    - ``is_free`` and its ``note``: the date is in ``free_dates``, the viewer's free days from the
+      Fellowship calendar.
     """
 
     participation = None
+    free_dates = frozenset()
 
     def optgroups(self, name, value, attrs=None):
         groups = super().optgroups(name, value, attrs)
@@ -344,6 +350,8 @@ class DateSuggestionVoteWidget(forms.CheckboxSelectMultiple):
             if option["selected"] and self.participation:
                 voters.append(self.participation.nickname)
             option["suggestion"] = suggestion
+            option["is_free"] = suggestion.date in self.free_dates
+            option["note"] = _("Free in your calendar") if option["is_free"] else ""
             option["voters"] = voters
             option["vote_count"] = len(others) + (1 if option["selected"] else 0)
         top_count = max((option["vote_count"] for option in options), default=0)
@@ -404,9 +412,12 @@ class SchedulingDateSelectionForm(forms.Form):
         widget=DateSuggestionVoteWidget,
     )
 
-    def __init__(self, *args, gathering, participation=None, **kwargs):
+    def __init__(self, *args, gathering, participation=None, free_dates=frozenset(), allow_empty=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["date_suggestions"].queryset = gathering.date_suggestions.all()
         self.fields["date_suggestions"].widget.participation = participation
+        self.fields["date_suggestions"].widget.free_dates = frozenset(free_dates)
+        # The one-tap list of Fellowship polls saves every change, including taking back the last date.
+        self.fields["date_suggestions"].required = not allow_empty
         if participation and not self.is_bound:
             self.initial["date_suggestions"] = participation.date_selections.values_list("suggestion_id", flat=True)

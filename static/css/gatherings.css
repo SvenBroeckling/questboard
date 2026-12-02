@@ -184,3 +184,85 @@
   margin-top: var(--qb-space-5);
   padding-top: var(--qb-space-4);
 }
+
+/* Fellowship polls (participate + admin) */
+.qb-poll-votes {
+  display: grid;
+  gap: var(--qb-space-3);
+}
+
+/* Free days from the Fellowship calendar: dashed moss, the same mark as the note on a vote row,
+ * because both point at the member's own calendar, not at votes. */
+.qb-free-days {
+  align-items: center;
+  background: var(--qb-moss-tint);
+  border: 1px dashed var(--qb-moss);
+  border-radius: var(--qb-radius-card);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qb-space-2) var(--qb-space-3);
+  justify-content: space-between;
+  padding: var(--qb-space-3) var(--qb-space-4);
+}
+
+.qb-vote-note {
+  align-items: center;
+  display: inline-flex;
+  font-size: 0.85rem;
+  gap: var(--qb-space-2);
+}
+
+.qb-vote-note::before {
+  border: 1px dashed var(--qb-moss);
+  border-radius: var(--qb-radius-pill);
+  background: var(--qb-moss-tint);
+  content: "";
+  flex: none;
+  height: 0.75rem;
+  width: 0.75rem;
+}
+
+.qb-vote-status,
+.qb-poll-waiting,
+.qb-poll-confirm-note {
+  color: var(--qb-ink-muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.qb-vote-status--error {
+  color: var(--qb-danger);
+  font-weight: 600;
+}
+
+.qb-poll-waiting strong {
+  color: var(--qb-ink);
+  font-weight: 600;
+}
+
+.qb-leave-form + .qb-poll-waiting,
+.qb-poll-votes + .qb-poll-waiting {
+  margin-top: var(--qb-space-3);
+}
+
+.qb-panel-header + .qb-poll-waiting,
+.qb-poll-waiting + .qb-poll-confirm-note {
+  margin-bottom: var(--qb-space-3);
+}
+
+/* Non-members of a Fellowship poll: the way in, above the read-only results. */
+.qb-poll-gate {
+  background: var(--qb-surface-2);
+  border: 1px solid var(--qb-line);
+  border-radius: var(--qb-radius-card);
+  margin-bottom: var(--qb-space-4);
+  padding: var(--qb-space-4);
+}
+
+.qb-poll-gate h3 {
+  margin: 0 0 var(--qb-space-2);
+}
+
+.qb-poll-gate p {
+  margin: 0 0 var(--qb-space-3);
+}

@@ -28,7 +28,7 @@
       {{ suggestion_formset.management_form }}
       <div id="date-suggestion-rows" class="qb-suggestion-rows" data-suggestion-rows>
         {% for suggestion_form in suggestion_formset %}
-          {% if forloop.counter <= 2 or suggestion_form.has_changed or suggestion_form.errors %}
+          {% if forloop.counter <= 2 or suggestion_form.initial or suggestion_form.has_changed or suggestion_form.errors %}
             {% include "gatherings/partials/suggestion_row.html" with suggestion_form=suggestion_form removable=True %}
           {% endif %}
         {% endfor %}

@@ -1,0 +1,44 @@
+{% load i18n %}{% comment %}
+  The way in for a visitor of a Fellowship poll who is not a member (decision F8: members vote).
+  access (required): the fellowship_poll context of ParticipateView. Every link leads back to the poll.
+{% endcomment %}{% with fellowship=access.fellowship %}
+<div class="qb-poll-gate" role="region" aria-labelledby="poll-gate-heading">
+  {% if access.join_url %}
+    <h3 class="h5" id="poll-gate-heading">{% blocktranslate with name=fellowship.name %}Join {{ name }} to vote{% endblocktranslate %}</h3>
+    {% if user.is_authenticated %}
+      <p>{% blocktranslate with name=fellowship.name %}Members of {{ name }} pick the date for this session. You join as a player and can vote right away.{% endblocktranslate %}</p>
+      <form method="post" action="{{ access.join_url }}" class="qb-action-bar">
+        {% csrf_token %}
+        <input type="hidden" name="gathering" value="{{ access.join_gathering }}">
+        <input type="hidden" name="next" value="{{ gathering.public_url }}">
+        <button class="btn btn-primary" type="submit">{% blocktranslate with name=fellowship.name %}Join {{ name }}{% endblocktranslate %}</button>
+      </form>
+    {% else %}
+      <p>{% blocktranslate with name=fellowship.name %}Members of {{ name }} pick the date for this session. Log in or create an account, then join with one tap. You come straight back to this poll.{% endblocktranslate %}</p>
+      <div class="qb-action-bar">
+        <a class="btn btn-primary" href="{{ access.login_url }}">{% translate "Log in" %}</a>
+        <a class="btn btn-outline-secondary" href="{{ access.register_url }}">{% translate "Create account" %}</a>
+      </div>
+    {% endif %}
+  {% elif not user.is_authenticated %}
+    <h3 class="h5" id="poll-gate-heading">{% translate "Only members vote here" %}</h3>
+    <p>{% blocktranslate with name=fellowship.name %}Members of {{ name }} pick the date for this session. Log in if you are one. You come straight back to this poll.{% endblocktranslate %}</p>
+    <div class="qb-action-bar">
+      <a class="btn btn-primary" href="{{ access.login_url }}">{% translate "Log in" %}</a>
+      <a class="btn btn-outline-secondary" href="{{ access.register_url }}">{% translate "Create account" %}</a>
+    </div>
+  {% elif access.access_request_url %}
+    <h3 class="h5" id="poll-gate-heading">{% translate "Only members vote here" %}</h3>
+    <p>{% blocktranslate with name=fellowship.name %}Ask the admins of {{ name }} to let you in. Once they accept, you can vote on this poll.{% endblocktranslate %}</p>
+    <div class="qb-action-bar">
+      <a class="btn btn-primary" href="{{ access.access_request_url }}">{% translate "Request access" %}</a>
+    </div>
+  {% elif access.access_request.status == "pending" %}
+    <h3 class="h5" id="poll-gate-heading">{% translate "Your request is pending" %}</h3>
+    <p class="mb-0">{% blocktranslate with name=fellowship.name %}The admins of {{ name }} have your request. Once they accept it, you can vote on this poll.{% endblocktranslate %}</p>
+  {% else %}
+    <h3 class="h5" id="poll-gate-heading">{% translate "Only members vote here" %}</h3>
+    <p class="mb-0">{% blocktranslate with fellowship=fellowship.name %}Only members of {{ fellowship }} can vote on this poll.{% endblocktranslate %}</p>
+  {% endif %}
+</div>
+{% endwith %}

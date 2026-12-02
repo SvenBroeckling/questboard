@@ -1,0 +1,3 @@
+{% load i18n %}{% comment %}
+  Who has not answered a Fellowship poll yet. members (required): users without a vote.
+{% endcomment %}<p id="poll-waiting" class="qb-poll-waiting">{% if members %}{% translate "Not answered yet:" %} {% for member in members %}<strong>{{ member.display_name }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{% translate "Everyone in the Fellowship has answered." %}{% endif %}</p>

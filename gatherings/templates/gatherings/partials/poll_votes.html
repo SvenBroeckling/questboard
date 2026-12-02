@@ -1,20 +1,34 @@
 {% load i18n %}{% comment %}
-  Vote list of a date poll, the swap target of the one-tap endpoints (gatherings:poll_vote_toggle,
-  gatherings:poll_vote_free_days). Minimal markup; P3 styles it.
-  Context: gathering, vote_rows, voter_count, poll_closed, can_vote_free_days, poll_error.
-{% endcomment %}<div id="poll-votes" class="qb-stack" hx-target="this" hx-swap="outerHTML">
-  {% if poll_error %}<p class="text-danger mb-0" role="alert">{{ poll_error }}</p>{% endif %}
-  <ul class="qb-votes">
-    {% for row in vote_rows %}
-      <li hx-post="{% url 'gatherings:poll_vote_toggle' gathering.public_hash row.suggestion.pk %}" hx-trigger="change">
-        {% include "includes/vote_row.html" with row_id=row.suggestion.pk date=row.suggestion.date time=row.suggestion.time count=row.count total=voter_count voters=row.names leading=row.is_leading input_name="date_suggestions" input_value=row.suggestion.pk checked=row.selected disabled=poll_closed %}
-        {% if row.is_free %}<span class="qb-vote-free small text-muted">{% translate "Free in your calendar" %}</span>{% endif %}
-      </li>
-    {% endfor %}
-  </ul>
-  {% if can_vote_free_days %}
-    <div class="qb-action-bar">
-      <button class="btn btn-outline-secondary" type="button" hx-post="{% url 'gatherings:poll_vote_free_days' gathering.public_hash %}">{% translate "Vote for my free days" %}</button>
-    </div>
-  {% endif %}
+  One-tap vote list of a Fellowship poll for members, and the response of its endpoints
+  (gatherings:poll_vote, gatherings:poll_vote_free_days).
+
+  Each row posts only its own change (hx-vals "suggestion"), so taps never overwrite one another
+  and questboard.js keeps the counts in step. The list is not swapped; only the status line, the
+  free-days offer and the "not answered yet" line come back from the server. "Vote for my free days"
+  changes several ticks on the server, so it swaps the whole block. Without JavaScript both forms
+  post normally and redirect back to the poll.
+
+  Context: gathering, vote_form, poll_closed, can_vote_free_days, missing_members, poll_error, poll_saved.
+{% endcomment %}{% url 'gatherings:poll_vote' gathering.public_hash as vote_url %}<div id="poll-votes" class="qb-poll-votes">
+  <div id="poll-free-days">
+    {% if can_vote_free_days %}
+      {% url 'gatherings:poll_vote_free_days' gathering.public_hash as free_days_url %}
+      <form method="post" action="{{ free_days_url }}" class="qb-free-days" hx-post="{{ free_days_url }}" hx-target="#poll-votes" hx-swap="outerHTML">
+        {% csrf_token %}
+        <p class="mb-0">{% translate "Some of these dates are free in your Fellowship calendar." %}</p>
+        <button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Vote for my free days" %}</button>
+      </form>
+    {% endif %}
+  </div>
+  <form method="post" action="{{ vote_url }}" class="qb-vote-form" hx-target="#poll-vote-status" hx-select="#poll-vote-status" hx-select-oob="#poll-free-days,#poll-waiting" hx-swap="outerHTML">
+    {% csrf_token %}
+    {% include "gatherings/partials/vote_form_fields.html" with field=vote_form.date_suggestions disabled=poll_closed row_post_url=vote_url %}
+    <p id="poll-vote-status" class="qb-vote-status{% if poll_error %} qb-vote-status--error{% endif %}" role="status">{% if poll_error %}{{ poll_error }}{% elif poll_saved %}{% translate "Saved. Tap again to take a date back." %}{% else %}{% translate "Each tap is saved right away." %}{% endif %}</p>
+    <noscript>
+      <div class="qb-action-bar">
+        <button class="btn btn-primary" type="submit">{% translate "Save my dates" %}</button>
+      </div>
+    </noscript>
+  </form>
+  {% if gathering.fellowship_id %}{% include "gatherings/partials/poll_waiting.html" with members=missing_members %}{% endif %}
 </div>

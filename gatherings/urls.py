@@ -10,10 +10,6 @@ urlpatterns = [
     path("admin/<str:admin_hash>/", views.GatheringAdminView.as_view(), name="admin"),
     path("calendar/<str:public_hash>/", views.GatheringCalendarView.as_view(), name="calendar"),
     path("join/<str:public_hash>/", views.ParticipateView.as_view(), name="participate"),
-    path(
-        "join/<str:public_hash>/vote/<int:suggestion_id>/",
-        views.PollVoteToggleView.as_view(),
-        name="poll_vote_toggle",
-    ),
+    path("join/<str:public_hash>/vote/", views.PollVoteSaveView.as_view(), name="poll_vote"),
     path("join/<str:public_hash>/vote/free-days/", views.PollVoteFreeDaysView.as_view(), name="poll_vote_free_days"),
 ]

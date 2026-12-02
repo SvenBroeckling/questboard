@@ -18,6 +18,7 @@ from ..models import Gathering, NotificationEvent, SchedulingDateSelection
 from ..services import NotificationService
 from ..tasks import process_registration_deadlines, send_due_reminders
 from ..validators import validate_discord_webhook
+from ..views import GatheringAdminView
 
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
@@ -642,6 +643,13 @@ class GatheringWorkflowTests(TestCase):
         attending.date_selections.create(suggestion=suggestion)
         elsewhere = gathering.participations.create(nickname="Vale")
         elsewhere.date_selections.create(suggestion=other_suggestion)
+        gathering.participations.create(nickname="Undecided")
+        self.assertEqual(
+            self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash})).context[
+                "poll_voter_count"
+            ],
+            2,
+        )
 
         response = self.client.post(
             reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
@@ -657,13 +665,18 @@ class GatheringWorkflowTests(TestCase):
         # Only those who can make the picked date stay in the party.
         self.assertEqual(list(gathering.participations.all()), [attending])
 
-        # A confirmed gathering is no longer a poll: picking another date changes nothing.
-        self.client.post(
-            reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
-            {"action": "confirm_suggestion", "suggestion_id": other_suggestion.pk},
-        )
+        # A second manager confirming another date at the same time still holds the poll as it was
+        # loaded (scheduling); the claim on the status stops them, so they cannot prune the party.
+        stale = Gathering.objects.get(pk=gathering.pk)
+        stale.status = Gathering.Status.SCHEDULING
+        with patch.object(GatheringAdminView, "get_object", return_value=stale):
+            self.client.post(
+                reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),
+                {"action": "confirm_suggestion", "suggestion_id": other_suggestion.pk},
+            )
         gathering.refresh_from_db()
         self.assertEqual(gathering.gathering_day, suggestion.date)
+        self.assertEqual(list(gathering.participations.all()), [attending])
 
     def test_gathering_pages_link_to_attached_fellowship(self):
         fellowship = Fellowship.objects.create(name="Lantern Company")
