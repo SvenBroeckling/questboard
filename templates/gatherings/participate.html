@@ -15,7 +15,7 @@
 
 {% block hero %}
 {% blocktranslate with game_system=gathering.game_system gm_name=gathering.gm_name asvar meta_line %}{{ game_system }}, run by {{ gm_name }}{% endblocktranslate %}
-<header class="qb-page-header">
+<header class="qb-page-header{% if can_manage %} qb-page-header--tabs{% endif %}">
   <div class="container qb-page-header-inner">
     {% if gathering.is_fixed_date %}
       {% include "includes/date_tile.html" with date=gathering.gathering_day time=gathering.gathering_time size="lg" state="confirmed" tile_class="qb-page-header-media" %}
@@ -40,18 +40,30 @@
         {% endif %}
         {% if can_manage %}
           <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#statusModal">{% translate "Change status" %}</button>
-          <a class="btn btn-outline-secondary" href="#manage">{% translate "Manage" %}</a>
         {% elif can_edit_gathering %}
           <a class="btn btn-outline-secondary" href="{{ gathering.admin_url }}">{% translate "Edit gathering" %}</a>
         {% endif %}
       </div>
     {% endif %}
   </div>
+  {% if can_manage %}
+    {% comment %}Tabs for managers. The URL hash names the open tab (questboard.js); without JS both panels show and the tabs jump to them.{% endcomment %}
+    <div class="container">
+      <div class="qb-tabs" role="tablist" aria-label="{% translate 'Gathering page' %}" data-tabs>
+        <a class="qb-tab" id="tab-gathering" href="#gathering" role="tab" aria-controls="gathering" aria-selected="{% if manage_tab_active %}false{% else %}true{% endif %}" data-tab="gathering">{% translate "Gathering" %}</a>
+        <a class="qb-tab" id="tab-manage" href="#manage" role="tab" aria-controls="manage" aria-selected="{% if manage_tab_active %}true{% else %}false{% endif %}" data-tab="manage">{% translate "Manage" %}</a>
+      </div>
+    </div>
+  {% endif %}
 </header>
 {% endblock %}
 
 {% block content %}
 <div class="container qb-page">
+  {% if can_manage %}
+    <noscript><style>.qb-tab-panel[hidden] { display: grid !important; }</style></noscript>
+    <div id="gathering" class="qb-tab-panel" role="tabpanel" aria-labelledby="tab-gathering"{% if manage_tab_active %} hidden{% endif %}>
+  {% endif %}
   <div class="qb-gathering-layout">
     <div class="qb-stack">
       <section class="qb-panel" aria-labelledby="participation-heading">
@@ -191,12 +203,10 @@
   </div>
 
   {% if can_manage %}
-    <section id="manage" class="qb-manage" aria-labelledby="manage-heading">
-      <header class="qb-manage-header">
-        <h2 id="manage-heading">{% translate "Manage gathering" %}</h2>
-        {% blocktranslate with name=gathering.fellowship.name asvar manage_note %}Only the admins and GMs of {{ name }} see this part.{% endblocktranslate %}
-        <p>{{ manage_note }}</p>
-      </header>
+    </div>
+    <section id="manage" class="qb-tab-panel" role="tabpanel" aria-labelledby="tab-manage"{% if not manage_tab_active %} hidden{% endif %}>
+      {% blocktranslate with name=gathering.fellowship.name asvar manage_note %}Only the admins and GMs of {{ name }} see this tab.{% endblocktranslate %}
+      <p class="qb-manage-note">{{ manage_note }}</p>
       <div class="qb-gathering-layout">
         <div class="qb-stack">
           {% include "gatherings/partials/manage_details.html" %}

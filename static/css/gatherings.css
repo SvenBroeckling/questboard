@@ -269,20 +269,55 @@
 
 /* Manage band on the page of a Fellowship gathering (participate.html, #manage): the panels of the
    admin page under one heading, set apart from the part every member sees. */
-.qb-manage {
-  border-top: 1px solid var(--qb-line);
-  display: grid;
-  gap: var(--qb-space-5);
-  margin-top: var(--qb-space-7);
-  padding-top: var(--qb-space-6);
-  scroll-margin-top: var(--qb-space-5);
+/* Tabs of the fellowship gathering page (managers only). They sit on the header's bottom line. */
+.qb-page-header--tabs {
+  padding-bottom: 0;
 }
 
-.qb-manage-header h2 {
+.qb-tabs {
+  display: flex;
+  gap: var(--qb-space-5);
+  margin-bottom: -1px;
+  margin-top: var(--qb-space-5);
+}
+
+.qb-tab {
+  border-bottom: 3px solid transparent;
+  color: var(--qb-ink-muted);
+  font-weight: 600;
+  padding: var(--qb-space-2) var(--qb-space-1) var(--qb-space-3);
+  text-decoration: none;
+  transition: color var(--qb-duration), border-color var(--qb-duration);
+}
+
+.qb-tab:hover {
+  border-bottom-color: var(--qb-line-strong);
+  color: var(--qb-ink);
+}
+
+.qb-tab[aria-selected="true"] {
+  border-bottom-color: var(--qb-moss);
+  color: var(--qb-ink);
+}
+
+.qb-tab:focus-visible {
+  border-radius: var(--qb-radius-control);
+}
+
+.qb-tab-panel {
+  display: grid;
+  gap: var(--qb-space-5);
+  /* A link to #manage scrolls the panel up, but keeps the tabs in view. */
+  scroll-margin-top: var(--qb-space-8);
+}
+
+.qb-manage-note {
+  color: var(--qb-ink-muted);
   margin: 0;
 }
 
-.qb-manage-header p {
-  color: var(--qb-ink-muted);
-  margin: var(--qb-space-1) 0 0;
+@media (prefers-reduced-motion: reduce) {
+  .qb-tab {
+    transition: none;
+  }
 }
