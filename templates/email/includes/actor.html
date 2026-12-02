@@ -1,0 +1,12 @@
+{% load static %}{% comment %}
+  The person a mail is about (inviter, game master, the requester): avatar, name, one line.
+  name (required), line (optional, e.g. "invites you to The Grey Wanderers"),
+  avatar_url: absolute URL of the user's avatar; without it the default avatar PNG is used.
+{% endcomment %}<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 0 0 24px;">
+  <tr>
+    <td style="padding-right: 12px; vertical-align: middle;"><img class="qb-avatar" src="{% if avatar_url %}{{ avatar_url }}{% else %}{{ base_url }}{% static 'img/email/default-avatar.png' %}{% endif %}" width="44" height="44" alt=""></td>
+    <td class="qb-text" style="vertical-align: middle;">
+      <span class="qb-actor-name">{{ name }}</span>{% if line %}<br><span class="qb-muted qb-small">{{ line }}</span>{% endif %}
+    </td>
+  </tr>
+</table>

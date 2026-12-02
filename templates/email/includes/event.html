@@ -1,0 +1,27 @@
+{% load i18n %}{% comment %}
+  A gathering at a glance: date tile, title and up to three meta lines.
+  date (None for a poll or an open gathering: shows "?"), time, title (required),
+  meta, meta2, meta3: short lines such as the game system or the game master.
+{% endcomment %}<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="qb-event" style="margin: 8px 0 24px;">
+  <tr>
+    <td style="padding: 16px; vertical-align: top; width: 64px;">
+      <table role="presentation" cellspacing="0" cellpadding="0" border="0" class="qb-tile">
+        <tr><td class="qb-tile-cap">&nbsp;</td></tr>
+        {% if date %}
+          <tr><td class="qb-text qb-tile-weekday">{{ date|date:"D" }}</td></tr>
+          <tr><td class="qb-tile-day">{{ date|date:"j" }}</td></tr>
+          <tr><td class="qb-text qb-tile-month">{{ date|date:"M" }}</td></tr>
+          {% if time %}<tr><td class="qb-text qb-tile-time">{{ time|time:"TIME_FORMAT" }}</td></tr>{% endif %}
+        {% else %}
+          <tr><td class="qb-tile-day" style="padding: 12px 0;">?</td></tr>
+        {% endif %}
+      </table>
+    </td>
+    <td class="qb-text" style="padding: 16px 16px 16px 0; vertical-align: middle;">
+      <div class="qb-event-title">{{ title }}</div>
+      {% if meta %}<div class="qb-muted qb-small">{{ meta }}</div>{% endif %}
+      {% if meta2 %}<div class="qb-muted qb-small">{{ meta2 }}</div>{% endif %}
+      {% if meta3 %}<div class="qb-muted qb-small">{{ meta3 }}</div>{% endif %}
+    </td>
+  </tr>
+</table>

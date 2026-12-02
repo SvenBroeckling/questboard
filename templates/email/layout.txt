@@ -1,0 +1,11 @@
+{% load i18n %}{% autoescape off %}QuestBoard
+==========
+{% block actor %}{% endblock %}
+{% block heading %}{% endblock %}
+----------------------------------------
+
+{% block content %}{% endblock %}{% block action %}{% endblock %}
+
+----------------------------------------
+{% block footer %}{% endblock %}QuestBoard: {{ base_url }}/
+{% endautoescape %}

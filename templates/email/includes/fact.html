@@ -1,0 +1,4 @@
+{% comment %}
+  One label/value row. Use inside <table role="presentation" width="100%" class="qb-text" style="margin: 0 0 24px;">.
+  label, value (required), first: true for the first row (no top border).
+{% endcomment %}<tr{% if not first %} class="qb-fact-row"{% endif %}><td class="qb-text qb-fact-label">{{ label }}</td><td class="qb-text qb-fact-value">{{ value }}</td></tr>

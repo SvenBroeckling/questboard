@@ -1,0 +1,7 @@
+{% load i18n %}{% comment %}
+  The one call to action of a mail, a bulletproof button plus the plain link below it.
+  url (required), label (required), fallback: set to False to hide the plain link.
+{% endcomment %}<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 8px 0 0;">
+  <tr><td class="qb-button"><a href="{{ url }}" class="qb-button-link">{{ label }}</a></td></tr>
+</table>
+{% if fallback is not False %}<p class="qb-fallback" style="margin: 16px 0 0;">{% translate "If the button does not work, open this link:" %}<br><a href="{{ url }}" class="qb-link qb-muted">{{ url }}</a></p>{% endif %}
