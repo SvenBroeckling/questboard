@@ -12,7 +12,9 @@ from .models import SEND_RETRY_DELAY_SECONDS, Email
 def send_email(self, email_id):
     """Send one queued Email; retries five times, five minutes apart. The row keeps the last error.
 
-    A run that loses the claim returns quietly: the run holding the lease sends or retries.
+    A run that loses the claim returns quietly: the run holding the lease sends or retries. When
+    the last retry fails too, the mail is marked (gave_up_at), so requeue_stale_emails, which is
+    meant for lost tasks, does not start the same failing chain again.
     """
     email = Email.objects.filter(pk=email_id, sent_at__isnull=True).first()
     if email is None:
@@ -20,6 +22,8 @@ def send_email(self, email_id):
     if not email.claim_try():
         return
     if not email.deliver():
+        if self.request.retries >= self.max_retries:
+            Email.objects.filter(pk=email.pk, sent_at__isnull=True).update(gave_up_at=timezone.now())
         raise self.retry()
 
 
@@ -57,8 +61,9 @@ def stale_emails():
 
     Queued, scheduled (eta) and last tried all lie more than MAIL_QUEUE_REQUEUE_AFTER_MINUTES
     back. That span is longer than a retry gap plus the send lease (mail_queue.E002), so a
-    mail between two Celery retries or with a live claim never counts as stale. Mails that
-    used up MAIL_QUEUE_MAX_REQUEUES are left alone; they fail for good until queued by hand.
+    mail between two Celery retries or with a live claim never counts as stale. Mails whose
+    send task used up its retries (gave_up_at) and mails that used up MAIL_QUEUE_MAX_REQUEUES
+    are left alone; they fail for good until queued by hand.
     """
     now = timezone.now()
     cutoff = now - timedelta(minutes=settings.MAIL_QUEUE_REQUEUE_AFTER_MINUTES)
@@ -69,6 +74,7 @@ def stale_emails():
         queued_at__lt=cutoff,
         queued_at__gte=now - REQUEUE_WINDOW,
         requeue_count__lt=settings.MAIL_QUEUE_MAX_REQUEUES,
+        gave_up_at__isnull=True,
     )
 
 

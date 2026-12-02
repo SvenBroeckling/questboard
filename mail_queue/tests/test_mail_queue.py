@@ -260,6 +260,33 @@ class RequeueTests(TestCase):
         email.refresh_from_db()
         self.assertEqual(email.requeue_count, 0)
 
+    def test_mails_whose_retries_are_used_up_are_not_requeued(self):
+        tried_again, gave_up = self._email(tried_minutes_ago=30), self._email(tried_minutes_ago=30)
+
+        # A failing try before the last retry leaves the mail to the retry chain.
+        with (
+            mock.patch.object(Email, "send", side_effect=OSError("mailbox unknown")),
+            mock.patch.object(send_email, "retry", side_effect=Retry()),
+        ):
+            send_email.apply(args=(tried_again.pk,), retries=send_email.max_retries - 1)
+            send_email.apply(args=(gave_up.pk,), retries=send_email.max_retries)
+        tried_again.refresh_from_db()
+        gave_up.refresh_from_db()
+        self.assertIsNone(tried_again.gave_up_at)
+        self.assertIsNotNone(gave_up.gave_up_at)
+
+        # Both look stale later, but only the lost task is started again.
+        Email.objects.update(
+            queued_at=timezone.now() - timedelta(hours=1), last_try_at=timezone.now() - timedelta(minutes=30)
+        )
+        self.assertEqual(self._requeue(), (1, [tried_again.pk]))
+
+        # "Queue again" in the admin clears the mark.
+        with mock.patch("mail_queue.tasks.send_email.apply_async"):
+            gave_up.queue()
+        gave_up.refresh_from_db()
+        self.assertIsNone(gave_up.gave_up_at)
+
     def test_requeued_mail_is_sent_by_the_worker(self):
         email = self._email()
         self._requeue()

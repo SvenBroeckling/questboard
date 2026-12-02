@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 19:27+0100\n"
+"POT-Creation-Date: 2026-12-02 19:40+0100\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -1280,7 +1280,7 @@ msgstr "Wann"
 msgid "No deadline"
 msgstr "Kein Anmeldeende"
 
-#: gatherings/services.py:498 mail_queue/admin.py:54
+#: gatherings/services.py:498 mail_queue/admin.py:63
 #: mail_queue/templates/mail_queue/text/gathering_notification.txt:6
 msgid "Status"
 msgstr "Status"
@@ -1735,7 +1735,7 @@ msgstr "Runde auf Discord angekündigt."
 msgid "Gathering settings saved."
 msgstr "Rundeneinstellungen gespeichert."
 
-#: gatherings/views.py:616
+#: gatherings/views.py:620
 #, python-format
 msgid ""
 "Date poll for %(session_name)s, a %(game_system)s gathering by %(gm_name)s."
@@ -1743,7 +1743,7 @@ msgstr ""
 "Terminfindung für %(session_name)s, eine %(game_system)s-Runde von "
 "%(gm_name)s."
 
-#: gatherings/views.py:627
+#: gatherings/views.py:631
 #, python-format
 msgid ""
 "Join %(session_name)s, a %(game_system)s gathering by %(gm_name)s on "
@@ -1752,60 +1752,60 @@ msgstr ""
 "Tritt %(session_name)s bei, einer %(game_system)s-Runde von %(gm_name)s am "
 "%(starts_at)s."
 
-#: gatherings/views.py:634
+#: gatherings/views.py:638
 #, python-format
 msgid "Join %(session_name)s, a %(game_system)s gathering by %(gm_name)s."
 msgstr ""
 "Tritt %(session_name)s bei, einer %(game_system)s-Runde von %(gm_name)s."
 
-#: gatherings/views.py:640
+#: gatherings/views.py:644
 #, python-format
 msgid "%(description)s Location: %(location)s"
 msgstr "%(description)s Ort: %(location)s"
 
-#: gatherings/views.py:684
+#: gatherings/views.py:688
 msgid "You left the gathering."
 msgstr "Du hast die Runde verlassen."
 
-#: gatherings/views.py:707 gatherings/views.py:870
+#: gatherings/views.py:711 gatherings/views.py:873
 msgid "Your date selection was updated."
 msgstr "Deine Terminauswahl wurde aktualisiert."
 
-#: gatherings/views.py:714 templates/gatherings/participate.html:105
+#: gatherings/views.py:718 templates/gatherings/participate.html:105
 msgid "This gathering is no longer open for participation."
 msgstr "Diese Runde ist nicht länger offen für eine Teilnahme."
 
-#: gatherings/views.py:720
+#: gatherings/views.py:724
 msgid "You are already signed up for this gathering."
 msgstr "Du bist bereits für diese Runde angemeldet."
 
-#: gatherings/views.py:723 gatherings/views.py:916 gatherings/views.py:942
-#: gatherings/views.py:968
+#: gatherings/views.py:727 gatherings/views.py:919 gatherings/views.py:945
+#: gatherings/views.py:971
 msgid "This gathering is full."
 msgstr "Diese Runde ist voll."
 
-#: gatherings/views.py:743
+#: gatherings/views.py:747
 msgid "You or this nickname are already signed up for this gathering."
 msgstr "Du oder dieser Spitzname sind bereits für diese Runde angemeldet."
 
-#: gatherings/views.py:751
+#: gatherings/views.py:755
 msgid "You joined the gathering."
 msgstr "Du bist der Runde beigetreten."
 
-#: gatherings/views.py:825
+#: gatherings/views.py:828
 msgid "Enter a nickname to vote."
 msgstr "Gib einen Spitznamen ein, um abzustimmen."
 
-#: gatherings/views.py:908 gatherings/views.py:935
+#: gatherings/views.py:911 gatherings/views.py:938
 msgid "Those dates are no longer part of this poll. Reload the page."
 msgstr ""
 "Diese Termine gehören nicht mehr zur Terminfindung. Lade die Seite neu."
 
-#: gatherings/views.py:956
+#: gatherings/views.py:959
 msgid "Only Fellowship polls know your free days."
 msgstr "Freie Tage gibt es nur bei Terminfindungen einer Gemeinschaft."
 
-#: gatherings/views.py:965
+#: gatherings/views.py:968
 msgid "None of the suggested dates is marked free in your calendar."
 msgstr ""
 "Keiner der vorgeschlagenen Termine ist in deinem Kalender als frei markiert."
@@ -1830,19 +1830,19 @@ msgstr "Jetzt noch einmal senden"
 msgid "Queue again"
 msgstr "Erneut einreihen"
 
-#: mail_queue/admin.py:52
+#: mail_queue/admin.py:60
 msgid "Info"
 msgstr "Info"
 
-#: mail_queue/admin.py:53
+#: mail_queue/admin.py:61
 msgid "Mail"
 msgstr "Mail"
 
-#: mail_queue/admin.py:57
+#: mail_queue/admin.py:68
 msgid "sent"
 msgstr "gesendet"
 
-#: mail_queue/admin.py:61 mail_queue/models.py:80
+#: mail_queue/admin.py:72 mail_queue/models.py:80
 msgid "last result"
 msgstr "letztes Ergebnis"
 
@@ -1912,37 +1912,50 @@ msgid ""
 "lost. Queueing it by hand resets this."
 msgstr ""
 "Wie oft die Mail automatisch neu eingereiht wurde, weil ihr Sendeauftrag "
-"verloren ging. Reiht man sie von Hand ein, beginnt die Zählung von vorn."
+"verloren ging. Reihst du sie von Hand ein, beginnt die Zählung von vorn."
 
-#: mail_queue/models.py:93 mail_queue/models.py:198
+#: mail_queue/models.py:91
+msgid "retries used up at"
+msgstr "Versuche aufgebraucht am"
+
+#: mail_queue/models.py:96
+msgid ""
+"The send task failed on every retry. Automatic re-queues skip this mail, "
+"because they are meant for lost tasks. Queueing it by hand clears this."
+msgstr ""
+"Der Sendeauftrag ist bei jedem Versuch gescheitert. Die automatische "
+"Neueinreihung lässt diese Mail aus, weil sie für verlorene Aufträge gedacht "
+"ist. Reihst du die Mail von Hand ein, wird diese Markierung gelöscht."
+
+#: mail_queue/models.py:103 mail_queue/models.py:209
 msgid "email"
 msgstr "E-Mail"
 
-#: mail_queue/models.py:94
+#: mail_queue/models.py:104
 msgid "emails"
 msgstr "E-Mails"
 
-#: mail_queue/models.py:199
+#: mail_queue/models.py:210
 msgid "file name"
 msgstr "Dateiname"
 
-#: mail_queue/models.py:200
+#: mail_queue/models.py:211
 msgid "content"
 msgstr "Inhalt"
 
-#: mail_queue/models.py:201
+#: mail_queue/models.py:212
 msgid "content type"
 msgstr "Inhaltstyp"
 
-#: mail_queue/models.py:201
+#: mail_queue/models.py:212
 msgid "For example \"text/calendar\"."
 msgstr "Zum Beispiel \"text/calendar\"."
 
-#: mail_queue/models.py:203
+#: mail_queue/models.py:214
 msgid "content type parameters"
 msgstr "Parameter des Inhaltstyps"
 
-#: mail_queue/models.py:206
+#: mail_queue/models.py:217
 msgid ""
 "Extra Content-Type parameters, such as {\"method\": \"REQUEST\"} for a "
 "calendar invitation."
@@ -1950,11 +1963,11 @@ msgstr ""
 "Zusätzliche Content-Type-Parameter, etwa {\"method\": \"REQUEST\"} für eine "
 "Kalendereinladung."
 
-#: mail_queue/models.py:209
+#: mail_queue/models.py:220
 msgid "inline"
 msgstr "inline"
 
-#: mail_queue/models.py:211
+#: mail_queue/models.py:222
 msgid ""
 "Send without a Content-Disposition, as mail clients expect for calendar "
 "invitations."
@@ -1962,11 +1975,11 @@ msgstr ""
 "Ohne Content-Disposition senden, so wie Mailprogramme es bei "
 "Kalendereinladungen erwarten."
 
-#: mail_queue/models.py:215
+#: mail_queue/models.py:226
 msgid "attachment"
 msgstr "Anhang"
 
-#: mail_queue/models.py:216
+#: mail_queue/models.py:227
 msgid "attachments"
 msgstr "Anhänge"
 
