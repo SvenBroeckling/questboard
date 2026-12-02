@@ -267,8 +267,6 @@
   margin: 0 0 var(--qb-space-3);
 }
 
-/* Manage band on the page of a Fellowship gathering (participate.html, #manage): the panels of the
-   admin page under one heading, set apart from the part every member sees. */
 /* Tabs of the fellowship gathering page (managers only). They sit on the header's bottom line. */
 .qb-page-header--tabs {
   padding-bottom: 0;

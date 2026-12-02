@@ -174,7 +174,14 @@ document.addEventListener("DOMContentLoaded", () => {
       if (panel) panel.hidden = !selected;
     });
   };
-  const hashTarget = () => location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const hashTarget = () => {
+    if (location.hash.length <= 1) return null;
+    try {
+      return document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    } catch (error) {
+      return null; // A malformed hash such as #%E0 names no element.
+    }
+  };
   const tabForHash = (tabList) => {
     const target = hashTarget();
     if (!target) return null;
