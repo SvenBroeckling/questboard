@@ -142,6 +142,25 @@ class GatheringWorkflowTests(TestCase):
     @override_settings(
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
         ADMINS=[("Ops", "ops@example.org")],
+        DEBUG_EMAIL=True,
+        DEBUG_EMAIL_RECIPIENT="dev@example.org",
+    )
+    def test_admin_alerts_follow_the_debug_email_redirect(self):
+        gathering = Gathering.objects.create(
+            gm_name="Mira",
+            game_system="Dragonbane",
+            session_name="Storm Keep",
+            gathering_date=timezone.now() + timedelta(days=10),
+            minimum_players=1,
+        )
+
+        NotificationService().notify_admins_gathering_created(gathering, Mock(build_absolute_uri=lambda path: path))
+
+        self.assertEqual([message.to for message in mail.outbox], [["dev@example.org"]])
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        ADMINS=[("Ops", "ops@example.org")],
     )
     def test_admin_can_upload_gathering_image_for_pages_and_cards(self):
         media_root = tempfile.mkdtemp()

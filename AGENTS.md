@@ -130,11 +130,12 @@ Notifications:
 
 Mail:
 
-- Every outbound mail goes through `mail_queue.mails.queue_mail(name, to, context=..., recipient=..., user=...)`, one call per address. Only `mail_admins()` (error logging and the gathering admin alerts) sends directly. Never build `EmailMultiAlternatives` or call `send_mail()` in app code.
+- Every outbound mail goes through `mail_queue.mails.queue_mail(name, to, context=..., recipient=..., user=...)`, one call per address. Only Django's error logging (`AdminEmailHandler`) sends directly; the gathering admin alerts use `queue_rendered_mail()`. Never build `EmailMultiAlternatives` or call `send_mail()` in app code.
 - A mail named `<name>` is `mail_queue/templates/mail_queue/subject/<name>.txt` (optional when the caller passes `subject=`), `text/<name>.txt` and `html/<name>.html`, which extends `mail_queue/html/base.html`. Password reset goes through `profiles.forms.QuestBoardPasswordResetForm.send_mail()`.
 - `mail_context()` adds `LANGUAGE_CODE`, `base_url`, `logo_url`, `recipient`, `user` and `avatar_url` to every mail; image and link URLs in mails must be absolute and come from there.
 - `queue_mail()` stores an `Email` row and queues it after the surrounding transaction commits; the `send_email` task sends it, records failures in `last_result` and retries five times. Attachments are stored in the database (`MailAttachment`, `inline=True` for iTIP parts), so web and worker need no shared media.
 - With `DEBUG_EMAIL` (default: `DEBUG`) every mail goes only to `DEBUG_EMAIL_RECIPIENT`; without a recipient nothing is sent. With `MAIL_QUEUE_SEND_IMMEDIATELY` (default: `DEBUG`) mails are sent inside the request, so development needs no Celery worker. The test runner forces immediate sending and switches the redirect off.
+- The daily beat task `purge_old_emails` deletes sent mails after `MAIL_QUEUE_KEEP_SENT_DAYS` (30) and unsent ones after `MAIL_QUEUE_KEEP_UNSENT_DAYS` (90). The privacy page states both numbers, so change them only together with that text in mind.
 
 Background jobs:
 
@@ -266,6 +267,7 @@ Relevant settings:
 - `CELERY_TASK_ALWAYS_EAGER`
 - `DEFAULT_FROM_EMAIL`
 - `DEBUG_EMAIL`, `DEBUG_EMAIL_RECIPIENT`, `MAIL_QUEUE_SEND_IMMEDIATELY`
+- `MAIL_QUEUE_KEEP_SENT_DAYS`, `MAIL_QUEUE_KEEP_UNSENT_DAYS`
 - `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `EMAIL_TIMEOUT`
 - `REGISTRATION_OPEN`
 - `ACCOUNT_ACTIVATION_DAYS`

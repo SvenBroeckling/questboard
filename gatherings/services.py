@@ -5,7 +5,6 @@ from urllib.parse import urljoin
 
 import requests
 from django.conf import settings
-from django.core.mail import mail_admins
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.templatetags.static import static
@@ -14,7 +13,7 @@ from django.utils import formats, timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
-from mail_queue.mails import MailAttachment, mail_context, queue_mail
+from mail_queue.mails import MailAttachment, mail_context, queue_mail, queue_rendered_mail
 
 from .models import Gathering, NotificationEvent
 from .validators import is_valid_discord_webhook
@@ -338,17 +337,20 @@ class NotificationService:
         return titles[event]
 
     def _mail_admins(self, subject, message):
-        if not settings.ADMINS:
+        """Alert every ADMINS address through the mail queue, like mail_admins() would.
+
+        Going through the queue applies the DEBUG_EMAIL redirect and the retention purge.
+        """
+        addresses = [admin[1] if isinstance(admin, (list, tuple)) else admin for admin in settings.ADMINS]
+        if not addresses:
             return
-        mail_admins(
-            subject,
-            message,
-            html_message=render_to_string(
-                "mail_queue/html/admin_notification.html",
-                {**mail_context(), "subject": subject, "message": message},
-            ),
-            fail_silently=True,
+        subject = f"{settings.EMAIL_SUBJECT_PREFIX}{subject}"
+        html = render_to_string(
+            "mail_queue/html/admin_notification.html",
+            {**mail_context(), "subject": subject, "message": message},
         )
+        for address in addresses:
+            queue_rendered_mail(address, subject, message, html, from_email=settings.SERVER_EMAIL)
 
     def _admin_gathering_message(self, gathering, request, heading):
         public_url = request.build_absolute_uri(gathering.public_url())
