@@ -1,7 +1,14 @@
 {% load i18n %}
 <section class="qb-panel" aria-labelledby="fellowship-members-heading">
-  {% translate "Members" as members_title %}
-  {% include "includes/panel_header.html" with title=members_title heading_id="fellowship-members-heading" %}
+  <div class="qb-panel-header">
+    <div><h2 class="qb-panel-title" id="fellowship-members-heading">{% translate "Members" %}</h2></div>
+    {% if can_invite %}
+      <button class="btn btn-sm btn-outline-secondary qb-invite-toggle" type="button" data-bs-toggle="modal" data-bs-target="#invite-member-modal">
+        <svg class="qb-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="6" cy="5" r="2.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 14c0-2.6 2-4.5 4.5-4.5s4.5 1.9 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 4.5v5M10.5 7h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        {% translate "Invite" %}
+      </button>
+    {% endif %}
+  </div>
   <ul class="qb-rows">
     {% for membership in memberships %}
       <li class="qb-row qb-fellowship-member">
@@ -12,3 +19,4 @@
     {% endfor %}
   </ul>
 </section>
+{% if can_invite %}{% include "fellowships/partials/invite_member_modal.html" %}{% endif %}

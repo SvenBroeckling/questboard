@@ -17,8 +17,11 @@ def secure_invitation_token():
     return secrets.token_urlsafe(32)
 
 
+INVITATION_VALID_DAYS = 14
+
+
 def invitation_expiry():
-    return timezone.now() + timedelta(days=14)
+    return timezone.now() + timedelta(days=INVITATION_VALID_DAYS)
 
 
 class Fellowship(models.Model):

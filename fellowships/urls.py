@@ -18,6 +18,7 @@ urlpatterns = [
     path(
         "<slug:slug>/availability/toggle/", views.FellowshipAvailabilityToggleView.as_view(), name="availability_toggle"
     ),
+    path("<slug:slug>/invite/", views.FellowshipInviteView.as_view(), name="invite"),
     path("<slug:slug>/", views.FellowshipDetailView.as_view(), name="detail"),
     path("<int:pk>/manage/", views.FellowshipManageView.as_view(), name="manage"),
 ]

@@ -1,0 +1,15 @@
+{% load i18n %}
+<div class="modal fade" id="invite-member-modal" tabindex="-1" aria-labelledby="invite-member-title" aria-hidden="true" data-focus-first-field>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title fs-5" id="invite-member-title">{% translate "Invite to the Fellowship" %}</h2>
+          <p class="qb-modal-subtitle mb-0">{{ fellowship.name }}</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      {% include "fellowships/partials/invite_member_form.html" %}
+    </div>
+  </div>
+</div>

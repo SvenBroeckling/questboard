@@ -4530,3 +4530,35 @@ msgstr "Passwort zurücksetzen - QuestBoard"
 msgid "Enter your email address and we will send a reset link."
 msgstr ""
 "Gib deine E-Mail-Adresse ein und wir senden dir einen Link zum Zurücksetzen."
+
+#: fellowships/templates/fellowships/partials/detail_members.html:10
+msgid "Invite"
+msgstr "Einladen"
+
+#: fellowships/templates/fellowships/partials/invite_member_modal.html:7
+msgid "Invite to the Fellowship"
+msgstr "In die Gemeinschaft einladen"
+
+#: fellowships/templates/fellowships/partials/invite_member_form.html:6
+#, python-format
+msgid ""
+"We email an invitation link to this address. It is valid for %(days)s day "
+"and only works for an account with this address."
+msgid_plural ""
+"We email an invitation link to this address. It is valid for %(days)s days "
+"and only works for an account with this address."
+msgstr[0] ""
+"Wir schicken einen Einladungslink an diese Adresse. Er gilt %(days)s Tag und "
+"funktioniert nur mit einem Konto, das diese Adresse hat."
+msgstr[1] ""
+"Wir schicken einen Einladungslink an diese Adresse. Er gilt %(days)s Tage und "
+"funktioniert nur mit einem Konto, das diese Adresse hat."
+
+#: fellowships/views.py
+msgid "The invitation was not sent. Please check the email address."
+msgstr "Die Einladung wurde nicht verschickt. Prüfe bitte die E-Mail-Adresse."
+
+#: fellowships/views.py
+#, python-format
+msgid "Invitation sent to %(email)s."
+msgstr "Einladung an %(email)s verschickt."

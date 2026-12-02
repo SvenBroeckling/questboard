@@ -588,6 +588,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Modals with a form put the cursor in their first field, and back into the field an HTMX
+  // re-render marked invalid.
+  document.addEventListener("shown.bs.modal", (event) => {
+    if (!event.target.matches("[data-focus-first-field]")) return;
+    event.target.querySelector("input:not([type=hidden]), select, textarea")?.focus();
+  });
+  document.body.addEventListener("htmx:afterSettle", (event) => {
+    event.detail?.elt?.closest?.(".modal.show")?.querySelector(".is-invalid")?.focus();
+  });
+
   document.body.addEventListener("htmx:afterSwap", (event) => {
     // Only the activity pager, so unrelated HTMX swaps leave the URL alone.
     if (!event.detail?.requestConfig?.elt?.closest?.("[data-activity-pager]")) {

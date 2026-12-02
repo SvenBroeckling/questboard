@@ -480,3 +480,21 @@
     flex: 0 0 calc(12% - var(--qb-space-3));
   }
 }
+
+/* Invite modal on the detail page -------------------------------------------------------- */
+
+.qb-invite-toggle {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--qb-space-2);
+}
+
+.qb-invite-toggle svg {
+  flex: none;
+}
+
+.qb-invite-lead {
+  color: var(--qb-ink-muted);
+  font-size: 0.9375rem;
+  margin: 0;
+}
