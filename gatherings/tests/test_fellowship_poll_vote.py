@@ -47,6 +47,36 @@ class FellowshipPollVoteTests(FellowshipPollFixtures, TestCase):
         self.assertTrue(Participation.objects.filter(pk=participation.pk).exists())
         self.assertEqual(post.call_count, 1)
 
+    def test_select_all_sets_every_date_or_none_in_one_request(self):
+        self.client.force_login(self.player)
+        url = reverse("gatherings:poll_vote", args=[self.poll.public_hash])
+        page = self.client.get(self.poll.public_url())
+        self.assertContains(page, f'data-select-all-url="{url}"')
+
+        # The ticks the page sends along do not matter, only all_dates does.
+        response = self.client.post(url, {"all_dates": "1", "date_suggestions": [self.first.pk]}, **HTMX)
+
+        self.assertTrue(response.context["poll_saved"])
+        participation = Participation.objects.get(gathering=self.poll, user=self.player)
+        self.assertCountEqual(
+            participation.date_selections.values_list("suggestion", flat=True), [self.first.pk, self.second.pk]
+        )
+        self.assertContains(response, 'id="poll-votes"')
+
+        self.client.post(url, {"all_dates": "0", "date_suggestions": [self.first.pk]}, **HTMX)
+
+        self.assertFalse(participation.date_selections.exists())
+        self.assertTrue(Participation.objects.filter(pk=participation.pk).exists())
+
+        public_poll = Gathering.objects.create(
+            session_name="Open poll", game_system="Custom RPG", minimum_players=1, status=Gathering.Status.SCHEDULING
+        )
+        public_poll.date_suggestions.create(date=self.first_day)
+        self.client.logout()
+        page = self.client.get(public_poll.public_url())
+        self.assertContains(page, "data-select-all-date-suggestions")
+        self.assertNotContains(page, "data-select-all-url")
+
     def test_only_members_vote_on_fellowship_polls(self):
         cases = {"anonymous": None, "outsider": self.outsider}
         for label, user in cases.items():

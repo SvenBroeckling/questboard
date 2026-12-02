@@ -756,8 +756,9 @@ class PollVoteSaveView(PollVoteView):
     """Store the visitor's yes votes.
 
     A tap (HTMX) sends ``suggestion`` and sets just that date to the state of its checkbox, so a
-    request that was already on its way cannot undo another date. Without JavaScript the form posts
-    the whole list and the votes become exactly the ticked dates.
+    request that was already on its way cannot undo another date. "Select all dates" sends
+    ``all_dates`` (1 or 0) and sets every date of the poll, or none, in one request. Without
+    JavaScript the form posts the whole list and the votes become exactly the ticked dates.
     """
 
     def post(self, request, *args, **kwargs):
@@ -765,12 +766,19 @@ class PollVoteSaveView(PollVoteView):
             return self.respond(error)
         if "suggestion" in request.POST:
             return self.set_one(request.POST["suggestion"], request.POST.getlist("date_suggestions"))
+        if "all_dates" in request.POST:
+            selected_ids = set()
+            if request.POST["all_dates"] == "1":
+                selected_ids = set(self.gathering.date_suggestions.values_list("pk", flat=True))
+            return self.replace_votes(selected_ids)
         form = SchedulingDateSelectionForm(
             request.POST, gathering=self.gathering, participation=self.participation, allow_empty=True
         )
         if not form.is_valid():
             return self.respond(_("Those dates are no longer part of this poll. Reload the page."))
-        selected_ids = set(form.cleaned_data["date_suggestions"].values_list("pk", flat=True))
+        return self.replace_votes(set(form.cleaned_data["date_suggestions"].values_list("pk", flat=True)))
+
+    def replace_votes(self, selected_ids):
         if not selected_ids and not self.participation:
             return self.respond()
         participation, created = self.participation_for_vote()

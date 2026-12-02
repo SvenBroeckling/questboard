@@ -83,6 +83,53 @@ document.addEventListener("DOMContentLoaded", () => {
   document.body.addEventListener("htmx:responseError", takeBackVote);
   document.body.addEventListener("htmx:sendError", takeBackVote);
 
+  // "Select all dates" (gatherings/partials/vote_form_fields.html). Delegated, so it keeps working
+  // after HTMX swaps the vote block. It ticks the rows without change events, so the rows of a
+  // one-tap list post nothing. There (data-select-all-url) one request sets all dates or none, and
+  // the block the server sends back replaces the list: the page ends in the stored state.
+  const syncSelectAll = (fieldset) => {
+    const selectAll = fieldset?.querySelector("[data-select-all-date-suggestions]");
+    if (!selectAll) return;
+    const boxes = Array.from(fieldset.querySelectorAll("[data-vote-toggle]"));
+    const ticked = boxes.filter((box) => box.checked).length;
+    selectAll.checked = boxes.length > 0 && ticked === boxes.length;
+    selectAll.indeterminate = ticked > 0 && ticked < boxes.length;
+  };
+  const syncAllSelectAlls = () => document.querySelectorAll(".qb-vote-fieldset").forEach(syncSelectAll);
+  const saveAllVotes = async (selectAll) => {
+    const body = new FormData();
+    body.append("csrfmiddlewaretoken", selectAll.form.querySelector("[name=csrfmiddlewaretoken]").value);
+    body.append("all_dates", selectAll.checked ? "1" : "0");
+    try {
+      const response = await fetch(selectAll.dataset.selectAllUrl, {
+        method: "POST",
+        body,
+        headers: { "HX-Request": "true" },
+        credentials: "same-origin",
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      htmx.swap("#poll-votes", await response.text(), { swapStyle: "outerHTML" }, { select: "#poll-votes" });
+    } catch {
+      // Not saved: show what the server has.
+      htmx.ajax("GET", window.location.href, { target: "#poll-votes", select: "#poll-votes", swap: "outerHTML" });
+    }
+  };
+  document.addEventListener("change", (event) => {
+    const selectAll = event.target.closest?.("[data-select-all-date-suggestions]");
+    if (selectAll) {
+      selectAll.closest(".qb-vote-fieldset").querySelectorAll("[data-vote-toggle]").forEach((box) => {
+        if (box.disabled || box.checked === selectAll.checked) return;
+        box.checked = selectAll.checked;
+        moveVoteCount(box);
+      });
+      if (selectAll.dataset.selectAllUrl) saveAllVotes(selectAll);
+      return;
+    }
+    if (event.target.closest?.("[data-vote-toggle]")) syncSelectAll(event.target.closest(".qb-vote-fieldset"));
+  });
+  syncAllSelectAlls();
+  document.body.addEventListener("htmx:afterSettle", syncAllSelectAlls);
+
   // RPG preference search dropdowns: close with Escape or an outside click.
   // Delegated listeners keep working after HTMX swaps the results or cards.
   document.addEventListener("keydown", (event) => {
@@ -350,30 +397,6 @@ document.addEventListener("DOMContentLoaded", () => {
         collapse.hide();
       }
     });
-  }
-
-  const selectAllDateSuggestions = document.querySelector("[data-select-all-date-suggestions]");
-  const dateSuggestionCheckboxes = Array.from(document.querySelectorAll('input[name="date_suggestions"]'));
-  if (selectAllDateSuggestions && dateSuggestionCheckboxes.length > 0) {
-    const syncSelectAllDateSuggestions = () => {
-      const checkedCount = dateSuggestionCheckboxes.filter((checkbox) => checkbox.checked).length;
-      selectAllDateSuggestions.checked = checkedCount === dateSuggestionCheckboxes.length;
-      selectAllDateSuggestions.indeterminate = checkedCount > 0 && checkedCount < dateSuggestionCheckboxes.length;
-    };
-
-    selectAllDateSuggestions.addEventListener("change", () => {
-      dateSuggestionCheckboxes.forEach((checkbox) => {
-        if (checkbox.checked === selectAllDateSuggestions.checked || checkbox.disabled) return;
-        checkbox.checked = selectAllDateSuggestions.checked;
-        checkbox.dispatchEvent(new Event("change", { bubbles: true }));
-      });
-      syncSelectAllDateSuggestions();
-    });
-
-    dateSuggestionCheckboxes.forEach((checkbox) => {
-      checkbox.addEventListener("change", syncSelectAllDateSuggestions);
-    });
-    syncSelectAllDateSuggestions();
   }
 
   const suggestionRows = document.querySelector("[data-suggestion-rows]");
