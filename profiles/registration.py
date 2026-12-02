@@ -1,16 +1,14 @@
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
-from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
 from django.shortcuts import redirect
-from django.template.loader import render_to_string
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django_registration.backends.activation.views import ActivationView, RegistrationView
 
 from fellowships.models import FellowshipInvitation
+from mail_queue.mails import queue_mail
 
 from .forms import QuestBoardRegistrationForm
 
@@ -80,14 +78,7 @@ class InvitationRegistrationView(RegistrationView):
         activation_key = self.get_activation_key(user)
         context = self.get_email_context(activation_key)
         context["user"] = user
-        subject = "".join(render_to_string(self.email_subject_template, context, request=self.request).splitlines())
-        message = render_to_string(self.email_body_template, context, request=self.request)
-        email = EmailMultiAlternatives(subject, message, settings.DEFAULT_FROM_EMAIL, [user.email])
-        email.attach_alternative(
-            render_to_string("django_registration/activation_email_body.html", context, request=self.request),
-            "text/html",
-        )
-        email.send()
+        queue_mail("activation", user.email, context=context, recipient=user)
 
     def get_email_context(self, activation_key):
         context = super().get_email_context(activation_key)

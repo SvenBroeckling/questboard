@@ -4,12 +4,10 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordResetView, redirect_to_login
 from django.core import signing
 from django.core.exceptions import ValidationError
-from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
 from django.db.models import Case, Exists, F, IntegerField, OuterRef, Q, Value, When
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -24,17 +22,17 @@ from django.views.generic import FormView, TemplateView, UpdateView, View
 
 from fellowships.services import fellowship_activity_context
 from gatherings.models import Gathering
+from mail_queue.mails import queue_mail
 from rpgs.models import RPGAlias, RPGSystem
 
-from .forms import EmailChangeForm, ProfileForm
+from .forms import EmailChangeForm, ProfileForm, QuestBoardPasswordResetForm
 from .models import RPGSystemSuggestion, User, UserRPGPreference
 from .services import create_private_rpg_suggestion, notify_staff_of_rpg_suggestion
 from .tokens import email_change_token_generator
 
 
 class QuestBoardPasswordResetView(PasswordResetView):
-    email_template_name = "registration/password_reset_email.txt"
-    html_email_template_name = "registration/password_reset_email.html"
+    form_class = QuestBoardPasswordResetForm
 
 
 def visible_rpg_preferences(user, *, owner_private=False):
@@ -404,14 +402,7 @@ class EmailChangeView(LoginRequiredMixin, FormView):
             "confirmation_url": confirmation_url,
             "expiration_days": settings.ACCOUNT_ACTIVATION_DAYS,
         }
-        email = EmailMultiAlternatives(
-            render_to_string("profiles/email_change_subject.txt", context).strip(),
-            render_to_string("profiles/email_change_body.txt", context),
-            settings.DEFAULT_FROM_EMAIL,
-            [new_email],
-        )
-        email.attach_alternative(render_to_string("profiles/email_change_body.html", context), "text/html")
-        email.send()
+        queue_mail("email_change", new_email, context=context, recipient=user)
         messages.success(
             self.request,
             _("Check your new email address for the confirmation link."),

@@ -1,0 +1,149 @@
+from unittest import mock
+
+from django.core import mail
+from django.test import TestCase, override_settings
+
+from mail_queue.mails import MailAttachment, mail_context, queue_mail, queue_mail_to_each
+from mail_queue.models import Email
+from mail_queue.tasks import send_email
+from profiles.models import User
+
+LOCMEM = "django.core.mail.backends.locmem.EmailBackend"
+INVITATION_CONTEXT = {"fellowship": None, "invitation_url": "https://q.example/i/1", "expires_at": None}
+
+
+@override_settings(EMAIL_BACKEND=LOCMEM, BASE_URL="https://questboard.example")
+class QueueMailTests(TestCase):
+    def test_queue_mail_stores_and_sends_the_rendered_mail(self):
+        email = queue_mail("fellowship_invitation", "one@example.org", context=INVITATION_CONTEXT)
+
+        email.refresh_from_db()
+        self.assertIsNotNone(email.queued_at)
+        self.assertIsNotNone(email.sent_at)
+        self.assertEqual(email.last_result, "")
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ["one@example.org"])
+        self.assertEqual(message.subject, email.subject)
+        self.assertIn("https://q.example/i/1", message.body)
+        self.assertEqual(message.alternatives[0].mimetype, "text/html")
+        self.assertIn("https://q.example/i/1", message.alternatives[0].content)
+        self.assertTrue(message.alternatives[0].content.startswith("<!doctype html>"))
+
+    def test_queue_mail_to_each_sends_one_mail_per_address_and_skips_blanks(self):
+        sent = queue_mail_to_each(
+            "fellowship_invitation", ["one@example.org", "", None, "two@example.org"], context=INVITATION_CONTEXT
+        )
+
+        self.assertEqual(sent, 2)
+        self.assertEqual([message.to for message in mail.outbox], [["one@example.org"], ["two@example.org"]])
+
+    def test_mail_context_has_absolute_urls_and_no_avatar_without_upload(self):
+        user = User.objects.create_user(username="mira", email="mira@example.org", password="x")
+
+        context = mail_context(recipient=user)
+
+        self.assertEqual(context["base_url"], "https://questboard.example")
+        self.assertTrue(context["logo_url"].startswith("https://questboard.example/static/"))
+        self.assertEqual(context["user"], user)
+        self.assertEqual(context["avatar_url"], "")
+
+    def test_calendar_attachment_survives_the_queue(self):
+        queue_mail(
+            "fellowship_invitation",
+            "one@example.org",
+            context=INVITATION_CONTEXT,
+            headers={"Content-class": "urn:content-classes:calendarmessage"},
+            attachments=[
+                MailAttachment(
+                    filename="cold-orbit.ics",
+                    content="BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nEND:VCALENDAR\r\n",
+                    content_type="text/calendar",
+                    params={"method": "REQUEST"},
+                    inline=True,
+                ),
+                MailAttachment(filename="notes.bin", content=b"\x00\x01", content_type="application/octet-stream"),
+            ],
+        )
+
+        message = mail.outbox[0]
+        self.assertEqual(message.extra_headers["Content-class"], "urn:content-classes:calendarmessage")
+        invite, binary = message.attachments
+        self.assertEqual(invite.get_content_type(), "text/calendar")
+        self.assertEqual(invite.get_param("method"), "REQUEST")
+        self.assertEqual(invite.get_filename(), "cold-orbit.ics")
+        self.assertIsNone(invite.get("Content-Disposition"))
+        self.assertIn("METHOD:REQUEST", invite.get_payload(decode=True).decode())
+        self.assertEqual(binary.get_filename(), "notes.bin")
+        self.assertEqual(binary.get_content_disposition(), "attachment")
+        self.assertEqual(binary.get_payload(decode=True), b"\x00\x01")
+        # The whole message serialises, attachments included.
+        self.assertIn(b'method="REQUEST"', message.message().as_bytes())
+
+
+@override_settings(EMAIL_BACKEND=LOCMEM, DEBUG_EMAIL=True, DEBUG_EMAIL_RECIPIENT="dev@example.org")
+class DebugRedirectTests(TestCase):
+    def test_debug_email_sends_to_and_reply_to_only_to_the_debug_recipient(self):
+        email = queue_mail(
+            "fellowship_invitation", "player@example.org", context=INVITATION_CONTEXT, reply_to="gm@example.org"
+        )
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["dev@example.org"])
+        self.assertEqual(mail.outbox[0].reply_to, ["dev@example.org"])
+        self.assertEqual(mail.outbox[0].cc, [])
+        self.assertEqual(mail.outbox[0].bcc, [])
+        self.assertEqual(mail.outbox[0].recipients(), ["dev@example.org"])
+        # The row keeps the real address, so the admin shows who it was meant for.
+        self.assertEqual(Email.objects.get(pk=email.pk).receivers, "player@example.org")
+
+    @override_settings(DEBUG_EMAIL_RECIPIENT="")
+    def test_debug_email_without_recipient_sends_nothing_and_records_why(self):
+        email = queue_mail("fellowship_invitation", "player@example.org", context=INVITATION_CONTEXT)
+
+        self.assertEqual(mail.outbox, [])
+        email.refresh_from_db()
+        self.assertIsNone(email.sent_at)
+        self.assertIn("DEBUG_EMAIL_RECIPIENT", email.last_result)
+
+
+@override_settings(EMAIL_BACKEND=LOCMEM, MAIL_QUEUE_SEND_IMMEDIATELY=False)
+class WorkerTests(TestCase):
+    def test_queued_mail_is_sent_by_the_task_after_commit(self):
+        with mock.patch("mail_queue.tasks.send_email.apply_async") as apply_async:
+            with self.captureOnCommitCallbacks(execute=True):
+                email = queue_mail("fellowship_invitation", "one@example.org", context=INVITATION_CONTEXT)
+
+        apply_async.assert_called_once_with(args=(email.pk,), eta=None)
+        self.assertEqual(mail.outbox, [])
+
+        send_email.apply(args=(email.pk,))
+
+        email.refresh_from_db()
+        self.assertIsNotNone(email.sent_at)
+        self.assertEqual(mail.outbox[0].to, ["one@example.org"])
+
+    def test_task_does_not_send_a_mail_twice(self):
+        with mock.patch("mail_queue.tasks.send_email.apply_async"):
+            with self.captureOnCommitCallbacks(execute=True):
+                email = queue_mail("fellowship_invitation", "one@example.org", context=INVITATION_CONTEXT)
+
+        send_email.apply(args=(email.pk,))
+        send_email.apply(args=(email.pk,))
+
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_failed_send_keeps_the_error_and_retries(self):
+        with mock.patch("mail_queue.tasks.send_email.apply_async"):
+            with self.captureOnCommitCallbacks(execute=True):
+                email = queue_mail("fellowship_invitation", "one@example.org", context=INVITATION_CONTEXT)
+
+        # Eager retries run at once: one try plus five retries, then the task gives up.
+        with mock.patch.object(Email, "send", side_effect=OSError("relay down")) as send:
+            result = send_email.apply(args=(email.pk,))
+
+        self.assertEqual(send.call_count, 6)
+        self.assertEqual(result.state, "FAILURE")
+        email.refresh_from_db()
+        self.assertIsNone(email.sent_at)
+        self.assertIn("relay down", email.last_result)

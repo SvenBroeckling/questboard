@@ -43,6 +43,7 @@ Do not introduce CDN dependencies. Frontend vendor files live under `static/vend
 - `gatherings/`: gathering models, forms, views, notification service, Celery tasks.
 - `profiles/`: custom user model, profile detail, profile editing, gathering claiming, invitation-aware registration, RPG preferences and suggestions.
 - `fellowships/`: Fellowship groups, memberships, availability calendar, access requests, invitations, activity log.
+- `mail_queue/`: the outbound mail queue (`Email`/`Attachment` rows, the `send_email` Celery task, `queue_mail()`) and every mail template.
 - `rpgs/`: curated RPG system catalog and the Wikimedia Attention Index refresh.
 - `templates/`: project-level templates.
 - `static/`: local CSS, JS, image assets, and vendor frontend assets.
@@ -121,11 +122,19 @@ Notifications:
 - `notify()` records a `NotificationEvent`, sends participant email, posts to Discord, and mirrors the event into the Fellowship activity log. Route new events through it rather than sending mail from a view.
 - Events in `ONE_SHOT_EVENTS` are deduplicated by querying earlier `NotificationEvent` rows, so notification idempotency lives in the database, not in task or view state.
 - Discord posting is isolated in `_post_discord()`.
-- Participant email delivery uses `EmailMultiAlternatives` in `NotificationService._notify_participants()`. Each notified participant receives an individual email; never put multiple participants in `To:`/`Cc:`. Calendar attachments list only that recipient as attendee.
+- Participant email delivery goes through `queue_mail()` in `NotificationService._notify_participants()`. Each notified participant receives an individual email; never put multiple participants in `To:`/`Cc:`. Calendar attachments list only that recipient as attendee.
 - Confirmed and reminder emails for confirmed fixed-date gatherings attach an iTIP `METHOD:REQUEST` calendar part; cancellation emails attach `METHOD:CANCEL`, so mail clients offer to save or remove the event. Both reuse the calendar download's `UID` (`gathering-<pk>@questboard`).
 - Switching a fixed-date gathering to Confirmed or Cancelled on the admin page (`save_status`) calls `notification_service.notify()`, so participants get the same mail, calendar attachment, and Discord notification as the automatic paths. `previous_status` must be captured before form validation, which mutates the instance.
 - `gatherings.services.build_gathering_ical()` renders the iCalendar data shared by email attachments and the calendar download view.
 - Add future providers by extending the service layer, not by adding provider logic directly to views.
+
+Mail:
+
+- Every outbound mail goes through `mail_queue.mails.queue_mail(name, to, context=..., recipient=..., user=...)`, one call per address. Only `mail_admins()` (error logging and the gathering admin alerts) sends directly. Never build `EmailMultiAlternatives` or call `send_mail()` in app code.
+- A mail named `<name>` is `mail_queue/templates/mail_queue/subject/<name>.txt` (optional when the caller passes `subject=`), `text/<name>.txt` and `html/<name>.html`, which extends `mail_queue/html/base.html`. Password reset goes through `profiles.forms.QuestBoardPasswordResetForm.send_mail()`.
+- `mail_context()` adds `LANGUAGE_CODE`, `base_url`, `logo_url`, `recipient`, `user` and `avatar_url` to every mail; image and link URLs in mails must be absolute and come from there.
+- `queue_mail()` stores an `Email` row and queues it after the surrounding transaction commits; the `send_email` task sends it, records failures in `last_result` and retries five times. Attachments are stored in the database (`MailAttachment`, `inline=True` for iTIP parts), so web and worker need no shared media.
+- With `DEBUG_EMAIL` (default: `DEBUG`) every mail goes only to `DEBUG_EMAIL_RECIPIENT`; without a recipient nothing is sent. With `MAIL_QUEUE_SEND_IMMEDIATELY` (default: `DEBUG`) mails are sent inside the request, so development needs no Celery worker. The test runner forces immediate sending and switches the redirect off.
 
 Background jobs:
 
@@ -256,6 +265,7 @@ Relevant settings:
 - `CELERY_RESULT_BACKEND`
 - `CELERY_TASK_ALWAYS_EAGER`
 - `DEFAULT_FROM_EMAIL`
+- `DEBUG_EMAIL`, `DEBUG_EMAIL_RECIPIENT`, `MAIL_QUEUE_SEND_IMMEDIATELY`
 - `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `EMAIL_TIMEOUT`
 - `REGISTRATION_OPEN`
 - `ACCOUNT_ACTIVATION_DAYS`
@@ -344,7 +354,7 @@ Before public deployment:
 - Replace placeholder imprint and privacy policy templates.
 - Set a real `SECRET_KEY`.
 - Set production `ALLOWED_HOSTS`.
-- Configure a real email backend.
+- Configure a real email backend, set `DEBUG_EMAIL=False` and `MAIL_QUEUE_SEND_IMMEDIATELY=False`, and run the Celery worker, which sends the queued mail.
 - Configure PostgreSQL and Redis.
 - Run `collectstatic` and `compress`. `COMPRESS_OFFLINE` is enabled whenever `DEBUG` is false and WhiteNoise switches to manifest static storage, so both steps are required. `docker-entrypoint.sh` already runs `migrate`, `collectstatic`, and `compress`.
 - Review Discord webhook storage and access controls.

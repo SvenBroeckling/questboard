@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import sys
 from pathlib import Path
 from urllib.parse import quote
 
@@ -52,6 +53,7 @@ INSTALLED_APPS = [
     "gatherings",
     "rpgs",
     "fellowships",
+    "mail_queue",
     "django_extensions",
     "django_bootstrap5",
     "django_htmx",
@@ -216,6 +218,20 @@ EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", 10)
 # Sender of error mail to ADMINS; Django's default of root@localhost is
 # rejected by most relays.
 SERVER_EMAIL = env.str("SERVER_EMAIL", DEFAULT_FROM_EMAIL)
+
+# Every outbound mail goes through mail_queue (see mail_queue/mails.py): it is stored as an
+# Email row and sent by the Celery worker. The test runner always sends at once and never
+# redirects, whatever .env says, so mail assertions see the real recipients.
+TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
+# Absolute links and image URLs in mails.
+BASE_URL = SITE_URL or "http://localhost:8000"
+# With DEBUG_EMAIL every mail goes to DEBUG_EMAIL_RECIPIENT only (to and reply-to alike);
+# without a recipient nothing is sent and the Email row records why.
+DEBUG_EMAIL = env.bool("DEBUG_EMAIL", DEBUG) and not TESTING
+DEBUG_EMAIL_RECIPIENT = env.str("DEBUG_EMAIL_RECIPIENT", "")
+# Send inside the request instead of through the worker. Meant for development without a
+# Celery worker; the default follows DEBUG.
+MAIL_QUEUE_SEND_IMMEDIATELY = TESTING or env.bool("MAIL_QUEUE_SEND_IMMEDIATELY", DEBUG)
 
 # Everything ERROR and above, from Django, the apps, and Celery tasks, is
 # mailed to ADMINS outside of DEBUG and always written to the console so it
