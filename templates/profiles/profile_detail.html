@@ -3,21 +3,64 @@
 
 {% block title %}{{ request.user.display_name }} - QuestBoard{% endblock %}
 
-{% block content %}
-    <div class="container py-4 py-lg-5">
-        {% include "profiles/partials/dashboard_header.html" %}
-        {% include "profiles/partials/dashboard_claimable_gathering_alert.html" %}
-        <div class="row g-4 mt-0">
-            <div class="col-lg-8 d-flex flex-column gap-4">
-                {% include "profiles/partials/dashboard_gatherings.html" %}
-                {% include "profiles/partials/dashboard_fellowship_activity.html" %}
-            </div>
-            <div class="col-lg-4 d-flex flex-column gap-4">
-                {% include "profiles/partials/dashboard_fellowship_memberships.html" %}
-                {% include "profiles/partials/dashboard_rpg_preferences.html" %}
-            </div>
-        </div>
+{% block hero %}
+  <header class="qb-page-header">
+    <div class="container qb-page-header-inner">
+      {% include "includes/avatar.html" with user=request.user thumbnail_size="160x160" avatar_class="qb-page-header-avatar" avatar_size="80" loading="eager" %}
+      <div class="qb-page-header-body">
+        <h1>{{ request.user.display_name }}</h1>
+        <p class="qb-page-header-meta">
+          {% if request.user.is_public %}{% translate "Public Profile" as visibility_label %}{% else %}{% translate "Private Profile" as visibility_label %}{% endif %}
+          {% include "includes/status_chip.html" with label=visibility_label %}
+          <span>@{{ request.user.username }}{% if request.user.location %}, {{ request.user.location }}{% endif %}</span>
+        </p>
+      </div>
+      <div class="qb-page-header-actions">
+        {% if request.user.is_public %}
+          <a class="btn btn-outline-secondary" href="{{ request.user.public_url }}">{% translate "View Public Profile" %}</a>
+        {% else %}
+          <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#publishProfileModal">{% translate "View Public Profile" %}</button>
+        {% endif %}
+        <a class="btn btn-primary" href="{% url 'profiles:edit' %}">{% translate "Edit Profile" %}</a>
+      </div>
     </div>
+  </header>
+{% endblock %}
 
-    {% include "profiles/partials/dashboard_publish_profile_modal.html" %}
+{% block content %}
+  <div class="container qb-page">
+    {% include "profiles/partials/claimable_gathering_alert.html" %}
+    <div class="qb-profile-grid">
+      <section class="qb-panel" aria-labelledby="profile-rpg-heading">
+        {% url 'profiles:edit' as profile_edit_url %}
+        {% translate "RPG Preferences" as rpg_title %}
+        {% translate "Shown on your public profile, so groups and game masters can find you." as rpg_subtitle %}
+        {% translate "Edit Preferences" as rpg_action %}
+        {% include "includes/panel_header.html" with title=rpg_title subtitle=rpg_subtitle heading_id="profile-rpg-heading" action_url=profile_edit_url action_label=rpg_action %}
+        {% include "profiles/partials/rpg_preference_groups.html" with groups=rpg_preference_groups show_empty_groups=True %}
+      </section>
+
+      <section class="qb-panel" aria-labelledby="profile-account-heading">
+        {% translate "Account" as account_title %}
+        {% include "includes/panel_header.html" with title=account_title heading_id="profile-account-heading" %}
+        <ul class="qb-rows">
+          <li class="qb-row qb-row--no-media">
+            <span class="qb-row-body">
+              <span class="qb-row-title">{% translate "Email" %}</span>
+              <span class="qb-row-meta">{{ request.user.email|default:"–" }}</span>
+            </span>
+            <span class="qb-row-trail"><a class="btn btn-sm btn-quiet" href="{% url 'profiles:email_change' %}">{% translate "Change email" %}</a></span>
+          </li>
+          <li class="qb-row qb-row--no-media">
+            <span class="qb-row-body">
+              <span class="qb-row-title">{% translate "Password" %}</span>
+            </span>
+            <span class="qb-row-trail"><a class="btn btn-sm btn-quiet" href="{% url 'profiles:password_change' %}">{% translate "Change password" %}</a></span>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  {% include "profiles/partials/publish_profile_modal.html" %}
 {% endblock %}

@@ -1,0 +1,10 @@
+{% load i18n %}{% comment %}
+  Gatherings created anonymously in this browser session, offered to the signed-in user.
+  Posts to the profile view, which claims them and redirects to the dashboard.
+{% endcomment %}{% if claimable_count %}
+  <form method="post" action="{% url 'profiles:detail' %}" class="qb-claim">
+    {% csrf_token %}
+    <p>{% blocktranslate count counter=claimable_count %}You created {{ counter }} gathering in this browser without being logged in. Add it to your account?{% plural %}You created {{ counter }} gatherings in this browser without being logged in. Add them to your account?{% endblocktranslate %}</p>
+    <button class="btn btn-primary" type="submit">{% translate "Add to my account" %}</button>
+  </form>
+{% endif %}

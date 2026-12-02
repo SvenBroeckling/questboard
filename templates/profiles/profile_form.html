@@ -4,23 +4,30 @@
 {% block title %}{% translate "Edit profile - QuestBoard" %}{% endblock %}
 
 {% block hero %}
-  {% translate "Edit profile" as hero_title %}
-  {% translate "Adjust account details and notification preferences for future sessions." as hero_subtitle %}
-  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
+  {% url 'profiles:detail' as profile_url %}
+  {% translate "Edit profile" as header_title %}
+  {% translate "Your profile" as back_label %}
+  {% include "includes/page_header.html" with title=header_title back_url=profile_url back_label=back_label %}
 {% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-8">
-      <form method="post" enctype="multipart/form-data" class="qb-panel mb-4">
-        {% csrf_token %}
-        {% bootstrap_form form layout="floating" %}
-        <button class="btn btn-warning" type="submit">{% translate "Save profile" %}</button>
-      </form>
+  <div class="container qb-page">
+    <div class="qb-stack">
+      <section class="qb-panel" aria-labelledby="profile-details-heading">
+        {% translate "Profile and notifications" as details_title %}
+        {% include "includes/panel_header.html" with title=details_title heading_id="profile-details-heading" %}
+        <form method="post" enctype="multipart/form-data" class="qb-profile-form">
+          {% csrf_token %}
+          <div class="qb-form">
+            {% bootstrap_form form %}
+          </div>
+          <div class="qb-form-actions">
+            <button class="btn btn-primary" type="submit">{% translate "Save profile" %}</button>
+          </div>
+        </form>
+      </section>
 
       {% include "profiles/partials/rpg_preference_editor.html" %}
     </div>
   </div>
-</div>
 {% endblock %}

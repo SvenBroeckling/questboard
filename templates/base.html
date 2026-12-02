@@ -77,12 +77,12 @@
           </ul>
         </div>
         {% if user.is_authenticated %}
-          <div class="dropdown qb-user-menu">
+          <div class="dropdown">
             <button class="qb-account-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Account menu' %}">
               {% include "includes/avatar.html" with user=user thumbnail_size="64x64" avatar_size="32" loading="eager" %}
               <span class="qb-account-name d-none d-md-inline">{{ user.get_username|capfirst }}</span>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end qb-menu qb-user-dropdown">
+            <ul class="dropdown-menu dropdown-menu-end qb-menu">
               <li>
                 <a class="dropdown-item qb-profile-menu-link" href="{% url 'profiles:detail' %}">
                   {% include "includes/avatar.html" with user=user thumbnail_size="96x96" avatar_class="qb-profile-menu-avatar" avatar_size="44" loading="eager" %}
@@ -94,7 +94,7 @@
               </li>
               {% if user_menu_gatherings %}
                 <li><hr class="dropdown-divider"></li>
-                <li><h2 class="dropdown-header qb-user-menu-heading">{% translate "Gatherings" %}</h2></li>
+                <li><h2 class="dropdown-header">{% translate "Gatherings" %}</h2></li>
                 {% for gathering in user_menu_gatherings %}
                   <li>
                     <a class="dropdown-item qb-user-menu-entity" href="{{ gathering.public_url }}">
@@ -109,7 +109,7 @@
               {% endif %}
               {% if user_menu_fellowships %}
                 <li><hr class="dropdown-divider"></li>
-                <li><h2 class="dropdown-header qb-user-menu-heading">{% translate "My Fellowships" %}</h2></li>
+                <li><h2 class="dropdown-header">{% translate "My Fellowships" %}</h2></li>
                 {% for membership in user_menu_fellowships %}
                   <li>
                     <a class="dropdown-item qb-user-menu-entity" href="{{ membership.fellowship.get_absolute_url }}">

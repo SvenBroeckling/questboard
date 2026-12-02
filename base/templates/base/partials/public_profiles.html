@@ -1,0 +1,18 @@
+{% load i18n %}
+<section class="qb-panel" aria-labelledby="{{ heading_id }}">
+  {% translate "Public Profiles" as public_profiles_title %}
+  {% include "includes/panel_header.html" with title=public_profiles_title heading_id=heading_id %}
+  <ul class="qb-rows">
+    {% for profile in public_profiles %}
+      <li>
+        <a class="qb-row" href="{{ profile.public_url }}">
+          {% include "includes/avatar.html" with user=profile thumbnail_size="96x96" avatar_class="qb-row-avatar" avatar_size="48" %}
+          <span class="qb-row-body">
+            <span class="qb-row-title">{{ profile.display_name }}</span>
+            <span class="qb-row-meta">@{{ profile.username }}{% if profile.location %}, {{ profile.location }}{% endif %}</span>
+          </span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>

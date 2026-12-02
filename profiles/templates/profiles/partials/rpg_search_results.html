@@ -32,7 +32,7 @@
               <input type="hidden" name="action" value="add">
               <input type="hidden" name="system_id" value="{{ system.pk }}">
               <input type="hidden" name="category" value="{{ category }}">
-              <button class="btn btn-sm btn-outline-dark qb-section-action" type="submit" hx-disabled-elt="this" aria-label="{% blocktranslate with system=system.name category=category_label %}Add {{ system }} to {{ category }}{% endblocktranslate %}">{% translate "Add" %}</button>
+              <button class="btn btn-sm btn-outline-secondary" type="submit" hx-disabled-elt="this" aria-label="{% blocktranslate with system=system.name category=category_label %}Add {{ system }} to {{ category }}{% endblocktranslate %}">{% translate "Add" %}</button>
             </form>
           </div>
         </li>

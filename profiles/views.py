@@ -6,12 +6,11 @@ from django.core import signing
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
-from django.db.models import Case, Count, Exists, F, IntegerField, OuterRef, Q, Value, When
+from django.db.models import Case, Exists, F, IntegerField, OuterRef, Q, Value, When
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
-from django.utils import timezone
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
@@ -122,39 +121,18 @@ def _rpg_endpoint_login_response(request):
 
 
 class ProfileDetailView(LoginRequiredMixin, TemplateView):
+    """Identity, profile publishing, RPG preferences and account settings.
+
+    The gatherings, fellowships and activity of the user live on the landing
+    page dashboard; this page only keeps the claim action for gatherings created
+    anonymously in this browser session.
+    """
+
     template_name = "profiles/profile_detail.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        own_gatherings = Gathering.objects.filter(
-            Q(creator=self.request.user) | Q(participations__user=self.request.user)
-        ).distinct()
-        today = timezone.localdate()
-        context["gatherings"] = own_gatherings.filter(
-            Q(gathering_day__isnull=True) | Q(gathering_day__gte=today)
-        ).order_by("-created_at")
-        context["past_gatherings"] = own_gatherings.filter(gathering_day__lt=today).order_by(
-            "-gathering_day", "-gathering_time"
-        )
         context["claimable_count"] = Gathering.claimable_for_session(self.request).count()
-        # Expanded panels and pagination live in the query string so the page
-        # can be linked, reloaded and navigated back to in the state it was in.
-        context["show_past_gatherings"] = self.request.GET.get("past") == "1"
-        context.update(
-            fellowship_activity_context(self.request.user, self.request.GET.get("activity_page"), cumulative=True)
-        )
-        context["fellowship_memberships"] = self.request.user.fellowship_memberships.select_related(
-            "fellowship"
-        ).annotate(
-            own_availability_count=Count(
-                "fellowship__availabilities",
-                filter=Q(
-                    fellowship__availabilities__user=self.request.user,
-                    fellowship__availabilities__date__gte=timezone.localdate(),
-                ),
-                distinct=True,
-            ),
-        )
         context["rpg_preference_groups"] = build_rpg_preference_groups(self.request.user, owner_private=True)
         return context
 
@@ -169,7 +147,8 @@ class ProfileDetailView(LoginRequiredMixin, TemplateView):
             )
             % {"count": claimed},
         )
-        return redirect("profiles:detail")
+        # The claimed gatherings show up in the dashboard's gathering list.
+        return redirect("base:landing")
 
 
 class FellowshipActivityView(LoginRequiredMixin, TemplateView):

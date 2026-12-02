@@ -1,6 +1,6 @@
 {% load i18n %}
-<section class="qb-panel qb-rpg-category h-100" id="rpg-preference-{{ category }}" aria-labelledby="rpg-preference-{{ category }}-heading">
-  <h3 class="h6 mb-3" id="rpg-preference-{{ category }}-heading">{{ category_label }}</h3>
+<section class="qb-panel qb-rpg-category" id="rpg-preference-{{ category }}" aria-labelledby="rpg-preference-{{ category }}-heading">
+  <h3 class="qb-rpg-category-title" id="rpg-preference-{{ category }}-heading">{{ category_label }}</h3>
 
   {% if error %}<div class="alert alert-danger py-2 small" role="alert">{{ error }}</div>{% endif %}
   {% if success %}<div class="visually-hidden" role="status">{{ success }}</div>{% endif %}
@@ -43,7 +43,7 @@
         <input type="hidden" name="action" value="remove">
         <input type="hidden" name="system_id" value="{{ preference.rpg_system.pk }}">
         <input type="hidden" name="category" value="{{ category }}">
-        <span class="badge rounded-pill qb-rpg-tag">
+        <span class="qb-rpg-tag qb-rpg-tag--removable">
           <span>{{ preference.rpg_system.name }}</span>
           {% if not preference.rpg_system.is_active %}
             <span class="qb-rpg-pending-marker" role="img" title="{% translate 'Visible only to you until staff approve it.' %}" aria-describedby="rpg-pending-{{ preference.pk }}">

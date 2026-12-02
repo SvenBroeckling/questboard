@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "registration/auth_base.html" %}
 {% load i18n %}
 
 {% block title %}{% translate "Check your email - QuestBoard" %}{% endblock %}
@@ -8,16 +8,9 @@
 {% block twitter_title %}{% translate "Check your email - QuestBoard" %}{% endblock %}
 {% block twitter_description %}{% translate "Your activation email has been sent." %}{% endblock %}
 
-{% block hero %}
-  {% translate "Check your email" as hero_title %}
-  {% translate "Your activation email has been sent." as hero_subtitle %}
-  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
-{% endblock %}
+{% block auth_title %}{% translate "Check your email" %}{% endblock %}
+{% block auth_lead %}{% translate "Your activation email has been sent." %}{% endblock %}
 
-{% block content %}
-<div class="container py-5">
-  <div class="qb-panel">
-    <p class="mb-0">{% translate "Follow the activation link in your inbox to complete registration." %}</p>
-  </div>
-</div>
+{% block auth_body %}
+  <p class="mb-0">{% translate "Follow the activation link in your inbox to complete registration." %}</p>
 {% endblock %}

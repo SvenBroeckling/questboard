@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "registration/auth_base.html" %}
 {% load i18n %}
 
 {% block title %}{% translate "Account activated - QuestBoard" %}{% endblock %}
@@ -8,18 +8,10 @@
 {% block twitter_title %}{% translate "Account activated - QuestBoard" %}{% endblock %}
 {% block twitter_description %}{% translate "Your QuestBoard account is ready to use." %}{% endblock %}
 
-{% block hero %}
-  {% translate "Account activated" as hero_title %}
-  {% translate "Your QuestBoard account is ready to use." as hero_subtitle %}
-  {% url 'login' as login_url %}
-  {% translate "Log in" as login_label %}
-  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle action_url=login_url action_label=login_label %}
-{% endblock %}
+{% block auth_title %}{% translate "Account activated" %}{% endblock %}
+{% block auth_lead %}{% translate "Your QuestBoard account is ready to use." %}{% endblock %}
 
-{% block content %}
-<div class="container py-5">
-  <div class="qb-panel">
-    <p class="mb-0">{% translate "You can now log in and manage your gatherings from the profile." %}</p>
-  </div>
-</div>
+{% block auth_body %}
+  <p>{% translate "You can now log in and manage your gatherings from the profile." %}</p>
+  <a class="btn btn-primary" href="{% url 'login' %}">{% translate "Log in" %}</a>
 {% endblock %}

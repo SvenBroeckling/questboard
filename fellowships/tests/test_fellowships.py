@@ -604,7 +604,7 @@ class FellowshipWorkflowTests(TestCase):
             ).exists()
         )
         self.client.force_login(self.member)
-        response = self.client.get(reverse("profiles:detail"))
+        response = self.client.get(reverse("base:landing"))
         self.assertContains(response, "Fellowship Activity")
         self.assertContains(response, "Misty Vale")
 
@@ -705,10 +705,10 @@ class FellowshipWorkflowTests(TestCase):
             self.fellowship.refresh_from_db()
             self.assertTrue(self.fellowship.image)
 
-            profile_response = self.client.get(reverse("profiles:detail"))
+            profile_response = self.client.get(reverse("base:landing"))
             detail_response = self.client.get(self.fellowship.get_absolute_url())
 
         self.assertContains(profile_response, "/media/cache/")
-        self.assertContains(profile_response, "qb-session-thumbnail")
+        self.assertContains(profile_response, "qb-row-media")
         self.assertContains(detail_response, "/media/cache/")
         self.assertContains(detail_response, "qb-feature-image")

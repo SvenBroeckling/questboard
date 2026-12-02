@@ -1,5 +1,5 @@
 {% load i18n %}
-<div class="qb-panel qb-rpg-suggestion py-3" id="rpg-system-suggestion">
+<div class="qb-panel qb-rpg-suggestion" id="rpg-system-suggestion">
   <details{% if error %} open{% endif %}>
     <summary class="fw-semibold">{% translate "Can’t find your system?" %}</summary>
     <p class="small text-muted mt-2 mb-3">{% translate "Suggest it for staff review. It will be added to the selected preference category privately while review is pending." %}</p>
@@ -40,7 +40,7 @@
           <textarea class="form-control form-control-sm" id="suggested-rpg-notes" name="notes" rows="2">{% firstof notes form.notes.value '' %}</textarea>
         </div>
         <div class="col-12">
-          <button class="btn btn-sm btn-outline-dark qb-section-action" type="submit" hx-disabled-elt="this">{% translate "Send suggestion" %}</button>
+          <button class="btn btn-sm btn-outline-secondary" type="submit" hx-disabled-elt="this">{% translate "Send suggestion" %}</button>
         </div>
       </div>
     </form>

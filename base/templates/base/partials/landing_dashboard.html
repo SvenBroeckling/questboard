@@ -1,0 +1,105 @@
+{% load i18n %}
+<div class="container qb-page">
+  {% include "profiles/partials/claimable_gathering_alert.html" %}
+  <div class="qb-dashboard">
+    <div class="qb-stack">
+      {% if waiting_gatherings %}
+        <section class="qb-panel" aria-labelledby="dashboard-waiting-heading">
+          {% translate "Waiting for you" as waiting_title %}
+          {% translate "Open gatherings in your Fellowships you have not answered yet." as waiting_subtitle %}
+          {% include "includes/panel_header.html" with title=waiting_title subtitle=waiting_subtitle heading_id="dashboard-waiting-heading" %}
+          <ul class="qb-rows">
+            {% for gathering in waiting_gatherings %}
+              {% include "base/partials/gathering_row.html" with gathering=gathering %}
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+
+      <section class="qb-panel" aria-labelledby="dashboard-gatherings-heading">
+        {% translate "Coming up" as upcoming_title %}
+        {% include "includes/panel_header.html" with title=upcoming_title heading_id="dashboard-gatherings-heading" %}
+        {% if upcoming_gatherings %}
+          <ul class="qb-rows">
+            {% for gathering in upcoming_gatherings %}
+              {% include "base/partials/gathering_row.html" with gathering=gathering show_role=True %}
+            {% endfor %}
+          </ul>
+        {% else %}
+          {% url 'gatherings:schedule_create' as find_date_url %}
+          {% translate "You have no upcoming gatherings." as upcoming_empty %}
+          {% translate "Find a date" as find_date_label %}
+          {% include "includes/empty_state.html" with text=upcoming_empty action_url=find_date_url action_label=find_date_label %}
+        {% endif %}
+        {% if past_gatherings %}
+          <div class="qb-dash-past">
+            <button class="btn btn-sm btn-quiet qb-collapse-toggle" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#past-gatherings"
+                    aria-expanded="{{ show_past_gatherings|yesno:"true,false" }}"
+                    aria-controls="past-gatherings">
+              <span class="qb-collapse-label-show">{% blocktranslate count counter=past_gatherings|length %}Show {{ counter }} Past Gathering{% plural %}Show {{ counter }} Past Gatherings{% endblocktranslate %}</span>
+              <span class="qb-collapse-label-hide">{% translate "Hide Past Gatherings" %}</span>
+            </button>
+            <div class="collapse{% if show_past_gatherings %} show{% endif %}" id="past-gatherings" data-url-state="past">
+              <ul class="qb-rows">
+                {% for gathering in past_gatherings %}
+                  {% include "base/partials/gathering_row.html" with gathering=gathering show_role=True past=True %}
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="qb-panel qb-dashboard-activity" aria-labelledby="dashboard-activity-heading">
+        {% translate "Fellowship Activity" as activity_title %}
+        {% include "includes/panel_header.html" with title=activity_title heading_id="dashboard-activity-heading" %}
+        {% include "profiles/partials/fellowship_activity_feed.html" %}
+      </section>
+    </div>
+
+    <div class="qb-stack">
+      <section class="qb-panel" aria-labelledby="dashboard-fellowships-heading">
+        {% url 'fellowships:create' as fellowship_create_url %}
+        {% translate "My Fellowships" as fellowships_title %}
+        {% translate "New Fellowship" as fellowship_create_label %}
+        {% include "includes/panel_header.html" with title=fellowships_title heading_id="dashboard-fellowships-heading" action_url=fellowship_create_url action_label=fellowship_create_label %}
+        {% if my_fellowships %}
+          <ul class="qb-rows">
+            {% for membership in my_fellowships %}
+              {% if membership.own_availability_count %}
+                {% blocktranslate count counter=membership.own_availability_count asvar availability %}{{ counter }} day marked as available{% plural %}{{ counter }} days marked as available{% endblocktranslate %}
+              {% else %}
+                {% translate "No availability marked" as availability %}
+              {% endif %}
+              {% include "base/partials/fellowship_row.html" with fellowship=membership.fellowship meta=membership.get_membership_type_display member_count=membership.member_count detail=availability %}
+            {% endfor %}
+          </ul>
+        {% else %}
+          {% translate "You have not joined a Fellowship yet. A Fellowship keeps your group, its calendar and its gatherings together." as fellowships_empty %}
+          {% include "includes/empty_state.html" with text=fellowships_empty %}
+        {% endif %}
+      </section>
+
+      {% if pending_rpg_suggestions %}
+        {% include "base/partials/pending_rpg_unlocks.html" %}
+      {% endif %}
+
+      {% if public_fellowships %}
+        <section class="qb-panel" aria-labelledby="dashboard-public-fellowships-heading">
+          {% translate "Public Fellowships" as public_fellowships_title %}
+          {% include "includes/panel_header.html" with title=public_fellowships_title heading_id="dashboard-public-fellowships-heading" %}
+          <ul class="qb-rows">
+            {% for fellowship in public_fellowships %}
+              {% include "base/partials/fellowship_row.html" with fellowship=fellowship member_count=fellowship.member_count %}
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+
+      {% if public_profiles %}
+        {% include "base/partials/public_profiles.html" with heading_id="dashboard-public-profiles-heading" %}
+      {% endif %}
+    </div>
+  </div>
+</div>

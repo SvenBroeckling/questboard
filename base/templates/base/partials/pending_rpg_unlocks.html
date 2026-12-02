@@ -1,17 +1,19 @@
 {% load i18n %}
-<aside class="qb-panel qb-rpg-unlock-queue mt-4" aria-labelledby="rpg-unlock-queue-heading">
-  <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-2">
-    <h2 class="h6 text-uppercase qb-kicker mb-0" id="rpg-unlock-queue-heading">{% translate "RPG systems to unlock" %}</h2>
-    <a class="btn btn-sm btn-outline-primary qb-section-action" href="{% url 'admin:profiles_rpgsystemsuggestion_changelist' %}">{% translate "Review suggestions" %}</a>
-  </div>
-  <ul class="list-unstyled mb-0 qb-rpg-unlock-list">
+<section class="qb-panel" aria-labelledby="rpg-unlock-queue-heading">
+  {% url 'admin:profiles_rpgsystemsuggestion_changelist' as review_url %}
+  {% translate "RPG systems to unlock" as unlock_title %}
+  {% translate "Review suggestions" as unlock_action %}
+  {% include "includes/panel_header.html" with title=unlock_title heading_id="rpg-unlock-queue-heading" action_url=review_url action_label=unlock_action %}
+  <ul class="qb-rows">
     {% for suggestion in pending_rpg_suggestions %}
       <li>
-        <a href="{% url 'admin:profiles_rpgsystemsuggestion_change' suggestion.pk %}">
-          <span class="fw-semibold">{{ suggestion.suggested_name }}</span>
-          <span class="small text-muted">{% blocktranslate with submitter=suggestion.submitted_by.display_name %}suggested by {{ submitter }}{% endblocktranslate %}</span>
+        <a class="qb-row qb-row--no-media" href="{% url 'admin:profiles_rpgsystemsuggestion_change' suggestion.pk %}">
+          <span class="qb-row-body">
+            <span class="qb-row-title">{{ suggestion.suggested_name }}</span>
+            <span class="qb-row-meta">{% blocktranslate with submitter=suggestion.submitted_by.display_name %}suggested by {{ submitter }}{% endblocktranslate %}</span>
+          </span>
         </a>
       </li>
     {% endfor %}
   </ul>
-</aside>
+</section>

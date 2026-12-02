@@ -285,6 +285,7 @@ Do not commit real secrets, production webhooks, or `.env`.
 - Type: Atkinson Hyperlegible Next for UI and body, Bitter for headings and date figures, both self-hosted under `static/vendor/fonts/` (OFL). Sentence case everywhere, no uppercase eyebrows or labels.
 - Four button kinds: `btn-primary` (one per view), `btn-outline-secondary`, `btn-quiet`, and `btn-outline-danger`/`btn-danger` only inside a danger section and its modal. Do not use `btn-warning`, `btn-dark`, `btn-outline-dark`, `btn-light` or `btn-outline-primary` in new markup.
 - Forms put labels above fields: `{% bootstrap_form form %}` / `{% bootstrap_field field %}` without `layout="floating"`.
+- `docs/frontend-components.md` has markup examples for every shared include and component.
 - Shared includes: `includes/page_header.html` (every page except the anonymous landing page), `includes/panel_header.html`, `includes/date_tile.html`, `includes/status_chip.html` (the only way to show a gathering status), `includes/vote_row.html`, `includes/empty_state.html`. Cards are `qb-panel`, linked lists are `qb-rows`/`qb-row`. `includes/page_hero.html` and `includes/section_header.html` are deprecated wrappers.
 - The map image appears only on the anonymous landing page. No background patterns, gradients or shadows on cards and buttons; overlays (menus, popovers, modals, toasts) use `--qb-shadow-overlay`.
 - The app bar holds the brand, the "New gathering" menu and the account menu; theme and language live in the footer (theme also in the account menu).
@@ -300,8 +301,8 @@ Do not commit real secrets, production webhooks, or `.env`.
 
 ### Current UI Patterns
 
-- The landing page presents public Fellowships and public profiles before the authenticated Fellowship activity stream. Hide each public directory when it has no entries; center a single remaining directory using the same width as the activity stream.
-- Use the compact outlined `qb-section-action` pill for the “My Fellowships” destination instead of a bare text link.
+- The landing page has two faces. Guests get the map hero with an example poll, the date-poll steps and the public directories. Signed-in users get the one dashboard: gatherings waiting for an answer, their own upcoming and past gatherings, Fellowship activity, their Fellowships and the public directories without the Fellowships they already belong to. Hide each public directory when it has no entries.
+- `/profile/` holds only identity, profile publishing, RPG preferences and account settings. Gathering and Fellowship lists belong on the dashboard.
 - Fellowship management keeps email invitations, share-link creation, and invitation links together in the right column. Only active share links expose a copy control.
 - Gathering administration includes a bottom danger zone. Permanent deletion must require explicit modal confirmation, remove the anonymous session claim reference, and redirect to the landing page.
 

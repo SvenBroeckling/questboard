@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "registration/auth_base.html" %}
 {% load django_bootstrap5 i18n %}
 
 {% block title %}{% translate "Log in - QuestBoard" %}{% endblock %}
@@ -8,29 +8,25 @@
 {% block twitter_title %}{% translate "Log in - QuestBoard" %}{% endblock %}
 {% block twitter_description %}{% translate "Continue managing your gatherings and profile settings." %}{% endblock %}
 
-{% block hero %}
-  {% translate "Log in" as hero_title %}
-  {% translate "Continue managing your gatherings and profile settings." as hero_subtitle %}
-  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
+{% block auth_title %}{% translate "Log in" %}{% endblock %}
+{% block auth_lead %}{% translate "Continue managing your gatherings and profile settings." %}{% endblock %}
+
+{% block auth_body %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="qb-form">
+      {% bootstrap_form form %}
+    </div>
+    <div class="qb-form-actions">
+      <button class="btn btn-primary" type="submit">{% translate "Log in" %}</button>
+      <a class="btn btn-quiet" href="{% url 'password_reset' %}">{% translate "Forgot your password?" %}</a>
+    </div>
+  </form>
 {% endblock %}
 
-{% block content %}
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-6">
-      <form method="post" class="qb-panel">
-        {% csrf_token %}
-        {% bootstrap_form form layout="floating" %}
-        <button class="btn btn-warning" type="submit">{% translate "Log in" %}</button>
-        <p class="mb-0 mt-4">
-          <a href="{% url 'password_reset' %}">{% translate "Forgot your password?" %}</a>
-        </p>
-        <p class="mb-0 mt-2 text-muted">
-          {% translate "No account yet?" %}
-          <a href="{% url 'django_registration_register' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">{% translate "Create one here." %}</a>
-        </p>
-      </form>
-    </div>
-  </div>
-</div>
+{% block auth_footer %}
+  <p class="qb-auth-footer">
+    {% translate "No account yet?" %}
+    <a href="{% url 'django_registration_register' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">{% translate "Create one here." %}</a>
+  </p>
 {% endblock %}

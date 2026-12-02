@@ -10,7 +10,8 @@
             {% include "profiles/partials/fellowship_activity_pager.html" %}
         </div>
     {% else %}
-        <p class="mb-0 text-muted">{% translate "No Fellowship activity yet." %}</p>
+        {% translate "No Fellowship activity yet." as activity_empty %}
+        {% include "includes/empty_state.html" with text=activity_empty %}
     {% endif %}
 </div>
 {% endif %}

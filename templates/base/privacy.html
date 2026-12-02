@@ -11,12 +11,12 @@
 {% block hero %}
     {% translate "Privacy Policy" as hero_title %}
     {% translate "How QuestBoard stores data needed to run RPG scheduling polls." as hero_subtitle %}
-    {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
+    {% include "includes/page_header.html" with title=hero_title lead=hero_subtitle %}
 {% endblock %}
 
 {% block content %}
-    <div class="container py-5">
-        <div class="qb-panel">
+    <div class="container qb-page">
+        <div class="qb-panel qb-prose">
             <p>{% translate "QuestBoard stores gathering details, participant nicknames, optional email addresses, and optional Discord webhook URLs to operate RPG scheduling polls." %}</p>
             {% blocktrans %}
                 <h2 class="wp-block-heading">Privacy Policy</h2>
