@@ -385,7 +385,7 @@ class FellowshipWorkflowTests(TestCase):
 
         self.client.force_login(self.other_user)
         response = self.client.get(reverse("fellowships:accept", kwargs={"token": invitation.token}))
-        self.assertRedirects(response, reverse("profiles:detail"))
+        self.assertRedirects(response, reverse("base:landing"))
         self.assertFalse(FellowshipMembership.objects.filter(fellowship=self.fellowship, user=self.other_user).exists())
 
         self.client.force_login(self.member)
@@ -506,7 +506,7 @@ class FellowshipWorkflowTests(TestCase):
         self.client.post(reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}), {"action": "close"})
         self.client.force_login(self.member)
         response = self.client.get(reverse("fellowships:accept", kwargs={"token": invitation.token}))
-        self.assertRedirects(response, reverse("profiles:detail"))
+        self.assertRedirects(response, reverse("base:landing"))
 
     def test_manage_page_shows_compact_share_link_with_creator_copy_and_revocation(self):
         invitation = FellowshipInvitation.objects.create(fellowship=self.fellowship, invited_by=self.admin)
@@ -711,4 +711,4 @@ class FellowshipWorkflowTests(TestCase):
         self.assertContains(profile_response, "/media/cache/")
         self.assertContains(profile_response, "qb-row-media")
         self.assertContains(detail_response, "/media/cache/")
-        self.assertContains(detail_response, "qb-feature-image")
+        self.assertContains(detail_response, "qb-page-header-media")

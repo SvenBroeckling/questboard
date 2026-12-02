@@ -26,12 +26,25 @@
                   <input type="hidden" name="action" value="change_member_type">
                   <input type="hidden" name="membership_id" value="{{ membership.pk }}">
                   <label class="visually-hidden" for="membership-type-{{ membership.pk }}">{% blocktranslate with name=membership.user.display_name %}Membership type of {{ name }}{% endblocktranslate %}</label>
-                  <select class="form-select form-select-sm qb-member-type-select" id="membership-type-{{ membership.pk }}" name="membership_type" data-autosubmit>
-                    {% for value, label in membership_types %}
-                      <option value="{{ value }}"{% if membership.membership_type == value %} selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                  </select>
-                  <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Save" %}</button></noscript>
+                  {% comment %}
+                    Other members' roles save on change. The own row needs an explicit Save: arrow keys on a
+                    closed select fire "change", and demoting yourself locks you out of this page.
+                  {% endcomment %}
+                  {% if membership.user == request.user %}
+                    <select class="form-select form-select-sm qb-member-type-select" id="membership-type-{{ membership.pk }}" name="membership_type">
+                      {% for value, label in membership_types %}
+                        <option value="{{ value }}"{% if membership.membership_type == value %} selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Save" %}</button>
+                  {% else %}
+                    <select class="form-select form-select-sm qb-member-type-select" id="membership-type-{{ membership.pk }}" name="membership_type" data-autosubmit>
+                      {% for value, label in membership_types %}
+                        <option value="{{ value }}"{% if membership.membership_type == value %} selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                    <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Save" %}</button></noscript>
+                  {% endif %}
                 </form>
                 <div class="dropdown">
                   <button class="btn btn-sm btn-quiet qb-row-menu-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% blocktranslate with name=membership.user.display_name %}More actions for {{ name }}{% endblocktranslate %}">

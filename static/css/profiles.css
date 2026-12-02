@@ -680,3 +680,10 @@
     width: 4rem;
   }
 }
+
+/* Dashboard: a note under a capped list, e.g. "Waiting for you". */
+.qb-panel-footnote {
+  color: var(--qb-ink-muted);
+  font-size: 0.875rem;
+  margin: var(--qb-space-4) 0 0;
+}

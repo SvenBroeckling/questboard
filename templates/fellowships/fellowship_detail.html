@@ -6,7 +6,7 @@
 {% block hero %}
   <header class="qb-page-header">
     <div class="container qb-page-header-inner">
-      {% if fellowship.image %}{% thumbnail fellowship.image "160x160" crop="center" as image %}<img class="qb-page-header-media qb-feature-image" src="{{ image.url }}" width="80" height="80" alt="">{% endthumbnail %}{% endif %}
+      {% if fellowship.image %}{% thumbnail fellowship.image "160x160" crop="center" as image %}<img class="qb-page-header-media" src="{{ image.url }}" width="80" height="80" alt="">{% endthumbnail %}{% endif %}
       <div class="qb-page-header-body">
         <h1>{{ fellowship.name }}</h1>
         <p class="qb-page-header-meta">

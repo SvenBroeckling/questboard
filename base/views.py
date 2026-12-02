@@ -15,6 +15,9 @@ from profiles.models import RPGSystemSuggestion, User
 
 logger = logging.getLogger(__name__)
 
+# "Waiting for you" on the dashboard shows this many gatherings and says when there are more.
+WAITING_GATHERINGS_SHOWN = 5
+
 
 class LandingView(TemplateView):
     """Map hero and public directories for guests, the one dashboard for signed-in users."""
@@ -54,8 +57,9 @@ class LandingView(TemplateView):
             # Expanded panels and pagination live in the query string so the page
             # can be linked, reloaded and navigated back to in the state it was in.
             "show_past_gatherings": self.request.GET.get("past") == "1",
-            # Fellowship gatherings that still need an answer from this user.
-            "waiting_gatherings": (
+            # Fellowship gatherings that still need an answer from this user. One more than shown
+            # is fetched so the panel can say that the list goes on.
+            "waiting_gatherings": list(
                 Gathering.objects.filter(
                     fellowship__memberships__user=user,
                     status__in=[Gathering.Status.OPEN, Gathering.Status.SCHEDULING],
@@ -65,7 +69,9 @@ class LandingView(TemplateView):
                 .exclude(participations__user=user)
                 .select_related("fellowship")
                 .distinct()
-                .order_by(F("gathering_day").asc(nulls_last=True), "gathering_time", "-created_at")[:5]
+                .order_by(F("gathering_day").asc(nulls_last=True), "gathering_time", "-created_at")[
+                    : WAITING_GATHERINGS_SHOWN + 1
+                ]
             ),
             "my_fellowships": (
                 FellowshipMembership.objects.filter(user=user)
@@ -85,6 +91,8 @@ class LandingView(TemplateView):
             ),
             "claimable_count": Gathering.claimable_for_session(self.request).count(),
         }
+        context["waiting_has_more"] = len(context["waiting_gatherings"]) > WAITING_GATHERINGS_SHOWN
+        context["waiting_gatherings"] = context["waiting_gatherings"][:WAITING_GATHERINGS_SHOWN]
         context.update(fellowship_activity_context(user, self.request.GET.get("activity_page"), cumulative=True))
         if user.is_staff and user.has_perm("profiles.change_rpgsystemsuggestion"):
             context["pending_rpg_suggestions"] = (

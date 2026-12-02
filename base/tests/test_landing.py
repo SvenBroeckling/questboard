@@ -347,6 +347,40 @@ class LandingViewTests(TestCase):
         self.assertContains(response, "Waiting for you")
         self.assertContains(response, unanswered.public_url())
 
+    def test_waiting_for_you_says_when_more_gatherings_are_waiting(self):
+        user = get_user_model().objects.create_user(username="mira", email="mira@example.com", password="secret-pass")
+        game_master = get_user_model().objects.create_user(
+            username="ash", email="ash@example.com", password="secret-pass"
+        )
+        fellowship = Fellowship.create_for_user(user=game_master, name="Lantern Company")
+        FellowshipMembership.objects.create(fellowship=fellowship, user=user)
+        for number in range(5):
+            Gathering.objects.create(
+                creator=game_master,
+                fellowship=fellowship,
+                game_system="Dragonbane",
+                session_name=f"Poll {number}",
+                minimum_players=2,
+                status=Gathering.Status.SCHEDULING,
+            )
+        self.client.force_login(user)
+        hint = "More gatherings are waiting for you."
+
+        self.assertNotContains(self.client.get(reverse("base:landing")), hint)
+
+        Gathering.objects.create(
+            creator=game_master,
+            fellowship=fellowship,
+            game_system="Dragonbane",
+            session_name="Poll 5",
+            minimum_players=2,
+            status=Gathering.Status.SCHEDULING,
+        )
+        response = self.client.get(reverse("base:landing"))
+
+        self.assertEqual(len(response.context["waiting_gatherings"]), 5)
+        self.assertContains(response, hint)
+
     def test_landing_lists_public_fellowships_and_profiles(self):
         public_user = get_user_model().objects.create_user(
             username="mira",

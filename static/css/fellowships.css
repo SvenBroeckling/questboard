@@ -472,4 +472,11 @@
     flex: 0 0 88%;
     scroll-snap-align: start;
   }
+
+  /* Room after December, so the last month can snap to the start like the others instead of
+     the end, which would leave a sliver of November at the left edge. */
+  .qb-calendar-months:not(.qb-calendar-months--compact)::after {
+    content: "";
+    flex: 0 0 calc(12% - var(--qb-space-3));
+  }
 }

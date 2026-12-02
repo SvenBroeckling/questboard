@@ -13,6 +13,7 @@
               {% include "base/partials/gathering_row.html" with gathering=gathering %}
             {% endfor %}
           </ul>
+          {% if waiting_has_more %}<p class="qb-panel-footnote">{% translate "More gatherings are waiting for you. Your Fellowship pages list all of them." %}</p>{% endif %}
         </section>
       {% endif %}
 
