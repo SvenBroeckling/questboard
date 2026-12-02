@@ -27,6 +27,9 @@ class ProfileFormTests(TestCase):
         form = QuestBoardRegistrationForm()
 
         self.assertIn("name", form.fields)
+        # Empty with a placeholder instead of the model default "unknown".
+        self.assertEqual(form["name"].value(), "")
+        self.assertTrue(form.fields["name"].required)
 
     def test_profile_form_includes_name(self):
         form = ProfileForm()

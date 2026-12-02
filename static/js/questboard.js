@@ -56,8 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Vote rows (includes/vote_row.html): the count and the bar follow the checkbox, so a
   // voter sees their own yes counted before the form is saved.
-  document.addEventListener("change", (event) => {
-    const toggle = event.target.closest("[data-vote-toggle]");
+  const moveVoteCount = (toggle) => {
     const row = toggle?.closest("[data-vote-row]");
     if (!row) return;
     const counter = row.querySelector("[data-vote-count]");
@@ -69,7 +68,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (bar && total > 0) {
       bar.style.setProperty("--qb-vote-share", `${Math.min(100, Math.round((count / total) * 100))}%`);
     }
-  });
+  };
+  document.addEventListener("change", (event) => moveVoteCount(event.target.closest("[data-vote-toggle]")));
+
+  // A one-tap vote (gatherings/partials/poll_votes.html) the server refused or never got: take the
+  // tick and the count back. No change event, so this does not post again.
+  const takeBackVote = (event) => {
+    const toggle = event.target.closest?.("[data-vote-post]")?.querySelector("[data-vote-toggle]");
+    if (!toggle) return;
+    toggle.checked = !toggle.checked;
+    moveVoteCount(toggle);
+  };
+  document.body.addEventListener("qb:vote-refused", takeBackVote);
+  document.body.addEventListener("htmx:responseError", takeBackVote);
+  document.body.addEventListener("htmx:sendError", takeBackVote);
 
   // RPG preference search dropdowns: close with Escape or an outside click.
   // Delegated listeners keep working after HTMX swaps the results or cards.

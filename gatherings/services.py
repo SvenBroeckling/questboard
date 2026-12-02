@@ -1,12 +1,11 @@
 import logging
 from datetime import UTC, timedelta
-from email.mime.text import MIMEText
 from email.utils import parseaddr
 from urllib.parse import urljoin
 
 import requests
 from django.conf import settings
-from django.core.mail import EmailMultiAlternatives, mail_admins
+from django.core.mail import mail_admins
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.templatetags.static import static
@@ -15,7 +14,7 @@ from django.utils import formats, timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
-from base.mail import send_templated_mail
+from mail_queue.mails import MailAttachment, queue_mail
 
 from .models import Gathering, NotificationEvent
 from .validators import is_valid_discord_webhook
@@ -279,24 +278,24 @@ class NotificationService:
             "public_url": public_url,
             "calendar_method": calendar_method,
         }
-        message = render_to_string(
-            "gatherings/email/notification.txt",
-            context,
-        )
-        html_message = render_to_string("gatherings/email/notification.html", context)
         headers = {}
         if calendar_method:
             headers["Content-class"] = "urn:content-classes:calendarmessage"
-        for participation in gathering.participations.all():
+        for participation in gathering.participations.select_related("user"):
             if not participation.wants_email:
                 continue
-            email = EmailMultiAlternatives(
-                subject, message, settings.DEFAULT_FROM_EMAIL, [participation.email], headers=headers
-            )
-            email.attach_alternative(html_message, "text/html")
+            attachments = []
             if calendar_method:
-                email.attach(self._calendar_attachment(gathering, public_url, calendar_method, participation))
-            email.send(fail_silently=True)
+                attachments.append(self._calendar_attachment(gathering, public_url, calendar_method, participation))
+            queue_mail(
+                "gathering_notification",
+                participation.email,
+                context=context,
+                subject=subject,
+                recipient=participation.user,
+                headers=headers,
+                attachments=attachments,
+            )
 
     def _calendar_method(self, gathering, event):
         if not gathering.is_fixed_date:
@@ -317,11 +316,15 @@ class NotificationService:
             organizer_email=organizer_email,
             sequence=1 if method == "CANCEL" else 0,
         )
-        filename = f"{slugify(gathering.session_name) or 'questboard'}.ics"
-        attachment = MIMEText(ical, "calendar", "utf-8")
-        attachment.set_param("method", method)
-        attachment.set_param("name", filename)
-        return attachment
+        # An iTIP part: text/calendar with method=REQUEST/CANCEL and no Content-Disposition,
+        # so mail clients offer to add or remove the event instead of listing a file.
+        return MailAttachment(
+            filename=f"{slugify(gathering.session_name) or 'questboard'}.ics",
+            content=ical,
+            content_type="text/calendar",
+            params={"method": method},
+            inline=True,
+        )
 
     def _notification_title(self, event):
         titles = {
@@ -341,7 +344,7 @@ class NotificationService:
             subject,
             message,
             html_message=render_to_string(
-                "gatherings/email/admin_notification.html",
+                "mail_queue/html/admin_notification.html",
                 {"subject": subject, "message": message},
             ),
             fail_silently=True,
@@ -541,15 +544,18 @@ class NotificationService:
                 user__email__gt="",
             )
             .exclude(user_id=gathering.creator_id)
-            .values_list("user__email", flat=True)
+            .select_related("user")
         )
+        recipients = [membership.user for membership in recipients]
         context = {
             "gathering": gathering,
             "fellowship": gathering.fellowship,
             "suggestions": [format_suggestion(suggestion) for suggestion in gathering.date_suggestions.all()],
             "public_url": request.build_absolute_uri(gathering.public_url()),
         }
-        return send_templated_mail("gatherings/email/poll_created", context, list(recipients), fail_silently=True)
+        for member in recipients:
+            queue_mail("poll_created", member.email, context=context, recipient=member, user=gathering.creator)
+        return len(recipients)
 
     def _format_gathering_when(self, gathering):
         if gathering.is_scheduling:

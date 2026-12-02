@@ -1,3 +1,3 @@
-{% extends "email/base.html" %}
+{% extends "mail_queue/html/base.html" %}
 {% block heading %}{{ subject }}{% endblock %}
 {% block content %}<p style="margin: 0;">{{ message|linebreaksbr }}</p>{% endblock %}

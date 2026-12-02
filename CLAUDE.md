@@ -46,7 +46,7 @@ the suite small, no migration tests) are in `AGENTS.md` under "Checks and Tests"
 
 ## Architecture
 
-Five first-party apps plus the `QuestBoard/` project package (settings, URLs, Celery app). Django 6,
+Six first-party apps plus the `QuestBoard/` project package (settings, URLs, Celery app). Django 6,
 class-based views, server-rendered templates, HTMX + a single vanilla JS file.
 
 - **`gatherings`** — the core domain. `Gathering` is reachable by two unguessable
@@ -58,6 +58,8 @@ class-based views, server-rendered templates, HTMX + a single vanilla JS file.
 - **`profiles`** — custom `AUTH_USER_MODEL = "profiles.User"`, profile pages, email change with a
   signed token, RPG preferences/suggestions, and the invitation-aware django-registration subclasses
   in `profiles/registration.py`.
+- **`mail_queue`** — every outbound mail. `queue_mail()` renders `mail_queue/{subject,text,html}/<name>`,
+  stores an `Email` row and hands it to the `send_email` task once the transaction commits.
 - **`rpgs`** — curated RPG system catalog (family/edition tree) and the Wikimedia Attention Index.
   Read `docs/rpg-catalog.md` before touching curation, scoring, or the seed migrations.
 - **`base`** — landing page, imprint, privacy. `LandingView` assembles the authenticated dashboard
@@ -74,12 +76,16 @@ class-based views, server-rendered templates, HTMX + a single vanilla JS file.
   `user` (when set), and on `session_key` (when non-empty). Anonymous gathering ownership lives in
   `request.session["claimable_gathering_ids"]` and is transferred by
   `Gathering.claim_for_user()`, triggered by an explicit POST to the profile detail view.
-- **All outbound messaging goes through `gatherings.services.notification_service`** (a module-level
+- **All gathering notifications go through `gatherings.services.notification_service`** (a module-level
   singleton). `notify()` records a `NotificationEvent`, fans out to per-participant email and to
   Discord, and mirrors the event into the fellowship activity log. `ONE_SHOT_EVENTS` dedupes by
   querying prior `NotificationEvent` rows, so notification idempotency is stored in the database,
   not in task state. iCalendar generation (`build_gathering_ical`) is shared between the download
   view and the iTIP `REQUEST`/`CANCEL` mail attachments.
+- **Mail is queued, not sent in the request.** In production the Celery worker sends every mail. In
+  development `DEBUG_EMAIL` (default `DEBUG`) redirects all mail to `DEBUG_EMAIL_RECIPIENT`, and
+  `MAIL_QUEUE_SEND_IMMEDIATELY` (default `DEBUG`) sends inside the request, so no worker is needed. Under
+  `manage.py test` both are forced (send at once, no redirect), so `mail.outbox` works as usual.
 - **Celery tasks claim work with conditional `UPDATE`s** (`.filter(...).update(...)` returning a
   row count) before notifying, so a concurrent beat run cannot double-send. Keep that pattern when
   adding periodic work. Beat schedule lives in `QuestBoard/settings.py`.

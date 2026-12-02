@@ -745,7 +745,11 @@ class PollVoteView(View):
             "poll_saved": saved,
             **poll_vote_context(self.gathering, self.participation, self.membership),
         }
-        return render(self.request, "gatherings/partials/poll_votes.html", context)
+        response = render(self.request, "gatherings/partials/poll_votes.html", context)
+        if error:
+            # Nothing was stored; questboard.js takes back the tick it already showed.
+            response["HX-Trigger"] = "qb:vote-refused"
+        return response
 
 
 class PollVoteSaveView(PollVoteView):
