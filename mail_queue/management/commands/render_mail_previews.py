@@ -10,6 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from django.core.management.base import BaseCommand
+from django.template.loader import render_to_string
 from django.utils import timezone, translation
 
 from fellowships.models import Fellowship
@@ -155,3 +156,15 @@ class Command(BaseCommand):
                 (output / f"{file_name}.txt").write_text(f"Subject: {subject}\n\n{text}")
                 (output / f"{file_name}.html").write_text(inline_css(html))
                 self.stdout.write(f"{file_name}: {subject}")
+            # Admin alerts have only an HTML template (gatherings.services._mail_admins).
+            context = {
+                **mail_context(),
+                "subject": "New QuestBoard gathering",
+                "message": "New QuestBoard gathering\n\nSession: One-shot: Dead Planet\nGame system: Mothership",
+            }
+            if base_url:
+                context["base_url"] = base_url
+                context["logo_url"] = f"{base_url}/static/img/email/questboard-mark.png"
+            html = render_to_string("mail_queue/html/admin_notification.html", context)
+            (output / "admin_notification.html").write_text(inline_css(html))
+            self.stdout.write("admin_notification: (HTML only)")

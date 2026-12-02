@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 18:18+0100\n"
+"POT-Creation-Date: 2026-12-02 18:46+0100\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Gtranslator 50.0\n"
 
-#: QuestBoard/settings.py:157
+#: QuestBoard/settings.py:159
 msgid "English"
 msgstr "Englisch"
 
-#: QuestBoard/settings.py:158
+#: QuestBoard/settings.py:160
 msgid "German"
 msgstr "Deutsch"
 
@@ -333,8 +333,9 @@ msgstr ""
 #: fellowships/models.py:39 fellowships/models.py:143 fellowships/models.py:230
 #: fellowships/models.py:315 gatherings/models.py:80 gatherings/models.py:185
 #: gatherings/models.py:223 gatherings/models.py:271 gatherings/models.py:304
-#: rpgs/models.py:93 rpgs/models.py:150 rpgs/models.py:164 rpgs/models.py:191
-#: rpgs/models.py:211 rpgs/models.py:236 rpgs/models.py:257 rpgs/models.py:289
+#: mail_queue/models.py:59 rpgs/models.py:93 rpgs/models.py:150
+#: rpgs/models.py:164 rpgs/models.py:191 rpgs/models.py:211 rpgs/models.py:236
+#: rpgs/models.py:257 rpgs/models.py:289
 msgid "created at"
 msgstr "Erstellt am"
 
@@ -358,7 +359,7 @@ msgstr "Der Slug der Gemeinschaft kann nicht geändert werden."
 
 #: fellowships/models.py:88 templates/base.html:136
 msgid "Admin"
-msgstr "Administration"
+msgstr "Administrator"
 
 #: fellowships/models.py:89
 msgid "GM"
@@ -447,7 +448,7 @@ msgstr "Eingeladen von"
 
 #: fellowships/models.py:207 gatherings/models.py:221 profiles/models.py:11
 msgid "email address"
-msgstr "Email-Adresse"
+msgstr "E-Mail-Adresse"
 
 #: fellowships/models.py:209
 msgid "invitation token"
@@ -517,22 +518,30 @@ msgstr "Gemeinschaft geschlossen"
 msgid "Gathering created"
 msgstr "Runde erstellt"
 
-#: fellowships/models.py:289 gatherings/services.py:328
+#: fellowships/models.py:289 gatherings/services.py:330
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:4
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:2
 msgid "Participant joined"
 msgstr "Teilnehmer beigetreten"
 
 #: fellowships/models.py:290 gatherings/models.py:290
-#: gatherings/services.py:329
+#: gatherings/services.py:331
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:4
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:2
 msgid "Participant left"
 msgstr "Teilnehmer gegangen"
 
 #: fellowships/models.py:291 gatherings/models.py:291
-#: gatherings/services.py:330
+#: gatherings/services.py:332
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:4
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:2
 msgid "Gathering confirmed"
 msgstr "Runde bestätigt"
 
 #: fellowships/models.py:292 gatherings/models.py:292
-#: gatherings/services.py:331
+#: gatherings/services.py:333
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:4
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:2
 msgid "Gathering cancelled"
 msgstr "Runde abgesagt"
 
@@ -755,7 +764,7 @@ msgid "You joined %(fellowship)s."
 msgstr "Du bist %(fellowship)s beigetreten."
 
 #: fellowships/views.py:614 fellowships/views.py:627
-#: profiles/registration.py:42 profiles/registration.py:65
+#: profiles/registration.py:40 profiles/registration.py:63
 msgid "This invitation is no longer valid."
 msgstr "Diese Einladung ist nicht mehr gültig."
 
@@ -763,7 +772,7 @@ msgstr "Diese Einladung ist nicht mehr gültig."
 msgid "This invitation was sent to a different email address."
 msgstr "Diese Einladung wurde an eine andere E-Mail-Adresse gesendet."
 
-#: gatherings/forms.py:17 profiles/forms.py:14
+#: gatherings/forms.py:17 profiles/forms.py:17
 msgid "e.g. Mara"
 msgstr "z. B. Mara"
 
@@ -771,8 +780,8 @@ msgstr "z. B. Mara"
 msgid "Players see this name on the gathering page."
 msgstr "Die Spieler sehen diesen Namen auf der Seite der Runde."
 
-#: gatherings/forms.py:23 templates/gatherings/email/notification.html:14
-#: templates/gatherings/email/notification.txt:7
+#: gatherings/forms.py:23
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:9
 msgid "Gathering date"
 msgstr "Rundendatum"
 
@@ -826,7 +835,7 @@ msgstr "Datum"
 msgid "Time"
 msgstr "Uhrzeit"
 
-#: gatherings/forms.py:174 gatherings/services.py:493
+#: gatherings/forms.py:174 gatherings/services.py:498
 msgid "Registration deadline"
 msgstr "Anmeldeende"
 
@@ -986,8 +995,8 @@ msgstr "Anmeldeende-Benachrichtigung gesendet am"
 msgid "gathering reminder sent at"
 msgstr "Rundenerinnerung gesendet am"
 
-#: gatherings/models.py:81 rpgs/models.py:94 rpgs/models.py:192
-#: rpgs/models.py:258 rpgs/models.py:290
+#: gatherings/models.py:81 mail_queue/models.py:60 rpgs/models.py:94
+#: rpgs/models.py:192 rpgs/models.py:258 rpgs/models.py:290
 msgid "updated at"
 msgstr "Aktualisiert am"
 
@@ -1043,7 +1052,9 @@ msgstr "Neuer Teilnehmer beigetreten"
 msgid "Registration deadline approaching"
 msgstr "Anmeldeende nähert sich"
 
-#: gatherings/models.py:294 gatherings/services.py:333
+#: gatherings/models.py:294 gatherings/services.py:335
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:4
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:2
 msgid "Gathering reminder"
 msgstr "Rundenerinnerung"
 
@@ -1055,12 +1066,13 @@ msgstr "Benachrichtigungsereignis"
 msgid "notification events"
 msgstr "Benachrichtigungsereignisse"
 
-#: gatherings/services.py:243
-#: gatherings/templates/gatherings/email/poll_created.html:3
+#: gatherings/services.py:241
+#: mail_queue/templates/mail_queue/html/poll_created.html:5
+#: mail_queue/templates/mail_queue/text/poll_created.txt:2
 msgid "New date poll"
 msgstr "Neue Terminfindung"
 
-#: gatherings/services.py:245
+#: gatherings/services.py:243
 #, python-format
 msgid ""
 "%(gm_name)s is looking for a date for %(session_name)s. Vote for the dates "
@@ -1069,144 +1081,129 @@ msgstr ""
 "%(gm_name)s sucht einen Termin für %(session_name)s. Stimm für die Termine "
 "ab, an denen du kannst."
 
-#: gatherings/services.py:251
+#: gatherings/services.py:249
 msgid "New QuestBoard gathering"
 msgstr "Neue QuestBoard-Runde"
 
-#: gatherings/services.py:252
+#: gatherings/services.py:250
 #, python-format
 msgid "%(gm_name)s has created a gathering for %(session_name)s."
 msgstr "%(gm_name)s hat eine Runde für %(session_name)s erstellt."
 
-#: gatherings/services.py:270
+#: gatherings/services.py:268
 #, python-format
 msgid "QuestBoard: %(event)s - %(session_name)s"
 msgstr "QuestBoard: %(event)s - %(session_name)s"
 
-#: gatherings/services.py:332
+#: gatherings/services.py:334
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:4
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:2
 msgid "Registration closes soon"
 msgstr "Anmeldung endet bald"
 
-#: gatherings/services.py:380
+#: gatherings/services.py:385
 #, python-format
 msgid "%(nickname)s joined %(session_name)s, a gathering by %(gm_name)s."
 msgstr ""
 "%(nickname)s ist %(session_name)s, einer Runde von %(gm_name)s, beigetreten."
 
-#: gatherings/services.py:386
+#: gatherings/services.py:391
 #, python-format
 msgid "%(nickname)s left %(session_name)s, a gathering by %(gm_name)s."
 msgstr ""
 "%(nickname)s hat %(session_name)s, eine Runde von %(gm_name)s, verlassen."
 
-#: gatherings/services.py:392
+#: gatherings/services.py:397
 #, python-format
 msgid "%(session_name)s, a gathering by %(gm_name)s, is confirmed."
 msgstr "%(session_name)s, eine Runde von %(gm_name)s, ist bestätigt."
 
-#: gatherings/services.py:397
+#: gatherings/services.py:402
 #, python-format
 msgid "%(session_name)s, a gathering by %(gm_name)s, is cancelled."
 msgstr "%(session_name)s, eine Runde von %(gm_name)s, wurde abgesagt."
 
-#: gatherings/services.py:402
+#: gatherings/services.py:407
 #, python-format
 msgid ""
 "Registration closes soon for %(session_name)s, a gathering by %(gm_name)s."
 msgstr ""
 "Die Anmeldung endet bald für %(session_name)s, eine Runde von %(gm_name)s."
 
-#: gatherings/services.py:407
+#: gatherings/services.py:412
 #, python-format
 msgid "Reminder: %(session_name)s, a gathering by %(gm_name)s, is coming up."
 msgstr ""
 "Erinnerung: %(session_name)s, eine Runde von %(gm_name)s, beginnt bald."
 
-#: gatherings/services.py:475
+#: gatherings/services.py:480
 msgid "Session"
 msgstr "Runde"
 
-#: gatherings/services.py:476 templates/gatherings/email/notification.html:13
-#: templates/gatherings/email/notification.txt:6
+#: gatherings/services.py:481
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:8
 msgid "Game system"
 msgstr "Spielsystem"
 
-#: gatherings/services.py:477 templates/gatherings/email/notification.html:12
-#: templates/gatherings/email/notification.txt:5
+#: gatherings/services.py:482
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:7
 msgid "Game master"
 msgstr "Spielleitung"
 
-#: gatherings/services.py:480
+#: gatherings/services.py:485
 msgid "Fellowship"
 msgstr "Gemeinschaft"
 
-#: gatherings/services.py:484
+#: gatherings/services.py:489
 msgid "Suggested dates"
 msgstr "Vorgeschlagene Termine"
 
-#: gatherings/services.py:485
-#: gatherings/templates/gatherings/email/poll_created.html:7
+#: gatherings/services.py:490
+#: mail_queue/templates/mail_queue/html/poll_created.html:14
 msgid "Vote now"
 msgstr "Jetzt abstimmen"
 
-#: gatherings/services.py:491
+#: gatherings/services.py:496
 msgid "When"
 msgstr "Wann"
 
-#: gatherings/services.py:494 templates/gatherings/participate.html:167
+#: gatherings/services.py:499 templates/gatherings/participate.html:167
 msgid "No deadline"
 msgstr "Kein Anmeldeende"
 
-#: gatherings/services.py:497 templates/gatherings/email/notification.txt:4
+#: gatherings/services.py:502 mail_queue/admin.py:54
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:6
 msgid "Status"
 msgstr "Status"
 
-#: gatherings/services.py:498
+#: gatherings/services.py:503
 msgid "Join the gathering"
 msgstr "Der Runde beitreten"
 
-#: gatherings/services.py:507
+#: gatherings/services.py:512
 msgid "QuestBoard"
 msgstr "QuestBoard"
 
-#: gatherings/services.py:520
+#: gatherings/services.py:525
 msgid "No dates yet"
 msgstr "Noch keine Termine"
 
-#: gatherings/services.py:523
+#: gatherings/services.py:528
 #, python-format
 msgid "and %(count)s more"
 msgstr "und %(count)s weitere"
 
-#: gatherings/services.py:556 templates/gatherings/email/notification.html:14
-#: templates/gatherings/email/notification.txt:7
+#: gatherings/services.py:564
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:8
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:9
 #: templates/gatherings/gathering_admin.html:63
 #: templates/gatherings/participate.html:64
 msgid "Date poll"
 msgstr "Terminfindung"
 
-#: gatherings/services.py:558
+#: gatherings/services.py:566
 msgid "No date set"
 msgstr "Kein Termin festgelegt"
-
-#: gatherings/templates/gatherings/email/poll_created.html:5
-#: gatherings/templates/gatherings/email/poll_created.txt:1
-#, python-format
-msgid "%(gm_name)s is looking for a date for %(session_name)s in %(name)s."
-msgstr "%(gm_name)s sucht in %(name)s einen Termin für %(session_name)s."
-
-#: gatherings/templates/gatherings/email/poll_created.txt:3
-msgid "Suggested dates:"
-msgstr "Vorgeschlagene Termine:"
-
-#: gatherings/templates/gatherings/email/poll_created.txt:6
-msgid "Vote for the dates you can make:"
-msgstr "Stimm hier für die Termine ab, an denen du kannst:"
-
-#: gatherings/templates/gatherings/email/poll_created_subject.txt:1
-#, python-format
-msgid "%(name)s: date poll for %(session_name)s"
-msgstr "%(name)s: Terminfindung für %(session_name)s"
 
 #: gatherings/templates/gatherings/partials/poll_access.html:7
 #, python-format
@@ -1492,7 +1489,7 @@ msgstr "Diese Runde ist voll."
 
 #: gatherings/views.py:666
 msgid "You or this nickname are already signed up for this gathering."
-msgstr "Du oder dieser Nickname sind bereits für diese Runde angemeldet."
+msgstr "Du oder dieser Spitzname sind bereits für diese Runde angemeldet."
 
 #: gatherings/views.py:674
 msgid "You joined the gathering."
@@ -1515,6 +1512,559 @@ msgstr "Freie Tage gibt es nur bei Terminfindungen einer Gemeinschaft."
 msgid "None of the suggested dates is marked free in your calendar."
 msgstr ""
 "Keiner der vorgeschlagenen Termine ist in deinem Kalender als frei markiert."
+
+#: mail_queue/admin.py:17
+msgid "is sent"
+msgstr "ist gesendet"
+
+#: mail_queue/admin.py:21
+msgid "Yes"
+msgstr "Ja"
+
+#: mail_queue/admin.py:21
+msgid "No"
+msgstr "Nein"
+
+#: mail_queue/admin.py:31
+msgid "Send again now"
+msgstr "Jetzt noch einmal senden"
+
+#: mail_queue/admin.py:37
+msgid "Queue again"
+msgstr "Erneut einreihen"
+
+#: mail_queue/admin.py:52
+msgid "Info"
+msgstr "Info"
+
+#: mail_queue/admin.py:53
+msgid "Mail"
+msgstr "Mail"
+
+#: mail_queue/admin.py:57
+msgid "sent"
+msgstr "gesendet"
+
+#: mail_queue/admin.py:61 mail_queue/models.py:80
+msgid "last result"
+msgstr "letztes Ergebnis"
+
+#: mail_queue/apps.py:8
+msgid "Mail queue"
+msgstr "Mail-Warteschlange"
+
+#: mail_queue/models.py:63
+msgid "created by"
+msgstr "erstellt von"
+
+#: mail_queue/models.py:69
+msgid "receivers"
+msgstr "Empfänger"
+
+#: mail_queue/models.py:69 mail_queue/models.py:70
+msgid "Separated with commas."
+msgstr "Mit Kommas getrennt."
+
+#: mail_queue/models.py:70
+msgid "reply receivers"
+msgstr "Antwort an"
+
+#: mail_queue/models.py:71
+msgid "sender address"
+msgstr "Absenderadresse"
+
+#: mail_queue/models.py:72
+msgid "subject"
+msgstr "Betreff"
+
+#: mail_queue/models.py:73
+msgid "text"
+msgstr "Text"
+
+#: mail_queue/models.py:74
+msgid "HTML"
+msgstr "HTML"
+
+#: mail_queue/models.py:75
+msgid "extra headers"
+msgstr "zusätzliche Header"
+
+#: mail_queue/models.py:76
+msgid "send not before"
+msgstr "nicht senden vor"
+
+#: mail_queue/models.py:77
+msgid "queued at"
+msgstr "eingereiht am"
+
+#: mail_queue/models.py:78
+msgid "sent at"
+msgstr "gesendet am"
+
+#: mail_queue/models.py:79
+msgid "last try at"
+msgstr "letzter Versuch am"
+
+#: mail_queue/models.py:84 mail_queue/models.py:187
+msgid "email"
+msgstr "E-Mail"
+
+#: mail_queue/models.py:85
+msgid "emails"
+msgstr "E-Mails"
+
+#: mail_queue/models.py:188
+msgid "file name"
+msgstr "Dateiname"
+
+#: mail_queue/models.py:189
+msgid "content"
+msgstr "Inhalt"
+
+#: mail_queue/models.py:190
+msgid "content type"
+msgstr "Inhaltstyp"
+
+#: mail_queue/models.py:190
+msgid "For example \"text/calendar\"."
+msgstr "Zum Beispiel \"text/calendar\"."
+
+#: mail_queue/models.py:192
+msgid "content type parameters"
+msgstr "Parameter des Inhaltstyps"
+
+#: mail_queue/models.py:195
+msgid ""
+"Extra Content-Type parameters, such as {\"method\": \"REQUEST\"} for a "
+"calendar invitation."
+msgstr ""
+"Zusätzliche Content-Type-Parameter, etwa {\"method\": \"REQUEST\"} für eine "
+"Kalendereinladung."
+
+#: mail_queue/models.py:198
+msgid "inline"
+msgstr "inline"
+
+#: mail_queue/models.py:200
+msgid ""
+"Send without a Content-Disposition, as mail clients expect for calendar "
+"invitations."
+msgstr ""
+"Ohne Content-Disposition senden, so wie Mailprogramme es bei "
+"Kalendereinladungen erwarten."
+
+#: mail_queue/models.py:204
+msgid "attachment"
+msgstr "Anhang"
+
+#: mail_queue/models.py:205
+msgid "attachments"
+msgstr "Anhänge"
+
+#: mail_queue/templates/mail_queue/html/activation.html:3
+#: mail_queue/templates/mail_queue/html/activation.html:7
+#: mail_queue/templates/mail_queue/text/activation.txt:5
+msgid "Confirm your email address to activate your QuestBoard account."
+msgstr ""
+"Bestätige deine E-Mail-Adresse, um dein QuestBoard-Konto zu aktivieren."
+
+#: mail_queue/templates/mail_queue/html/activation.html:4
+#: mail_queue/templates/mail_queue/text/activation.txt:2
+msgid "Activate your account"
+msgstr "Aktiviere dein Konto"
+
+#: mail_queue/templates/mail_queue/html/activation.html:6
+#: mail_queue/templates/mail_queue/html/email_change.html:6
+#: mail_queue/templates/mail_queue/html/password_reset.html:6
+#: mail_queue/templates/mail_queue/text/activation.txt:3
+#: mail_queue/templates/mail_queue/text/email_change.txt:3
+#: mail_queue/templates/mail_queue/text/password_reset.txt:3
+#, python-format
+msgid "Hello %(username)s,"
+msgstr "Hallo %(username)s,"
+
+#: mail_queue/templates/mail_queue/html/activation.html:13
+#: mail_queue/templates/mail_queue/html/activation.html:15
+#: mail_queue/templates/mail_queue/text/activation.txt:7
+#: templates/django_registration/activation_form.html:11
+msgid "Activate account"
+msgstr "Konto aktivieren"
+
+#: mail_queue/templates/mail_queue/html/activation.html:18
+#: mail_queue/templates/mail_queue/html/email_change.html:11
+#: mail_queue/templates/mail_queue/text/activation.txt:9
+#: mail_queue/templates/mail_queue/text/email_change.txt:9
+#, python-format
+msgid "This link expires in %(days)s day."
+msgid_plural "This link expires in %(days)s days."
+msgstr[0] "Dieser Link läuft in %(days)s Tag ab."
+msgstr[1] "Dieser Link läuft in %(days)s Tagen ab."
+
+#: mail_queue/templates/mail_queue/html/activation.html:20
+#: mail_queue/templates/mail_queue/text/activation.txt:11
+msgid ""
+"Someone registered on QuestBoard with this address. If that was not you, "
+"ignore this email and nothing happens."
+msgstr ""
+"Jemand hat sich mit dieser Adresse bei QuestBoard registriert. Wenn du das "
+"nicht warst, ignoriere diese E-Mail, dann passiert nichts."
+
+#: mail_queue/templates/mail_queue/html/base.html:110
+msgid "plan your next session together"
+msgstr "gemeinsam die nächste Runde planen"
+
+#: mail_queue/templates/mail_queue/html/email_change.html:3
+#: mail_queue/templates/mail_queue/html/email_change.html:7
+#: mail_queue/templates/mail_queue/text/email_change.txt:5
+#, python-format
+msgid "Confirm %(email)s as your new QuestBoard email address."
+msgstr "Bestätige %(email)s als deine neue QuestBoard-E-Mail-Adresse."
+
+#: mail_queue/templates/mail_queue/html/email_change.html:4
+#: mail_queue/templates/mail_queue/text/email_change.txt:2
+msgid "Confirm your new email address"
+msgstr "Bestätige deine neue E-Mail-Adresse"
+
+#: mail_queue/templates/mail_queue/html/email_change.html:10
+#: mail_queue/templates/mail_queue/text/email_change.txt:7
+msgid "Confirm email address"
+msgstr "E-Mail-Adresse bestätigen"
+
+#: mail_queue/templates/mail_queue/html/email_change.html:13
+#: mail_queue/templates/mail_queue/text/email_change.txt:11
+msgid ""
+"If you did not ask to change your email address, ignore this email. Your "
+"account keeps its current address."
+msgstr ""
+"Wenn du keine neue E-Mail-Adresse angefordert hast, ignoriere diese E-Mail. "
+"Dein Konto behält dann seine bisherige Adresse."
+
+#: mail_queue/templates/mail_queue/html/fellowship_access_request.html:3
+#: mail_queue/templates/mail_queue/html/fellowship_access_request.html:7
+#: mail_queue/templates/mail_queue/text/fellowship_access_request.txt:3
+#, python-format
+msgid "%(name)s has requested access to %(fellowship_name)s on QuestBoard."
+msgstr "%(name)s hat Zugang zu %(fellowship_name)s auf QuestBoard angefragt."
+
+#: mail_queue/templates/mail_queue/html/fellowship_access_request.html:4
+#, python-format
+msgid "wants to join %(name)s"
+msgstr "möchte %(name)s beitreten"
+
+#: mail_queue/templates/mail_queue/html/fellowship_access_request.html:5
+#: mail_queue/templates/mail_queue/text/fellowship_access_request.txt:2
+msgid "New access request"
+msgstr "Neue Zugriffsanfrage"
+
+#: mail_queue/templates/mail_queue/html/fellowship_access_request.html:9
+#: mail_queue/templates/mail_queue/text/fellowship_access_request.txt:5
+msgid "Review request"
+msgstr "Anfrage prüfen"
+
+#: mail_queue/templates/mail_queue/html/fellowship_access_request.html:10
+#: mail_queue/templates/mail_queue/text/fellowship_access_request.txt:7
+#, python-format
+msgid "You get this email because you are an admin of %(name)s."
+msgstr "Du bekommst diese E-Mail, weil du Administrator von %(name)s bist."
+
+#: mail_queue/templates/mail_queue/html/fellowship_invitation.html:3
+#: mail_queue/templates/mail_queue/html/fellowship_invitation.html:7
+#: mail_queue/templates/mail_queue/text/fellowship_invitation.txt:5
+#, python-format
+msgid "You have been invited to join %(name)s on QuestBoard."
+msgstr "Du wurdest eingeladen, %(name)s auf QuestBoard beizutreten."
+
+#: mail_queue/templates/mail_queue/html/fellowship_invitation.html:4
+#, python-format
+msgid "invites you to %(name)s"
+msgstr "lädt dich zu %(name)s ein"
+
+#: mail_queue/templates/mail_queue/html/fellowship_invitation.html:5
+#: mail_queue/templates/mail_queue/text/fellowship_invitation.txt:4
+msgid "You are invited"
+msgstr "Du bist eingeladen"
+
+#: mail_queue/templates/mail_queue/html/fellowship_invitation.html:7
+#: mail_queue/templates/mail_queue/text/fellowship_invitation.txt:5
+msgid ""
+"A fellowship is a regular group: shared calendar, date polls and gatherings "
+"in one place."
+msgstr ""
+"Eine Gemeinschaft ist eine feste Gruppe mit gemeinsamem Kalender, "
+"Terminfindungen und Runden."
+
+#: mail_queue/templates/mail_queue/html/fellowship_invitation.html:10
+#: mail_queue/templates/mail_queue/text/fellowship_invitation.txt:7
+msgid "Accept invitation"
+msgstr "Einladung annehmen"
+
+#: mail_queue/templates/mail_queue/html/fellowship_invitation.html:11
+#: mail_queue/templates/mail_queue/text/fellowship_invitation.txt:9
+msgid "This invitation expires:"
+msgstr "Diese Einladung läuft ab:"
+
+#: mail_queue/templates/mail_queue/html/fellowship_invitation.html:13
+#: mail_queue/templates/mail_queue/text/fellowship_invitation.txt:11
+msgid "If you do not want to join, ignore this email."
+msgstr "Wenn du nicht beitreten möchtest, ignoriere diese E-Mail."
+
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:3
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:6
+msgid "A participant has joined this gathering."
+msgstr "Ein Teilnehmer ist dieser Runde beigetreten."
+
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:3
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:6
+msgid "A participant has left this gathering."
+msgstr "Ein Teilnehmer hat diese Runde verlassen."
+
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:3
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:6
+msgid "This gathering has been confirmed. We look forward to seeing you there."
+msgstr ""
+"Diese Runde wurde bestätigt. Wir freuen uns darauf, dich dort zu sehen."
+
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:3
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:6
+msgid "This gathering has been cancelled."
+msgstr "Diese Runde wurde abgesagt."
+
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:3
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:6
+msgid "Registration closes soon. Make sure your participation is up to date."
+msgstr ""
+"Die Anmeldung endet bald. Stelle sicher, dass deine Teilnahme aktuell ist."
+
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:3
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:6
+msgid "This gathering is coming up soon. Here are the details."
+msgstr "Diese Runde findet bald statt. Hier sind die Details."
+
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:7
+#, python-format
+msgid "Game master: %(gm_name)s"
+msgstr "Spielleitung: %(gm_name)s"
+
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:10
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:12
+msgid ""
+"A calendar invitation is attached to this email, so you can save the "
+"gathering to your calendar."
+msgstr ""
+"Dieser E-Mail ist eine Kalendereinladung angehängt, mit der du die Runde in "
+"deinen Kalender übernehmen kannst."
+
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:10
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:14
+msgid ""
+"A calendar cancellation is attached to this email, so you can remove the "
+"gathering from your calendar."
+msgstr ""
+"Dieser E-Mail ist eine Kalenderabsage angehängt, mit der du die Runde aus "
+"deinem Kalender entfernen kannst."
+
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:12
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:16
+msgid "View the gathering"
+msgstr "Runde ansehen"
+
+#: mail_queue/templates/mail_queue/html/gathering_notification.html:13
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:18
+msgid ""
+"You get this email because you signed up for this gathering with "
+"notifications turned on."
+msgstr ""
+"Du bekommst diese E-Mail, weil du bei dieser Runde angemeldet bist und "
+"Benachrichtigungen eingeschaltet hast."
+
+#: mail_queue/templates/mail_queue/html/includes/button.html:7
+msgid "If the button does not work, open this link:"
+msgstr "Falls der Button nicht funktioniert, öffne diesen Link:"
+
+#: mail_queue/templates/mail_queue/html/password_reset.html:3
+#: mail_queue/templates/mail_queue/html/password_reset.html:7
+#: mail_queue/templates/mail_queue/text/password_reset.txt:5
+msgid "Use the link below to choose a new QuestBoard password."
+msgstr "Nutze den folgenden Link, um ein neues QuestBoard-Passwort zu wählen."
+
+#: mail_queue/templates/mail_queue/html/password_reset.html:4
+#: mail_queue/templates/mail_queue/text/password_reset.txt:2
+msgid "Reset your password"
+msgstr "Setze dein Passwort zurück"
+
+#: mail_queue/templates/mail_queue/html/password_reset.html:11
+#: mail_queue/templates/mail_queue/text/password_reset.txt:7
+#: templates/registration/password_reset_form.html:11
+msgid "Reset password"
+msgstr "Passwort zurücksetzen"
+
+#: mail_queue/templates/mail_queue/html/password_reset.html:13
+#: mail_queue/templates/mail_queue/text/password_reset.txt:9
+msgid "If you did not request this, you can ignore this email."
+msgstr "Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren."
+
+#: mail_queue/templates/mail_queue/html/poll_created.html:3
+#: mail_queue/templates/mail_queue/html/poll_created.html:7
+#: mail_queue/templates/mail_queue/text/poll_created.txt:3
+#, python-format
+msgid "%(gm_name)s is looking for a date for %(session_name)s in %(name)s."
+msgstr "%(gm_name)s sucht in %(name)s einen Termin für %(session_name)s."
+
+#: mail_queue/templates/mail_queue/html/poll_created.html:4
+#, python-format
+msgid "is looking for a date in %(name)s"
+msgstr "sucht einen Termin in %(name)s"
+
+#: mail_queue/templates/mail_queue/html/poll_created.html:8
+#, python-format
+msgid "%(counter)s suggested date"
+msgid_plural "%(counter)s suggested dates"
+msgstr[0] "%(counter)s Terminvorschlag"
+msgstr[1] "%(counter)s Terminvorschläge"
+
+#: mail_queue/templates/mail_queue/html/poll_created.html:15
+#: mail_queue/templates/mail_queue/text/poll_created.txt:10
+#, python-format
+msgid ""
+"You get this email because you are a member of %(name)s and get "
+"notifications by email. You can turn them off in your profile."
+msgstr ""
+"Du bekommst diese E-Mail, weil du Mitglied von %(name)s bist und "
+"Benachrichtigungen per E-Mail bekommst. Du kannst sie in deinem Profil "
+"ausschalten."
+
+#: mail_queue/templates/mail_queue/html/rpg_suggestion_staff.html:3
+#: mail_queue/templates/mail_queue/html/rpg_suggestion_staff.html:7
+#: mail_queue/templates/mail_queue/text/rpg_suggestion_staff.txt:2
+#: profiles/services.py:94
+#, python-format
+msgid "New RPG system suggestion: %(name)s"
+msgstr "Neuer RPG-Systemvorschlag: %(name)s"
+
+#: mail_queue/templates/mail_queue/html/rpg_suggestion_staff.html:4
+msgid "suggested a game system"
+msgstr "hat ein Spielsystem vorgeschlagen"
+
+#: mail_queue/templates/mail_queue/html/rpg_suggestion_staff.html:10
+#: rpgs/models.py:229
+msgid "Reference"
+msgstr "Referenz"
+
+#: mail_queue/templates/mail_queue/html/rpg_suggestion_staff.html:11
+msgid "Notes"
+msgstr "Notizen"
+
+#: mail_queue/templates/mail_queue/html/rpg_suggestion_staff.html:16
+#: mail_queue/templates/mail_queue/text/rpg_suggestion_staff.txt:7
+msgid "Review suggestion"
+msgstr "Vorschlag prüfen"
+
+#: mail_queue/templates/mail_queue/html/rpg_suggestion_staff.html:17
+#: mail_queue/templates/mail_queue/text/rpg_suggestion_staff.txt:9
+msgid "Review queue"
+msgstr "Prüfwarteschlange"
+
+#: mail_queue/templates/mail_queue/html/rpg_suggestion_staff.html:19
+#: mail_queue/templates/mail_queue/text/rpg_suggestion_staff.txt:11
+msgid ""
+"You get this email because you review game system suggestions on QuestBoard."
+msgstr ""
+"Du bekommst diese E-Mail, weil du bei QuestBoard Vorschläge für Spielsysteme "
+"prüfst."
+
+#: mail_queue/templates/mail_queue/subject/activation.txt:1
+msgid "Activate your QuestBoard account"
+msgstr "Aktiviere dein QuestBoard-Konto"
+
+#: mail_queue/templates/mail_queue/subject/email_change.txt:1
+msgid "Confirm your new QuestBoard email address"
+msgstr "Bestätige deine neue QuestBoard-E-Mail-Adresse"
+
+#: mail_queue/templates/mail_queue/subject/fellowship_access_request.txt:1
+#, python-format
+msgid "New access request for %(name)s on QuestBoard"
+msgstr "Neue Zugriffsanfrage für %(name)s auf QuestBoard"
+
+#: mail_queue/templates/mail_queue/subject/fellowship_invitation.txt:1
+#, python-format
+msgid "Invitation to %(name)s on QuestBoard"
+msgstr "Einladung zu %(name)s auf QuestBoard"
+
+#: mail_queue/templates/mail_queue/subject/password_reset.txt:1
+msgid "Reset your QuestBoard password"
+msgstr "Setze dein QuestBoard-Passwort zurück"
+
+#: mail_queue/templates/mail_queue/subject/poll_created.txt:1
+#, python-format
+msgid "%(name)s: date poll for %(session_name)s"
+msgstr "%(name)s: Terminfindung für %(session_name)s"
+
+#: mail_queue/templates/mail_queue/text/fellowship_invitation.txt:3
+#, python-format
+msgid "%(inviter)s invites you to %(name)s."
+msgstr "%(inviter)s lädt dich zu %(name)s ein."
+
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:3
+#, python-format
+msgid "A participant joined %(session_name)s."
+msgstr "Ein Teilnehmer ist %(session_name)s beigetreten."
+
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:3
+#, python-format
+msgid "A participant left %(session_name)s."
+msgstr "Ein Teilnehmer hat %(session_name)s verlassen."
+
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:3
+#, python-format
+msgid "%(session_name)s has been confirmed."
+msgstr "%(session_name)s wurde bestätigt."
+
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:3
+#, python-format
+msgid "%(session_name)s has been cancelled."
+msgstr "%(session_name)s wurde abgesagt."
+
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:3
+#, python-format
+msgid "Registration for %(session_name)s closes soon."
+msgstr "Die Anmeldung für %(session_name)s endet bald."
+
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:3
+#, python-format
+msgid "%(session_name)s is coming up soon."
+msgstr "%(session_name)s findet bald statt."
+
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:5
+msgid "Gathering"
+msgstr "Runde"
+
+#: mail_queue/templates/mail_queue/text/gathering_notification.txt:10
+#: templates/gatherings/participate.html:171
+msgid "Location"
+msgstr "Ort"
+
+#: mail_queue/templates/mail_queue/text/poll_created.txt:5
+msgid "Suggested dates:"
+msgstr "Vorgeschlagene Termine:"
+
+#: mail_queue/templates/mail_queue/text/poll_created.txt:8
+msgid "Vote for the dates you can make"
+msgstr "Stimm für die Termine ab, an denen du Zeit hast"
+
+#: mail_queue/templates/mail_queue/text/rpg_suggestion_staff.txt:3
+#, python-format
+msgid "Submitted by: %(name)s"
+msgstr "Eingereicht von: %(name)s"
+
+#: mail_queue/templates/mail_queue/text/rpg_suggestion_staff.txt:4
+#, python-format
+msgid "Reference: %(url)s"
+msgstr "Referenz: %(url)s"
+
+#: mail_queue/templates/mail_queue/text/rpg_suggestion_staff.txt:5
+#, python-format
+msgid "Notes: %(notes)s"
+msgstr "Notizen: %(notes)s"
 
 #: profiles/admin.py:224
 msgid "Accept selected suggestions and create RPG systems"
@@ -1557,19 +2107,19 @@ msgstr ""
 msgid "Accept private draft suggestions with the bulk acceptance action."
 msgstr "Nimm private Entwurfsvorschläge über die Sammelannahmeaktion an."
 
-#: profiles/forms.py:22
+#: profiles/forms.py:25
 msgid "Use the email address this invitation was sent to."
 msgstr "Verwende die E-Mail-Adresse, an die diese Einladung gesendet wurde."
 
-#: profiles/forms.py:50
+#: profiles/forms.py:53
 msgid "New email address"
 msgstr "Neue E-Mail-Adresse"
 
-#: profiles/forms.py:59
+#: profiles/forms.py:62
 msgid "Enter a different email address."
 msgstr "Gib eine andere E-Mail-Adresse ein."
 
-#: profiles/forms.py:61
+#: profiles/forms.py:64
 msgid "A user with that email address already exists."
 msgstr "Ein Benutzer mit dieser E-Mail-Adresse existiert bereits."
 
@@ -1616,7 +2166,7 @@ msgstr "Gruppe sucht eine Spielleitung"
 msgid "Available as GM"
 msgstr "Als Spielleitung verfügbar"
 
-#: profiles/models.py:155 profiles/services.py:35
+#: profiles/models.py:155 profiles/services.py:33
 msgid "Enter a system name."
 msgstr "Gib einen Systemnamen ein."
 
@@ -1665,70 +2215,29 @@ msgid "Draft suggestions require both a category and an RPG system."
 msgstr ""
 "Entwurfs-Vorschläge benötigen sowohl eine Kategorie als auch ein RPG-System."
 
-#: profiles/registration.py:117
+#: profiles/registration.py:108
 #, python-format
 msgid "Your account is active and you joined %(fellowship)s."
 msgstr "Dein Konto ist aktiv und du bist %(fellowship)s beigetreten."
 
-#: profiles/registration.py:121
+#: profiles/registration.py:112
 msgid ""
 "Your account is active, but the Fellowship invitation is no longer valid."
 msgstr ""
 "Dein Konto ist aktiv, aber die Einladung in die Gemeinschaft ist nicht mehr "
 "gültig."
 
-#: profiles/registration.py:124
+#: profiles/registration.py:115
 msgid "Your account is active and you are logged in."
 msgstr "Dein Konto ist aktiv und du bist angemeldet."
 
-#: profiles/services.py:37
+#: profiles/services.py:35
 msgid "Select a valid preference category."
 msgstr "Wähle eine gültige Vorliebenkategorie aus."
 
-#: profiles/services.py:44 profiles/services.py:78
+#: profiles/services.py:42 profiles/services.py:76
 msgid "You already have this suggestion pending review."
 msgstr "Du hast diesen Vorschlag bereits zur Prüfung eingereicht."
-
-#: profiles/services.py:98
-#: profiles/templates/profiles/email/rpg_suggestion_staff.html:2
-#: profiles/templates/profiles/email/rpg_suggestion_staff.txt:1
-#, python-format
-msgid "New RPG system suggestion: %(name)s"
-msgstr "Neuer RPG-Systemvorschlag: %(name)s"
-
-#: profiles/templates/profiles/email/rpg_suggestion_staff.html:3
-#: profiles/templates/profiles/email/rpg_suggestion_staff.txt:3
-#, python-format
-msgid "Submitted by: %(name)s"
-msgstr "Eingereicht von: %(name)s"
-
-#: profiles/templates/profiles/email/rpg_suggestion_staff.html:4
-#: profiles/templates/profiles/email/rpg_suggestion_staff.txt:4
-#, python-format
-msgid "Reference: %(url)s"
-msgstr "Referenz: %(url)s"
-
-#: profiles/templates/profiles/email/rpg_suggestion_staff.html:5
-#: profiles/templates/profiles/email/rpg_suggestion_staff.txt:5
-#, python-format
-msgid "Notes: %(notes)s"
-msgstr "Notizen: %(notes)s"
-
-#: profiles/templates/profiles/email/rpg_suggestion_staff.html:6
-msgid "Review suggestion"
-msgstr "Vorschlag prüfen"
-
-#: profiles/templates/profiles/email/rpg_suggestion_staff.html:6
-msgid "Review queue"
-msgstr "Prüfwarteschlange"
-
-#: profiles/templates/profiles/email/rpg_suggestion_staff.txt:6
-msgid "Review queue:"
-msgstr "Prüfwarteschlange:"
-
-#: profiles/templates/profiles/email/rpg_suggestion_staff.txt:7
-msgid "Suggestion:"
-msgstr "Vorschlag:"
 
 #: profiles/templates/profiles/partials/claimable_gathering_alert.html:7
 #, python-format
@@ -1801,12 +2310,12 @@ msgstr "Systemname"
 #: profiles/templates/profiles/partials/rpg_preference_category.html:19
 #, python-format
 msgid "Search systems for %(category)s"
-msgstr "Systeme für „%(category)s“ suchen"
+msgstr "Systeme für \"%(category)s\" suchen"
 
 #: profiles/templates/profiles/partials/rpg_preference_category.html:35
 #, python-format
 msgid "Selected systems for %(category)s"
-msgstr "Ausgewählte Systeme für „%(category)s“"
+msgstr "Ausgewählte Systeme für \"%(category)s\""
 
 #: profiles/templates/profiles/partials/rpg_preference_category.html:49
 #: profiles/templates/profiles/partials/rpg_preference_category.html:51
@@ -1817,7 +2326,7 @@ msgstr "Nur für dich sichtbar, bis das Team es freigibt."
 #: profiles/templates/profiles/partials/rpg_preference_category.html:57
 #, python-format
 msgid "Remove %(system)s from %(category)s"
-msgstr "%(system)s aus „%(category)s“ entfernen"
+msgstr "%(system)s aus \"%(category)s\" entfernen"
 
 #: profiles/templates/profiles/partials/rpg_preference_category.html:61
 #: profiles/templates/profiles/partials/rpg_preference_groups.html:16
@@ -1857,7 +2366,7 @@ msgstr "Edition"
 #: profiles/templates/profiles/partials/rpg_search_results.html:35
 #, python-format
 msgid "Add %(system)s to %(category)s"
-msgstr "%(system)s zu „%(category)s“ hinzufügen"
+msgstr "%(system)s zu \"%(category)s\" hinzufügen"
 
 #: profiles/templates/profiles/partials/rpg_search_results.html:35
 msgid "Add"
@@ -1899,27 +2408,27 @@ msgstr "Notizen (optional)"
 msgid "Send suggestion"
 msgstr "Vorschlag senden"
 
-#: profiles/views.py:144
+#: profiles/views.py:142
 #, python-format
 msgid "Claimed %(count)d gathering."
 msgid_plural "Claimed %(count)d gatherings."
 msgstr[0] "%(count)d Runde übernommen."
 msgstr[1] "%(count)d Runden übernommen."
 
-#: profiles/views.py:417
+#: profiles/views.py:408
 msgid "Check your new email address for the confirmation link."
 msgstr "Prüfe deine neue E-Mail-Adresse auf den Bestätigungslink."
 
-#: profiles/views.py:432 profiles/views.py:435 profiles/views.py:440
-#: profiles/views.py:443
+#: profiles/views.py:423 profiles/views.py:426 profiles/views.py:431
+#: profiles/views.py:434
 msgid "Invalid email change link."
 msgstr "Ungültiger Link zum Ändern der E-Mail-Adresse."
 
-#: profiles/views.py:447
+#: profiles/views.py:438
 msgid "That email address is already in use."
 msgstr "Diese E-Mail-Adresse wird bereits verwendet."
 
-#: profiles/views.py:452
+#: profiles/views.py:443
 msgid "Your email address has been changed."
 msgstr "Deine E-Mail-Adresse wurde geändert."
 
@@ -2164,10 +2673,6 @@ msgstr "Verlag"
 msgid "System reference document"
 msgstr "Systemreferenzdokument"
 
-#: rpgs/models.py:229
-msgid "Reference"
-msgstr "Referenz"
-
 #: rpgs/models.py:230
 msgid "Archive"
 msgstr "Archiv"
@@ -2253,7 +2758,7 @@ msgid ""
 "Create lightweight gathering polls for your sessions, share one public link, "
 "and keep the private admin link for the game master."
 msgstr ""
-"Erstelle schlanke Terminabstimmungen, teile einen öffentlichen Link und "
+"Erstelle schlanke Terminfindungen, teile einen öffentlichen Link und "
 "verwalte alles über den privaten Admin-Link der Spielleitung."
 
 #: templates/base.html:20 templates/base.html:25
@@ -2331,7 +2836,7 @@ msgstr "Kontaktinformationen für QuestBoard."
 #: templates/base/landing.html:3 templates/base/landing.html:4
 #: templates/base/landing.html:5
 msgid "QuestBoard - RPG scheduling"
-msgstr "QuestBoard – RPG-Terminplanung"
+msgstr "QuestBoard - RPG-Terminplanung"
 
 #: templates/base/landing.html:8
 msgid "Your gatherings"
@@ -2346,8 +2851,7 @@ msgstr "Privatsphäre - QuestBoard"
 #: templates/base/privacy.html:9 templates/base/privacy.html:13
 msgid "How QuestBoard stores data needed to run RPG scheduling polls."
 msgstr ""
-"Wie QuestBoard Daten speichert, die für RPG-Terminabstimmungen benötigt "
-"werden."
+"Wie QuestBoard Daten speichert, die für RPG-Terminfindungen benötigt werden."
 
 #: templates/base/privacy.html:12
 msgid "Privacy Policy"
@@ -2360,9 +2864,21 @@ msgid ""
 msgstr ""
 "QuestBoard speichert Termindaten, die Spitznamen der Teilnehmenden, "
 "optionale E-Mail-Adressen sowie optionale Discord-Webhook-URLs, um "
-"Terminabstimmungen für Rollenspielrunden bereitzustellen."
+"Terminfindungen für Rollenspielrunden bereitzustellen."
 
 #: templates/base/privacy.html:21
+#, python-format
+msgid ""
+"QuestBoard keeps a copy of every email it sends, such as notifications, "
+"invitations and account links, for %(sent_days)s days and then deletes it. "
+"Emails that could not be delivered are deleted after %(unsent_days)s days."
+msgstr ""
+"QuestBoard bewahrt von jeder verschickten E-Mail (etwa Benachrichtigungen, "
+"Einladungen und Links für dein Konto) %(sent_days)s Tage lang eine Kopie auf "
+"und löscht sie danach. E-Mails, die sich nicht zustellen ließen, löscht "
+"QuestBoard nach %(unsent_days)s Tagen."
+
+#: templates/base/privacy.html:22
 msgid ""
 "\n"
 "                <h2 class=\"wp-block-heading\">Privacy Policy</h2>\n"
@@ -2819,48 +3335,6 @@ msgstr "Konto aktiviert"
 msgid "You can now log in and manage your gatherings from the profile."
 msgstr "Du kannst dich jetzt anmelden und deine Runden im Profil verwalten."
 
-#: templates/django_registration/activation_email_body.html:3
-msgid "Activate your account"
-msgstr "Aktiviere dein Konto"
-
-#: templates/django_registration/activation_email_body.html:5
-#: templates/django_registration/activation_email_body.txt:1
-#: templates/profiles/email_change_body.html:5
-#: templates/profiles/email_change_body.txt:1
-#: templates/registration/password_reset_email.html:5
-#: templates/registration/password_reset_email.txt:1
-#, python-format
-msgid "Hello %(username)s,"
-msgstr "Hallo %(username)s,"
-
-#: templates/django_registration/activation_email_body.html:6
-msgid "Confirm your email address to activate your QuestBoard account."
-msgstr ""
-"Bestätige deine E-Mail-Adresse, um dein QuestBoard-Konto zu aktivieren."
-
-#: templates/django_registration/activation_email_body.html:7
-#: templates/django_registration/activation_form.html:11
-msgid "Activate account"
-msgstr "Aktiviere Konto"
-
-#: templates/django_registration/activation_email_body.html:8
-#: templates/django_registration/activation_email_body.txt:6
-#: templates/profiles/email_change_body.html:8
-#: templates/profiles/email_change_body.txt:6
-#, python-format
-msgid "This link expires in %(days)s day."
-msgid_plural "This link expires in %(days)s days."
-msgstr[0] "Dieser Link läuft in %(days)s Tag ab."
-msgstr[1] "Dieser Link läuft in %(days)s Tagen ab."
-
-#: templates/django_registration/activation_email_body.txt:3
-msgid "Activate your QuestBoard account here:"
-msgstr "Aktiviere dein QuestBoard-Konto hier:"
-
-#: templates/django_registration/activation_email_subject.txt:1
-msgid "Activate your QuestBoard account"
-msgstr "Aktiviere dein QuestBoard Konto"
-
 #: templates/django_registration/activation_failed.html:4
 #: templates/django_registration/activation_failed.html:6
 #: templates/django_registration/activation_failed.html:8
@@ -2888,7 +3362,7 @@ msgstr ""
 #: templates/django_registration/activation_form.html:6
 #: templates/django_registration/activation_form.html:8
 msgid "Activate account - QuestBoard"
-msgstr "Aktiviere Konto - QuestBoard"
+msgstr "Konto aktivieren - QuestBoard"
 
 #: templates/django_registration/activation_form.html:5
 #: templates/django_registration/activation_form.html:7
@@ -3004,57 +3478,6 @@ msgstr "Deine Anfrage zum Beitritt zu dieser Gemeinschaft ist ausstehend."
 #: templates/fellowships/access_request_confirm.html:18
 msgid "The Fellowship admins will review your request."
 msgstr "Die Administratoren der Gemeinschaft werden deine Anfrage prüfen."
-
-#: templates/fellowships/email/access_request.html:3
-msgid "New access request"
-msgstr "Neue Zugriffsanfrage"
-
-#: templates/fellowships/email/access_request.html:5
-#: templates/fellowships/email/access_request.txt:1
-#, python-format
-msgid "%(name)s has requested access to %(fellowship_name)s on QuestBoard."
-msgstr "%(name)s hat Zugang zu %(fellowship_name)s auf QuestBoard angefragt."
-
-#: templates/fellowships/email/access_request.html:6
-msgid "Review request"
-msgstr "Anfrage prüfen"
-
-#: templates/fellowships/email/access_request.txt:3
-msgid "Review the request:"
-msgstr "Anfrage prüfen:"
-
-#: templates/fellowships/email/access_request_subject.txt:1
-#, python-format
-msgid "New access request for %(name)s on QuestBoard"
-msgstr "Neue Zugriffsanfrage für %(name)s auf QuestBoard"
-
-#: templates/fellowships/email/invitation.html:3
-msgid "You are invited"
-msgstr "Du bist eingeladen"
-
-#: templates/fellowships/email/invitation.html:5
-#: templates/fellowships/email/invitation.txt:1
-#, python-format
-msgid "You have been invited to join %(name)s on QuestBoard."
-msgstr "Du wurdest eingeladen, %(name)s auf QuestBoard beizutreten."
-
-#: templates/fellowships/email/invitation.html:6
-msgid "Accept invitation"
-msgstr "Einladung annehmen"
-
-#: templates/fellowships/email/invitation.html:7
-#: templates/fellowships/email/invitation.txt:6
-msgid "This invitation expires:"
-msgstr "Diese Einladung läuft ab:"
-
-#: templates/fellowships/email/invitation.txt:3
-msgid "Accept the invitation:"
-msgstr "Einladung annehmen:"
-
-#: templates/fellowships/email/invitation_subject.txt:1
-#, python-format
-msgid "Invitation to %(name)s on QuestBoard"
-msgstr "Einladung zu %(name)s auf QuestBoard"
 
 #: templates/fellowships/fellowship_calendar.html:4
 #, python-format
@@ -3350,89 +3773,6 @@ msgstr "Noch keine Verfügbarkeit eingetragen."
 #: templates/gatherings/gathering_form.html:25
 msgid "Create gathering"
 msgstr "Runde erstellen"
-
-#: templates/gatherings/email/notification.html:10
-msgid "A participant has joined this gathering."
-msgstr "Ein Teilnehmer ist dieser Runde beigetreten."
-
-#: templates/gatherings/email/notification.html:10
-msgid "A participant has left this gathering."
-msgstr "Ein Teilnehmer hat diese Runde verlassen."
-
-#: templates/gatherings/email/notification.html:10
-msgid "This gathering has been confirmed. We look forward to seeing you there."
-msgstr ""
-"Diese Runde wurde bestätigt. Wir freuen uns darauf, dich dort zu sehen."
-
-#: templates/gatherings/email/notification.html:10
-msgid "This gathering has been cancelled."
-msgstr "Diese Runde wurde abgesagt."
-
-#: templates/gatherings/email/notification.html:10
-msgid "Registration closes soon. Make sure your participation is up to date."
-msgstr ""
-"Die Anmeldung endet bald. Stelle sicher, dass deine Teilnahme aktuell ist."
-
-#: templates/gatherings/email/notification.html:10
-msgid "This gathering is coming up soon. Here are the details."
-msgstr "Diese Runde findet bald statt. Hier sind die Details."
-
-#: templates/gatherings/email/notification.html:16
-#: templates/gatherings/email/notification.txt:9
-msgid "View the gathering"
-msgstr "Runde ansehen"
-
-#: templates/gatherings/email/notification.html:17
-#: templates/gatherings/email/notification.txt:11
-msgid ""
-"A calendar invitation is attached to this email, so you can save the "
-"gathering to your calendar."
-msgstr ""
-"Dieser E-Mail ist eine Kalendereinladung angehängt, mit der du die Runde in "
-"deinen Kalender übernehmen kannst."
-
-#: templates/gatherings/email/notification.html:17
-#: templates/gatherings/email/notification.txt:13
-msgid ""
-"A calendar cancellation is attached to this email, so you can remove the "
-"gathering from your calendar."
-msgstr ""
-"Dieser E-Mail ist eine Kalenderabsage angehängt, mit der du die Runde aus "
-"deinem Kalender entfernen kannst."
-
-#: templates/gatherings/email/notification.txt:1
-#, python-format
-msgid "A participant joined %(session_name)s."
-msgstr "Ein Teilnehmer ist %(session_name)s beigetreten."
-
-#: templates/gatherings/email/notification.txt:1
-#, python-format
-msgid "A participant left %(session_name)s."
-msgstr "Ein Teilnehmer hat %(session_name)s verlassen."
-
-#: templates/gatherings/email/notification.txt:1
-#, python-format
-msgid "%(session_name)s has been confirmed."
-msgstr "%(session_name)s wurde bestätigt."
-
-#: templates/gatherings/email/notification.txt:1
-#, python-format
-msgid "%(session_name)s has been cancelled."
-msgstr "%(session_name)s wurde abgesagt."
-
-#: templates/gatherings/email/notification.txt:1
-#, python-format
-msgid "Registration for %(session_name)s closes soon."
-msgstr "Die Anmeldung für %(session_name)s endet bald."
-
-#: templates/gatherings/email/notification.txt:1
-#, python-format
-msgid "%(session_name)s is coming up soon."
-msgstr "%(session_name)s findet bald statt."
-
-#: templates/gatherings/email/notification.txt:3
-msgid "Event"
-msgstr "Ereignis"
 
 #: templates/gatherings/gathering_admin.html:4
 msgid "Manage gathering - QuestBoard"
@@ -3829,10 +4169,6 @@ msgstr "%(current)s, mindestens %(minimum)s"
 msgid "Deadline"
 msgstr "Anmeldeende"
 
-#: templates/gatherings/participate.html:171
-msgid "Location"
-msgstr "Ort"
-
 #: templates/gatherings/participate.html:179
 msgid "Adventuring party"
 msgstr "Teilnehmende"
@@ -3959,24 +4295,6 @@ msgstr "Noch kein Termin"
 msgid "can make it"
 msgstr "Zusagen"
 
-#: templates/profiles/email_change_body.html:3
-msgid "Confirm your new email address"
-msgstr "Bestätige deine neue E-Mail-Adresse"
-
-#: templates/profiles/email_change_body.html:6
-#, python-format
-msgid "Confirm %(email)s as your new QuestBoard email address."
-msgstr "Bestätige %(email)s als deine neue QuestBoard-E-Mail-Adresse."
-
-#: templates/profiles/email_change_body.html:7
-msgid "Confirm email address"
-msgstr "E-Mail-Adresse bestätigen"
-
-#: templates/profiles/email_change_body.txt:3
-#, python-format
-msgid "Confirm %(email)s as your new QuestBoard email address here:"
-msgstr "Bestätige %(email)s hier als deine neue QuestBoard-E-Mail-Adresse:"
-
 #: templates/profiles/email_change_form.html:4
 msgid "Change email - QuestBoard"
 msgstr "E-Mail ändern - QuestBoard"
@@ -3999,10 +4317,6 @@ msgstr "Dein Profil"
 #: templates/profiles/email_change_form.html:22
 msgid "Send confirmation link"
 msgstr "Bestätigungslink senden"
-
-#: templates/profiles/email_change_subject.txt:1
-msgid "Confirm your new QuestBoard email address"
-msgstr "Bestätige deine neue QuestBoard-E-Mail-Adresse"
 
 #: templates/profiles/password_change_done.html:4
 msgid "Password changed - QuestBoard"
@@ -4203,28 +4517,6 @@ msgstr ""
 msgid "Follow the link in your inbox to choose a new password."
 msgstr "Folge dem Link in deinem Posteingang, um ein neues Passwort zu wählen."
 
-#: templates/registration/password_reset_email.html:3
-msgid "Reset your password"
-msgstr "Setze dein Passwort zurück"
-
-#: templates/registration/password_reset_email.html:6
-msgid "Use the link below to choose a new QuestBoard password."
-msgstr "Nutze den folgenden Link, um ein neues QuestBoard-Passwort zu wählen."
-
-#: templates/registration/password_reset_email.html:7
-#: templates/registration/password_reset_form.html:11
-msgid "Reset password"
-msgstr "Passwort zurücksetzen"
-
-#: templates/registration/password_reset_email.html:8
-#: templates/registration/password_reset_email.txt:6
-msgid "If you did not request this, you can ignore this email."
-msgstr "Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren."
-
-#: templates/registration/password_reset_email.txt:3
-msgid "Reset your QuestBoard password here:"
-msgstr "Setze dein QuestBoard-Passwort hier zurück:"
-
 #: templates/registration/password_reset_form.html:4
 #: templates/registration/password_reset_form.html:6
 #: templates/registration/password_reset_form.html:8
@@ -4238,7 +4530,3 @@ msgstr "Passwort zurücksetzen - QuestBoard"
 msgid "Enter your email address and we will send a reset link."
 msgstr ""
 "Gib deine E-Mail-Adresse ein und wir senden dir einen Link zum Zurücksetzen."
-
-#: templates/registration/password_reset_subject.txt:1
-msgid "Reset your QuestBoard password"
-msgstr "Setze dein QuestBoard-Passwort zurück"
