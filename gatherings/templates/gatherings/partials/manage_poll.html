@@ -8,6 +8,15 @@
   {% with voter_total=poll_voter_count %}
     {% blocktranslate count counter=voter_total asvar poll_subtitle %}{{ counter }} person voted. Confirm the date that works best.{% plural %}{{ counter }} people voted. Confirm the date that works best.{% endblocktranslate %}
     {% include "includes/panel_header.html" with title=poll_title subtitle=poll_subtitle heading_id="poll-heading" %}
+    {% if poll_starter %}
+      <p class="qb-poll-starter-note">
+        {% if manager_role == "admin" %}
+          {% blocktranslate with starter=poll_starter fellowship=gathering.fellowship.name %}{{ starter }} started this date poll. You can still confirm a date, because you are an admin of {{ fellowship }}.{% endblocktranslate %}
+        {% else %}
+          {% blocktranslate with starter=poll_starter fellowship=gathering.fellowship.name %}{{ starter }} started this date poll. You can still confirm a date, because you are a GM of {{ fellowship }}.{% endblocktranslate %}
+        {% endif %}
+      </p>
+    {% endif %}
     {% if missing_members is not None and not fellowship_poll.is_member %}{% include "gatherings/partials/poll_waiting.html" with members=missing_members %}{% endif %}
     <p class="qb-poll-confirm-note">{% translate "Confirming a date keeps only the people who voted for it. Everyone else leaves the party." %}</p>
     {% if date_suggestions %}
@@ -22,7 +31,7 @@
                 {% if vote_count %}<span class="qb-vote-voters">{% for selection in suggestion.selections.all %}{{ selection.participation.nickname }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
               </span>
               <span class="qb-vote-actions">
-                <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="confirm_suggestion" form="confirm-suggestion-{{ suggestion.pk }}">{% translate "Confirm this date" %}</button>
+                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#confirm-suggestion-{{ suggestion.pk }}">{% translate "Confirm this date" %}</button>
                 <button class="btn btn-sm btn-quiet" type="submit" name="action" value="remove_suggestion" form="remove-suggestion-{{ suggestion.pk }}">{% translate "Remove" %}</button>
               </span>
             </li>
@@ -62,11 +71,54 @@
 </section>
 
 {% for suggestion in date_suggestions %}
-  <form method="post" id="confirm-suggestion-{{ suggestion.pk }}" class="d-none">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="confirm_suggestion">
-    <input type="hidden" name="suggestion_id" value="{{ suggestion.pk }}">
-  </form>
+  {% comment %}What confirming does, as GatheringManagement.do_confirm_suggestion and notification_service do it.{% endcomment %}
+  <div class="modal fade" id="confirm-suggestion-{{ suggestion.pk }}" tabindex="-1" aria-labelledby="confirm-suggestion-{{ suggestion.pk }}-label" aria-hidden="true">
+    <div class="modal-dialog">
+      <form method="post" class="modal-content">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="confirm_suggestion">
+        <input type="hidden" name="suggestion_id" value="{{ suggestion.pk }}">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="confirm-suggestion-{{ suggestion.pk }}-label">{% translate "Confirm this date?" %}</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+        </div>
+        <div class="modal-body">
+          <p class="qb-confirm-date">{{ suggestion.date|date:"l" }}, {{ suggestion.date|date:"DATE_FORMAT" }}{% if suggestion.time %}, {{ suggestion.time|time:"TIME_FORMAT" }}{% endif %}</p>
+          <ul class="qb-confirm-effects">
+            <li>
+              {% if suggestion.staying_count %}
+                {% blocktranslate count counter=suggestion.staying_count %}{{ counter }} person voted for this date and stays in the party.{% plural %}{{ counter }} people voted for this date and stay in the party.{% endblocktranslate %}
+              {% else %}
+                {% translate "Nobody voted for this date yet, so the party will be empty." %}
+              {% endif %}
+            </li>
+            {% if suggestion.leaving_count %}
+              <li>{% blocktranslate count counter=suggestion.leaving_count %}{{ counter }} other person leaves the party and gets no mail.{% plural %}{{ counter }} others leave the party and get no mail.{% endblocktranslate %}</li>
+            {% endif %}
+            {% if confirm_effects.sends_nothing %}
+              <li>{% translate "This gathering was confirmed once before, so this time QuestBoard sends neither mails nor a Discord message." %}</li>
+            {% else %}
+              {% if suggestion.staying_count %}
+                <li>
+                  {% if suggestion.mail_count %}
+                    {% blocktranslate count counter=suggestion.mail_count %}{{ counter }} of them gets a mail with a calendar invitation.{% plural %}{{ counter }} of them get a mail with a calendar invitation.{% endblocktranslate %}
+                    {% if suggestion.mail_count < suggestion.staying_count %}{% translate "The others did not switch on mail notifications." %}{% endif %}
+                  {% else %}
+                    {% translate "Nobody gets a mail, because none of them has mail notifications switched on." %}
+                  {% endif %}
+                </li>
+              {% endif %}
+              <li>{% if confirm_effects.posts_to_discord %}{% translate "A message on Discord says that the gathering is confirmed." %}{% else %}{% translate "Nothing is posted on Discord." %}{% endif %}</li>
+            {% endif %}
+          </ul>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+          <button type="submit" class="btn btn-primary">{% translate "Confirm date" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
   <form method="post" id="remove-suggestion-{{ suggestion.pk }}" class="d-none">
     {% csrf_token %}
     <input type="hidden" name="action" value="remove_suggestion">
