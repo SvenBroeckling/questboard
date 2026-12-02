@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% comment %}
+  Compact centred card for login, registration, activation and password pages (no page header).
+  Blocks: auth_title (h1), auth_lead (one sentence under it), auth_body (form or text),
+  auth_footer (secondary links under the card).
+{% endcomment %}
+{% block content %}
+  <div class="container qb-page">
+    <section class="qb-auth" aria-labelledby="auth-heading">
+      <div class="qb-panel">
+        <h1 class="qb-auth-title" id="auth-heading">{% block auth_title %}{% endblock %}</h1>
+        <p class="qb-auth-lead">{% block auth_lead %}{% endblock %}</p>
+        {% block auth_body %}{% endblock %}
+      </div>
+      {% block auth_footer %}{% endblock %}
+    </section>
+  </div>
+{% endblock %}

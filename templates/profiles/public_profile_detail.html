@@ -1,36 +1,40 @@
 {% extends "base.html" %}
-{% load i18n thumbnail %}
+{% load i18n %}
 
 {% block title %}{{ profile_user.display_name }} - QuestBoard{% endblock %}
 
-{% block content %}
-  <section class="container py-5">
-    <div class="row justify-content-center">
-      <div class="col-lg-7">
-        {% if request.user == profile_user %}
-          <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2" role="status">
-            <span>{% translate "You're viewing your public profile." %}</span>
-            <a class="alert-link" href="{% url 'profiles:detail' %}">{% translate "Profile settings" %}</a>
-          </div>
-        {% endif %}
-        <div class="qb-panel text-center">
-          {% include "includes/avatar.html" with user=profile_user thumbnail_size="256x256" avatar_class="qb-avatar-lg mb-3" avatar_size="128" loading="eager" %}
-          <h1 class="h2 mb-1">{{ profile_user.display_name }}</h1>
-          <p class="text-muted">@{{ profile_user.username }}</p>
-          {% if profile_user.location %}<p>{{ profile_user.location }}</p>{% endif %}
-          {% if profile_user.description %}<p class="mb-0">{{ profile_user.description|linebreaksbr }}</p>{% endif %}
-        </div>
-        <section class="mt-4" aria-labelledby="public-rpg-preferences-heading">
-          <h2 class="h4 mb-3" id="public-rpg-preferences-heading">{% translate "RPG preferences" %}</h2>
-          {% if rpg_preference_groups.0.preferences or rpg_preference_groups.1.preferences or rpg_preference_groups.2.preferences %}
-            {% include "profiles/partials/rpg_preference_groups.html" with groups=rpg_preference_groups %}
-          {% else %}
-            <div class="qb-panel py-3">
-              <p class="text-muted mb-0">{% translate "No RPG preferences shared yet." %}</p>
-            </div>
-          {% endif %}
-        </section>
+{% block hero %}
+  <header class="qb-page-header">
+    <div class="container qb-page-header-inner">
+      {% include "includes/avatar.html" with user=profile_user thumbnail_size="160x160" avatar_class="qb-page-header-avatar" avatar_size="80" loading="eager" %}
+      <div class="qb-page-header-body">
+        <h1>{{ profile_user.display_name }}</h1>
+        <p class="qb-page-header-meta"><span>@{{ profile_user.username }}{% if profile_user.location %}, {{ profile_user.location }}{% endif %}</span></p>
+        {% if profile_user.description %}<p class="qb-page-header-lead">{{ profile_user.description|linebreaksbr }}</p>{% endif %}
       </div>
     </div>
-  </section>
+  </header>
+{% endblock %}
+
+{% block content %}
+  <div class="container qb-page">
+    <div class="qb-stack">
+      {% if request.user == profile_user %}
+        <div class="qb-owner-note" role="status">
+          <span>{% translate "You're viewing your public profile." %}</span>
+          <a href="{% url 'profiles:detail' %}">{% translate "Profile settings" %}</a>
+        </div>
+      {% endif %}
+      <section class="qb-panel" aria-labelledby="public-rpg-preferences-heading">
+        {% translate "RPG preferences" as rpg_title %}
+        {% include "includes/panel_header.html" with title=rpg_title heading_id="public-rpg-preferences-heading" %}
+        {% if rpg_preference_groups.0.preferences or rpg_preference_groups.1.preferences or rpg_preference_groups.2.preferences %}
+          {% include "profiles/partials/rpg_preference_groups.html" with groups=rpg_preference_groups %}
+        {% else %}
+          {% translate "No RPG preferences shared yet." as rpg_empty %}
+          {% include "includes/empty_state.html" with text=rpg_empty %}
+        {% endif %}
+      </section>
+    </div>
+  </div>
 {% endblock %}

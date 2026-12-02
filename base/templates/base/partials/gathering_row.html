@@ -1,0 +1,22 @@
+{% load i18n %}{% comment %}
+  One gathering in a dashboard row list.
+  gathering (required). past: fades the date tile. show_role: names the role of a participant
+  ("Attending"); the creator is always marked "Organizing".
+  The creator gets the admin link, everybody else the public link.
+{% endcomment %}<li>
+  <a class="qb-row" href="{% if gathering.creator_id == user.id %}{{ gathering.admin_url }}{% else %}{{ gathering.public_url }}{% endif %}">
+    {% if past %}
+      {% include "includes/date_tile.html" with date=gathering.gathering_day time=gathering.gathering_time state="past" %}
+    {% elif gathering.status == gathering.Status.CONFIRMED %}
+      {% include "includes/date_tile.html" with date=gathering.gathering_day time=gathering.gathering_time state="confirmed" %}
+    {% else %}
+      {% include "includes/date_tile.html" with date=gathering.gathering_day time=gathering.gathering_time %}
+    {% endif %}
+    <span class="qb-row-body">
+      <span class="qb-row-title">{{ gathering.session_name }}</span>
+      {% if gathering.creator_id == user.id %}{% translate "Organizing" as role %}{% elif show_role %}{% translate "Attending" as role %}{% endif %}
+      <span class="qb-row-meta">{{ role }}{% if role and gathering.game_system %}, {% endif %}{{ gathering.game_system }}{% if gathering.fellowship %}{% if role or gathering.game_system %}, {% endif %}{{ gathering.fellowship.name }}{% endif %}</span>
+    </span>
+    <span class="qb-row-trail">{% include "includes/status_chip.html" with status=gathering.status label=gathering.get_status_display %}</span>
+  </a>
+</li>

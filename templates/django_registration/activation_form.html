@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "registration/auth_base.html" %}
 {% load django_bootstrap5 i18n %}
 
 {% block title %}{% translate "Activate account - QuestBoard" %}{% endblock %}
@@ -8,23 +8,18 @@
 {% block twitter_title %}{% translate "Activate account - QuestBoard" %}{% endblock %}
 {% block twitter_description %}{% translate "Enter your activation key to finish setting up your QuestBoard account." %}{% endblock %}
 
-{% block hero %}
-  {% translate "Activate account" as hero_title %}
-  {% translate "Enter your activation key to finish setting up your QuestBoard account." as hero_subtitle %}
-  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
-{% endblock %}
+{% block auth_title %}{% translate "Activate account" %}{% endblock %}
+{% block auth_lead %}{% translate "Enter your activation key to finish setting up your QuestBoard account." %}{% endblock %}
 
-{% block content %}
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-7">
-      <form method="post" class="qb-panel">
-        {% csrf_token %}
-        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
-        {% bootstrap_form form layout="floating" %}
-        <button class="btn btn-warning" type="submit">{% translate "Activate" %}</button>
-      </form>
+{% block auth_body %}
+  <form method="post">
+    {% csrf_token %}
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+    <div class="qb-form">
+      {% bootstrap_form form %}
     </div>
-  </div>
-</div>
+    <div class="qb-form-actions">
+      <button class="btn btn-primary" type="submit">{% translate "Activate" %}</button>
+    </div>
+  </form>
 {% endblock %}

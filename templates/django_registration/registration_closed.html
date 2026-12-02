@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "registration/auth_base.html" %}
 {% load i18n %}
 
 {% block title %}{% translate "Registration closed - QuestBoard" %}{% endblock %}
@@ -8,16 +8,10 @@
 {% block twitter_title %}{% translate "Registration closed - QuestBoard" %}{% endblock %}
 {% block twitter_description %}{% translate "New account registration is currently disabled." %}{% endblock %}
 
-{% block hero %}
-  {% translate "Registration closed" as hero_title %}
-  {% translate "New account registration is currently disabled." as hero_subtitle %}
-  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
-{% endblock %}
+{% block auth_title %}{% translate "Registration closed" %}{% endblock %}
+{% block auth_lead %}{% translate "New account registration is currently disabled." %}{% endblock %}
 
-{% block content %}
-<div class="container py-5">
-  <div class="qb-panel">
-    <p class="mb-0">{% translate "Existing users can still log in and manage their gatherings." %}</p>
-  </div>
-</div>
+{% block auth_body %}
+  <p>{% translate "Existing users can still log in and manage their gatherings." %}</p>
+  <a class="btn btn-outline-secondary" href="{% url 'login' %}">{% translate "Log in" %}</a>
 {% endblock %}

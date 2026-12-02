@@ -11,12 +11,12 @@
 {% block hero %}
   {% translate "Imprint" as hero_title %}
   {% translate "Contact information for QuestBoard." as hero_subtitle %}
-  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
+  {% include "includes/page_header.html" with title=hero_title lead=hero_subtitle %}
 {% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="qb-panel">
+<div class="container qb-page">
+  <div class="qb-panel qb-prose">
     <p class="mb-0">
         Sven Bröckling<br>
         Dullwalsweg 18<br>

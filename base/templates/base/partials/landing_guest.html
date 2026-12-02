@@ -1,0 +1,73 @@
+{% load i18n %}
+<section class="qb-landing-hero" aria-labelledby="landing-heading">
+  <div class="container qb-landing-hero-inner">
+    <div class="qb-landing-intro">
+      <h1 class="display-3" id="landing-heading">QuestBoard</h1>
+      <p class="lead">{% translate "Find a date for your next session: suggest a few evenings, share one link, and your group votes. No account needed." %}</p>
+      <div class="qb-landing-actions">
+        <a class="btn btn-primary btn-lg" href="{% url 'gatherings:schedule_create' %}">{% translate "Find a date" %}</a>
+        <a class="btn btn-outline-secondary btn-lg" href="{% url 'gatherings:create' %}">{% translate "Set a fixed date" %}</a>
+      </div>
+    </div>
+    <figure class="qb-landing-sample">
+      <figcaption class="qb-landing-sample-caption">
+        <span class="qb-landing-sample-title">{% translate "One-shot in the old lighthouse" %}</span>
+        <span class="qb-landing-sample-note">{% translate "Example poll, four players" %}</span>
+      </figcaption>
+      <ul class="qb-votes">
+        {% for row in demo_dates %}
+          <li>{% include "includes/vote_row.html" with row_id=row.pk date=row.date time=row.time count=row.count total=4 voters=row.voters leading=row.leading %}</li>
+        {% endfor %}
+      </ul>
+    </figure>
+  </div>
+</section>
+
+<section class="container qb-page" aria-labelledby="landing-steps-heading">
+  <div class="qb-landing-steps-grid">
+    <div>
+      <h2 id="landing-steps-heading">{% translate "How a date poll works" %}</h2>
+      <ol class="qb-landing-steps">
+        <li>
+          <h3 class="h5">{% translate "Suggest dates" %}</h3>
+          <p>{% translate "Pick a few evenings that work for you as game master." %}</p>
+        </li>
+        <li>
+          <h3 class="h5">{% translate "Share the link" %}</h3>
+          <p>{% translate "Post the poll link in your Discord or group chat. Players vote without an account." %}</p>
+        </li>
+        <li>
+          <h3 class="h5">{% translate "Confirm the date" %}</h3>
+          <p>{% translate "You see who can make which date and confirm the best one. Everyone gets the calendar entry." %}</p>
+        </li>
+      </ol>
+    </div>
+    <aside class="qb-panel qb-landing-account" aria-labelledby="landing-account-heading">
+      <h2 class="qb-panel-title" id="landing-account-heading">{% translate "With an account" %}</h2>
+      <p>{% translate "Registration is optional, but if you want to track your sessions and use Discord Webhooks, please register." %}</p>
+      <div class="qb-action-bar">
+        <a class="btn btn-outline-secondary" href="{% url 'django_registration_register' %}">{% translate "Register" %}</a>
+        <a class="btn btn-quiet" href="{% url 'login' %}">{% translate "Log in" %}</a>
+      </div>
+    </aside>
+  </div>
+
+  {% if public_fellowships or public_profiles %}
+    <div class="qb-landing-directory{% if public_fellowships and public_profiles %} qb-landing-directory--split{% endif %}">
+      {% if public_fellowships %}
+        <section class="qb-panel" aria-labelledby="landing-public-fellowships-heading">
+          {% translate "Public Fellowships" as public_fellowships_title %}
+          {% include "includes/panel_header.html" with title=public_fellowships_title heading_id="landing-public-fellowships-heading" %}
+          <ul class="qb-rows">
+            {% for fellowship in public_fellowships %}
+              {% include "base/partials/fellowship_row.html" with fellowship=fellowship member_count=fellowship.member_count %}
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+      {% if public_profiles %}
+        {% include "base/partials/public_profiles.html" with heading_id="landing-public-profiles-heading" %}
+      {% endif %}
+    </div>
+  {% endif %}
+</section>

@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "registration/auth_base.html" %}
 {% load django_bootstrap5 i18n %}
 
 {% block title %}{% translate "Register - QuestBoard" %}{% endblock %}
@@ -8,29 +8,33 @@
 {% block twitter_title %}{% translate "Register - QuestBoard" %}{% endblock %}
 {% block twitter_description %}{% translate "Create an account to track your gatherings and use notification settings." %}{% endblock %}
 
-{% block hero %}
-  {% translate "Register" as hero_title %}
-  {% translate "Create an account to track your gatherings and use notification settings." as hero_subtitle %}
-  {% include "includes/page_hero.html" with title=hero_title subtitle=hero_subtitle %}
+{% block auth_title %}{% translate "Register" %}{% endblock %}
+{% block auth_lead %}{% translate "Create an account to track your gatherings and use notification settings." %}{% endblock %}
+
+{% block auth_body %}
+  {% if invitation %}
+    <div class="qb-auth-note" role="status">
+      <p>{% blocktranslate with name=invitation.fellowship.name %}You have been invited to join {{ name }}. Create an account to join the Fellowship after activating it.{% endblocktranslate %}</p>
+      <p>{% url 'fellowships:accept' invitation.token as invitation_url %}{% blocktranslate %}Already have an account? <a href="/accounts/login/?next={{ invitation_url }}">Log in to accept the invitation.</a>{% endblocktranslate %}</p>
+    </div>
+  {% endif %}
+  <form method="post"{% if invitation %} action="{{ request.path }}?invitation={{ invitation.token }}"{% endif %}>
+    {% csrf_token %}
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+    <div class="qb-form">
+      {% bootstrap_form form %}
+    </div>
+    <div class="qb-form-actions">
+      <button class="btn btn-primary" type="submit">{% translate "Create account" %}</button>
+    </div>
+  </form>
 {% endblock %}
 
-{% block content %}
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-7">
-      <form method="post" class="qb-panel"{% if invitation %} action="{{ request.path }}?invitation={{ invitation.token }}"{% endif %}>
-        {% csrf_token %}
-        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
-        {% if invitation %}
-          <div class="alert alert-info" role="status">
-            {% blocktranslate with name=invitation.fellowship.name %}You have been invited to join {{ name }}. Create an account to join the Fellowship after activating it.{% endblocktranslate %}
-          </div>
-          <p>{% url 'fellowships:accept' invitation.token as invitation_url %}{% blocktranslate %}Already have an account? <a href="/accounts/login/?next={{ invitation_url }}">Log in to accept the invitation.</a>{% endblocktranslate %}</p>
-        {% endif %}
-        {% bootstrap_form form layout="floating" %}
-        <button class="btn btn-warning" type="submit">{% translate "Create account" %}</button>
-      </form>
-    </div>
-  </div>
-</div>
+{% block auth_footer %}
+  {% if not invitation %}
+    <p class="qb-auth-footer">
+      {% translate "Already have an account?" %}
+      <a href="{% url 'login' %}{% if next_url %}?next={{ next_url|urlencode:'' }}{% endif %}">{% translate "Log in" %}</a>
+    </p>
+  {% endif %}
 {% endblock %}

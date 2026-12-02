@@ -1,0 +1,21 @@
+{% load i18n thumbnail %}{% comment %}
+  One fellowship in a dashboard or directory row list.
+  fellowship (required). meta: optional first meta line. member_count: optional, adds "n members".
+  detail: optional second meta line (own availability on the dashboard).
+  Without an uploaded image the row shows the first letter of the name.
+{% endcomment %}<li>
+  <a class="qb-row" href="{{ fellowship.get_absolute_url }}">
+    {% if fellowship.image %}
+      {% thumbnail fellowship.image "96x96" crop="center" as image %}<img class="qb-row-media" src="{{ image.url }}" width="48" height="48" alt="" loading="lazy">{% endthumbnail %}
+    {% else %}
+      <span class="qb-row-media qb-monogram" aria-hidden="true">{{ fellowship.name|first|upper }}</span>
+    {% endif %}
+    <span class="qb-row-body">
+      <span class="qb-row-title">{{ fellowship.name }}</span>
+      {% if meta or member_count is not None %}
+        <span class="qb-row-meta">{{ meta }}{% if meta and member_count is not None %}, {% endif %}{% if member_count is not None %}{% blocktranslate count counter=member_count %}{{ counter }} member{% plural %}{{ counter }} members{% endblocktranslate %}{% endif %}</span>
+      {% endif %}
+      {% if detail %}<span class="qb-row-meta">{{ detail }}</span>{% endif %}
+    </span>
+  </a>
+</li>

@@ -1,19 +1,17 @@
 {% load i18n %}
 <section class="qb-rpg-preferences" id="rpg-preference-editor" aria-labelledby="rpg-preferences-heading" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-  <div class="mb-3">
-    <h2 class="h4 mb-1" id="rpg-preferences-heading">{% translate "RPG preferences" %}</h2>
-    <p class="text-muted small mb-0">{% translate "Changes here are saved immediately. They appear on your public profile only when public-profile visibility is enabled." %}</p>
+  <div class="qb-panel-header">
+    <div>
+      <h2 class="qb-panel-title" id="rpg-preferences-heading">{% translate "RPG preferences" %}</h2>
+      <p class="qb-panel-subtitle">{% translate "Changes here are saved immediately. They appear on your public profile only when public-profile visibility is enabled." %}</p>
+    </div>
   </div>
 
-  <div class="row g-3">
+  <div class="qb-rpg-editor-grid">
     {% for group in rpg_preference_groups %}
-      <div class="col-12 col-xl-4">
-        {% include "profiles/partials/rpg_preference_category.html" with category=group.category category_label=group.label preferences=group.preferences %}
-      </div>
+      {% include "profiles/partials/rpg_preference_category.html" with category=group.category category_label=group.label preferences=group.preferences %}
     {% endfor %}
   </div>
 
-  <div class="mt-3">
-    {% include "profiles/partials/rpg_suggestion_form.html" with success=success error=error category=category suggested_name=suggested_name reference_url=reference_url notes=notes form=form suggestion_categories=suggestion_categories %}
-  </div>
+  {% include "profiles/partials/rpg_suggestion_form.html" with success=success error=error category=category suggested_name=suggested_name reference_url=reference_url notes=notes form=form suggestion_categories=suggestion_categories %}
 </section>

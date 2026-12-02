@@ -81,7 +81,7 @@ class RPGProfileUITests(TestCase):
         self.assertContains(response, self.family.name)
         self.assertContains(response, "No systems selected.", count=2)
 
-    def test_profile_dashboard_uses_section_partials_and_renders_components(self):
+    def test_profile_page_renders_its_partials_and_sections(self):
         self.user.is_public = False
         self.user.save(update_fields=["is_public"])
         self.client.force_login(self.user)
@@ -90,25 +90,17 @@ class RPGProfileUITests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         for template_name in (
-            "profiles/partials/dashboard_claimable_gathering_alert.html",
-            "profiles/partials/dashboard_header.html",
-            "profiles/partials/dashboard_gatherings.html",
-            "profiles/partials/dashboard_fellowship_activity.html",
-            "profiles/partials/dashboard_fellowship_memberships.html",
-            "profiles/partials/dashboard_rpg_preferences.html",
-            "profiles/partials/dashboard_publish_profile_modal.html",
+            "profiles/partials/claimable_gathering_alert.html",
+            "profiles/partials/rpg_preference_groups.html",
+            "profiles/partials/publish_profile_modal.html",
         ):
             self.assertTemplateUsed(response, template_name)
 
         for content in (
-            "Account settings",
-            "My Gatherings",
-            "No upcoming gatherings.",
-            "Fellowship Activity",
-            "No Fellowship activity yet.",
-            "My Fellowships",
-            "You have not joined a Fellowship yet.",
             "RPG Preferences",
+            "Account",
+            reverse("profiles:email_change"),
+            reverse("profiles:password_change"),
             "publishProfileModal",
         ):
             self.assertContains(response, content)

@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from fellowships.models import Fellowship, FellowshipActivity, FellowshipAvailability, FellowshipMembership
+from fellowships.services import ACTIVITY_PAGE_SIZE, MAX_RESTORED_ACTIVITY_PAGES
 from gatherings.models import Gathering, Participation
 from profiles.models import RPGSystemSuggestion
 
@@ -16,7 +17,11 @@ class LandingViewTests(TestCase):
         response = self.client.get(reverse("base:landing"))
 
         self.assertContains(response, "Registration is optional")
-        self.assertNotIn("next_sessions", response.context)
+        self.assertNotIn("upcoming_gatherings", response.context)
+        # The example poll in the hero: three upcoming evenings, Thursday to Saturday.
+        demo_dates = [row["date"] for row in response.context["demo_dates"]]
+        self.assertEqual([day.weekday() for day in demo_dates], [3, 4, 5])
+        self.assertGreater(demo_dates[0], timezone.localdate())
 
     def test_fellowship_cards_report_the_users_own_upcoming_availability(self):
         user = get_user_model().objects.create_user(
@@ -55,7 +60,7 @@ class LandingViewTests(TestCase):
         self.assertContains(response, "2 days marked as available")
         self.assertContains(response, "No availability marked")
 
-    def test_authenticated_user_sees_own_upcoming_sessions(self):
+    def test_dashboard_lists_own_and_attended_gatherings_soonest_first(self):
         user = get_user_model().objects.create_user(
             username="mira",
             email="mira@example.com",
@@ -66,39 +71,78 @@ class LandingViewTests(TestCase):
             email="ash@example.com",
             password="secret-pass",
         )
-        visible_gathering = Gathering.objects.create(
+        today = timezone.localdate()
+        later = Gathering.objects.create(
             creator=user,
             game_system="Dragonbane",
             session_name="Misty Vale",
-            gathering_date=timezone.now() + timedelta(days=7),
-            registration_deadline=timezone.now() + timedelta(days=3),
+            gathering_day=today + timedelta(days=7),
+            minimum_players=2,
+        )
+        attending = Gathering.objects.create(
+            creator=other_user,
+            game_system="Mothership",
+            session_name="Cold Orbit",
+            gathering_day=today,
+            minimum_players=2,
+            status=Gathering.Status.CONFIRMED,
+        )
+        Participation.objects.create(gathering=attending, user=user, nickname="Mira")
+        poll = Gathering.objects.create(
+            creator=user,
+            game_system="Mothership",
+            session_name="Date Poll",
+            minimum_players=2,
+            status=Gathering.Status.SCHEDULING,
+        )
+        past = Gathering.objects.create(
+            creator=user,
+            game_system="Mausritter",
+            session_name="Old Session",
+            gathering_day=today - timedelta(days=1),
             minimum_players=2,
         )
         Gathering.objects.create(
             creator=other_user,
             game_system="Mothership",
-            session_name="Cold Orbit",
-            gathering_date=timezone.now() + timedelta(days=8),
-            registration_deadline=timezone.now() + timedelta(days=4),
-            minimum_players=2,
-        )
-        Gathering.objects.create(
-            creator=user,
-            game_system="Mausritter",
-            session_name="Old Session",
-            gathering_date=timezone.now() - timedelta(days=1),
-            registration_deadline=timezone.now() - timedelta(days=2),
+            session_name="Not Mine",
+            gathering_day=today + timedelta(days=8),
             minimum_players=2,
         )
 
         self.client.force_login(user)
         response = self.client.get(reverse("base:landing"))
 
-        self.assertContains(response, visible_gathering.session_name)
-        self.assertContains(response, visible_gathering.admin_url())
+        # Dated gatherings first, soonest on top; undated polls after them.
+        self.assertEqual(list(response.context["upcoming_gatherings"]), [attending, later, poll])
+        self.assertEqual(list(response.context["past_gatherings"]), [past])
+        self.assertContains(response, later.admin_url())
+        self.assertContains(response, attending.public_url())
+        self.assertNotContains(response, attending.admin_url())
         self.assertContains(response, "Organizing")
-        self.assertNotContains(response, "Cold Orbit")
-        self.assertNotContains(response, "Old Session")
+        self.assertContains(response, "Attending")
+        self.assertContains(response, "qb-chip--confirmed")
+        self.assertContains(response, "Show 1 Past Gathering")
+
+    def test_past_gatherings_panel_is_deep_linked(self):
+        user = get_user_model().objects.create_user(username="mira", email="mira@example.com", password="secret-pass")
+        Gathering.objects.create(
+            creator=user,
+            game_system="Dragonbane",
+            session_name="Past Gathering",
+            minimum_players=2,
+            gathering_day=timezone.localdate() - timedelta(days=1),
+        )
+        self.client.force_login(user)
+
+        collapsed = self.client.get(reverse("base:landing"))
+        self.assertFalse(collapsed.context["show_past_gatherings"])
+        self.assertContains(collapsed, 'aria-expanded="false"')
+
+        expanded = self.client.get(reverse("base:landing"), {"past": "1"})
+        self.assertTrue(expanded.context["show_past_gatherings"])
+        self.assertContains(expanded, 'aria-expanded="true"')
+        self.assertContains(expanded, 'class="collapse show"')
 
     def test_authenticated_user_sees_attending_upcoming_sessions(self):
         user = get_user_model().objects.create_user(
@@ -194,7 +238,6 @@ class LandingViewTests(TestCase):
         self.assertContains(response, fellowship.name)
         self.assertContains(response, fellowship.get_absolute_url())
         self.assertContains(response, "Admin")
-        self.assertContains(response, "qb-fellowship-card--create")
         self.assertContains(response, reverse("fellowships:create"))
 
     def test_fellowship_activity_uses_paginated_htmx_feed(self):
@@ -245,40 +288,64 @@ class LandingViewTests(TestCase):
         self.assertEqual(len(response.context["fellowship_activity_items"]), 10)
         self.assertContains(response, 'data-activity-page="2"')
 
-    def test_authenticated_user_sees_current_open_fellowship_gatherings(self):
-        user = get_user_model().objects.create_user(
-            username="mira",
-            email="mira@example.com",
-            password="secret-pass",
-        )
+    def test_landing_activity_page_parameter_is_clamped(self):
+        user = get_user_model().objects.create_user(username="mira", email="mira@example.com", password="secret-pass")
         fellowship = Fellowship.create_for_user(user=user, name="Lantern Company")
-        open_gathering = Gathering.objects.create(
-            creator=user,
-            fellowship=fellowship,
-            game_system="Dragonbane",
-            session_name="Misty Vale",
-            gathering_date=timezone.now() + timedelta(days=7),
-            registration_deadline=timezone.now() + timedelta(days=3),
-            minimum_players=2,
+        FellowshipActivity.objects.bulk_create(
+            FellowshipActivity(fellowship=fellowship, actor=user, event=FellowshipActivity.Event.MEMBER_JOINED)
+            for _ in range(79)
         )
-        Gathering.objects.create(
-            creator=user,
-            fellowship=fellowship,
-            game_system="Dragonbane",
-            session_name="Cancelled Quest",
-            gathering_date=timezone.now() + timedelta(days=7),
-            registration_deadline=timezone.now() + timedelta(days=3),
-            minimum_players=2,
-            status=Gathering.Status.CANCELLED,
+        self.client.force_login(user)
+
+        # Junk and negatives mean page 1, not "load everything": Paginator's own
+        # get_page() would send both to the *last* page.
+        for value in ("not-a-number", "0", "-3", ""):
+            with self.subTest(activity_page=value):
+                response = self.client.get(reverse("base:landing"), {"activity_page": value})
+                self.assertEqual(response.context["fellowship_activity_page"].number, 1)
+                self.assertEqual(len(response.context["fellowship_activity_items"]), ACTIVITY_PAGE_SIZE)
+
+        # One link restores at most a few pages; the reader can click on from there.
+        response = self.client.get(reverse("base:landing"), {"activity_page": 9999})
+        self.assertEqual(
+            len(response.context["fellowship_activity_items"]), MAX_RESTORED_ACTIVITY_PAGES * ACTIVITY_PAGE_SIZE
         )
+        self.assertContains(response, "Show more activity")
+
+    def test_waiting_for_you_lists_unanswered_fellowship_gatherings(self):
+        user = get_user_model().objects.create_user(username="mira", email="mira@example.com", password="secret-pass")
+        game_master = get_user_model().objects.create_user(
+            username="ash", email="ash@example.com", password="secret-pass"
+        )
+        fellowship = Fellowship.create_for_user(user=game_master, name="Lantern Company")
+        FellowshipMembership.objects.create(fellowship=fellowship, user=user)
+        outsider_fellowship = Fellowship.create_for_user(user=game_master, name="Hidden Hand")
+
+        def gathering(name, **kwargs):
+            return Gathering.objects.create(
+                creator=kwargs.pop("creator", game_master),
+                fellowship=kwargs.pop("fellowship", fellowship),
+                game_system="Dragonbane",
+                session_name=name,
+                minimum_players=2,
+                **kwargs,
+            )
+
+        unanswered = gathering("Misty Vale", gathering_day=timezone.localdate() + timedelta(days=7))
+        poll = gathering("Date Poll", status=Gathering.Status.SCHEDULING)
+        joined = gathering("Joined Quest")
+        Participation.objects.create(gathering=joined, user=user, nickname="Mira")
+        gathering("Own Quest", creator=user)
+        gathering("Cancelled Quest", status=Gathering.Status.CANCELLED)
+        gathering("Old Quest", gathering_day=timezone.localdate() - timedelta(days=1))
+        gathering("Elsewhere", fellowship=outsider_fellowship)
 
         self.client.force_login(user)
         response = self.client.get(reverse("base:landing"))
 
-        self.assertContains(response, "Open Fellowship gatherings")
-        self.assertContains(response, open_gathering.session_name)
-        self.assertContains(response, open_gathering.public_url())
-        self.assertNotContains(response, "Cancelled Quest")
+        self.assertEqual(list(response.context["waiting_gatherings"]), [unanswered, poll])
+        self.assertContains(response, "Waiting for you")
+        self.assertContains(response, unanswered.public_url())
 
     def test_landing_lists_public_fellowships_and_profiles(self):
         public_user = get_user_model().objects.create_user(
@@ -304,23 +371,17 @@ class LandingViewTests(TestCase):
         self.assertContains(response, public_user.public_url())
         self.assertNotContains(response, private_user.public_url())
 
+        # Signed in, the directories leave out what the user already has.
+        self.client.force_login(public_user)
+        response = self.client.get(reverse("base:landing"))
+        self.assertEqual(list(response.context["public_fellowships"]), [])
+        self.assertEqual(list(response.context["public_profiles"]), [])
+
     def test_landing_hides_empty_public_directories(self):
         response = self.client.get(reverse("base:landing"))
 
         self.assertNotContains(response, "Public Fellowships")
         self.assertNotContains(response, "Public profiles")
-
-    def test_landing_centers_a_single_public_directory(self):
-        get_user_model().objects.create_user(
-            username="mira",
-            email="mira@example.com",
-            password="secret-pass",
-            is_public=True,
-        )
-
-        response = self.client.get(reverse("base:landing"))
-
-        self.assertContains(response, 'class="col-lg-8 mx-auto"')
 
     def test_staff_with_suggestion_permission_sees_rpg_unlock_queue(self):
         staff = get_user_model().objects.create_user(
