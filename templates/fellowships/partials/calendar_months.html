@@ -26,12 +26,12 @@
                       </ul>
                     {% else %}<p class="mb-2 text-muted">{% translate "No availability marked yet." %}</p>{% endif %}
                     {% if day.gatherings %}
-                      <p class="small text-uppercase fw-bold mb-1">{% translate "Gatherings" %}</p>
+                      <p class="qb-calendar-popover-heading">{% translate "Gatherings" %}</p>
                       <ul class="list-unstyled mb-2">
-                        {% for gathering in day.gatherings %}<li><a href="{{ gathering.public_url }}">{{ gathering.session_name }}</a>{% if gathering.gathering_time %} <span class="text-muted">· {{ gathering.gathering_time|time:"TIME_FORMAT" }}</span>{% endif %}</li>{% endfor %}
+                        {% for gathering in day.gatherings %}<li><a href="{{ gathering.public_url }}">{{ gathering.session_name }}</a>{% if gathering.gathering_time %}, <span class="text-muted">{{ gathering.gathering_time|time:"TIME_FORMAT" }}</span>{% endif %}</li>{% endfor %}
                       </ul>
                     {% endif %}
-                    {% if can_create_gathering %}<a class="btn btn-sm btn-primary" href="{{ day.create_url }}" data-calendar-create data-date="{{ day.date|date:'Y-m-d' }}" data-date-label="{{ day.label }}">{% translate "Create gathering" %}</a>{% endif %}
+                    {% if can_create_gathering %}<a class="btn btn-sm btn-primary" href="{{ day.create_url }}" data-calendar-create data-poll-url="{% url 'gatherings:schedule_create' %}?fellowship={{ fellowship.pk }}&amp;date={{ day.date|date:'Y-m-d' }}" data-date="{{ day.date|date:'Y-m-d' }}" data-date-label="{{ day.label }}">{% translate "Create gathering" %}</a>{% endif %}
                   </div>
                 </template>
               {% else %}

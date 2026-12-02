@@ -1,0 +1,14 @@
+{% load i18n %}
+<section class="qb-panel" aria-labelledby="fellowship-members-heading">
+  {% translate "Members" as members_title %}
+  {% include "includes/panel_header.html" with title=members_title heading_id="fellowship-members-heading" %}
+  <ul class="qb-rows">
+    {% for membership in memberships %}
+      <li class="qb-row qb-fellowship-member">
+        {% include "includes/avatar.html" with user=membership.user thumbnail_size="80x80" avatar_size="40" avatar_class="qb-row-avatar" %}
+        <span class="qb-row-body"><span class="qb-row-title">{{ membership.user.display_name }}</span></span>
+        <span class="qb-row-trail">{% include "includes/status_chip.html" with label=membership.get_membership_type_display %}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>

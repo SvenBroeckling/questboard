@@ -1,12 +1,12 @@
 {% load django_bootstrap5 i18n %}
-<div class="qb-panel mb-3" id="discord">
-  <h2 class="h5">{% translate "Discord and date polls" %}</h2>
-  <p class="small text-muted">{% translate "Date polls of this Fellowship post to this Discord channel. Only Fellowship admins can see the webhook." %}</p>
-  <form method="post" action="#discord">
+<section class="qb-panel" id="discord" aria-labelledby="discord-heading">
+  {% translate "Discord and date polls" as discord_title %}{% translate "Date polls of this Fellowship post to this Discord channel. Only Fellowship admins can see the webhook." as discord_subtitle %}
+  {% include "includes/panel_header.html" with title=discord_title subtitle=discord_subtitle heading_id="discord-heading" %}
+  <form method="post" action="#discord" class="qb-form">
     {% csrf_token %}
     <input type="hidden" name="action" value="save_discord">
     {% bootstrap_field discord_form.discord_webhook %}
     {% bootstrap_field discord_form.poll_links_admit_members %}
-    <button class="btn btn-outline-dark">{% translate "Save Discord settings" %}</button>
+    <div class="qb-form-actions"><button class="btn btn-outline-secondary">{% translate "Save Discord settings" %}</button></div>
   </form>
-</div>
+</section>
