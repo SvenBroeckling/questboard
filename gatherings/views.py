@@ -592,9 +592,13 @@ class ParticipateView(FormView):
     def canonical_redirect_url(self):
         # Only page views move; a form posted from a page that was open before the move still works.
         if self.gathering.fellowship_id and self.request.method == "GET":
-            query = self.request.META.get("QUERY_STRING")
-            return f"{self.gathering.public_url()}?{query}" if query else self.gathering.public_url()
+            return self.page_url_with_query()
         return None
+
+    def page_url_with_query(self):
+        """The gathering's page with this request's query string; the path is ours, never the visitor's."""
+        query = self.request.META.get("QUERY_STRING")
+        return f"{self.gathering.public_url()}?{query}" if query else self.gathering.public_url()
 
     def can_edit_gathering(self):
         if self.gathering.fellowship_id:
@@ -762,8 +766,7 @@ class FellowshipGatheringView(ParticipateView):
 
     def canonical_redirect_url(self):
         # A wrong slug (the gathering moved) or a gathering without a Fellowship: go to its real page.
-        url = self.gathering.public_url()
-        return url if self.request.path != url else None
+        return self.page_url_with_query() if self.request.path != self.gathering.public_url() else None
 
     def get_management(self):
         if not hasattr(self, "_management"):

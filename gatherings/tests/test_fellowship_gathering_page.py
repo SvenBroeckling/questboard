@@ -5,7 +5,7 @@ from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from fellowships.models import FellowshipMembership
+from fellowships.models import Fellowship, FellowshipMembership
 
 from ..models import Gathering, NotificationEvent
 from ..services import notification_service
@@ -36,7 +36,10 @@ class FellowshipGatheringPageTests(FellowshipPollFixtures, TestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        cls.second_gm = get_user_model().objects.create_user(username="oren", password="pw")
+        cls.second_gm = get_user_model().objects.create_user(username="oren", email="oren@example.com", password="pw")
+        # Admin of another Fellowship: no rights here.
+        cls.other_admin = get_user_model().objects.create_user(username="ines", email="ines@example.com", password="pw")
+        Fellowship.create_for_user(user=cls.other_admin, name="Other Company")
         FellowshipMembership.objects.create(
             fellowship=cls.fellowship, user=cls.second_gm, membership_type=FellowshipMembership.Type.GM
         )
@@ -53,7 +56,7 @@ class FellowshipGatheringPageTests(FellowshipPollFixtures, TestCase):
         wrong_slug = reverse(
             "fellowships:gathering", kwargs={"slug": "elsewhere", "public_hash": self.poll.public_hash}
         )
-        self.assertRedirects(self.client.get(wrong_slug), page, 302)
+        self.assertRedirects(self.client.get(f"{wrong_slug}?utm=discord"), f"{page}?utm=discord", 302)
 
         # The admin link grants nothing any more: it leads to the page and runs no action.
         old_admin = reverse("gatherings:admin", kwargs={"admin_hash": self.poll.admin_hash})
@@ -72,7 +75,12 @@ class FellowshipGatheringPageTests(FellowshipPollFixtures, TestCase):
         self.assertRedirects(self.client.get(hijack), gathering.public_url(), 302)
 
     def test_only_fellowship_admins_and_gms_manage_the_gathering(self):
-        for label, user in {"anonymous": None, "outsider": self.outsider, "player": self.player}.items():
+        for label, user in {
+            "anonymous": None,
+            "outsider": self.outsider,
+            "player": self.player,
+            "admin of another Fellowship": self.other_admin,
+        }.items():
             with self.subTest(label):
                 self.client.logout()
                 if user:

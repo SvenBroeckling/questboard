@@ -87,6 +87,16 @@ class Email(models.Model):
             "Queueing it by hand resets this."
         ),
     )
+    gave_up_at = models.DateTimeField(
+        _("retries used up at"),
+        null=True,
+        blank=True,
+        editable=False,
+        help_text=_(
+            "The send task failed on every retry. Automatic re-queues skip this mail, because they are "
+            "meant for lost tasks. Queueing it by hand clears this."
+        ),
+    )
 
     class Meta:
         ordering = ("-created_at",)
@@ -119,12 +129,13 @@ class Email(models.Model):
 
         The row is marked queued before the task is dispatched, so a fast worker cannot mark it
         sent and then have that overwritten here. Queueing by hand gives the mail a fresh budget of
-        automatic re-queues (see tasks.requeue_stale_emails).
+        automatic re-queues and clears gave_up_at (see tasks.requeue_stale_emails).
         """
         self.queued_at = timezone.now()
         self.sent_at = None
         self.requeue_count = 0
-        self.save(update_fields=("queued_at", "sent_at", "requeue_count", "updated_at"))
+        self.gave_up_at = None
+        self.save(update_fields=("queued_at", "sent_at", "requeue_count", "gave_up_at", "updated_at"))
         if settings.MAIL_QUEUE_SEND_IMMEDIATELY:
             self.deliver()
             return
