@@ -20,6 +20,7 @@
     <div class="col-md-7">
       <form method="post" class="qb-panel"{% if invitation %} action="{{ request.path }}?invitation={{ invitation.token }}"{% endif %}>
         {% csrf_token %}
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
         {% if invitation %}
           <div class="alert alert-info" role="status">
             {% blocktranslate with name=invitation.fellowship.name %}You have been invited to join {{ name }}. Create an account to join the Fellowship after activating it.{% endblocktranslate %}
