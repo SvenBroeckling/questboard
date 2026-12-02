@@ -46,6 +46,18 @@
  * Contrast (WCAG): ink on surfaces >= 14:1, ink-muted >= 5.2:1, ember on white 6.7:1,
  * white on ember 6.7:1, link 6.9:1 on the page ground. Gold is a fill, never text on light
  * surfaces; use --qb-gold-ink for gold text.
+ *
+ * Surfaces stack: surface-0 (page) < surface-1 (panels) < surface-2 (fills inside a panel:
+ * chips, bars, read-only fields) < surface-raised (inputs, outline buttons, date tiles,
+ * menus). In light they are all near white and borders do the separating; in dark each step
+ * is a lighter charcoal.
+ *
+ * Dark theme: warm charcoal surfaces and neutral greys, green only as an accent (app bar,
+ * links and quiet actions, checked controls, open chip, date tile cap). Contrast on the
+ * darkest/lightest surface (#141312 page .. #2c2a27 raised): ink 15.6-12.0:1, ink-muted
+ * 7.6-5.9:1, link 10.7-8.2:1, moss 8.9-6.9:1, gold 10.4-8.0:1, danger 10.9-8.4:1,
+ * ember 7.3-5.6:1, on-ember on ember 6.7:1, placeholder (muted at 85%) on raised 4.7:1,
+ * on-felt-muted on felt 8.0:1.
  */
 
 :root,
@@ -59,6 +71,8 @@
   --qb-surface-0: #eef0ec;
   --qb-surface-1: #ffffff;
   --qb-surface-2: #f6f7f4;
+  --qb-surface-raised: #ffffff;
+  --qb-surface-raised-hover: #f6f7f4;
   --qb-ink: #1b1f1c;
   --qb-ink-rgb: 27, 31, 28;
   --qb-ink-muted: #5c665f;
@@ -149,19 +163,21 @@
   --qb-felt: #1f3a2e;
   --qb-on-felt: #ffffff;
   --qb-on-felt-muted: #c8d3cb;
-  --qb-surface-0: #121915;
-  --qb-surface-1: #1a231e;
-  --qb-surface-2: #202b25;
-  --qb-ink: #e8ece7;
-  --qb-ink-rgb: 232, 236, 231;
-  --qb-ink-muted: #9aa59d;
+  --qb-surface-0: #141312;
+  --qb-surface-1: #1d1c1a;
+  --qb-surface-2: #262422;
+  --qb-surface-raised: #2c2a27;
+  --qb-surface-raised-hover: #363431;
+  --qb-ink: #ecebe8;
+  --qb-ink-rgb: 236, 235, 232;
+  --qb-ink-muted: #a9a6a0;
   --qb-ember: #e58a78;
   --qb-ember-rgb: 229, 138, 120;
   --qb-ember-hover: #eda293;
-  --qb-on-ember: #1a231e;
+  --qb-on-ember: #1d1c1a;
   --qb-moss: #8fbf98;
   --qb-moss-rgb: 143, 191, 152;
-  --qb-on-moss: #1a231e;
+  --qb-on-moss: #1d1c1a;
   --qb-moss-tint: rgba(143, 191, 152, 0.14);
   --qb-gold: #e2bd6a;
   --qb-gold-ink: #e2bd6a;
@@ -172,21 +188,21 @@
   --qb-link-rgb: 159, 208, 170;
   --qb-link-hover: #c4e5cb;
   --qb-link-hover-rgb: 196, 229, 203;
-  --qb-line: rgba(232, 236, 231, 0.14);
-  --qb-line-strong: rgba(232, 236, 231, 0.28);
-  --qb-hover: rgba(232, 236, 231, 0.06);
+  --qb-line: rgba(236, 235, 232, 0.12);
+  --qb-line-strong: rgba(236, 235, 232, 0.24);
+  --qb-hover: rgba(236, 235, 232, 0.06);
   --qb-focus: #e2bd6a;
   --qb-shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.45);
 
   --bs-body-bg: var(--qb-surface-0);
-  --bs-body-bg-rgb: 18, 25, 21;
+  --bs-body-bg-rgb: 20, 19, 18;
   --bs-body-color: var(--qb-ink);
   --bs-body-color-rgb: var(--qb-ink-rgb);
   --bs-emphasis-color: var(--qb-ink);
   --bs-emphasis-color-rgb: var(--qb-ink-rgb);
   --bs-heading-color: var(--qb-ink);
   --bs-secondary-color: var(--qb-ink-muted);
-  --bs-secondary-color-rgb: 154, 165, 157;
+  --bs-secondary-color-rgb: 169, 166, 160;
   --bs-secondary-bg: var(--qb-surface-2);
   --bs-tertiary-color: var(--qb-ink-muted);
   --bs-tertiary-bg: var(--qb-surface-2);
@@ -199,7 +215,7 @@
   --bs-primary: var(--qb-ember);
   --bs-primary-rgb: var(--qb-ember-rgb);
   --bs-secondary: var(--qb-ink-muted);
-  --bs-secondary-rgb: 154, 165, 157;
+  --bs-secondary-rgb: 169, 166, 160;
   --bs-success: var(--qb-moss);
   --bs-success-rgb: var(--qb-moss-rgb);
   --bs-danger: var(--qb-danger);
@@ -441,7 +457,7 @@ hr {
 }
 
 .qb-menu {
-  --bs-dropdown-bg: var(--qb-surface-1);
+  --bs-dropdown-bg: var(--qb-surface-raised);
   --bs-dropdown-border-color: var(--qb-line);
   --bs-dropdown-border-radius: var(--qb-radius-card);
   --bs-dropdown-box-shadow: var(--qb-shadow-overlay);
@@ -813,13 +829,13 @@ hr {
 
 .btn-outline-secondary {
   --bs-btn-color: var(--qb-ink);
-  --bs-btn-bg: var(--qb-surface-1);
+  --bs-btn-bg: var(--qb-surface-raised);
   --bs-btn-border-color: var(--qb-line-strong);
   --bs-btn-hover-color: var(--qb-ink);
-  --bs-btn-hover-bg: var(--qb-surface-2);
+  --bs-btn-hover-bg: var(--qb-surface-raised-hover);
   --bs-btn-hover-border-color: var(--qb-ink-muted);
   --bs-btn-active-color: var(--qb-ink);
-  --bs-btn-active-bg: var(--qb-surface-2);
+  --bs-btn-active-bg: var(--qb-surface-raised-hover);
   --bs-btn-active-border-color: var(--qb-ink-muted);
   --bs-btn-disabled-color: var(--qb-ink-muted);
   --bs-btn-disabled-bg: transparent;
@@ -889,7 +905,7 @@ hr {
 
 .form-control,
 .form-select {
-  background-color: var(--qb-surface-1);
+  background-color: var(--qb-surface-raised);
   border-color: var(--qb-line-strong);
   color: var(--qb-ink);
 }
@@ -901,7 +917,7 @@ hr {
 
 .form-control:focus,
 .form-select:focus {
-  background-color: var(--qb-surface-1);
+  background-color: var(--qb-surface-raised);
   border-color: var(--qb-focus);
   box-shadow: 0 0 0 3px var(--bs-focus-ring-color);
   color: var(--qb-ink);
@@ -913,7 +929,7 @@ hr {
 }
 
 .form-check-input {
-  background-color: var(--qb-surface-1);
+  background-color: var(--qb-surface-raised);
   border-color: var(--qb-line-strong);
 }
 
@@ -929,15 +945,15 @@ hr {
 }
 
 [data-bs-theme="dark"] .form-check-input:checked {
-  --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%231a231e' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%231d1c1a' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
 }
 
 [data-bs-theme="dark"] .form-switch .form-check-input:checked {
-  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%231a231e'/%3e%3c/svg%3e");
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%231d1c1a'/%3e%3c/svg%3e");
 }
 
 .form-control[type="file"]::file-selector-button {
-  background: var(--qb-surface-2);
+  background: var(--qb-surface-raised-hover);
   color: var(--qb-ink);
 }
 
@@ -1217,7 +1233,7 @@ a.qb-row:focus-visible {
 /* Date tile: the signature component. Weekday, day number, month, optional time. */
 .qb-date-tile {
   align-items: center;
-  background: var(--qb-surface-1);
+  background: var(--qb-surface-raised);
   border: 1px solid var(--qb-line-strong);
   border-radius: 10px;
   border-top: 4px solid var(--qb-felt);
@@ -1495,7 +1511,7 @@ label.qb-vote-row:hover {
     background: var(--qb-surface-1);
     border-top: 1px solid var(--qb-line);
     bottom: 0;
-    box-shadow: 0 -6px 18px rgba(15, 25, 20, 0.08);
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.08);
     margin-inline: calc(var(--qb-space-4) * -1);
     padding: var(--qb-space-3) var(--qb-space-4) calc(var(--qb-space-3) + env(safe-area-inset-bottom));
     position: sticky;
@@ -1571,7 +1587,7 @@ label.qb-vote-row:hover {
 }
 
 .popover {
-  --bs-popover-bg: var(--qb-surface-1);
+  --bs-popover-bg: var(--qb-surface-raised);
   --bs-popover-border-color: var(--qb-line-strong);
   --bs-popover-header-bg: var(--qb-surface-2);
   --bs-popover-header-color: var(--qb-ink);
