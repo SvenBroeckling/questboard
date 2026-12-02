@@ -1,0 +1,13 @@
+{% load i18n %}
+{% comment %}Members only: three-month availability preview with the input-mode switch.{% endcomment %}
+<section class="qb-panel qb-calendar-panel" aria-labelledby="fellowship-calendar-heading" data-calendar-section>
+  {% translate "Calendar" as calendar_title %}{% translate "Open calendar" as calendar_action %}{% url 'fellowships:calendar' fellowship.slug as calendar_url %}
+  {% include "includes/panel_header.html" with title=calendar_title heading_id="fellowship-calendar-heading" action_url=calendar_url action_label=calendar_action %}
+  <p class="qb-calendar-description" data-calendar-mode-description>{% translate "Shows member availability and planned gatherings. Select a day for details." %}</p>
+  <div class="qb-calendar-header">
+    {% include "fellowships/partials/availability_hint.html" %}
+    {% include "fellowships/partials/availability_edit_switch.html" with switch_id="calendar-preview-edit-switch" %}
+  </div>
+  {% include "fellowships/partials/calendar_months.html" with calendar_months=calendar_preview_months compact=True %}
+  {% if can_create_gathering %}{% include "fellowships/partials/calendar_create_gathering_modal.html" %}{% endif %}
+</section>

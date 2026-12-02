@@ -1,4 +1,16 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% block title %}{% translate "Join Fellowship - QuestBoard" %}{% endblock %}
-{% block content %}<div class="container py-5"><div class="row justify-content-center"><div class="col-lg-6 qb-panel"><h1 class="h3">{% blocktranslate with name=invitation.fellowship.name %}Join {{ name }}{% endblocktranslate %}</h1><p>{% translate "Accept this invitation to become a Fellowship member." %}</p><form method="post">{% csrf_token %}<button class="btn btn-dark">{% translate "Join Fellowship" %}</button></form></div></div></div>{% endblock %}
+{% block hero %}
+  {% blocktranslate with name=invitation.fellowship.name asvar page_title %}Join {{ name }}{% endblocktranslate %}
+  {% include "includes/page_header.html" with title=page_title image=invitation.fellowship.image %}
+{% endblock %}
+{% block content %}
+  <div class="container qb-page">
+    <form method="post" class="qb-panel qb-narrow">
+      {% csrf_token %}
+      <p>{% translate "Accept this invitation to become a Fellowship member." %}</p>
+      <div class="qb-form-actions"><button class="btn btn-primary" type="submit">{% translate "Join Fellowship" %}</button></div>
+    </form>
+  </div>
+{% endblock %}

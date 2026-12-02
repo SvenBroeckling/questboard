@@ -4,30 +4,21 @@
 {% block title %}{% blocktranslate with fellowship_name=fellowship.name %}{{ fellowship_name }} calendar - QuestBoard{% endblocktranslate %}{% endblock %}
 
 {% block hero %}
-  <section class="qb-hero qb-page-hero">
-    <div class="container py-5">
-      <div class="qb-page-heading">
-        <div>
-          <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "Calendar" %}</p>
-          <h1 class="display-5 fw-bold mb-0">{{ fellowship.name }}</h1>
-        </div>
-        <a class="btn btn-outline-light" href="{{ fellowship.get_absolute_url }}">{% translate "Back to Fellowship" %}</a>
-      </div>
-    </div>
-  </section>
+  {% translate "Calendar" as page_title %}
+  {% include "includes/page_header.html" with title=page_title back_url=fellowship.get_absolute_url back_label=fellowship.name %}
 {% endblock %}
 
 {% block content %}
-  <div class="container py-5" data-calendar-section>
-    <div class="qb-calendar-toolbar qb-calendar-toolbar--sticky mb-4 py-3">
+  <div class="container qb-page" data-calendar-section>
+    <div class="qb-calendar-toolbar qb-calendar-toolbar--sticky">
       <div>
-        <p class="text-muted mb-1" data-calendar-mode-description>{% if calendar_editing %}{% translate "Click or drag across days. Your availability is saved immediately." %}{% else %}{% translate "Shows member availability and planned gatherings. Select a day for details." %}{% endif %}</p>
+        <p class="qb-calendar-description" data-calendar-mode-description>{% if calendar_editing %}{% translate "Click or drag across days. Your availability is saved immediately." %}{% else %}{% translate "Shows member availability and planned gatherings. Select a day for details." %}{% endif %}</p>
         {% include "fellowships/partials/availability_hint.html" %}
       </div>
-      <div class="d-flex flex-wrap gap-3 align-items-center">
-        <div class="btn-group" aria-label="{% translate 'Calendar year' %}">
+      <div class="qb-calendar-controls">
+        <div class="btn-group" role="group" aria-label="{% translate 'Calendar year' %}">
           <a class="btn btn-outline-secondary" data-calendar-year-link href="?year={{ previous_year }}{% if calendar_editing %}&amp;edit=1{% endif %}" aria-label="{% translate 'Previous year' %}">&lsaquo;</a>
-          <span class="btn btn-outline-secondary disabled">{{ calendar_year }}</span>
+          <span class="btn btn-outline-secondary qb-calendar-year qb-tabular" aria-current="page">{{ calendar_year }}</span>
           <a class="btn btn-outline-secondary" data-calendar-year-link href="?year={{ next_year }}{% if calendar_editing %}&amp;edit=1{% endif %}" aria-label="{% translate 'Next year' %}">&rsaquo;</a>
         </div>
         {% include "fellowships/partials/availability_edit_switch.html" %}

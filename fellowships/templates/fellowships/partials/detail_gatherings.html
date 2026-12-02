@@ -1,0 +1,34 @@
+{% load i18n %}
+{% comment %}
+Gathering list on the Fellowship page. Date poll links let logged-in visitors join the
+Fellowship when "poll links admit members" is on, so non-members of a public Fellowship see
+polls without a link. Expects `today_iso` (Y-m-d) for the past-date tile state.
+{% endcomment %}
+<section class="qb-panel" aria-labelledby="fellowship-gatherings-heading">
+  {% translate "Gatherings" as gatherings_title %}
+  {% include "includes/panel_header.html" with title=gatherings_title heading_id="fellowship-gatherings-heading" %}
+  {% if gatherings %}
+    <ul class="qb-rows">
+      {% for gathering in gatherings %}
+        <li>
+          {% if gathering.is_scheduling and not is_member %}<div class="qb-row">{% else %}<a class="qb-row" href="{{ gathering.public_url }}">{% endif %}
+            {% if gathering.gathering_day %}
+              {% if gathering.status == "confirmed" %}{% include "includes/date_tile.html" with date=gathering.gathering_day time=gathering.gathering_time state="confirmed" %}{% elif gathering.gathering_day|date:"Y-m-d" < today_iso %}{% include "includes/date_tile.html" with date=gathering.gathering_day time=gathering.gathering_time state="past" %}{% else %}{% include "includes/date_tile.html" with date=gathering.gathering_day time=gathering.gathering_time %}{% endif %}
+            {% else %}
+              {% include "includes/date_tile.html" with date=None %}
+            {% endif %}
+            <span class="qb-row-body">
+              <span class="qb-row-title">{{ gathering.session_name }}</span>
+              <span class="qb-row-meta">{{ gathering.game_system }}{% if gathering.gm_name %}, {{ gathering.gm_name }}{% endif %}</span>
+              <span class="qb-row-meta">{% if gathering.is_scheduling %}{% translate "Date poll open" %}{% elif gathering.maximum_players %}{% blocktranslate with current=gathering.participant_count maximum=gathering.maximum_players %}{{ current }} / {{ maximum }} players{% endblocktranslate %}{% else %}{% blocktranslate count counter=gathering.participant_count %}{{ counter }} participant{% plural %}{{ counter }} participants{% endblocktranslate %}{% endif %}{% if gathering.location %}, {{ gathering.location }}{% endif %}</span>
+            </span>
+            <span class="qb-row-trail">{% include "includes/status_chip.html" with status=gathering.status label=gathering.get_status_display %}</span>
+          {% if gathering.is_scheduling and not is_member %}</div>{% else %}</a>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% translate "No Fellowship gatherings yet." as empty_text %}
+    {% include "includes/empty_state.html" with text=empty_text %}
+  {% endif %}
+</section>

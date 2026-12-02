@@ -243,7 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
       closePopover();
       modalElement.querySelector("[data-calendar-fixed-form]").reset();
       modalElement.querySelector("[data-calendar-create-date]").textContent = calendarCreate.dataset.dateLabel;
-      modalElement.querySelector("[data-calendar-poll-link]").href = calendarCreate.href;
+      modalElement.querySelector("[data-calendar-poll-link]").href = calendarCreate.dataset.pollUrl || calendarCreate.href;
       modalElement.querySelector("[data-calendar-fixed-date]").value = calendarCreate.dataset.date;
       modalElement.querySelector("[data-calendar-create-choices]").classList.remove("d-none");
       modalElement.querySelector("[data-calendar-fixed-form]").classList.add("d-none");

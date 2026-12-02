@@ -100,6 +100,8 @@ class FellowshipWorkflowTests(TestCase):
             response,
             f"{reverse('gatherings:create')}?fellowship={self.fellowship.pk}",
         )
+        poll_url = f"{reverse('gatherings:schedule_create')}?fellowship={self.fellowship.pk}"
+        self.assertContains(response, f'<a class="btn btn-primary" href="{poll_url}">')
         self.assertContains(response, 'id="calendar-create-gathering-modal"')
 
     def test_member_calendar_shows_availability_and_fellowship_gatherings(self):
@@ -128,6 +130,11 @@ class FellowshipWorkflowTests(TestCase):
         self.assertContains(
             response,
             f"{reverse('gatherings:create')}?fellowship={self.fellowship.pk}&amp;date=2026-07-20",
+        )
+        # The modal's "Find a date" choice starts a date poll for the selected day.
+        self.assertContains(
+            response,
+            f'data-poll-url="{reverse("gatherings:schedule_create")}?fellowship={self.fellowship.pk}&amp;date=2026-07-20"',
         )
 
     def test_member_can_toggle_own_calendar_availability(self):
@@ -510,7 +517,6 @@ class FellowshipWorkflowTests(TestCase):
         self.assertContains(response, f"/fellowships/invite/{invitation.token[:12]}...")
         self.assertContains(response, "data-copy-value")
         self.assertContains(response, "Created by mira")
-        self.assertContains(response, "form-floating")
 
         self.client.post(
             reverse("fellowships:manage", kwargs={"pk": self.fellowship.pk}),
@@ -621,11 +627,41 @@ class FellowshipWorkflowTests(TestCase):
 
         response = self.client.get(self.fellowship.get_absolute_url())
 
-        self.assertContains(response, 'class="qb-gathering-card"')
-        self.assertContains(response, 'class="qb-gathering-card-visual"')
-        self.assertContains(response, "Dragonbane · Mira")
+        self.assertContains(response, f'<a class="qb-row" href="{gathering.public_url()}">')
+        self.assertContains(response, "Dragonbane, Mira")
         self.assertContains(response, "1 / 4 players")
         self.assertContains(response, "The Green Dragon")
+
+    def test_public_fellowship_shows_date_poll_links_only_to_members(self):
+        # A poll link can admit new members, so a public page must not hand it to visitors.
+        self.fellowship.is_public = True
+        self.fellowship.save(update_fields=["is_public"])
+        poll = Gathering.objects.create(
+            creator=self.admin,
+            fellowship=self.fellowship,
+            game_system="Mothership",
+            session_name="Dead Planet",
+            minimum_players=2,
+            status=Gathering.Status.SCHEDULING,
+        )
+        FellowshipActivity.objects.create(
+            fellowship=self.fellowship,
+            actor=self.admin,
+            gathering=poll,
+            event=FellowshipActivity.Event.GATHERING_CREATED,
+        )
+        FellowshipMembership.objects.create(fellowship=self.fellowship, user=self.member)
+
+        anonymous_response = self.client.get(self.fellowship.get_absolute_url())
+        self.client.force_login(self.other_user)
+        visitor_response = self.client.get(self.fellowship.get_absolute_url())
+        self.client.force_login(self.member)
+        member_response = self.client.get(self.fellowship.get_absolute_url())
+
+        for response in (anonymous_response, visitor_response):
+            self.assertContains(response, "Dead Planet")
+            self.assertNotContains(response, poll.public_url())
+        self.assertContains(member_response, poll.public_url())
 
     def test_authenticated_creator_can_associate_a_joined_fellowship(self):
         self.client.force_login(self.admin)

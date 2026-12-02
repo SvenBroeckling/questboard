@@ -3,142 +3,159 @@
 
 {% block title %}{% translate "Manage Fellowship - QuestBoard" %}{% endblock %}
 
+{% block hero %}
+  {% translate "Manage Fellowship" as page_title %}
+  {% include "includes/page_header.html" with title=page_title back_url=fellowship.get_absolute_url back_label=fellowship.name image=fellowship.image %}
+{% endblock %}
+
 {% block content %}
-<div class="container py-5">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>{% blocktranslate with name=fellowship.name %}Manage {{ name }}{% endblocktranslate %}</h1>
-    <a href="{{ fellowship.get_absolute_url }}">{% translate "Back to Fellowship" %}</a>
-  </div>
-
-  <div class="row g-4">
-    <section class="col-lg-6">
-      <div class="qb-panel mb-3">
-        <h2 class="h5">{% translate "Fellowship image" %}</h2>
-        <form method="post" enctype="multipart/form-data">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="save_image">
-          {% if fellowship.image %}
-            {% thumbnail fellowship.image "960x960" crop="center" as image %}
-                <div class="mb-3">
-                    <img src="{{ image.url }}" width="960" height="960" class="img-fluid" alt="{% translate 'Current Fellowship image' %}"></div>
-            {% endthumbnail %}
-          {% endif %}
-          {% bootstrap_field image_form.image layout="floating" %}
-          <button class="btn btn-outline-dark">{% translate "Save image" %}</button>
-        </form>
-      </div>
-
-      <div class="qb-panel mb-3">
-        <h2 class="h5">{% translate "Visibility" %}</h2>
-        <form method="post">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="save_visibility">
-          {% bootstrap_field visibility_form.is_public %}
-          <button class="btn btn-outline-dark">{% translate "Save visibility" %}</button>
-        </form>
-      </div>
-      {% include "fellowships/partials/manage_discord.html" %}
-
-    </section>
-
-    <section class="col-lg-6">
-      <h2 class="h5">{% translate "Members" %}</h2>
-      <ul class="list-group mb-4">
-        {% for membership in memberships %}
-          <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <span class="d-flex align-items-center gap-2">{% include "includes/avatar.html" with user=membership.user thumbnail_size="80x80" avatar_size="40" %}{{ membership.user.display_name }}</span>
-            <div class="qb-member-actions">
-              <form method="post" class="qb-member-type-form">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="change_member_type">
-                <input type="hidden" name="membership_id" value="{{ membership.pk }}">
-                <label class="visually-hidden" for="membership-type-{{ membership.pk }}">{% translate "Membership type" %}</label>
-                <select class="form-select qb-member-type-select" id="membership-type-{{ membership.pk }}" name="membership_type">
-                  {% for value, label in membership_types %}
-                    <option value="{{ value }}"{% if membership.membership_type == value %} selected{% endif %}>{{ label }}</option>
-                  {% endfor %}
-                </select>
-                <button class="btn btn-outline-secondary qb-member-action" type="submit">{% translate "Save" %}</button>
-              </form>
-              <form method="post">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="remove_member">
-                <input type="hidden" name="membership_id" value="{{ membership.pk }}">
-                <button class="btn btn-outline-danger qb-member-action" type="submit">{% translate "Remove" %}</button>
-              </form>
-            </div>
-          </li>
-        {% endfor %}
-      </ul>
-
-      <div class="qb-panel">
-        <h2 class="h5">{% translate "Access requests" %}</h2>
-        <ul class="list-group list-group-flush mb-4">
-          {% for access_request in access_requests %}
-            <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
-              <span>{{ access_request.user.display_name }}</span>
-              <div class="d-flex gap-2">
-                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="approve_access_request"><input type="hidden" name="access_request_id" value="{{ access_request.pk }}"><button class="btn btn-sm btn-outline-success">{% translate "Approve" %}</button></form>
-                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="reject_access_request"><input type="hidden" name="access_request_id" value="{{ access_request.pk }}"><button class="btn btn-sm btn-outline-danger">{% translate "Reject" %}</button></form>
+<div class="container qb-page">
+  <div class="qb-fellowship-layout">
+    <div class="qb-stack">
+      <section class="qb-panel" id="members" aria-labelledby="members-heading">
+        {% translate "Members" as members_title %}
+        {% include "includes/panel_header.html" with title=members_title heading_id="members-heading" %}
+        <ul class="qb-rows">
+          {% for membership in memberships %}
+            <li class="qb-row qb-member-row">
+              {% include "includes/avatar.html" with user=membership.user thumbnail_size="80x80" avatar_size="40" avatar_class="qb-row-avatar" %}
+              <span class="qb-row-body"><span class="qb-row-title">{{ membership.user.display_name }}</span></span>
+              <div class="qb-row-trail">
+                <form method="post" action="#members" class="qb-member-type-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="change_member_type">
+                  <input type="hidden" name="membership_id" value="{{ membership.pk }}">
+                  <label class="visually-hidden" for="membership-type-{{ membership.pk }}">{% blocktranslate with name=membership.user.display_name %}Membership type of {{ name }}{% endblocktranslate %}</label>
+                  <select class="form-select form-select-sm qb-member-type-select" id="membership-type-{{ membership.pk }}" name="membership_type" data-autosubmit>
+                    {% for value, label in membership_types %}
+                      <option value="{{ value }}"{% if membership.membership_type == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Save" %}</button></noscript>
+                </form>
+                <div class="dropdown">
+                  <button class="btn btn-sm btn-quiet qb-row-menu-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% blocktranslate with name=membership.user.display_name %}More actions for {{ name }}{% endblocktranslate %}">
+                    <svg class="qb-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end qb-menu">
+                    <li>
+                      <form method="post" action="#members">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="remove_member">
+                        <input type="hidden" name="membership_id" value="{{ membership.pk }}">
+                        <button class="dropdown-item qb-menu-item-danger" type="submit">{% translate "Remove from Fellowship" %}</button>
+                      </form>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </li>
-          {% empty %}
-            <li class="list-group-item text-muted">{% translate "No access requests yet." %}</li>
           {% endfor %}
         </ul>
+      </section>
 
-        <h2 class="h5">{% translate "Invitations" %}</h2>
-        <form method="post" class="mb-4">
+      <section class="qb-panel" id="access-requests" aria-labelledby="access-requests-heading">
+        {% translate "Access requests" as requests_title %}
+        {% include "includes/panel_header.html" with title=requests_title heading_id="access-requests-heading" %}
+        {% if access_requests %}
+          <ul class="qb-rows">
+            {% for access_request in access_requests %}
+              <li class="qb-row">
+                {% include "includes/avatar.html" with user=access_request.user thumbnail_size="80x80" avatar_size="40" avatar_class="qb-row-avatar" %}
+                <span class="qb-row-body">
+                  <span class="qb-row-title">{{ access_request.user.display_name }}</span>
+                  <span class="qb-row-meta">{{ access_request.requested_at|date:"SHORT_DATETIME_FORMAT" }}</span>
+                </span>
+                <div class="qb-row-trail">
+                  <form method="post" action="#access-requests">{% csrf_token %}<input type="hidden" name="action" value="approve_access_request"><input type="hidden" name="access_request_id" value="{{ access_request.pk }}"><button class="btn btn-sm btn-outline-secondary">{% translate "Approve" %}</button></form>
+                  <form method="post" action="#access-requests">{% csrf_token %}<input type="hidden" name="action" value="reject_access_request"><input type="hidden" name="access_request_id" value="{{ access_request.pk }}"><button class="btn btn-sm btn-quiet">{% translate "Reject" %}</button></form>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          {% translate "No access requests yet." as empty_text %}
+          {% include "includes/empty_state.html" with text=empty_text %}
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="qb-stack">
+      <section class="qb-panel" id="invitations" aria-labelledby="invitations-heading">
+        {% translate "Invitations" as invitations_title %}
+        {% include "includes/panel_header.html" with title=invitations_title heading_id="invitations-heading" %}
+        <form method="post" action="#invitations" class="qb-form">
           {% csrf_token %}
-          {% bootstrap_field email_form.email layout="floating" %}
-          <div class="d-flex flex-wrap gap-2">
-            <button class="btn btn-dark" type="submit" name="action" value="email_invite">{% translate "Send invitation" %}</button>
-            <button class="btn btn-outline-dark" type="submit" name="action" value="link_invite">{% translate "Create share link" %}</button>
+          {% bootstrap_field email_form.email %}
+          <div class="qb-form-actions">
+            <button class="btn btn-outline-secondary" type="submit" name="action" value="email_invite">{% translate "Send invitation" %}</button>
+            <button class="btn btn-quiet" type="submit" name="action" value="link_invite" formnovalidate>{% translate "Create share link" %}</button>
           </div>
         </form>
-        <ul class="list-group list-group-flush">
-          {% for invitation in invitations %}
-            <li class="list-group-item">
-              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <div class="min-w-0">
-                  {% if invitation.email %}
-                    <strong>{{ invitation.email }}</strong>
-                  {% else %}
-                    <code class="text-break">/fellowships/invite/{{ invitation.token|slice:":12" }}...</code>
-                  {% endif %}
-                  {% if invitation.revoked_at %}<span class="badge text-bg-secondary ms-2">{% translate "Revoked" %}</span>{% endif %}
-                </div>
-                <div class="d-flex gap-2">
+        {% if invitations %}
+          <ul class="qb-rows qb-invitation-rows">
+            {% for invitation in invitations %}
+              <li class="qb-row qb-row--no-media">
+                <span class="qb-row-body">
+                  <span class="qb-row-title">{% if invitation.email %}{{ invitation.email }}{% else %}<code>/fellowships/invite/{{ invitation.token|slice:":12" }}...</code>{% endif %}</span>
+                  <span class="qb-row-meta">{% blocktranslate with name=invitation.invited_by.display_name %}Created by {{ name }}{% endblocktranslate %}, {% translate "Expires" %}: {{ invitation.expires_at|date:"SHORT_DATETIME_FORMAT" }}</span>
+                </span>
+                <div class="qb-row-trail">
+                  {% if invitation.revoked_at %}{% translate "Revoked" as revoked_label %}{% include "includes/status_chip.html" with status="cancelled" label=revoked_label %}{% endif %}
                   {% if not invitation.email and invitation.is_valid %}
                     {% url 'fellowships:accept' invitation.token as invitation_path %}
                     <button class="btn btn-sm btn-outline-secondary" type="button" data-copy-value="{{ request.scheme }}://{{ request.get_host }}{{ invitation_path }}" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
                   {% endif %}
                   {% if invitation.is_valid %}
-                    <form method="post">
+                    <form method="post" action="#invitations">
                       {% csrf_token %}
                       <input type="hidden" name="action" value="revoke_invite">
                       <input type="hidden" name="invitation_id" value="{{ invitation.pk }}">
-                      <button class="btn btn-sm btn-outline-danger">{% translate "Revoke" %}</button>
+                      <button class="btn btn-sm btn-quiet">{% translate "Revoke" %}</button>
                     </form>
                   {% endif %}
                 </div>
-              </div>
-              <small class="text-muted d-block mt-1">
-                {% blocktranslate with name=invitation.invited_by.display_name %}Created by {{ name }}{% endblocktranslate %}
-                · {% translate "Expires" %}: {{ invitation.expires_at|date:"SHORT_DATETIME_FORMAT" }}
-              </small>
-            </li>
-          {% empty %}
-            <li class="list-group-item text-muted">{% translate "No invitations yet." %}</li>
-          {% endfor %}
-        </ul>
-      </div>
-    </section>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          {% translate "No invitations yet." as empty_text %}
+          {% include "includes/empty_state.html" with text=empty_text %}
+        {% endif %}
+      </section>
+
+      <section class="qb-panel" id="image" aria-labelledby="image-heading">
+        {% translate "Fellowship image" as image_title %}
+        {% include "includes/panel_header.html" with title=image_title heading_id="image-heading" %}
+        <form method="post" action="#image" enctype="multipart/form-data" class="qb-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save_image">
+          {% if fellowship.image %}
+            {% thumbnail fellowship.image "192x192" crop="center" as image %}<img class="qb-fellowship-image-preview" src="{{ image.url }}" width="96" height="96" alt="{% translate 'Current Fellowship image' %}">{% endthumbnail %}
+          {% endif %}
+          {% bootstrap_field image_form.image %}
+          <div class="qb-form-actions"><button class="btn btn-outline-secondary">{% translate "Save image" %}</button></div>
+        </form>
+      </section>
+
+      <section class="qb-panel" id="visibility" aria-labelledby="visibility-heading">
+        {% translate "Visibility" as visibility_title %}
+        {% include "includes/panel_header.html" with title=visibility_title heading_id="visibility-heading" %}
+        <form method="post" action="#visibility" class="qb-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save_visibility">
+          {% bootstrap_field visibility_form.is_public %}
+          <div class="qb-form-actions"><button class="btn btn-outline-secondary">{% translate "Save visibility" %}</button></div>
+        </form>
+      </section>
+
+      {% include "fellowships/partials/manage_discord.html" %}
+    </div>
   </div>
 
-  <section class="qb-danger-zone qb-panel mt-5" aria-labelledby="close-fellowship-heading">
+  <section class="qb-danger-section" aria-labelledby="close-fellowship-heading">
     <div>
-      <h2 class="h5 mb-1" id="close-fellowship-heading">{% translate "Danger zone" %}</h2>
+      <h2 id="close-fellowship-heading">{% translate "Close Fellowship" %}</h2>
       <p class="mb-0 text-muted">{% translate "Close this Fellowship and stop new activity. This action cannot be undone." %}</p>
     </div>
     <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#closeFellowshipModal">{% translate "Close Fellowship" %}</button>

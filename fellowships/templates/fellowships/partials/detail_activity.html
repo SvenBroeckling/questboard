@@ -1,0 +1,24 @@
+{% load i18n %}
+{% comment %}Recent activity. Date poll links follow the same rule as detail_gatherings.html.{% endcomment %}
+<section class="qb-panel" aria-labelledby="fellowship-activity-heading">
+  {% translate "Recent activity" as activity_title %}
+  {% include "includes/panel_header.html" with title=activity_title heading_id="fellowship-activity-heading" %}
+  {% if activities %}
+    <ul class="qb-rows">
+      {% for activity in activities %}
+        <li>
+          {% if activity.gathering and not activity.gathering.is_scheduling or activity.gathering and is_member %}<a class="qb-row{% if not activity.actor %} qb-row--no-media{% endif %}" href="{{ activity.gathering.public_url }}">{% else %}<div class="qb-row{% if not activity.actor %} qb-row--no-media{% endif %}">{% endif %}
+            {% if activity.actor %}{% include "includes/avatar.html" with user=activity.actor thumbnail_size="80x80" avatar_size="40" avatar_class="qb-row-avatar" %}{% endif %}
+            <span class="qb-row-body">
+              <span class="qb-row-title">{{ activity.get_event_display }}</span>
+              <span class="qb-row-meta">{% if activity.actor %}{% blocktranslate with name=activity.actor.display_name %}by {{ name }}{% endblocktranslate %}, {% endif %}{% if activity.gathering %}{{ activity.gathering.session_name }}, {% endif %}{{ activity.created_at|date:"SHORT_DATETIME_FORMAT" }}</span>
+            </span>
+          {% if activity.gathering and not activity.gathering.is_scheduling or activity.gathering and is_member %}</a>{% else %}</div>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% translate "No activity yet." as empty_text %}
+    {% include "includes/empty_state.html" with text=empty_text %}
+  {% endif %}
+</section>
