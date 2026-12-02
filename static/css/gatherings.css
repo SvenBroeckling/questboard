@@ -3,149 +3,184 @@
  * Owned by the gatherings page task. Tokens and shared components are in questboard.css.
  */
 
-/* Admin: share links */
-.qb-admin-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--qb-space-2);
-  justify-content: flex-end;
+/* Two columns on large screens: the task (vote, settings) left, context right.
+ * On phones the main column comes first, so the vote form is the first thing after the header. */
+.qb-gathering-layout {
+  align-items: start;
+  display: grid;
+  gap: var(--qb-space-5);
 }
 
-.qb-link-panel {
+@media (min-width: 992px) {
+  .qb-gathering-layout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+/* Participate: vote form */
+.qb-vote-form {
+  display: grid;
+  gap: var(--qb-space-4);
+}
+
+.qb-vote-fieldset {
   display: grid;
   gap: var(--qb-space-3);
+  margin: 0;
+  min-width: 0;
 }
 
-.qb-link-panel-heading {
-  align-items: baseline;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--qb-space-1) var(--qb-space-4);
-  justify-content: space-between;
-}
-
-.qb-link-list {
-  display: grid;
-  gap: var(--qb-space-3);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.qb-link-row {
-  align-items: center;
-  display: grid;
-  gap: var(--qb-space-2);
-  grid-template-columns: minmax(8.5rem, max-content) minmax(0, 1fr);
-}
-
-.qb-link-row .form-label {
-  color: var(--qb-ink-muted);
-  font-size: 0.875rem;
-  font-weight: 700;
+.qb-select-all {
   margin: 0;
 }
 
-.qb-link-row .form-control {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.qb-vote-form > .alert,
+.qb-vote-fieldset > .alert {
+  margin: 0;
 }
 
-/* Participate: key figures (replaced by the meta line in the page header later) */
-.qb-stat-grid {
-  display: grid;
-  gap: var(--qb-space-3);
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+.qb-leave-form {
+  border-top: 1px solid var(--qb-line);
+  margin-top: var(--qb-space-4);
+  padding-top: var(--qb-space-3);
 }
 
-.qb-stat-grid div {
-  background: var(--qb-surface-2);
-  border: 1px solid var(--qb-line);
-  border-radius: var(--qb-radius-media);
-  padding: var(--qb-space-3) var(--qb-space-4);
-}
-
-.qb-stat-grid span {
+.qb-leave-form .btn-quiet {
   color: var(--qb-ink-muted);
-  display: block;
+  padding-inline: 0;
+}
+
+/* Participate: facts about the gathering */
+.qb-facts {
+  display: grid;
+  gap: var(--qb-space-3) var(--qb-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  margin: 0;
+}
+
+.qb-facts dt {
+  color: var(--qb-ink-muted);
   font-size: 0.875rem;
   font-weight: 600;
-  margin-bottom: var(--qb-space-1);
 }
 
-.qb-stat-grid strong {
-  display: block;
-  font-size: 1.05rem;
-  font-variant-numeric: tabular-nums;
+.qb-facts dd {
+  font-variant-numeric: lining-nums tabular-nums;
+  margin: 0;
 }
 
-/* Participants */
-.qb-participant-row {
-  align-items: center;
-  display: flex;
+/* Participants: rows inside the panel, avatars at row size */
+.qb-participants .qb-row {
+  min-height: 3.5rem;
+}
+
+/* Admin: share links */
+.qb-link-list {
+  display: grid;
   gap: var(--qb-space-4);
-  justify-content: space-between;
 }
 
-.qb-participant-identity {
-  align-items: center;
-  display: flex;
-  gap: var(--qb-space-2);
+@media (min-width: 992px) {
+  .qb-link-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Admin: "add date suggestions" sits under the poll results */
+.qb-poll-add-toggle {
+  margin-top: var(--qb-space-4);
+}
+
+#add-date-suggestions {
+  margin-top: var(--qb-space-4);
+}
+
+/* Forms: two short fields side by side (date + time, min + max) */
+.qb-form-pair {
+  display: grid;
+  gap: var(--qb-space-4);
+}
+
+.qb-form-pair > .mb-3 {
+  margin-bottom: 0 !important;
+}
+
+@media (min-width: 576px) {
+  .qb-form-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.qb-image-field {
+  align-items: start;
+  display: grid;
+  gap: var(--qb-space-3);
+}
+
+.qb-image-field > .mb-3 {
+  margin-bottom: 0 !important;
+}
+
+.qb-image-field-preview {
+  border: 1px solid var(--qb-line);
+  border-radius: var(--qb-radius-media);
+  height: 7.5rem;
+  object-fit: cover;
+  width: 7.5rem;
+}
+
+/* Poll create and admin: date suggestion rows (date, time, remove) */
+.qb-suggestions {
+  display: grid;
+  gap: var(--qb-space-3);
+  margin-top: var(--qb-space-5);
   min-width: 0;
 }
 
-.qb-participant-notification {
-  flex: 0 0 auto;
+.qb-suggestions > legend {
+  float: none;
+  margin-bottom: 0;
 }
 
-/* Admin: status control */
-.qb-status-control {
-  align-items: stretch;
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--qb-space-2);
+.qb-suggestion-rows {
+  display: grid;
+  gap: var(--qb-space-3);
 }
 
-.qb-status-pill,
-.qb-status-button {
-  align-items: center;
-  display: inline-flex;
-  min-height: 2.25rem;
-  padding-block: 0.375rem;
+.qb-suggestion-row {
+  align-items: end;
+  display: grid;
+  gap: var(--qb-space-2) var(--qb-space-3);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 }
 
-.qb-status-pill {
-  background: var(--qb-felt);
-  border-radius: var(--qb-radius-control);
-  color: var(--qb-on-felt);
-  font-size: 0.95rem;
-  font-weight: 700;
-  padding-inline: 0.75rem;
+.qb-suggestion-row:has(.qb-suggestion-remove) {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto;
 }
 
-/* Poll create: suggestion rows */
+.qb-suggestion-field {
+  margin: 0;
+  min-width: 0;
+}
+
 .qb-suggestion-remove {
-  min-height: calc(3.5rem + 2px);
+  font-size: 1.4rem;
+  line-height: 1;
+  min-height: calc(1.5em + 0.75rem + 2px);
+  padding-inline: var(--qb-space-3);
 }
 
-@media (max-width: 991.98px) {
-  .qb-admin-toolbar {
-    justify-content: flex-start;
-  }
-
-  .qb-link-list {
-    grid-template-columns: 1fr;
-  }
+/* Date suggestions with a validation error: keep the remove button level with the input. */
+.qb-suggestion-row:has(.is-invalid) {
+  align-items: start;
 }
 
-@media (max-width: 575.98px) {
-  .qb-participant-row {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: var(--qb-space-2);
-  }
+.qb-suggestion-row:has(.is-invalid) .qb-suggestion-remove {
+  margin-top: calc(1.5em + 0.3rem);
+}
 
-  .qb-link-row {
-    align-items: stretch;
-    grid-template-columns: 1fr;
-  }
+.qb-suggestions + .qb-form-actions {
+  border-top: 1px solid var(--qb-line);
+  margin-top: var(--qb-space-5);
+  padding-top: var(--qb-space-4);
 }

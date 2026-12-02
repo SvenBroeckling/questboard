@@ -1,21 +1,21 @@
-{% load i18n %}
-{% if participations %}
-  <ul class="list-group list-group-flush">
+{% load i18n %}{% comment %}
+  Participant rows of a gathering. participations (required).
+{% endcomment %}{% if participations %}
+  <ul class="qb-rows qb-participants">
     {% for participation in participations %}
-      <li class="list-group-item qb-participant-row px-0">
-        <span class="qb-participant-identity">
-          {% if participation.user %}{% include "includes/avatar.html" with user=participation.user thumbnail_size="64x64" avatar_size="40" %}{% endif %}
-          {{ participation.nickname }}
-          {% if participation.date_selections.all %}
-            <span class="small text-muted">
-              ({% blocktranslate count counter=participation.date_selections.count %}{{ counter }} date{% plural %}{{ counter }} dates{% endblocktranslate %})
-            </span>
-          {% endif %}
-        </span>
-        {% if participation.notifications_enabled %}<span class="badge text-bg-secondary qb-participant-notification">{% translate "Notifications enabled" %}</span>{% endif %}
+      <li>
+        <div class="qb-row{% if not participation.user %} qb-row--no-media{% endif %}">
+          {% if participation.user %}{% include "includes/avatar.html" with user=participation.user thumbnail_size="80x80" avatar_size="40" avatar_class="qb-row-avatar" %}{% endif %}
+          <span class="qb-row-body">
+            <span class="qb-row-title">{{ participation.nickname }}</span>
+            {% with date_count=participation.date_selections.count %}{% if date_count %}<span class="qb-row-meta">{% blocktranslate count counter=date_count %}{{ counter }} date{% plural %}{{ counter }} dates{% endblocktranslate %}</span>{% endif %}{% endwith %}
+          </span>
+          {% if participation.notifications_enabled %}<span class="qb-row-trail">{% translate "Notifications enabled" as notifications_label %}{% include "includes/status_chip.html" with label=notifications_label %}</span>{% endif %}
+        </div>
       </li>
     {% endfor %}
   </ul>
 {% else %}
-  <p class="text-muted mb-0">{% translate "No players have joined yet." %}</p>
+  {% translate "No players have joined yet." as empty_text %}
+  {% include "includes/empty_state.html" with text=empty_text %}
 {% endif %}

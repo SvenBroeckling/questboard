@@ -401,7 +401,6 @@ class GatheringWorkflowTests(TestCase):
         admin_url = reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash})
 
         page_response = self.client.get(admin_url)
-        self.assertContains(page_response, "Danger zone")
         self.assertContains(page_response, 'name="confirmation" value="delete"')
 
         unconfirmed_response = self.client.post(admin_url, {"action": "delete"})
@@ -466,6 +465,9 @@ class GatheringWorkflowTests(TestCase):
     def test_anonymous_creator_can_create_scheduling_poll(self):
         first_date = timezone.localdate() + timedelta(days=10)
         second_date = timezone.localdate() + timedelta(days=11)
+
+        page_response = self.client.get(reverse("gatherings:schedule_create"))
+        self.assertEqual(page_response.context["form"]["gm_name"].value(), "")
 
         response = self.client.post(
             reverse("gatherings:schedule_create"),
@@ -589,10 +591,11 @@ class GatheringWorkflowTests(TestCase):
 
         response = self.client.get(reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}))
 
-        self.assertContains(response, "Change selection")
-        self.assertContains(response, 'id="change-date-selection"')
-        self.assertContains(response, f'value="{first.pk}"')
-        self.assertContains(response, 'id="id_date_suggestions_0" checked')
+        options = [choice.data for choice in response.context["selection_form"]["date_suggestions"]]
+        self.assertEqual(
+            [(option["suggestion"], option["selected"], option["vote_count"]) for option in options],
+            [(first, True, 1), (second, False, 0)],
+        )
 
         response = self.client.post(
             reverse("gatherings:participate", kwargs={"public_hash": gathering.public_hash}),

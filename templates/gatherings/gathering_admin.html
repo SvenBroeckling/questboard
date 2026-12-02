@@ -4,229 +4,207 @@
 {% block title %}{% translate "Manage gathering - QuestBoard" %}{% endblock %}
 
 {% block hero %}
-<section class="qb-hero qb-page-hero">
-  <div class="container py-5">
-    <div class="qb-page-heading">
-      <div class="qb-page-heading-content">
-        {% include "includes/gathering_image.html" with gathering=object thumbnail_size="176x176" image_class="qb-feature-image" image_size="88" %}
-        <div>
-          <p class="qb-kicker text-uppercase small fw-bold mb-2">{% translate "Game master view" %}</p>
-          <h1 class="display-5 fw-bold">{{ object.session_name }}</h1>
-          <p class="mb-2">{% blocktranslate with gm_name=object.gm_name %}A gathering by {{ gm_name }}{% endblocktranslate %}</p>
-          {% if object.fellowship %}
-            <p class="mb-2"><a class="qb-fellowship-context" href="{{ object.fellowship.get_absolute_url }}">{% blocktranslate with fellowship_name=object.fellowship.name %}A gathering of {{ fellowship_name }}{% endblocktranslate %}</a></p>
-          {% endif %}
-          <p class="lead mb-0">
-            {% if object.maximum_players %}
-              {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players maximum=object.maximum_players count counter=object.participations.count %}{{ status }} · {{ current }} / {{ maximum }} player · minimum {{ minimum }}{% plural %}{{ status }} · {{ current }} / {{ maximum }} players · minimum {{ minimum }}{% endblocktranslate %}
-            {% else %}
-              {% blocktranslate with status=object.get_status_display current=object.participations.count minimum=object.minimum_players count counter=object.participations.count %}{{ status }} · {{ current }} player · minimum {{ minimum }}{% plural %}{{ status }} · {{ current }} players · minimum {{ minimum }}{% endblocktranslate %}
-            {% endif %}
-          </p>
-        </div>
-      </div>
-      <a class="btn btn-outline-light" href="{{ object.public_url }}">{% translate "Public page" %}</a>
+{% if object.maximum_players %}
+  {% blocktranslate with game_system=object.game_system maximum=object.maximum_players minimum=object.minimum_players count counter=object.participations.count asvar meta_line %}{{ game_system }}, {{ counter }} of {{ maximum }} player, at least {{ minimum }}{% plural %}{{ game_system }}, {{ counter }} of {{ maximum }} players, at least {{ minimum }}{% endblocktranslate %}
+{% else %}
+  {% blocktranslate with game_system=object.game_system minimum=object.minimum_players count counter=object.participations.count asvar meta_line %}{{ game_system }}, {{ counter }} player, at least {{ minimum }}{% plural %}{{ game_system }}, {{ counter }} players, at least {{ minimum }}{% endblocktranslate %}
+{% endif %}
+<header class="qb-page-header">
+  <div class="container qb-page-header-inner">
+    {% if object.is_fixed_date %}
+      {% include "includes/date_tile.html" with date=object.gathering_day time=object.gathering_time size="lg" state="confirmed" tile_class="qb-page-header-media" %}
+    {% else %}
+      {% include "includes/gathering_image.html" with gathering=object thumbnail_size="160x160" image_class="qb-page-header-media" image_size="80" loading="eager" %}
+    {% endif %}
+    <div class="qb-page-header-body">
+      {% if object.fellowship %}<a class="qb-page-header-back" href="{{ object.fellowship.get_absolute_url }}">{{ object.fellowship.name }}</a>{% endif %}
+      <h1>{{ object.session_name }}</h1>
+      <p class="qb-page-header-meta">
+        {% include "includes/status_chip.html" with status=object.status label=object.get_status_display %}
+        <span>{{ meta_line }}</span>
+      </p>
+    </div>
+    <div class="qb-page-header-actions">
+      <a class="btn btn-outline-secondary" href="{{ object.public_url }}">{% translate "Public page" %}</a>
+      <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#statusModal">{% translate "Change status" %}</button>
     </div>
   </div>
-</section>
+</header>
 {% endblock %}
 
 {% block content %}
-  <div class="container py-5">
-    <div class="qb-admin-toolbar mb-3">
-      <div class="qb-status-control">
-        <span class="qb-status-pill">{% translate "Status" %}: {{ object.get_status_display }}</span>
-        <button
-          class="btn btn-outline-primary qb-status-button"
-          type="button"
-          data-bs-toggle="modal"
-          data-bs-target="#statusModal"
-        >
-          {% translate "Change status" %}
-        </button>
-      </div>
-    </div>
-
-    <div class="qb-panel qb-link-panel mb-4">
-      <div class="qb-link-panel-heading">
-        <h2 class="h5 mb-0">{% translate "Gathering links" %}</h2>
-        <p class="text-muted small mb-0">{% translate "Share the public link with players and keep the admin link private." %}</p>
-      </div>
-      <div class="qb-link-list">
-        <div class="qb-link-row">
-          <label class="form-label mb-0" for="public-link">{% translate "Public participation link" %}</label>
-          <div class="input-group input-group-sm">
-            <input id="public-link" class="form-control" value="{{ public_link }}" readonly>
-            <button class="btn btn-outline-primary" type="button" data-copy-target="public-link" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
-          </div>
+<div class="container qb-page qb-stack">
+  <section class="qb-panel" aria-labelledby="links-heading">
+    {% translate "Gathering links" as links_title %}
+    {% translate "Share the public link with players and keep the admin link private." as links_subtitle %}
+    {% include "includes/panel_header.html" with title=links_title subtitle=links_subtitle heading_id="links-heading" %}
+    <div class="qb-link-list">
+      <div class="qb-copy-field">
+        <label class="form-label" for="public-link">{% translate "Public participation link" %}</label>
+        <div class="input-group">
+          <input id="public-link" class="form-control" value="{{ public_link }}" readonly>
+          <button class="btn btn-outline-secondary" type="button" data-copy-target="public-link" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
         </div>
-        <div class="qb-link-row">
-          <label class="form-label mb-0" for="admin-link">{% translate "Private administration link" %}</label>
-          <div class="input-group input-group-sm">
-            <input id="admin-link" class="form-control" value="{{ admin_link }}" readonly>
-            <button class="btn btn-outline-primary" type="button" data-copy-target="admin-link" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
-          </div>
+      </div>
+      <div class="qb-copy-field">
+        <label class="form-label" for="admin-link">{% translate "Private administration link" %}</label>
+        <div class="input-group">
+          <input id="admin-link" class="form-control" value="{{ admin_link }}" readonly>
+          <button class="btn btn-outline-secondary" type="button" data-copy-target="admin-link" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy" %}</button>
         </div>
       </div>
     </div>
+  </section>
 
-    <div class="row g-4">
-      <div class="col-lg-7">
-        <form method="post" enctype="multipart/form-data" id="gathering-settings-form">
-          {% csrf_token %}
-          {{ form.non_field_errors }}
-          <div class="qb-panel mb-4">
-            <h2 class="h4 mb-3">{% translate "Gathering settings" %}</h2>
-            {% bootstrap_field form.gm_name layout="floating" %}
-            {% bootstrap_field form.gathering_day layout="floating" %}
-            {% bootstrap_field form.gathering_time layout="floating" %}
-            <div class="row g-3">
-              <div class="col-sm-7">
-                {% bootstrap_field form.registration_deadline_day layout="floating" %}
-              </div>
-              <div class="col-sm-5">
-                {% bootstrap_field form.registration_deadline_time layout="floating" %}
-              </div>
+  <div class="qb-gathering-layout">
+    <div class="qb-stack">
+      {% if object.is_scheduling %}
+        <section class="qb-panel" aria-labelledby="poll-heading">
+          {% translate "Date poll" as poll_title %}
+          {% with voter_total=object.participations.count %}
+            {% blocktranslate count counter=voter_total asvar poll_subtitle %}{{ counter }} person voted. Confirm the date that works best.{% plural %}{{ counter }} people voted. Confirm the date that works best.{% endblocktranslate %}
+            {% include "includes/panel_header.html" with title=poll_title subtitle=poll_subtitle heading_id="poll-heading" %}
+            {% if date_suggestions %}
+              <ul class="qb-votes">
+                {% for suggestion in date_suggestions %}
+                  {% with vote_count=suggestion.selections.all|length %}
+                    <li class="qb-vote-row">
+                      {% include "includes/date_tile.html" with date=suggestion.date time=suggestion.time %}
+                      <span class="qb-vote-body">
+                        <span class="qb-vote-count">{% blocktranslate count counter=vote_count %}{{ counter }} participant can attend{% plural %}{{ counter }} participants can attend{% endblocktranslate %}</span>
+                        {% if voter_total %}<span class="qb-vote-bar" aria-hidden="true"><span class="qb-vote-bar-fill" style="--qb-vote-share: {% widthratio vote_count voter_total 100 %}%"></span></span>{% endif %}
+                        {% if vote_count %}<span class="qb-vote-voters">{% for selection in suggestion.selections.all %}{{ selection.participation.nickname }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+                      </span>
+                      <span class="qb-vote-actions">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="confirm_suggestion" form="confirm-suggestion-{{ suggestion.pk }}">{% translate "Confirm this date" %}</button>
+                        <button class="btn btn-sm btn-quiet" type="submit" name="action" value="remove_suggestion" form="remove-suggestion-{{ suggestion.pk }}">{% translate "Remove" %}</button>
+                      </span>
+                    </li>
+                  {% endwith %}
+                {% endfor %}
+              </ul>
+            {% else %}
+              {% translate "No date suggestions have been added yet." as empty_text %}
+              {% include "includes/empty_state.html" with text=empty_text %}
+            {% endif %}
+          {% endwith %}
+          <div class="qb-action-bar qb-poll-add-toggle">
+            <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#add-date-suggestions" aria-expanded="{% if suggestion_formset.is_bound %}true{% else %}false{% endif %}" aria-controls="add-date-suggestions">{% translate "Add date suggestions" %}</button>
+          </div>
+          <form method="post" id="add-date-suggestions" class="collapse{% if suggestion_formset.is_bound %} show{% endif %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_date_suggestions">
+            {{ suggestion_formset.management_form }}
+            {% if suggestion_formset.non_form_errors %}<div class="alert alert-danger" role="alert">{{ suggestion_formset.non_form_errors|join:" " }}</div>{% endif %}
+            <div class="qb-suggestion-rows">
+              {% for suggestion_form in suggestion_formset %}
+                {% include "gatherings/partials/suggestion_row.html" with suggestion_form=suggestion_form %}
+              {% endfor %}
             </div>
-            <div class="row g-3">
-              <div class="col-md-6">
-                {% bootstrap_field form.minimum_players layout="floating" %}
-              </div>
-              <div class="col-md-6">
-                {% bootstrap_field form.maximum_players layout="floating" %}
-              </div>
+            <div class="qb-form-actions">
+              <button class="btn btn-primary" type="submit">{% translate "Add dates" %}</button>
             </div>
-            {% if can_upload_image %}
+          </form>
+        </section>
+      {% endif %}
+
+      <form method="post" id="gathering-optional-info-form" class="qb-panel" aria-labelledby="session-heading">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_optional_info">
+        {% translate "Game and session" as session_title %}
+        {% include "includes/panel_header.html" with title=session_title heading_id="session-heading" %}
+        <div class="qb-form">
+          {% if optional_info_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ optional_info_form.non_field_errors|join:" " }}</div>{% endif %}
+          {% bootstrap_field optional_info_form.session_name %}
+          {% bootstrap_field optional_info_form.game_system %}
+          {% bootstrap_field optional_info_form.location %}
+        </div>
+        <div class="qb-form-actions">
+          <button class="btn btn-outline-secondary" type="submit">{% translate "Save information" %}</button>
+        </div>
+      </form>
+
+      <form method="post" enctype="multipart/form-data" id="gathering-settings-form" class="qb-panel" aria-labelledby="settings-heading">
+        {% csrf_token %}
+        {% translate "Gathering settings" as settings_title %}
+        {% include "includes/panel_header.html" with title=settings_title heading_id="settings-heading" %}
+        <div class="qb-form">
+          {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+          {% bootstrap_field form.gm_name %}
+          <div class="qb-form-pair">
+            {% bootstrap_field form.gathering_day %}
+            {% bootstrap_field form.gathering_time %}
+          </div>
+          <div class="qb-form-pair">
+            {% bootstrap_field form.registration_deadline_day %}
+            {% bootstrap_field form.registration_deadline_time %}
+          </div>
+          <div class="qb-form-pair">
+            {% bootstrap_field form.minimum_players %}
+            {% bootstrap_field form.maximum_players %}
+          </div>
+          {% if can_upload_image %}
+            <div class="qb-image-field">
               {% if object.image %}
-                {% thumbnail object.image "960x960" crop="center" as image %}<img class="img-fluid mb-3" src="{{ image.url }}" width="960" height="960" alt="{% translate 'Current gathering image' %}">{% endthumbnail %}
+                {% thumbnail object.image "240x240" crop="center" as image %}<img class="qb-image-field-preview" src="{{ image.url }}" width="120" height="120" alt="{% translate 'Current gathering image' %}">{% endthumbnail %}
               {% endif %}
               {% bootstrap_field form.image %}
-            {% endif %}
-            <button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button>
-          </div>
-        </form>
-
-        <form method="post" id="gathering-optional-info-form">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="save_optional_info">
-          {{ optional_info_form.non_field_errors }}
-          <div class="qb-panel">
-            <h2 class="h4 mb-3">{% translate "Optional information" %}</h2>
-            {% bootstrap_field optional_info_form.game_system layout="floating" %}
-            {% bootstrap_field optional_info_form.session_name layout="floating" %}
-            {% bootstrap_field optional_info_form.location layout="floating" %}
-            <button class="btn btn-primary" type="submit">{% translate "Save information" %}</button>
-          </div>
-        </form>
-      </div>
-      <div class="col-lg-5">
-        {% if object.is_scheduling %}
-          <div class="qb-panel mb-4">
-            <h2 class="h4 mb-3">{% translate "Date poll" %}</h2>
-            {% if date_suggestions %}
-              <div class="list-group mb-3">
-                {% for suggestion in date_suggestions %}
-                  <div class="list-group-item">
-                    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-center">
-                      <div>
-                        <strong>{{ suggestion.date|date:"SHORT_DATE_FORMAT" }}{% if suggestion.time %} {{ suggestion.time|time:"TIME_FORMAT" }}{% endif %}</strong>
-                        <div class="small text-muted">
-                          {% blocktranslate count counter=suggestion.selections.count %}{{ counter }} participant can attend{% plural %}{{ counter }} participants can attend{% endblocktranslate %}
-                        </div>
-                      </div>
-                      <div class="d-flex flex-wrap gap-2">
-                        <button class="btn btn-outline-primary" type="submit" name="action" value="confirm_suggestion" form="confirm-suggestion-{{ suggestion.pk }}">
-                          {% translate "Confirm this date" %}
-                        </button>
-                        <button class="btn btn-outline-danger" type="submit" name="action" value="remove_suggestion" form="remove-suggestion-{{ suggestion.pk }}">
-                          {% translate "Remove" %}
-                        </button>
-                      </div>
-                    </div>
-                    {% if suggestion.selections.all %}
-                      <div class="small mt-2">
-                        {% for selection in suggestion.selections.all %}
-                          <span class="badge text-bg-secondary">{{ selection.participation.nickname }}</span>
-                        {% endfor %}
-                      </div>
-                    {% endif %}
-                  </div>
-                {% endfor %}
-              </div>
-            {% else %}
-              <p class="text-muted mb-3">{% translate "No date suggestions have been added yet." %}</p>
-            {% endif %}
-            <form method="post">
-              {% csrf_token %}
-              <input type="hidden" name="action" value="add_date_suggestions">
-              {{ suggestion_formset.management_form }}
-              {{ suggestion_formset.non_form_errors }}
-              <h3 class="h6 mb-3">{% translate "Add date suggestions" %}</h3>
-              <div class="vstack gap-3 mb-3">
-                {% for suggestion_form in suggestion_formset %}
-                  <div class="row g-2">
-                    <div class="col-sm-7">
-                      {% bootstrap_field suggestion_form.date layout="floating" %}
-                    </div>
-                    <div class="col-sm-5">
-                      {% bootstrap_field suggestion_form.time layout="floating" %}
-                    </div>
-                  </div>
-                {% endfor %}
-              </div>
-              <button class="btn btn-primary" type="submit">{% translate "Add dates" %}</button>
-            </form>
-          </div>
-        {% endif %}
-        <div class="qb-panel mb-4">
-          <h2 class="h4">{% translate "Participants" %}</h2>
-          {% include "gatherings/partials/participants.html" with participations=object.participations.all %}
+            </div>
+          {% endif %}
         </div>
-        <form method="post" id="discord-settings-form">
-          {% csrf_token %}
-          <div class="qb-panel">
-            <h2 class="h4 mb-3">{% translate "Discord Notifications" %}</h2>
-            {{ discord_form.non_field_errors }}
-            {% bootstrap_field discord_form.post_to_discord %}
-            <div class="collapse{% if discord_form.post_to_discord.value %} show{% endif %}" id="discord-settings-collapse">
-              <div class="pt-2">
+        <div class="qb-form-actions">
+          <button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="qb-stack">
+      <section class="qb-panel" aria-labelledby="participants-heading">
+        {% translate "Participants" as participants_title %}
+        {% include "includes/panel_header.html" with title=participants_title heading_id="participants-heading" %}
+        {% include "gatherings/partials/participants.html" with participations=object.participations.all %}
+      </section>
+
+      <form method="post" id="discord-settings-form" class="qb-panel" aria-labelledby="discord-heading">
+        {% csrf_token %}
+        {% translate "Discord Notifications" as discord_title %}
+        {% include "includes/panel_header.html" with title=discord_title heading_id="discord-heading" %}
+        <div class="qb-form">
+          {% if discord_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ discord_form.non_field_errors|join:" " }}</div>{% endif %}
+          {% bootstrap_field discord_form.post_to_discord %}
+          <div class="collapse{% if discord_form.post_to_discord.value %} show{% endif %}" id="discord-settings-collapse">
+            <div class="qb-form">
+              <div>
                 <label class="form-label" for="{{ discord_form.discord_webhook.id_for_label }}">{{ discord_form.discord_webhook.label }}</label>
-                <div class="input-group mb-3">
+                <div class="input-group{% if discord_form.discord_webhook.errors %} has-validation{% endif %}">
                   {{ discord_form.discord_webhook }}
-                  <button
-                    class="btn btn-outline-primary"
-                    type="button"
-                    data-bs-toggle="modal"
-                    data-bs-target="#discordWebhookHelpModal"
-                    aria-label="{% translate 'How to create a Discord webhook' %}"
-                  >?</button>
+                  <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#discordWebhookHelpModal" aria-label="{% translate 'How to create a Discord webhook' %}">?</button>
                 </div>
-                {{ discord_form.discord_webhook.errors }}
-                {% bootstrap_field discord_form.discord_notify_participant_joined %}
-                {% bootstrap_field discord_form.discord_notify_participant_left %}
-                {% bootstrap_field discord_form.discord_notify_deadline %}
-                {% bootstrap_field discord_form.discord_notify_gathering %}
-                <div class="d-flex flex-wrap gap-2 align-items-center">
-                  <button class="btn btn-primary" type="submit" name="action" value="save_discord_settings">{% translate "Save changes" %}</button>
-                  <button class="btn btn-outline-primary" type="submit" name="action" value="announce_discord">
-                    {% translate "Announce gathering on Discord" %}
-                  </button>
-                </div>
+                {% for error in discord_form.discord_webhook.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              </div>
+              {% bootstrap_field discord_form.discord_notify_participant_joined %}
+              {% bootstrap_field discord_form.discord_notify_participant_left %}
+              {% bootstrap_field discord_form.discord_notify_deadline %}
+              {% bootstrap_field discord_form.discord_notify_gathering %}
+              <div class="qb-form-actions">
+                <button class="btn btn-outline-secondary" type="submit" name="action" value="save_discord_settings">{% translate "Save changes" %}</button>
+                <button class="btn btn-quiet" type="submit" name="action" value="announce_discord">{% translate "Announce gathering on Discord" %}</button>
               </div>
             </div>
           </div>
-        </form>
-      </div>
-    </div>
-
-    <section class="qb-panel qb-danger-zone mt-4">
-      <div>
-        <h2 class="h4 mb-1">{% translate "Danger zone" %}</h2>
-        <p class="mb-0 text-muted">{% translate "Permanently remove this gathering, including its participants, date suggestions, and notification history." %}</p>
-      </div>
-      <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteGatheringModal">{% translate "Delete gathering" %}</button>
-    </section>
+        </div>
+      </form>
+    </aside>
   </div>
+
+  <section class="qb-danger-section" aria-labelledby="delete-heading">
+    <div>
+      <h2 id="delete-heading">{% translate "Delete gathering" %}</h2>
+      <p class="mb-0 text-muted">{% translate "Permanently remove this gathering, including its participants, date suggestions, and notification history." %}</p>
+    </div>
+    <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteGatheringModal">{% translate "Delete gathering" %}</button>
+  </section>
+</div>
 
 {% for suggestion in date_suggestions %}
   <form method="post" id="confirm-suggestion-{{ suggestion.pk }}" class="d-none">
@@ -243,7 +221,7 @@
 
 <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
   <div class="modal-dialog">
-    <form method="post" class="modal-content text-dark" id="status-form" data-is-scheduling="{{ object.is_scheduling|yesno:'true,false' }}">
+    <form method="post" class="modal-content" id="status-form" data-is-scheduling="{{ object.is_scheduling|yesno:'true,false' }}">
       {% csrf_token %}
       <input type="hidden" name="action" value="save_status">
       <div class="modal-header">
@@ -283,7 +261,7 @@
 
 <div class="modal fade" id="discardSchedulingModal" tabindex="-1" aria-labelledby="discardSchedulingModalLabel" aria-hidden="true">
   <div class="modal-dialog">
-    <form method="post" class="modal-content text-dark">
+    <form method="post" class="modal-content">
       {% csrf_token %}
       <input type="hidden" name="action" value="discard_scheduling">
       <div class="modal-header">
@@ -321,7 +299,7 @@
 
 <div class="modal fade" id="deleteGatheringModal" tabindex="-1" aria-labelledby="deleteGatheringModalLabel" aria-hidden="true">
   <div class="modal-dialog">
-    <form method="post" class="modal-content text-dark">
+    <form method="post" class="modal-content">
       {% csrf_token %}
       <input type="hidden" name="action" value="delete">
       <input type="hidden" name="confirmation" value="delete">
@@ -342,7 +320,7 @@
 
 <div class="modal fade" id="discordWebhookHelpModal" tabindex="-1" aria-labelledby="discordWebhookHelpModalLabel" aria-hidden="true">
   <div class="modal-dialog">
-    <div class="modal-content text-dark">
+    <div class="modal-content">
       <div class="modal-header">
         <h2 class="modal-title h5" id="discordWebhookHelpModalLabel">{% translate "Create a Discord webhook" %}</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
