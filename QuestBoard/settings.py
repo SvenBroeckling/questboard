@@ -232,6 +232,11 @@ DEBUG_EMAIL_RECIPIENT = env.str("DEBUG_EMAIL_RECIPIENT", "")
 # Send inside the request instead of through the worker. Meant for development without a
 # Celery worker; the default follows DEBUG.
 MAIL_QUEUE_SEND_IMMEDIATELY = TESTING or env.bool("MAIL_QUEUE_SEND_IMMEDIATELY", DEBUG)
+# Stored mail copies (with their live account links) are purged by mail_queue.tasks.purge_old_emails:
+# sent ones after this many days, ones that never went out after the longer period.
+# The privacy page states both numbers.
+MAIL_QUEUE_KEEP_SENT_DAYS = env.int("MAIL_QUEUE_KEEP_SENT_DAYS", 30)
+MAIL_QUEUE_KEEP_UNSENT_DAYS = env.int("MAIL_QUEUE_KEEP_UNSENT_DAYS", 90)
 
 # Everything ERROR and above, from Django, the apps, and Celery tasks, is
 # mailed to ADMINS outside of DEBUG and always written to the console so it
@@ -290,5 +295,9 @@ CELERY_BEAT_SCHEDULE = {
     "send-due-reminders": {
         "task": "gatherings.tasks.send_due_reminders",
         "schedule": 3600.0,
+    },
+    "purge-old-emails": {
+        "task": "mail_queue.tasks.purge_old_emails",
+        "schedule": 86400.0,
     },
 }

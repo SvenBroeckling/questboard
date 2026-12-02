@@ -118,11 +118,40 @@ def queue_mail(
     """
     context = {**mail_context(recipient=recipient, user=user), **(context or {})}
     subject, text, html = render_mail(name, context, subject)
+    return queue_rendered_mail(
+        to,
+        subject,
+        text,
+        html,
+        reply_to=reply_to,
+        headers=headers,
+        attachments=attachments,
+        created_by=created_by,
+    )
+
+
+def queue_rendered_mail(
+    to,
+    subject,
+    text,
+    html="",
+    *,
+    from_email=None,
+    reply_to="",
+    headers=None,
+    attachments=(),
+    created_by=None,
+):
+    """Store and queue a mail whose parts are already rendered; returns the Email.
+
+    For mails that have no template set of their own, such as the admin alerts. Everything
+    else goes through queue_mail().
+    """
     with transaction.atomic():
         email = Email.objects.create(
             receivers=to,
             reply_receivers=reply_to,
-            from_email=settings.DEFAULT_FROM_EMAIL,
+            from_email=from_email or settings.DEFAULT_FROM_EMAIL,
             subject=subject,
             text=text,
             html=html,
