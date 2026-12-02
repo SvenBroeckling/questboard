@@ -1,55 +1,75 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const themeToggle = document.querySelector("[data-theme-toggle]");
-  const themeIcon = document.querySelector("[data-theme-icon]");
-  const themeColor = document.querySelector('meta[name="theme-color"]');
+  // Theme: Bootstrap reads data-bs-theme, data-theme is kept for older selectors. Every
+  // [data-theme-toggle] (account menu, footer) reflects the state through aria-pressed.
   const applyTheme = (theme) => {
+    document.documentElement.dataset.bsTheme = theme;
     document.documentElement.dataset.theme = theme;
-    themeToggle?.setAttribute("aria-pressed", String(theme === "dark"));
-    themeToggle?.setAttribute(
-      "aria-label",
-      theme === "dark" ? themeToggle.dataset.lightLabel : themeToggle.dataset.darkLabel,
-    );
-    if (themeIcon) {
-      themeIcon.textContent = theme === "dark" ? "☀" : "☾";
-    }
-    if (themeColor) {
-      themeColor.content = theme === "dark" ? "#18201c" : "#f2ead8";
-    }
+    document.querySelectorAll("[data-theme-toggle]").forEach((toggle) => {
+      toggle.setAttribute("aria-pressed", String(theme === "dark"));
+    });
   };
 
-  applyTheme(document.documentElement.dataset.theme || "light");
-  themeToggle?.addEventListener("click", () => {
-    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("qb-theme", nextTheme);
+  applyTheme(document.documentElement.dataset.bsTheme || "light");
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-theme-toggle]")) return;
+    const nextTheme = document.documentElement.dataset.bsTheme === "dark" ? "light" : "dark";
+    try {
+      localStorage.setItem("qb-theme", nextTheme);
+    } catch {
+      // Private mode: the choice lasts until the next page load.
+    }
     applyTheme(nextTheme);
   });
 
-  document.querySelectorAll("input[readonly]").forEach((input) => {
-    input.addEventListener("focus", () => input.select());
+  // Selects and checkboxes marked data-autosubmit submit their form on change (language
+  // switch, role selects). The form's own submit button stays for users without JS.
+  document.addEventListener("change", (event) => {
+    const field = event.target.closest("[data-autosubmit]");
+    if (field?.form) field.form.requestSubmit();
   });
 
-  document.querySelectorAll("[data-copy-target], [data-copy-value]").forEach((button) => {
-    const originalText = button.textContent;
-    button.addEventListener("click", async () => {
-      const target = document.getElementById(button.dataset.copyTarget);
-      const value = button.dataset.copyValue || target?.value;
-      if (!value) {
-        return;
-      }
-      target?.select();
-      try {
-        await navigator.clipboard.writeText(value);
-      } catch {
-        if (!target) {
-          return;
-        }
-        document.execCommand("copy");
-      }
-      button.textContent = button.dataset.copyDoneText || "Copied";
-      window.setTimeout(() => {
-        button.textContent = originalText;
-      }, 2000);
-    });
+  document.addEventListener("focusin", (event) => {
+    if (event.target.matches?.("input[readonly]")) event.target.select();
+  });
+
+  // Copy buttons: data-copy-target (id of an input) or data-copy-value. Delegated, so
+  // buttons inside HTMX swaps work too. data-copy-done-text is shown for two seconds.
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-copy-target], [data-copy-value]");
+    if (!button) return;
+    const target = document.getElementById(button.dataset.copyTarget);
+    const value = button.dataset.copyValue || target?.value;
+    if (!value) return;
+    target?.select();
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      if (!target) return;
+      document.execCommand("copy");
+    }
+    button.dataset.copyOriginalText ??= button.textContent;
+    button.textContent = button.dataset.copyDoneText || "Copied";
+    window.clearTimeout(Number(button.dataset.copyTimer));
+    button.dataset.copyTimer = window.setTimeout(() => {
+      button.textContent = button.dataset.copyOriginalText;
+    }, 2000);
+  });
+
+  // Vote rows (includes/vote_row.html): the count and the bar follow the checkbox, so a
+  // voter sees their own yes counted before the form is saved.
+  document.addEventListener("change", (event) => {
+    const toggle = event.target.closest("[data-vote-toggle]");
+    const row = toggle?.closest("[data-vote-row]");
+    if (!row) return;
+    const counter = row.querySelector("[data-vote-count]");
+    if (!counter) return;
+    const count = Math.max(0, Number(counter.textContent) + (toggle.checked ? 1 : -1));
+    counter.textContent = count;
+    const total = Number(row.dataset.voteTotal);
+    const bar = row.querySelector("[data-vote-bar]");
+    if (bar && total > 0) {
+      bar.style.setProperty("--qb-vote-share", `${Math.min(100, Math.round((count / total) * 100))}%`);
+    }
   });
 
   // RPG preference search dropdowns: close with Escape or an outside click.
@@ -332,7 +352,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     selectAllDateSuggestions.addEventListener("change", () => {
       dateSuggestionCheckboxes.forEach((checkbox) => {
+        if (checkbox.checked === selectAllDateSuggestions.checked || checkbox.disabled) return;
         checkbox.checked = selectAllDateSuggestions.checked;
+        checkbox.dispatchEvent(new Event("change", { bubbles: true }));
       });
       syncSelectAllDateSuggestions();
     });

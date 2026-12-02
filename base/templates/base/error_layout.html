@@ -7,55 +7,54 @@
 {% endcomment %}
 {% get_current_language as LANGUAGE_CODE %}
 <!doctype html>
-<html lang="{{ LANGUAGE_CODE }}">
+<html lang="{{ LANGUAGE_CODE }}" data-bs-theme="light" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>{% block title %}QuestBoard{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
-  <meta name="theme-color" content="#f2ead8">
+  <meta name="theme-color" content="#1f3a2e">
   <script>
     (() => {
-      let savedTheme = null;
+      let theme = null;
       try {
-        savedTheme = localStorage.getItem("qb-theme");
+        theme = localStorage.getItem("qb-theme");
       } catch (error) {}
-      const theme = savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      theme = theme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.bsTheme = theme;
       document.documentElement.dataset.theme = theme;
     })();
   </script>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/questboard.css' %}">
 </head>
-<body class="d-flex flex-column min-vh-100">
-  <nav class="navbar navbar-dark qb-nav">
-    <div class="container">
-      <a class="navbar-brand qb-brand" href="/">
-        <img src="{% static 'img/questboard-mark.svg' %}" width="34" height="34" alt="">
+<body>
+  <header class="qb-appbar">
+    <div class="container qb-appbar-inner">
+      <a class="qb-brand" href="/">
+        <img src="{% static 'img/questboard-mark.svg' %}" width="32" height="32" alt="">
         <span>QuestBoard</span>
       </a>
     </div>
-  </nav>
+  </header>
 
-  <main id="main-content" class="flex-grow-1">
-    <section class="qb-hero qb-page-hero qb-simple-hero">
-      <div class="container py-5">
-        <div class="qb-simple-hero-content qb-error-hero">
-          <img class="qb-error-emblem" src="{% static 'img/default-gathering.svg' %}" width="96" height="96" alt="">
-          <div>
-            <p class="qb-kicker text-uppercase small fw-bold mb-2">{% block kicker %}{% endblock %}</p>
-            <h1 class="display-5 fw-bold mb-0">{% block heading %}{% endblock %}</h1>
-            <p class="lead mb-0">{% block lead %}{% endblock %}</p>
-          </div>
+  <main id="main-content">
+    <header class="qb-page-header">
+      <div class="container qb-page-header-inner">
+        <img class="qb-page-header-media qb-error-emblem" src="{% static 'img/default-gathering.svg' %}" width="80" height="80" alt="">
+        <div class="qb-page-header-body">
+          <p class="qb-page-header-meta">{% block kicker %}{% endblock %}</p>
+          <h1>{% block heading %}{% endblock %}</h1>
+          <p class="qb-page-header-lead">{% block lead %}{% endblock %}</p>
         </div>
       </div>
-    </section>
+    </header>
 
-    <div class="container py-5">
-      <div class="qb-panel">
+    <div class="container qb-page">
+      <div class="qb-panel qb-narrow ms-0">
         {% block body %}{% endblock %}
-        <div class="d-flex flex-wrap gap-2 mt-4">
+        <div class="qb-form-actions mt-3">
           <a class="btn btn-primary" href="/">{% translate "Back to the start page" %}</a>
           {% block extra_actions %}{% endblock %}
         </div>
@@ -63,8 +62,8 @@
     </div>
   </main>
 
-  <footer class="border-top py-4 mt-5">
-    <div class="container small text-muted">QuestBoard</div>
+  <footer class="qb-footer">
+    <div class="container">QuestBoard</div>
   </footer>
 </body>
 </html>

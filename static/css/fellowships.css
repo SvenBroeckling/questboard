@@ -1,0 +1,263 @@
+/*
+ * Fellowship pages: detail, availability calendar, manage, access requests, invitations.
+ * Owned by the fellowships page task. Tokens and shared components are in questboard.css.
+ */
+
+/* Manage: member rows */
+.qb-member-actions,
+.qb-member-type-form {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qb-space-2);
+}
+
+.qb-member-type-select {
+  min-width: 12rem;
+}
+
+@media (max-width: 575.98px) {
+  .qb-member-actions,
+  .qb-member-type-form,
+  .qb-member-type-select,
+  .qb-member-action {
+    width: 100%;
+  }
+}
+
+/* Availability calendar ------------------------------------------------------------------- */
+
+.qb-calendar-toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qb-space-3) var(--qb-space-4);
+  justify-content: space-between;
+}
+
+/* Switching modes swaps the description, so the text column has to absorb the difference
+   itself. Without this the controls drop onto a second row the moment the text grows. */
+.qb-calendar-toolbar > :first-child,
+.qb-calendar-header > :first-child {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.qb-calendar-toolbar > :last-child,
+.qb-calendar-header > :last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* The full calendar is a twelve month scroll, so the mode switch and the hint follow along
+   instead of scrolling out of reach the moment someone goes looking for the current month. */
+@media (min-width: 576px) {
+  .qb-calendar-toolbar--sticky {
+    background: var(--qb-surface-0);
+    border-bottom: 1px solid var(--qb-line);
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+
+  .qb-calendar-month {
+    scroll-margin-top: 6rem;
+  }
+}
+
+.qb-calendar-months {
+  display: grid;
+  gap: var(--qb-space-4);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.qb-calendar-month {
+  background: var(--qb-surface-1);
+  border: 1px solid var(--qb-line);
+  border-radius: var(--qb-radius-card);
+  padding: var(--qb-space-3);
+}
+
+.qb-calendar-month-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 var(--qb-space-2);
+}
+
+.qb-calendar-weekdays,
+.qb-calendar-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.qb-calendar-weekdays {
+  color: var(--qb-ink-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+  text-align: center;
+}
+
+.qb-calendar-day {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--qb-radius-control);
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  justify-content: center;
+  min-height: 2.8rem;
+  padding: 0.18rem 0.05rem 0.42rem;
+  position: relative;
+}
+
+.qb-calendar-day:hover,
+.qb-calendar-day:focus-visible {
+  background: var(--qb-gold-tint);
+}
+
+.qb-calendar-day:focus-visible {
+  outline: 2px solid var(--qb-focus);
+  outline-offset: -2px;
+}
+
+.qb-calendar-day--today .qb-calendar-day-number {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--qb-gold);
+  height: 1.6rem;
+  line-height: 1.6rem;
+  width: 1.6rem;
+}
+
+.qb-calendar-day-availability {
+  color: var(--qb-moss);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-top: 0.15rem;
+  visibility: hidden;
+}
+
+.qb-calendar-day--available .qb-calendar-day-availability {
+  visibility: visible;
+}
+
+.qb-calendar-day--all-available {
+  background: var(--qb-moss-tint);
+}
+
+.qb-calendar-day--gathering {
+  font-weight: 800;
+}
+
+.qb-calendar-day-gathering {
+  background: var(--qb-ember);
+  border-radius: var(--qb-radius-pill);
+  height: 0.2rem;
+  margin: 0.1rem 0 -0.02rem;
+  width: 60%;
+}
+
+.qb-calendar-day--outside {
+  cursor: default;
+}
+
+/* The member's own days are marked in both modes, so the calendar can be read without
+   entering input mode. A slim underline rather than a filled cell: on a month where most
+   days are marked, a background tint swamps the gathering and today cues underneath it. */
+.qb-calendar-day--own-availability::before {
+  background: var(--qb-moss);
+  border-radius: var(--qb-radius-pill);
+  bottom: 0.16rem;
+  content: "";
+  height: 0.18rem;
+  left: 0.3rem;
+  position: absolute;
+  right: 0.3rem;
+}
+
+.qb-calendar-day--error {
+  box-shadow: inset 0 0 0 2px var(--qb-danger);
+}
+
+/* Input mode changes what a click does, not what the grid looks like: the frame and the
+   weekday shortcuts are the only cues, which keeps switching modes from redrawing the page. */
+.qb-calendar-editing .qb-calendar-month {
+  border-color: var(--qb-moss);
+  box-shadow: inset 0 0 0 1px var(--qb-moss);
+}
+
+.qb-calendar-editing .qb-calendar-weekdays > span {
+  cursor: pointer;
+}
+
+.qb-calendar-editing .qb-calendar-weekdays > span:hover {
+  color: var(--qb-gold-ink);
+}
+
+.qb-calendar-editing .qb-calendar-day {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.qb-calendar-edit-switch {
+  margin-bottom: 0;
+  padding-left: 2.5em;
+}
+
+.qb-calendar-edit-switch .form-check-input {
+  cursor: pointer;
+  margin-left: -2.5em;
+}
+
+.qb-calendar-edit-switch .form-check-label {
+  cursor: pointer;
+}
+
+.qb-calendar-hint {
+  color: var(--qb-ink-muted);
+  font-size: 0.875rem;
+}
+
+.qb-calendar-popover-body {
+  font-size: 0.9rem;
+}
+
+.qb-calendar-member-list {
+  margin-top: 0;
+  padding-left: 1.15rem;
+}
+
+.qb-calendar-months--compact {
+  gap: var(--qb-space-3);
+}
+
+.qb-calendar-months--compact .qb-calendar-month {
+  padding: var(--qb-space-3);
+}
+
+.qb-calendar-months--compact .qb-calendar-day {
+  font-size: 0.875rem;
+  min-height: 2.25rem;
+}
+
+@media (max-width: 991.98px) {
+  .qb-calendar-months {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .qb-calendar-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .qb-calendar-months {
+    grid-template-columns: 1fr;
+  }
+}

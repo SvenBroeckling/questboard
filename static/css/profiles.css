@@ -1,0 +1,386 @@
+/*
+ * Landing page, profile pages, RPG preferences, auth and legal pages.
+ * Owned by the landing/profiles page task. Tokens and shared components are in questboard.css.
+ */
+
+/* Landing: hero panels next to the intro (anonymous and logged-in landing) */
+.qb-table-scene {
+  background: var(--qb-surface-1);
+  border: 1px solid var(--qb-line);
+  border-radius: var(--qb-radius-card);
+  color: var(--qb-ink);
+  padding: var(--qb-space-5);
+}
+
+.qb-landing-session-panel {
+  display: grid;
+  gap: var(--qb-space-4);
+}
+
+.qb-landing-session-panel-heading {
+  align-items: center;
+  display: flex;
+  gap: var(--qb-space-2);
+}
+
+/* The "20" dice badges are decoration the refresh drops (R1 report, b15). */
+.qb-dice {
+  display: none !important;
+}
+
+.qb-hero-date-action {
+  --bs-btn-color: var(--qb-ink);
+  --bs-btn-bg: #ffffff;
+  --bs-btn-border-color: #ffffff;
+}
+
+/* Fellowship cards on the landing page and the profile dashboard */
+.qb-fellowship-card {
+  align-items: center;
+  display: flex;
+  gap: var(--qb-space-4);
+  padding: var(--qb-space-4);
+}
+
+.qb-fellowship-card .qb-card-image {
+  border: 1px solid var(--qb-line);
+  border-radius: var(--qb-radius-media);
+  flex: 0 0 auto;
+  height: 5rem;
+  margin: 0;
+  width: 5rem;
+}
+
+.qb-fellowship-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.qb-fellowship-card .qb-fellowship-card-content {
+  margin: 0;
+}
+
+.qb-fellowship-card .qb-fellowship-card-content:last-child {
+  margin-bottom: 0 !important;
+}
+
+.qb-fellowship-card-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--qb-space-2);
+  justify-content: space-between;
+}
+
+.qb-fellowship-card-heading h3 {
+  min-width: 0;
+}
+
+.qb-fellowship-card-heading .badge {
+  flex: 0 0 auto;
+}
+
+.qb-fellowship-card--create {
+  background: transparent;
+  border-style: dashed;
+  justify-content: center;
+  text-align: center;
+}
+
+.qb-fellowship-card--create .qb-fellowship-card-content {
+  flex: 0 1 auto;
+}
+
+.qb-card-availability {
+  color: var(--qb-ink-muted);
+  font-size: 0.8rem;
+}
+
+/* RPG preference unlocks (landing, staff) */
+.qb-rpg-unlock-queue {
+  padding: var(--qb-space-4);
+}
+
+.qb-rpg-unlock-list {
+  display: grid;
+  gap: var(--qb-space-1);
+}
+
+.qb-rpg-unlock-list a {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qb-space-1) var(--qb-space-2);
+}
+
+/* Activity feed */
+.qb-activity-list {
+  border-top: 1px solid var(--qb-line);
+}
+
+.qb-activity-link {
+  align-items: start;
+  border-bottom: 1px solid var(--qb-line);
+  color: inherit;
+  display: flex;
+  gap: var(--qb-space-4);
+  justify-content: space-between;
+  padding: var(--qb-space-3) 0;
+  text-decoration: none;
+}
+
+.qb-activity-link:hover,
+.qb-activity-link:focus-visible {
+  background: var(--qb-hover);
+  color: inherit;
+}
+
+.qb-activity-details {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.qb-activity-title {
+  font-weight: 700;
+}
+
+.qb-activity-meta,
+.qb-activity-time {
+  color: var(--qb-ink-muted);
+  font-size: 0.875rem;
+}
+
+.qb-activity-time {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Profile dashboard */
+.qb-dashboard-header {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qb-space-4);
+  justify-content: space-between;
+  margin-bottom: var(--qb-space-5);
+}
+
+.qb-dashboard-identity {
+  align-items: center;
+  display: flex;
+  gap: var(--qb-space-4);
+  min-width: 0;
+}
+
+.qb-dashboard-identity-copy {
+  min-width: 0;
+}
+
+.qb-dashboard-identity-copy h1 {
+  text-wrap: balance;
+}
+
+.qb-dashboard-handle {
+  color: var(--qb-ink-muted);
+  font-size: 0.9rem;
+  overflow-wrap: break-word;
+}
+
+.qb-dashboard-actions,
+.qb-dashboard-meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qb-space-2);
+}
+
+.qb-profile-gathering-grid {
+  display: grid;
+  gap: var(--qb-space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+
+.qb-profile-gathering-grid .qb-gathering-card {
+  height: 100%;
+}
+
+.qb-past-gathering-grid .qb-gathering-card {
+  opacity: 0.72;
+}
+
+.qb-past-gathering-grid .qb-gathering-card:hover,
+.qb-past-gathering-grid .qb-gathering-card:focus-visible {
+  opacity: 1;
+}
+
+.qb-section-footer {
+  border-top: 1px solid var(--qb-line);
+  margin-top: var(--qb-space-4);
+  padding-top: var(--qb-space-4);
+}
+
+/* RPG preferences */
+.qb-rpg-display-groups--rail {
+  display: grid;
+  gap: var(--qb-space-3);
+}
+
+.qb-rpg-rail-group {
+  background: var(--qb-surface-2);
+  border: 1px solid var(--qb-line);
+  border-radius: var(--qb-radius-media);
+  padding: var(--qb-space-3) var(--qb-space-4);
+}
+
+.qb-rpg-rail-group h3 {
+  color: var(--qb-ink-muted);
+  font-family: var(--qb-font-ui);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.qb-rpg-category {
+  padding: var(--qb-space-4);
+}
+
+.qb-rpg-category .qb-rpg-search .form-label {
+  margin-bottom: var(--qb-space-1);
+}
+
+.qb-rpg-selected {
+  border-top: 1px dashed var(--qb-line-strong);
+  margin-top: var(--qb-space-3);
+  padding-top: var(--qb-space-3);
+}
+
+.qb-rpg-tag {
+  align-items: center;
+  background: var(--qb-moss-tint) !important;
+  border: 1px solid rgba(var(--qb-moss-rgb), 0.35);
+  color: var(--qb-ink);
+  display: inline-flex;
+  font-size: 0.82rem;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.35rem 0.5rem 0.35rem 0.7rem;
+  white-space: normal;
+}
+
+.qb-rpg-tag-remove {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  display: inline-flex;
+  font-size: 1rem;
+  height: 1.25rem;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  width: 1.25rem;
+}
+
+.qb-rpg-tag-remove:hover,
+.qb-rpg-tag-remove:focus-visible {
+  background: var(--qb-hover);
+}
+
+.qb-rpg-tag-static {
+  padding-right: 0.7rem;
+}
+
+.qb-rpg-pending-marker {
+  align-items: center;
+  background: var(--qb-felt);
+  border-radius: 50%;
+  color: var(--qb-on-felt);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  font-weight: 700;
+  height: 1rem;
+  justify-content: center;
+  line-height: 1;
+  width: 1rem;
+}
+
+.qb-rpg-search-spinner {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.qb-rpg-results {
+  background: var(--qb-surface-1);
+  border: 1px solid var(--qb-line-strong);
+  border-radius: var(--qb-radius-media);
+  box-shadow: var(--qb-shadow-overlay);
+  left: 0;
+  margin-top: var(--qb-space-1);
+  overflow: hidden;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 30;
+}
+
+.qb-rpg-result-list {
+  max-height: 15rem;
+  overflow-y: auto;
+}
+
+.qb-rpg-results .list-group-item {
+  background: transparent;
+  border-color: var(--qb-line);
+}
+
+.qb-rpg-result-item:hover,
+.qb-rpg-result-item:focus-within {
+  background: var(--qb-gold-tint);
+}
+
+.qb-rpg-results:empty {
+  display: none;
+}
+
+.qb-rpg-metadata {
+  overflow-wrap: anywhere;
+}
+
+.qb-rpg-suggestion summary {
+  cursor: pointer;
+}
+
+@media (max-width: 575.98px) {
+  .qb-activity-link {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .qb-activity-time {
+    grid-row: 2;
+  }
+
+  .qb-dashboard-identity {
+    gap: var(--qb-space-3);
+  }
+
+  .qb-dashboard-actions {
+    width: 100%;
+  }
+
+  .qb-rpg-category,
+  .qb-rpg-suggestion,
+  .qb-rpg-display-groups .qb-panel {
+    padding: var(--qb-space-4);
+  }
+
+  .qb-fellowship-card .qb-card-image {
+    height: 4rem;
+    width: 4rem;
+  }
+}

@@ -1,0 +1,6 @@
+{% load i18n %}{% comment %}
+  Status chip with one fixed colour per gathering status.
+  status: "scheduling", "open", "confirmed" or "cancelled"; anything else renders neutral.
+  label: optional text, defaults to the status name (pass gathering.get_status_display or a
+  role such as membership.get_membership_type_display for neutral chips).
+{% endcomment %}<span class="qb-chip qb-chip--{% if status == 'scheduling' or status == 'open' or status == 'confirmed' or status == 'cancelled' %}{{ status }}{% else %}neutral{% endif %}">{% if label %}{{ label }}{% elif status == "scheduling" %}{% translate "Scheduling" %}{% elif status == "open" %}{% translate "Open" %}{% elif status == "confirmed" %}{% translate "Confirmed" %}{% elif status == "cancelled" %}{% translate "Cancelled" %}{% endif %}</span>

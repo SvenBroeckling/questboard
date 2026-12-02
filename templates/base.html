@@ -2,7 +2,7 @@
 {% get_current_language as LANGUAGE_CODE %}
 {% get_available_languages as LANGUAGES %}
 <!doctype html>
-<html lang="{{ LANGUAGE_CODE }}">
+<html lang="{{ LANGUAGE_CODE }}" data-bs-theme="light" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,120 +25,131 @@
     <meta name="twitter:image:alt" content="{% block twitter_image_alt %}{% translate 'QuestBoard wordmark over a fantasy map.' %}{% endblock %}">
   {% endblock %}
   <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
-  <meta name="theme-color" content="#f2ead8">
+  <meta name="theme-color" content="#1f3a2e">
   <script>
     (() => {
-      const savedTheme = localStorage.getItem("qb-theme");
-      const theme = savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      let theme = null;
+      try {
+        theme = localStorage.getItem("qb-theme");
+      } catch (error) {}
+      theme = theme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.bsTheme = theme;
       document.documentElement.dataset.theme = theme;
     })();
   </script>
   {% compress css %}
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/questboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/gatherings.css' %}">
+    <link rel="stylesheet" href="{% static 'css/fellowships.css' %}">
+    <link rel="stylesheet" href="{% static 'css/profiles.css' %}">
   {% endcompress %}
   {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <a class="qb-skip-link" href="#main-content">{% translate "Skip to content" %}</a>
-  <nav class="navbar navbar-expand-lg navbar-dark qb-nav">
-    <div class="container">
-      <a class="navbar-brand qb-brand" href="{% url 'base:landing' %}">
-        <img src="{% static 'img/questboard-mark.svg' %}" width="34" height="34" alt="">
+  <header class="qb-appbar">
+    <nav class="container qb-appbar-inner" aria-label="{% translate 'Main navigation' %}">
+      <a class="qb-brand" href="{% url 'base:landing' %}">
+        <img src="{% static 'img/questboard-mark.svg' %}" width="32" height="32" alt="">
         <span>QuestBoard</span>
       </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="{% translate 'Toggle navigation' %}">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div id="main-nav" class="collapse navbar-collapse">
-        <div class="navbar-nav ms-auto">
-          <a class="nav-link" href="{% url 'gatherings:create' %}">{% translate "Create gathering" %}</a>
-          {% if user.is_authenticated %}
-            <a class="nav-link" href="{% url 'fellowships:create' %}">{% translate "Create Fellowship" %}</a>
-            <div class="nav-item dropdown qb-user-menu">
-              <button class="nav-link dropdown-toggle btn btn-link" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                {{ user.get_username|capfirst }}
-              </button>
-              <ul class="dropdown-menu dropdown-menu-lg-end qb-user-dropdown">
-                <li>
-                  <a class="dropdown-item qb-profile-menu-link" href="{% url 'profiles:detail' %}">
-                    {% include "includes/avatar.html" with user=user thumbnail_size="96x96" avatar_class="qb-profile-menu-avatar" avatar_size="48" loading="eager" %}
-                    <span class="qb-profile-menu-copy">
-                      <span class="qb-profile-menu-label">{% translate "Show your profile" %}</span>
-                      <span class="qb-profile-menu-username">{{ user.get_username }}</span>
-                    </span>
-                  </a>
-                </li>
-                {% if user_menu_gatherings or user_menu_fellowships %}
-                  <li><hr class="dropdown-divider"></li>
-                {% endif %}
-                {% if user_menu_gatherings %}
-                  <li><h2 class="dropdown-header qb-user-menu-heading">{% translate "Gatherings" %}</h2></li>
-                  {% for gathering in user_menu_gatherings %}
-                    <li>
-                      <a class="dropdown-item qb-user-menu-entity" href="{{ gathering.public_url }}">
-                        {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="80x80" image_class="qb-user-menu-thumbnail" image_size="40" %}
-                        <span class="qb-user-menu-entity-copy">
-                          <span class="qb-user-menu-entity-title">{{ gathering.session_name }}</span>
-                          <span class="qb-user-menu-entity-meta">{% if gathering.fellowship %}{{ gathering.fellowship.name }} · {% endif %}{{ gathering.game_system }}</span>
-                        </span>
-                      </a>
-                    </li>
-                  {% endfor %}
-                {% endif %}
-                {% if user_menu_fellowships %}
-                  <li><h2 class="dropdown-header qb-user-menu-heading">{% translate "My Fellowships" %}</h2></li>
-                  {% for membership in user_menu_fellowships %}
-                    <li>
-                      <a class="dropdown-item qb-user-menu-entity" href="{{ membership.fellowship.get_absolute_url }}">
-                        {% if membership.fellowship.image %}
-                          {% thumbnail membership.fellowship.image "80x80" crop="center" as image %}
-                            <img class="qb-user-menu-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">
-                          {% endthumbnail %}
-                        {% endif %}
-                        <span class="qb-user-menu-entity-copy">
-                          <span class="qb-user-menu-entity-title">{{ membership.fellowship.name }}</span>
-                          <span class="qb-user-menu-entity-meta">{{ membership.get_membership_type_display }}</span>
-                        </span>
-                      </a>
-                    </li>
-                  {% endfor %}
-                {% endif %}
-                {% if user.is_staff %}
-                  <li><a class="dropdown-item" href="{% url 'admin:index' %}">{% translate "Admin" %}</a></li>
-                {% endif %}
-                <li><hr class="dropdown-divider"></li>
-                <li>
-                  <form method="post" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                    <button class="dropdown-item" type="submit">{% translate "Log out" %}</button>
-                  </form>
-                </li>
-              </ul>
-            </div>
-          {% else %}
-            <a class="nav-link" href="{% url 'login' %}">{% translate "Log in / Register" %}</a>
-          {% endif %}
-          <button class="qb-theme-toggle" type="button" data-theme-toggle data-dark-label="{% translate 'Switch to dark mode' %}" data-light-label="{% translate 'Switch to light mode' %}" aria-label="{% translate 'Switch to dark mode' %}" aria-pressed="false">
-            <span aria-hidden="true" data-theme-icon>☾</span>
-          </button>
-          <form action="{% url 'set_language' %}" method="post" class="qb-language-switch d-flex align-items-center ms-lg-3 mt-2 mt-lg-0">
-            {% csrf_token %}
-            <input name="next" type="hidden" value="{{ request.get_full_path }}">
-            <label class="visually-hidden" for="language-select">{% translate "Language" %}</label>
-            <select id="language-select" name="language" class="form-select form-select-sm" onchange="this.form.submit()">
-              {% for code, name in LANGUAGES %}
-                <option value="{{ code }}"{% if code == LANGUAGE_CODE %} selected{% endif %}>{{ name }}</option>
-              {% endfor %}
-            </select>
-            <noscript>
-              <button class="btn btn-sm btn-outline-light ms-2" type="submit">{% translate "Change" %}</button>
-            </noscript>
-          </form>
+      <div class="qb-appbar-actions">
+        <div class="dropdown">
+          <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">{% translate "New gathering" %}</button>
+          <ul class="dropdown-menu dropdown-menu-end qb-menu">
+            <li>
+              <a class="dropdown-item" href="{% url 'gatherings:schedule_create' %}">
+                <span class="qb-menu-item-title">{% translate "Find a date" %}</span>
+                <span class="qb-menu-item-hint">{% translate "Suggest dates, the group votes" %}</span>
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" href="{% url 'gatherings:create' %}">
+                <span class="qb-menu-item-title">{% translate "Set a fixed date" %}</span>
+                <span class="qb-menu-item-hint">{% translate "The date is set, players sign up" %}</span>
+              </a>
+            </li>
+            {% if user.is_authenticated %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'fellowships:create' %}">{% translate "Create Fellowship" %}</a></li>
+            {% endif %}
+          </ul>
         </div>
+        {% if user.is_authenticated %}
+          <div class="dropdown qb-user-menu">
+            <button class="qb-account-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Account menu' %}">
+              {% include "includes/avatar.html" with user=user thumbnail_size="64x64" avatar_size="32" loading="eager" %}
+              <span class="qb-account-name d-none d-md-inline">{{ user.get_username|capfirst }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end qb-menu qb-user-dropdown">
+              <li>
+                <a class="dropdown-item qb-profile-menu-link" href="{% url 'profiles:detail' %}">
+                  {% include "includes/avatar.html" with user=user thumbnail_size="96x96" avatar_class="qb-profile-menu-avatar" avatar_size="44" loading="eager" %}
+                  <span class="qb-profile-menu-copy">
+                    <span class="qb-profile-menu-label">{% translate "Show your profile" %}</span>
+                    <span class="qb-profile-menu-username">{{ user.get_username }}</span>
+                  </span>
+                </a>
+              </li>
+              {% if user_menu_gatherings %}
+                <li><hr class="dropdown-divider"></li>
+                <li><h2 class="dropdown-header qb-user-menu-heading">{% translate "Gatherings" %}</h2></li>
+                {% for gathering in user_menu_gatherings %}
+                  <li>
+                    <a class="dropdown-item qb-user-menu-entity" href="{{ gathering.public_url }}">
+                      {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="72x72" image_class="qb-user-menu-thumbnail" image_size="36" %}
+                      <span class="qb-user-menu-entity-copy">
+                        <span class="qb-user-menu-entity-title">{{ gathering.session_name }}</span>
+                        <span class="qb-user-menu-entity-meta">{% if gathering.fellowship %}{{ gathering.fellowship.name }}, {% endif %}{{ gathering.game_system }}</span>
+                      </span>
+                    </a>
+                  </li>
+                {% endfor %}
+              {% endif %}
+              {% if user_menu_fellowships %}
+                <li><hr class="dropdown-divider"></li>
+                <li><h2 class="dropdown-header qb-user-menu-heading">{% translate "My Fellowships" %}</h2></li>
+                {% for membership in user_menu_fellowships %}
+                  <li>
+                    <a class="dropdown-item qb-user-menu-entity" href="{{ membership.fellowship.get_absolute_url }}">
+                      {% if membership.fellowship.image %}
+                        {% thumbnail membership.fellowship.image "72x72" crop="center" as image %}
+                          <img class="qb-user-menu-thumbnail" src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="">
+                        {% endthumbnail %}
+                      {% endif %}
+                      <span class="qb-user-menu-entity-copy">
+                        <span class="qb-user-menu-entity-title">{{ membership.fellowship.name }}</span>
+                        <span class="qb-user-menu-entity-meta">{{ membership.get_membership_type_display }}</span>
+                      </span>
+                    </a>
+                  </li>
+                {% endfor %}
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <button class="dropdown-item qb-theme-toggle" type="button" data-theme-toggle aria-pressed="false">
+                  {% include "includes/icon_theme.html" %}
+                  <span>{% translate "Dark mode" %}</span>
+                </button>
+              </li>
+              {% if user.is_staff %}
+                <li><a class="dropdown-item" href="{% url 'admin:index' %}">{% translate "Admin" %}</a></li>
+              {% endif %}
+              <li>
+                <form method="post" action="{% url 'logout' %}">
+                  {% csrf_token %}
+                  <button class="dropdown-item" type="submit">{% translate "Log out" %}</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        {% else %}
+          <a class="qb-appbar-link" href="{% url 'login' %}">{% translate "Log in" %}</a>
+        {% endif %}
       </div>
-    </div>
-  </nav>
+    </nav>
+  </header>
 
   <main id="main-content" tabindex="-1">
     <div class="qb-messages" aria-live="polite" aria-atomic="true">
@@ -150,14 +161,32 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="border-top py-4 mt-5">
-    <div class="container d-flex flex-wrap gap-3 justify-content-between small text-muted">
-      <span>QuestBoard</span>
-      <span>
+  <footer class="qb-footer">
+    <div class="container qb-footer-inner">
+      <div class="qb-footer-links">
+        <span>QuestBoard</span>
         <a href="{% url 'base:imprint' %}">{% translate "Imprint" %}</a>
-        <span class="mx-2">/</span>
         <a href="{% url 'base:privacy' %}">{% translate "Privacy" %}</a>
-      </span>
+      </div>
+      <div class="qb-footer-settings">
+        <button class="qb-icon-button qb-theme-toggle" type="button" data-theme-toggle aria-pressed="false">
+          {% include "includes/icon_theme.html" %}
+          <span>{% translate "Dark mode" %}</span>
+        </button>
+        <form action="{% url 'set_language' %}" method="post" class="d-flex align-items-center gap-2">
+          {% csrf_token %}
+          <input name="next" type="hidden" value="{{ request.get_full_path }}">
+          <label class="visually-hidden" for="language-select">{% translate "Language" %}</label>
+          <select id="language-select" name="language" class="form-select form-select-sm" data-autosubmit>
+            {% for code, name in LANGUAGES %}
+              <option value="{{ code }}"{% if code == LANGUAGE_CODE %} selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+          <noscript>
+            <button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Change" %}</button>
+          </noscript>
+        </form>
+      </div>
     </div>
   </footer>
   {% compress js %}
