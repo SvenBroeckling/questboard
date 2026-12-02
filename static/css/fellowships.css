@@ -150,7 +150,7 @@
 .qb-choice:hover,
 .qb-choice:focus-visible {
   background: var(--qb-hover);
-  border-color: var(--qb-felt);
+  border-color: var(--qb-moss);
   color: var(--qb-ink);
 }
 
