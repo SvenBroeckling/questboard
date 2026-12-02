@@ -28,7 +28,7 @@ uv run ruff format .
 
 # single app / module / class / method
 USE_SQLITE=True uv run python manage.py test gatherings
-USE_SQLITE=True uv run python manage.py test gatherings.tests.GatheringWorkflowTests
+USE_SQLITE=True uv run python manage.py test gatherings.tests.test_gatherings.GatheringWorkflowTests
 USE_SQLITE=True uv run python manage.py test profiles.tests.test_rpg_preferences.SomeTests.test_x
 
 # sandboxes where the autoreloader or socket binding fails

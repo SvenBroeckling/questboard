@@ -198,7 +198,7 @@ Narrow a run to one app, module, class, or method:
 
 ```bash
 USE_SQLITE=True uv run python manage.py test gatherings
-USE_SQLITE=True uv run python manage.py test gatherings.tests.GatheringWorkflowTests
+USE_SQLITE=True uv run python manage.py test gatherings.tests.test_gatherings.GatheringWorkflowTests
 USE_SQLITE=True uv run python manage.py test profiles.tests.test_rpg_preferences.RPGPreferenceModelTests
 ```
 

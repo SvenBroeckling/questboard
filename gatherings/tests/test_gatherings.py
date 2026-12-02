@@ -13,11 +13,11 @@ from django.utils import timezone, translation
 
 from fellowships.models import Fellowship, FellowshipActivity, FellowshipMembership
 
-from .forms import GatheringAdminDiscordForm, GatheringAdminSettingsForm, GatheringCreateForm
-from .models import Gathering, NotificationEvent, SchedulingDateSelection
-from .services import NotificationService
-from .tasks import process_registration_deadlines, send_due_reminders
-from .validators import validate_discord_webhook
+from ..forms import GatheringAdminDiscordForm, GatheringAdminSettingsForm, GatheringCreateForm
+from ..models import Gathering, NotificationEvent, SchedulingDateSelection
+from ..services import NotificationService
+from ..tasks import process_registration_deadlines, send_due_reminders
+from ..validators import validate_discord_webhook
 
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)

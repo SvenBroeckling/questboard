@@ -14,7 +14,7 @@ from django.utils import timezone
 from gatherings.models import Gathering, Participation
 from gatherings.services import notification_service
 
-from .models import (
+from ..models import (
     Fellowship,
     FellowshipAccessRequest,
     FellowshipActivity,
