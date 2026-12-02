@@ -1,14 +1,4 @@
-{% load i18n %}
 {% comment %}
-  heading_class/plain let page-level sections (h3, no rule) and in-panel
-  sections (h4, rule) share one header.
-{% endcomment %}
-<div class="qb-section-head{% if plain %} qb-section-head--plain{% endif %}">
-  <div class="qb-section-head-copy">
-    <h2 class="{{ heading_class|default:"h4" }} mb-0"{% if heading_id %} id="{{ heading_id }}"{% endif %}>{{ title }}</h2>
-    {% if subtitle %}<p class="text-muted mb-0 mt-1">{{ subtitle }}</p>{% endif %}
-  </div>
-  {% if action_url and action_label %}
-    <a class="btn btn-sm btn-outline-primary qb-section-action" href="{{ action_url }}">{{ action_label }}</a>
-  {% endif %}
-</div>
+  Deprecated: use includes/panel_header.html. Kept as a thin wrapper until every caller
+  has moved over. heading_class/plain are accepted for compatibility.
+{% endcomment %}{% include "includes/panel_header.html" with title=title subtitle=subtitle heading_id=heading_id heading_class=heading_class|default:"qb-panel-title" action_url=action_url action_label=action_label %}

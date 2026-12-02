@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="tabletop map pattern">
-  <rect width="640" height="360" fill="#234139"/>
-  <path d="M35 300 C90 210, 140 250, 190 165 S320 80, 405 150 S520 260, 606 102" fill="none" stroke="#d8b46a" stroke-width="4" opacity=".7"/>
-  <path d="M120 50 L150 92 L105 110 L78 72 Z" fill="none" stroke="#f0b84b" stroke-width="3" opacity=".65"/>
-  <path d="M450 48 L510 76 L488 130 L428 120 Z" fill="none" stroke="#f0b84b" stroke-width="3" opacity=".55"/>
-  <circle cx="260" cy="260" r="46" fill="none" stroke="#f0b84b" stroke-width="3" opacity=".45"/>
-  <circle cx="552" cy="244" r="28" fill="none" stroke="#d8b46a" stroke-width="3" opacity=".45"/>
-</svg>

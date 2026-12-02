@@ -1,0 +1,7 @@
+{% comment %}
+  Empty state: one sentence saying what is missing, plus the action that fixes it.
+  text (required), action_url + action_label (optional), center (optional, for page-level use).
+{% endcomment %}<div class="qb-empty{% if center %} qb-empty--center{% endif %}">
+  <p>{{ text }}</p>
+  {% if action_url and action_label %}<a class="btn btn-sm btn-outline-secondary" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</div>

@@ -1,0 +1,21 @@
+{% load i18n %}{% comment %}
+  One date suggestion in a poll (yes-only votes). Use inside <ul class="qb-votes"><li>…</li></ul>.
+  row_id (required, unique on the page, e.g. suggestion.pk)
+  date, time: the suggestion.
+  count: yes votes so far. total: number of people who voted at all (for the bar), optional.
+  voters: optional list of display names.
+  leading: true for the date with the most votes.
+  state: optional date tile state ("confirmed" for the picked date).
+  With input_name the row is a toggle (a label around a visually hidden checkbox):
+    input_name, input_value, checked, disabled. Without input_name it renders read-only.
+  questboard.js keeps the count and the bar in step when the checkbox changes.
+{% endcomment %}{% if input_name %}<label class="qb-vote-row{% if leading %} qb-vote-row--leading{% endif %}" for="vote-{{ row_id }}" data-vote-row data-vote-total="{{ total|default:0 }}">
+  <input class="qb-vote-input" type="checkbox" id="vote-{{ row_id }}" name="{{ input_name }}" value="{{ input_value }}"{% if checked %} checked{% endif %}{% if disabled %} disabled{% endif %} aria-labelledby="vote-{{ row_id }}-date" aria-describedby="vote-{{ row_id }}-count" data-vote-toggle>{% else %}<div class="qb-vote-row{% if leading %} qb-vote-row--leading{% endif %}">{% endif %}
+  {% with row_key=row_id|stringformat:"s" %}{% include "includes/date_tile.html" with date=date time=time state=state label_id="vote-"|add:row_key|add:"-date" %}{% endwith %}
+  <span class="qb-vote-body">
+    <span class="qb-vote-count" id="vote-{{ row_id }}-count"><span data-vote-count>{{ count|default:0 }}</span>{% if total %} / {{ total }}{% endif %} {% translate "can make it" %}</span>
+    {% if total %}<span class="qb-vote-bar" aria-hidden="true"><span class="qb-vote-bar-fill" data-vote-bar style="--qb-vote-share: {% widthratio count|default:0 total 100 %}%"></span></span>{% endif %}
+    {% if voters %}<span class="qb-vote-voters">{{ voters|join:", " }}</span>{% endif %}
+  </span>
+  {% if input_name %}<span class="qb-vote-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m5 10.5 3.2 3.2L15 7"/></svg></span>
+</label>{% else %}</div>{% endif %}

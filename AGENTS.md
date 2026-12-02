@@ -274,17 +274,27 @@ Do not commit real secrets, production webhooks, or `.env`.
 - Keep full-page templates focused on page structure and delegate substantial dashboard or repeated sections to named partials.
 - Use HTMX where it avoids custom JavaScript.
 - Use vanilla JavaScript only when HTMX is insufficient.
-- `static/js/questboard.js` is the single script, built from delegated listeners (theme toggle, copy buttons, RPG combobox, Fellowship calendar). Extend it instead of adding new script files.
+- `static/js/questboard.js` is the single script, built from delegated listeners (theme toggle, `data-autosubmit`, copy buttons, vote rows, RPG combobox, Fellowship calendar). Extend it instead of adding new script files. HTMX requests carry the CSRF token through `hx-headers` on `<body>`.
 - Keep Bootstrap and HTMX local under `static/vendor/`.
 - Keep the fantasy feel subtle and usable; avoid heavy decorative UI that harms mobile layout.
-- Existing project CSS is in `static/css/questboard.css`.
+- CSS is split by area and bundled into one request by django-compressor in `templates/base.html`: `static/css/questboard.css` (fonts, tokens, Bootstrap mapping, shared components, a marked legacy bridge), `gatherings.css`, `fellowships.css`, `profiles.css` (landing, profiles, auth, legal). Page-specific rules go into the area file; shared components into `questboard.css`.
+
+### Design System
+
+- Use the tokens (`--qb-*` custom properties in `questboard.css`), never raw colours. Light and dark come from Bootstrap's `data-bs-theme` on `<html>`; tokens switch with it, so new rules need no dark-mode override.
+- Type: Atkinson Hyperlegible Next for UI and body, Bitter for headings and date figures, both self-hosted under `static/vendor/fonts/` (OFL). Sentence case everywhere, no uppercase eyebrows or labels.
+- Four button kinds: `btn-primary` (one per view), `btn-outline-secondary`, `btn-quiet`, and `btn-outline-danger`/`btn-danger` only inside a danger section and its modal. Do not use `btn-warning`, `btn-dark`, `btn-outline-dark`, `btn-light` or `btn-outline-primary` in new markup.
+- Forms put labels above fields: `{% bootstrap_form form %}` / `{% bootstrap_field field %}` without `layout="floating"`.
+- Shared includes: `includes/page_header.html` (every page except the anonymous landing page), `includes/panel_header.html`, `includes/date_tile.html`, `includes/status_chip.html` (the only way to show a gathering status), `includes/vote_row.html`, `includes/empty_state.html`. Cards are `qb-panel`, linked lists are `qb-rows`/`qb-row`. `includes/page_hero.html` and `includes/section_header.html` are deprecated wrappers.
+- The map image appears only on the anonymous landing page. No background patterns, gradients or shadows on cards and buttons; overlays (menus, popovers, modals, toasts) use `--qb-shadow-overlay`.
+- The app bar holds the brand, the "New gathering" menu and the account menu; theme and language live in the footer (theme also in the account menu).
 
 ### Image Conventions
 
 - All user avatars use `qb-avatar` and must be circular. Use `qb-avatar-md` or `qb-avatar-lg` only to change their size; retain `object-fit: cover` and square thumbnails.
 - Users without an uploaded avatar get `static/img/default-avatar.svg` via `templates/includes/avatar.html`.
 - Render gathering images with `templates/includes/gathering_image.html` (parameters: `gathering`, `thumbnail_size`, optional `image_class`, `image_size`). It falls back to the generic d20 emblem `static/img/default-gathering.svg` when a gathering has no image. Keep Open Graph/Twitter metadata and Discord embeds gated on a real uploaded image; SVGs are not supported there.
-- Gathering and Fellowship images are square, cropped thumbnails with rounded corners. Use entity image classes such as `qb-feature-image`, `qb-card-image`, `qb-session-thumbnail`, `qb-activity-thumbnail`, or `qb-entity-image-preview`; never use them for a user avatar.
+- Gathering and Fellowship images are square, cropped thumbnails with rounded corners. Use entity image classes such as `qb-page-header-media`, `qb-row-media`, `qb-feature-image`, `qb-card-image`, or `qb-session-thumbnail`; never use them for a user avatar.
 - Do not render uploaded Gathering or Fellowship images as hero backgrounds. Show them as compact square supporting media beside the page heading instead. Gathering images may still be used for Open Graph/Twitter metadata and Discord embeds.
 - Use sorl thumbnails in templates for uploaded media. Avatar thumbnails should be square; Gathering and Fellowship thumbnail crops should also be square.
 

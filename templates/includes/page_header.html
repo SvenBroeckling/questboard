@@ -1,0 +1,40 @@
+{% load static thumbnail %}{% comment %}
+  Page header for every page except the anonymous landing page. Put it in {% block hero %}.
+  title (required)
+  lead: one sentence under the title. meta: short line of facts (game system, GM, seats).
+  back_url + back_label: quiet link above the title, e.g. back to the fellowship.
+  status (+ status_label): renders includes/status_chip.html next to the meta line.
+  Media, at most one: gathering (square gathering image with the d20 fallback), image (an
+  uploaded ImageField such as fellowship.image), or date (+ time, date_state) for a date tile.
+  action_url + action_label: primary button. secondary_url + secondary_label: secondary button.
+  heading_id: optional id on the h1.
+  For headers that need more than this (forms, several buttons), copy the markup from
+  .claude-herdr/U1-components.md instead of extending this include.
+{% endcomment %}<header class="qb-page-header">
+  <div class="container qb-page-header-inner">
+    {% if gathering %}
+      {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="160x160" image_class="qb-page-header-media" image_size="80" loading="eager" %}
+    {% elif image %}
+      {% thumbnail image "160x160" crop="center" as thumb %}<img class="qb-page-header-media" src="{{ thumb.url }}" width="{{ thumb.width }}" height="{{ thumb.height }}" alt="">{% endthumbnail %}
+    {% elif date %}
+      {% include "includes/date_tile.html" with date=date time=time size="lg" state=date_state tile_class="qb-page-header-media" %}
+    {% endif %}
+    <div class="qb-page-header-body">
+      {% if back_url and back_label %}<a class="qb-page-header-back" href="{{ back_url }}">{{ back_label }}</a>{% endif %}
+      <h1{% if heading_id %} id="{{ heading_id }}"{% endif %}>{{ title }}</h1>
+      {% if meta or status %}
+        <p class="qb-page-header-meta">
+          {% if status %}{% include "includes/status_chip.html" with status=status label=status_label %}{% endif %}
+          {% if meta %}<span>{{ meta }}</span>{% endif %}
+        </p>
+      {% endif %}
+      {% if lead %}<p class="qb-page-header-lead">{{ lead }}</p>{% endif %}
+    </div>
+    {% if action_url and action_label or secondary_url and secondary_label %}
+      <div class="qb-page-header-actions">
+        {% if secondary_url and secondary_label %}<a class="btn btn-outline-secondary" href="{{ secondary_url }}">{{ secondary_label }}</a>{% endif %}
+        {% if action_url and action_label %}<a class="btn btn-primary" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+      </div>
+    {% endif %}
+  </div>
+</header>

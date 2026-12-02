@@ -1,0 +1,11 @@
+{% comment %}
+  Header row of a .qb-panel: title, optional subtitle, optional secondary action.
+  title (required), subtitle, heading_id, heading_tag ("h2" default), heading_class
+  (default "qb-panel-title"), action_url + action_label.
+{% endcomment %}<div class="qb-panel-header">
+  <div>
+    <{{ heading_tag|default:"h2" }} class="{{ heading_class|default:"qb-panel-title" }}"{% if heading_id %} id="{{ heading_id }}"{% endif %}>{{ title }}</{{ heading_tag|default:"h2" }}>
+    {% if subtitle %}<p class="qb-panel-subtitle">{{ subtitle }}</p>{% endif %}
+  </div>
+  {% if action_url and action_label %}<a class="btn btn-sm btn-outline-secondary" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</div>

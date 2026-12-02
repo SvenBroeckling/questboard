@@ -1,0 +1,7 @@
+{% load i18n %}{% comment %}
+  Date tile: weekday, day number, month and an optional time.
+  date: date or datetime (None renders an empty tile). time: optional time.
+  size: "lg" for page headers and polls, default is the small row size.
+  state: "confirmed", "selected" or "past" (optional).
+  label_id: optional id for the screen-reader label, e.g. to point aria-labelledby at it.
+{% endcomment %}<span class="qb-date-tile{% if size == 'lg' %} qb-date-tile--lg{% endif %}{% if state %} qb-date-tile--{{ state }}{% endif %}{% if not date %} qb-date-tile--empty{% endif %}{% if tile_class %} {{ tile_class }}{% endif %}">{% if date %}<span class="visually-hidden"{% if label_id %} id="{{ label_id }}"{% endif %}>{{ date|date:"l" }}, {{ date|date:"DATE_FORMAT" }}{% if time %}, {{ time|time:"TIME_FORMAT" }}{% endif %}</span><span class="qb-date-tile-weekday" aria-hidden="true">{{ date|date:"D" }}</span><span class="qb-date-tile-day" aria-hidden="true">{{ date|date:"j" }}</span><span class="qb-date-tile-month" aria-hidden="true">{{ date|date:"M" }}</span>{% if time %}<span class="qb-date-tile-time" aria-hidden="true">{{ time|time:"TIME_FORMAT" }}</span>{% endif %}{% else %}<span class="visually-hidden"{% if label_id %} id="{{ label_id }}"{% endif %}>{% translate "No date yet" %}</span><span class="qb-date-tile-day" aria-hidden="true">?</span>{% endif %}</span>
