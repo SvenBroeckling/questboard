@@ -8,6 +8,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from gatherings.validators import validate_discord_webhook
+
 from .utils import unique_slugify
 
 
@@ -25,6 +27,15 @@ class Fellowship(models.Model):
     description = models.TextField(_("description"), blank=True)
     image = models.ImageField(_("fellowship image"), upload_to="fellowships/", blank=True)
     is_public = models.BooleanField(_("public fellowship"), default=False)
+    # A secret: only Fellowship admins may see or change it. Gatherings resolve it when they post
+    # instead of copying it, because anyone holding a gathering's admin link sees that gathering's own
+    # webhook.
+    discord_webhook = models.URLField(_("Discord webhook"), blank=True, validators=[validate_discord_webhook])
+    poll_links_admit_members = models.BooleanField(
+        _("poll links admit new members"),
+        default=False,
+        help_text=_("Anyone with the link to an open date poll of this Fellowship can join it as a player."),
+    )
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     closed_at = models.DateTimeField(_("closed at"), null=True, blank=True)
 

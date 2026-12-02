@@ -14,7 +14,7 @@ from django.utils import timezone
 from gatherings.models import Gathering, Participation
 from gatherings.services import notification_service
 
-from .models import (
+from ..models import (
     Fellowship,
     FellowshipAccessRequest,
     FellowshipActivity,
@@ -318,8 +318,11 @@ class FellowshipWorkflowTests(TestCase):
         response = self.client.get(request_url)
         self.assertContains(response, "Request access to Lantern Company")
 
-        response = self.client.post(request_url)
+        # An off-site next is ignored; a local one (the poll the request came from) is honoured.
+        response = self.client.post(request_url, {"next": "https://evil.example/"})
         self.assertRedirects(response, self.fellowship.get_absolute_url())
+        response = self.client.post(request_url, {"next": "/gatherings/join/poll/"})
+        self.assertRedirects(response, "/gatherings/join/poll/", fetch_redirect_response=False)
         access_request = FellowshipAccessRequest.objects.get(fellowship=self.fellowship, user=self.member)
         self.assertEqual(access_request.status, FellowshipAccessRequest.Status.PENDING)
         self.assertEqual(len(mail.outbox), 1)
