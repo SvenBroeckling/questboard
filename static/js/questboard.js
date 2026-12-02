@@ -96,7 +96,33 @@ document.addEventListener("DOMContentLoaded", () => {
     selectAll.indeterminate = ticked > 0 && ticked < boxes.length;
   };
   const syncAllSelectAlls = () => document.querySelectorAll(".qb-vote-fieldset").forEach(syncSelectAll);
+  // In-flight guard: while one save of the list is on its way, select-all and the rows wait, so
+  // two answers cannot arrive out of order and show an older state than the stored one.
+  const setVotesBusy = (fieldset, busy, { rows = false } = {}) => {
+    const controls = [fieldset?.querySelector("[data-select-all-date-suggestions]")];
+    if (rows) controls.push(...fieldset.querySelectorAll("[data-vote-toggle]"));
+    controls.forEach((control) => {
+      if (!control || control.hasAttribute("data-vote-closed")) return;
+      control.disabled = busy;
+    });
+  };
+  const rowSaveEvent = (event) => event.target.closest?.("[data-vote-post]")?.closest(".qb-vote-fieldset");
+  document.body.addEventListener("htmx:beforeRequest", (event) => {
+    const fieldset = rowSaveEvent(event);
+    if (!fieldset) return;
+    fieldset.dataset.votesInFlight = Number(fieldset.dataset.votesInFlight || 0) + 1;
+    setVotesBusy(fieldset, true);
+  });
+  document.body.addEventListener("htmx:afterRequest", (event) => {
+    const fieldset = rowSaveEvent(event);
+    if (!fieldset) return;
+    const pending = Math.max(0, Number(fieldset.dataset.votesInFlight || 0) - 1);
+    fieldset.dataset.votesInFlight = pending;
+    if (pending === 0) setVotesBusy(fieldset, false);
+  });
   const saveAllVotes = async (selectAll) => {
+    const fieldset = selectAll.closest(".qb-vote-fieldset");
+    setVotesBusy(fieldset, true, { rows: true });
     const body = new FormData();
     body.append("csrfmiddlewaretoken", selectAll.form.querySelector("[name=csrfmiddlewaretoken]").value);
     body.append("all_dates", selectAll.checked ? "1" : "0");
@@ -111,7 +137,12 @@ document.addEventListener("DOMContentLoaded", () => {
       htmx.swap("#poll-votes", await response.text(), { swapStyle: "outerHTML" }, { select: "#poll-votes" });
     } catch {
       // Not saved: show what the server has.
-      htmx.ajax("GET", window.location.href, { target: "#poll-votes", select: "#poll-votes", swap: "outerHTML" });
+      await htmx
+        .ajax("GET", window.location.href, { target: "#poll-votes", select: "#poll-votes", swap: "outerHTML" })
+        .catch(() => {});
+    } finally {
+      // The swap brings new controls; these only stay if it never happened.
+      if (fieldset.isConnected) setVotesBusy(fieldset, false, { rows: true });
     }
   };
   document.addEventListener("change", (event) => {

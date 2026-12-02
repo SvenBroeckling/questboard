@@ -1,0 +1,34 @@
+{% load django_bootstrap5 i18n thumbnail %}{% comment %}
+  Manage panel: Discord notifications of the gathering.
+  Shared by the admin link page (gathering_admin.html) and the page of a Fellowship gathering
+  (participate.html), see gatherings.views.GatheringManagement. The forms post to the page they are on.
+{% endcomment %}
+<form method="post" id="discord-settings-form" class="qb-panel" aria-labelledby="discord-heading">
+  {% csrf_token %}
+  {% translate "Discord Notifications" as discord_title %}
+  {% include "includes/panel_header.html" with title=discord_title heading_id="discord-heading" %}
+  <div class="qb-form">
+    {% if discord_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ discord_form.non_field_errors|join:" " }}</div>{% endif %}
+    {% bootstrap_field discord_form.post_to_discord %}
+    <div class="collapse{% if discord_form.post_to_discord.value %} show{% endif %}" id="discord-settings-collapse">
+      <div class="qb-form">
+        <div>
+          <label class="form-label" for="{{ discord_form.discord_webhook.id_for_label }}">{{ discord_form.discord_webhook.label }}</label>
+          <div class="input-group{% if discord_form.discord_webhook.errors %} has-validation{% endif %}">
+            {{ discord_form.discord_webhook }}
+            <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#discordWebhookHelpModal" aria-label="{% translate 'How to create a Discord webhook' %}">?</button>
+          </div>
+          {% for error in discord_form.discord_webhook.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        {% bootstrap_field discord_form.discord_notify_participant_joined %}
+        {% bootstrap_field discord_form.discord_notify_participant_left %}
+        {% bootstrap_field discord_form.discord_notify_deadline %}
+        {% bootstrap_field discord_form.discord_notify_gathering %}
+        <div class="qb-form-actions">
+          <button class="btn btn-outline-secondary" type="submit" name="action" value="save_discord_settings">{% translate "Save changes" %}</button>
+          <button class="btn btn-quiet" type="submit" name="action" value="announce_discord">{% translate "Announce gathering on Discord" %}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

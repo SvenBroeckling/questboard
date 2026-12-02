@@ -1,0 +1,122 @@
+{% load django_bootstrap5 i18n thumbnail %}{% comment %}
+  Modals of the manage panels: status, remove the date poll, delete, Discord webhook help.
+  Shared by the admin link page (gathering_admin.html) and the page of a Fellowship gathering
+  (participate.html), see gatherings.views.GatheringManagement. The forms post to the page they are on.
+{% endcomment %}
+<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="post" class="modal-content" id="status-form" data-is-scheduling="{{ gathering.is_scheduling|yesno:'true,false' }}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_status">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="statusModalLabel">{% translate "Change gathering status" %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        {{ status_form.non_field_errors }}
+        {{ status_form.status.errors }}
+        <div class="list-group">
+          {% for choice in status_choices %}
+            <label class="list-group-item">
+              <span class="d-flex gap-2">
+                <input
+                  class="form-check-input mt-1"
+                  type="radio"
+                  name="{{ status_form.status.html_name }}"
+                  value="{{ choice.value }}"
+                  {% if choice.checked %}checked{% endif %}
+                >
+                <span>
+                  <strong>{{ choice.label }}</strong>
+                  <span class="d-block small text-muted">{{ choice.description }}</span>
+                </span>
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button type="submit" class="btn btn-primary">{% translate "Save status" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="discardSchedulingModal" tabindex="-1" aria-labelledby="discardSchedulingModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="post" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="discard_scheduling">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="discardSchedulingModalLabel">{% translate "Remove date poll?" %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        <p>{% translate "Changing from scheduling removes all suggested dates and all participant votes. This cannot be undone." %}</p>
+        <p class="mb-0">{% translate "The gathering will become a normal open gathering. Set a fixed date before confirming it. If you want to choose one of the suggested dates, use Confirm this date on that suggestion instead." %}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button type="submit" class="btn btn-danger">{% translate "Remove dates and continue" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const statusForm = document.getElementById("status-form");
+      if (!statusForm || statusForm.dataset.isScheduling !== "true") return;
+      statusForm.addEventListener("submit", (event) => {
+        const selectedStatus = statusForm.querySelector('input[name="status"]:checked');
+        if (!selectedStatus || selectedStatus.value === "scheduling") return;
+        event.preventDefault();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("statusModal")).hide();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("discardSchedulingModal")).show();
+      });
+    });
+</script>
+
+<div class="modal fade" id="deleteGatheringModal" tabindex="-1" aria-labelledby="deleteGatheringModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="post" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="delete">
+      <input type="hidden" name="confirmation" value="delete">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="deleteGatheringModalLabel">{% translate "Delete gathering?" %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0">{% translate "This permanently removes the gathering and all of its related data. This cannot be undone." %}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button type="submit" class="btn btn-danger">{% translate "Delete permanently" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="discordWebhookHelpModal" tabindex="-1" aria-labelledby="discordWebhookHelpModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="discordWebhookHelpModalLabel">{% translate "Create a Discord webhook" %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        <ol class="mb-0">
+          <li>{% translate "Open Discord and go to the server channel that should receive QuestBoard posts." %}</li>
+          <li>{% translate "Open the channel settings, then Integrations, then Webhooks." %}</li>
+          <li>{% translate "Create a webhook, copy its URL, and paste it into the webhook URL field here." %}</li>
+          <li>{% translate "Save the gathering settings before sending the initial announcement." %}</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">{% translate "Got it" %}</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,149 @@
+from unittest.mock import Mock, patch
+
+from django.contrib.auth import get_user_model
+from django.core import mail
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from fellowships.models import FellowshipMembership
+
+from ..models import Gathering, NotificationEvent
+from ..services import notification_service
+from ..views import GatheringManagement
+from .utils import FellowshipPollFixtures
+
+# One POST per manage action, with data that would change the gathering if it were allowed.
+MANAGE_POSTS = {
+    "save_settings": {"gm_name": "Intruder", "minimum_players": 1},
+    "save_optional_info": {"session_name": "Taken over", "game_system": "Other"},
+    "save_status": {"status": Gathering.Status.SCHEDULING},
+    "discard_scheduling": {},
+    "confirm_suggestion": {},
+    "remove_suggestion": {},
+    "add_date_suggestions": {
+        "admin_suggestions-TOTAL_FORMS": "1",
+        "admin_suggestions-INITIAL_FORMS": "0",
+        "admin_suggestions-0-date": "2031-01-01",
+    },
+    "save_discord_settings": {"post_to_discord": "on"},
+    "announce_discord": {"post_to_discord": "on"},
+    "delete": {"confirmation": "delete"},
+}
+
+
+@override_settings(ADMINS=[])
+class FellowshipGatheringPageTests(FellowshipPollFixtures, TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.second_gm = get_user_model().objects.create_user(username="oren", password="pw")
+        FellowshipMembership.objects.create(
+            fellowship=cls.fellowship, user=cls.second_gm, membership_type=FellowshipMembership.Type.GM
+        )
+
+    def test_the_gathering_lives_inside_its_fellowship_and_old_links_lead_there(self):
+        page = reverse(
+            "fellowships:gathering", kwargs={"slug": self.fellowship.slug, "public_hash": self.poll.public_hash}
+        )
+        self.assertEqual(self.poll.public_url(), page)
+        self.assertEqual(self.poll.admin_url(), f"{page}#manage")
+
+        old_join = reverse("gatherings:participate", kwargs={"public_hash": self.poll.public_hash})
+        self.assertRedirects(self.client.get(f"{old_join}?utm=discord"), f"{page}?utm=discord", 302)
+        wrong_slug = reverse(
+            "fellowships:gathering", kwargs={"slug": "elsewhere", "public_hash": self.poll.public_hash}
+        )
+        self.assertRedirects(self.client.get(wrong_slug), page, 302)
+
+        # The admin link grants nothing any more: it leads to the page and runs no action.
+        old_admin = reverse("gatherings:admin", kwargs={"admin_hash": self.poll.admin_hash})
+        self.assertRedirects(self.client.get(old_admin), page, 302)
+        self.client.post(old_admin, {"action": "delete", "confirmation": "delete"})
+        self.assertTrue(Gathering.objects.filter(pk=self.poll.pk).exists())
+
+    def test_gatherings_without_a_fellowship_keep_their_links(self):
+        gathering = Gathering.objects.create(session_name="Open table", game_system="Custom RPG", minimum_players=1)
+        self.assertEqual(gathering.public_url(), f"/gatherings/join/{gathering.public_hash}/")
+        self.assertEqual(self.client.get(gathering.public_url()).status_code, 200)
+        self.assertContains(self.client.get(gathering.admin_url()), "Private administration link")
+        hijack = reverse(
+            "fellowships:gathering", kwargs={"slug": self.fellowship.slug, "public_hash": gathering.public_hash}
+        )
+        self.assertRedirects(self.client.get(hijack), gathering.public_url(), 302)
+
+    def test_only_fellowship_admins_and_gms_manage_the_gathering(self):
+        for label, user in {"anonymous": None, "outsider": self.outsider, "player": self.player}.items():
+            with self.subTest(label):
+                self.client.logout()
+                if user:
+                    self.client.force_login(user)
+                page = self.client.get(self.poll.public_url())
+                self.assertNotContains(page, 'id="manage"')
+                for action, data in MANAGE_POSTS.items():
+                    data = {"action": action, "suggestion_id": self.first.pk, **data}
+                    response = self.client.post(self.poll.public_url(), data)
+                    self.assertEqual(response.status_code, 403, action)
+                self.poll.refresh_from_db()
+                self.assertEqual(self.poll.session_name, "Crypt")
+                self.assertEqual(self.poll.status, Gathering.Status.SCHEDULING)
+                self.assertEqual(self.poll.date_suggestions.count(), 2)
+        self.assertEqual(set(MANAGE_POSTS), GatheringManagement.ACTIONS)
+
+        for user in (self.gm, self.second_gm):
+            with self.subTest(user.username):
+                self.client.force_login(user)
+                page = self.client.get(self.poll.public_url())
+                self.assertContains(page, 'id="manage"')
+                self.assertNotContains(page, self.poll.admin_hash)
+                response = self.client.post(
+                    self.poll.public_url(),
+                    {"action": "save_optional_info", "session_name": f"Crypt of {user.username}", "game_system": "X"},
+                )
+                self.assertRedirects(response, self.poll.public_url())
+                self.poll.refresh_from_db()
+                self.assertEqual(self.poll.session_name, f"Crypt of {user.username}")
+
+    def test_managers_confirm_a_date_and_delete_on_the_page(self):
+        voter = self.poll.participations.create(user=self.player, nickname="ash")
+        voter.date_selections.create(suggestion=self.second)
+        self.poll.participations.create(nickname="no vote")
+        self.client.force_login(self.second_gm)
+
+        response = self.client.post(
+            self.poll.public_url(), {"action": "confirm_suggestion", "suggestion_id": self.second.pk}
+        )
+
+        self.assertRedirects(response, self.poll.public_url())
+        self.poll.refresh_from_db()
+        self.assertEqual(self.poll.status, Gathering.Status.CONFIRMED)
+        self.assertEqual(self.poll.gathering_day, self.second.date)
+        self.assertEqual(list(self.poll.participations.values_list("nickname", flat=True)), ["ash"])
+
+        response = self.client.post(self.poll.public_url(), {"action": "delete", "confirmation": "delete"})
+
+        self.assertRedirects(response, self.fellowship.get_absolute_url())
+        self.assertFalse(Gathering.objects.filter(pk=self.poll.pk).exists())
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", SITE_URL="https://questboard.example"
+    )
+    @patch("gatherings.services.requests.post")
+    def test_discord_mail_and_calendar_link_to_the_page(self, post):
+        post.return_value = Mock()
+        page = f"http://testserver{self.poll.public_url()}"
+        Gathering.objects.filter(pk=self.poll.pk).update(
+            post_to_discord=True, status=Gathering.Status.CONFIRMED, gathering_day=self.first.date
+        )
+        self.poll.refresh_from_db()
+        self.poll.participations.create(nickname="ash", email="ash@example.com", notifications_enabled=True)
+
+        notification_service.notify(
+            self.poll, NotificationEvent.Event.CONFIRMED, request=self.client.get("/").wsgi_request
+        )
+
+        embed = post.call_args.kwargs["json"]["embeds"][0]
+        self.assertEqual(embed["url"], page)
+        # Participant mails build their links from SITE_URL, not from the request.
+        self.assertIn(f"https://questboard.example{self.poll.public_url()}", mail.outbox[0].body)
+        ical = self.client.get(reverse("gatherings:calendar", args=[self.poll.public_hash])).content.decode()
+        self.assertIn(self.poll.public_url(), ical.replace("\r\n ", ""))

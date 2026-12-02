@@ -172,7 +172,7 @@ class FellowshipWorkflowTests(TestCase):
         )
 
         gathering = Gathering.objects.get(session_name="A fixed expedition")
-        self.assertRedirects(response, gathering.admin_url())
+        self.assertRedirects(response, gathering.public_url())
         self.assertEqual(gathering.status, Gathering.Status.CONFIRMED)
         self.assertEqual(gathering.gathering_day, date(2026, 7, 20))
         self.assertEqual(
@@ -793,7 +793,7 @@ class FellowshipWorkflowTests(TestCase):
             },
         )
         gathering = Gathering.objects.get(session_name="Ravenland")
-        self.assertRedirects(response, gathering.admin_url())
+        self.assertRedirects(response, gathering.public_url())
         self.assertEqual(gathering.fellowship, self.fellowship)
         self.assertTrue(
             FellowshipActivity.objects.filter(

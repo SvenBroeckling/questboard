@@ -30,12 +30,18 @@
         <span>{{ meta_line }}</span>
       </p>
     </div>
-    {% if can_edit_gathering or gathering.is_fixed_date and gathering.status != "cancelled" %}
+    {% if can_edit_gathering or fellowship_member or gathering.is_fixed_date and gathering.status != "cancelled" %}
       <div class="qb-page-header-actions">
         {% if gathering.is_fixed_date and gathering.status != "cancelled" %}
           <a class="btn btn-outline-secondary" href="{% url 'gatherings:calendar' gathering.public_hash %}">{% translate "Download calendar" %}</a>
         {% endif %}
-        {% if can_edit_gathering %}
+        {% if fellowship_member %}
+          <button class="btn btn-outline-secondary" type="button" data-copy-value="{{ page_link }}" data-copy-done-text="{% translate 'Copied' %}">{% translate "Copy link" %}</button>
+        {% endif %}
+        {% if can_manage %}
+          <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#statusModal">{% translate "Change status" %}</button>
+          <a class="btn btn-outline-secondary" href="#manage">{% translate "Manage" %}</a>
+        {% elif can_edit_gathering %}
           <a class="btn btn-outline-secondary" href="{{ gathering.admin_url }}">{% translate "Edit gathering" %}</a>
         {% endif %}
       </div>
@@ -131,6 +137,7 @@
           </form>
         {% endif %}
       </section>
+      {% if can_manage and gathering.is_scheduling %}{% include "gatherings/partials/manage_poll.html" %}{% endif %}
     </div>
 
     <aside class="qb-stack">
@@ -182,5 +189,25 @@
       </section>
     </aside>
   </div>
+
+  {% if can_manage %}
+    <section id="manage" class="qb-manage" aria-labelledby="manage-heading">
+      <header class="qb-manage-header">
+        <h2 id="manage-heading">{% translate "Manage gathering" %}</h2>
+        {% blocktranslate with name=gathering.fellowship.name asvar manage_note %}Only the admins and GMs of {{ name }} see this part.{% endblocktranslate %}
+        <p>{{ manage_note }}</p>
+      </header>
+      <div class="qb-gathering-layout">
+        <div class="qb-stack">
+          {% include "gatherings/partials/manage_details.html" %}
+        </div>
+        <aside class="qb-stack">
+          {% include "gatherings/partials/manage_discord.html" %}
+        </aside>
+      </div>
+      {% include "gatherings/partials/manage_danger.html" %}
+    </section>
+  {% endif %}
 </div>
+{% if can_manage %}{% include "gatherings/partials/manage_modals.html" %}{% endif %}
 {% endblock %}

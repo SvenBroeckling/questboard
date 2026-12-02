@@ -1,0 +1,54 @@
+{% load django_bootstrap5 i18n thumbnail %}{% comment %}
+  Manage panels: game and session, gathering settings.
+  Shared by the admin link page (gathering_admin.html) and the page of a Fellowship gathering
+  (participate.html), see gatherings.views.GatheringManagement. The forms post to the page they are on.
+{% endcomment %}
+<form method="post" id="gathering-optional-info-form" class="qb-panel" aria-labelledby="session-heading">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="save_optional_info">
+  {% translate "Game and session" as session_title %}
+  {% include "includes/panel_header.html" with title=session_title heading_id="session-heading" %}
+  <div class="qb-form">
+    {% if optional_info_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ optional_info_form.non_field_errors|join:" " }}</div>{% endif %}
+    {% bootstrap_field optional_info_form.session_name %}
+    {% bootstrap_field optional_info_form.game_system %}
+    {% bootstrap_field optional_info_form.location %}
+  </div>
+  <div class="qb-form-actions">
+    <button class="btn btn-outline-secondary" type="submit">{% translate "Save information" %}</button>
+  </div>
+</form>
+
+<form method="post" enctype="multipart/form-data" id="gathering-settings-form" class="qb-panel" aria-labelledby="settings-heading">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="save_settings">
+  {% translate "Gathering settings" as settings_title %}
+  {% include "includes/panel_header.html" with title=settings_title heading_id="settings-heading" %}
+  <div class="qb-form">
+    {% if settings_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ settings_form.non_field_errors|join:" " }}</div>{% endif %}
+    {% bootstrap_field settings_form.gm_name %}
+    <div class="qb-form-pair">
+      {% bootstrap_field settings_form.gathering_day %}
+      {% bootstrap_field settings_form.gathering_time %}
+    </div>
+    <div class="qb-form-pair">
+      {% bootstrap_field settings_form.registration_deadline_day %}
+      {% bootstrap_field settings_form.registration_deadline_time %}
+    </div>
+    <div class="qb-form-pair">
+      {% bootstrap_field settings_form.minimum_players %}
+      {% bootstrap_field settings_form.maximum_players %}
+    </div>
+    {% if can_upload_image %}
+      <div class="qb-image-field">
+        {% if gathering.image %}
+          {% thumbnail gathering.image "240x240" crop="center" as image %}<img class="qb-image-field-preview" src="{{ image.url }}" width="120" height="120" alt="{% translate 'Current gathering image' %}">{% endthumbnail %}
+        {% endif %}
+        {% bootstrap_field settings_form.image %}
+      </div>
+    {% endif %}
+  </div>
+  <div class="qb-form-actions">
+    <button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button>
+  </div>
+</form>

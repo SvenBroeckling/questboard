@@ -1,0 +1,75 @@
+{% load django_bootstrap5 i18n thumbnail %}{% comment %}
+  Manage panel: the date poll (confirm a date, remove one, add new ones).
+  Shared by the admin link page (gathering_admin.html) and the page of a Fellowship gathering
+  (participate.html), see gatherings.views.GatheringManagement. The forms post to the page they are on.
+{% endcomment %}
+<section class="qb-panel" aria-labelledby="poll-heading">
+  {% translate "Date poll" as poll_title %}
+  {% with voter_total=poll_voter_count %}
+    {% blocktranslate count counter=voter_total asvar poll_subtitle %}{{ counter }} person voted. Confirm the date that works best.{% plural %}{{ counter }} people voted. Confirm the date that works best.{% endblocktranslate %}
+    {% include "includes/panel_header.html" with title=poll_title subtitle=poll_subtitle heading_id="poll-heading" %}
+    {% if missing_members is not None and not fellowship_poll.is_member %}{% include "gatherings/partials/poll_waiting.html" with members=missing_members %}{% endif %}
+    <p class="qb-poll-confirm-note">{% translate "Confirming a date keeps only the people who voted for it. Everyone else leaves the party." %}</p>
+    {% if date_suggestions %}
+      <ul class="qb-votes">
+        {% for suggestion in date_suggestions %}
+          {% with vote_count=suggestion.selections.all|length %}
+            <li class="qb-vote-row">
+              {% include "includes/date_tile.html" with date=suggestion.date time=suggestion.time %}
+              <span class="qb-vote-body">
+                <span class="qb-vote-count">{% blocktranslate count counter=vote_count %}{{ counter }} participant can attend{% plural %}{{ counter }} participants can attend{% endblocktranslate %}</span>
+                {% if voter_total %}<span class="qb-vote-bar" aria-hidden="true"><span class="qb-vote-bar-fill" style="--qb-vote-share: {% widthratio vote_count voter_total 100 %}%"></span></span>{% endif %}
+                {% if vote_count %}<span class="qb-vote-voters">{% for selection in suggestion.selections.all %}{{ selection.participation.nickname }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+              </span>
+              <span class="qb-vote-actions">
+                <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="confirm_suggestion" form="confirm-suggestion-{{ suggestion.pk }}">{% translate "Confirm this date" %}</button>
+                <button class="btn btn-sm btn-quiet" type="submit" name="action" value="remove_suggestion" form="remove-suggestion-{{ suggestion.pk }}">{% translate "Remove" %}</button>
+              </span>
+            </li>
+          {% endwith %}
+        {% endfor %}
+      </ul>
+    {% else %}
+      {% translate "No date suggestions have been added yet." as empty_text %}
+      {% include "includes/empty_state.html" with text=empty_text %}
+    {% endif %}
+  {% endwith %}
+  <div class="qb-action-bar qb-poll-add-toggle">
+    <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#add-date-suggestions" aria-expanded="{% if suggestion_formset.is_bound %}true{% else %}false{% endif %}" aria-controls="add-date-suggestions">{% translate "Add date suggestions" %}</button>
+  </div>
+  <form method="post" id="add-date-suggestions" class="collapse{% if suggestion_formset.is_bound %} show{% endif %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_date_suggestions">
+    {{ suggestion_formset.management_form }}
+    {% if suggestion_formset.non_form_errors %}<div class="alert alert-danger" role="alert">{{ suggestion_formset.non_form_errors|join:" " }}</div>{% endif %}
+    <div id="date-suggestion-rows" class="qb-suggestion-rows" data-suggestion-rows>
+      {% for suggestion_form in suggestion_formset %}
+        {% if forloop.counter <= 2 or suggestion_form.has_changed or suggestion_form.errors %}
+          {% include "gatherings/partials/suggestion_row.html" with suggestion_form=suggestion_form removable=True %}
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div class="qb-action-bar">
+      <button class="btn btn-outline-secondary" type="button" data-add-suggestion>{% translate "Add date" %}</button>
+    </div>
+    <template id="date-suggestion-template">
+      {% include "gatherings/partials/suggestion_row.html" with suggestion_form=suggestion_formset.empty_form removable=True %}
+    </template>
+    <div class="qb-form-actions">
+      <button class="btn btn-primary" type="submit">{% translate "Add dates" %}</button>
+    </div>
+  </form>
+</section>
+
+{% for suggestion in date_suggestions %}
+  <form method="post" id="confirm-suggestion-{{ suggestion.pk }}" class="d-none">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="confirm_suggestion">
+    <input type="hidden" name="suggestion_id" value="{{ suggestion.pk }}">
+  </form>
+  <form method="post" id="remove-suggestion-{{ suggestion.pk }}" class="d-none">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="remove_suggestion">
+    <input type="hidden" name="suggestion_id" value="{{ suggestion.pk }}">
+  </form>
+{% endfor %}
