@@ -3,8 +3,11 @@
   (gatherings:poll_vote, gatherings:poll_vote_free_days).
 
   Each row posts only its own change (hx-vals "suggestion"), so taps never overwrite one another
-  and questboard.js keeps the counts in step. The list is not swapped; only the status line, the
-  free-days offer and the "not answered yet" line come back from the server. "Vote for my free days"
+  and questboard.js keeps the counts in step. The list is not swapped; only the status message, the
+  free-days offer and the "not answered yet" line come back from the server. The message is swapped
+  inside the role="status" paragraph, so that live region stays in the page and screen readers
+  announce each change. A refused tap also sends the event qb:vote-refused, and questboard.js
+  takes the tick back. "Vote for my free days"
   changes several ticks on the server, so it swaps the whole block. Without JavaScript both forms
   post normally and redirect back to the poll.
 
@@ -20,10 +23,10 @@
       </form>
     {% endif %}
   </div>
-  <form method="post" action="{{ vote_url }}" class="qb-vote-form" hx-target="#poll-vote-status" hx-select="#poll-vote-status" hx-select-oob="#poll-free-days,#poll-waiting" hx-swap="outerHTML">
+  <form method="post" action="{{ vote_url }}" class="qb-vote-form" hx-target="#poll-vote-message" hx-select="#poll-vote-message" hx-select-oob="#poll-free-days,#poll-waiting" hx-swap="outerHTML">
     {% csrf_token %}
     {% include "gatherings/partials/vote_form_fields.html" with field=vote_form.date_suggestions disabled=poll_closed row_post_url=vote_url %}
-    <p id="poll-vote-status" class="qb-vote-status{% if poll_error %} qb-vote-status--error{% endif %}" role="status">{% if poll_error %}{{ poll_error }}{% elif poll_saved %}{% translate "Saved. Tap again to take a date back." %}{% else %}{% translate "Each tap is saved right away." %}{% endif %}</p>
+    <p class="qb-vote-status" role="status"><span id="poll-vote-message"{% if poll_error %} class="qb-vote-status--error"{% endif %}>{% if poll_error %}{{ poll_error }}{% elif poll_saved %}{% translate "Saved. Tap again to take a date back." %}{% else %}{% translate "Each tap is saved right away." %}{% endif %}</span></p>
     <noscript>
       <div class="qb-action-bar">
         <button class="btn btn-primary" type="submit">{% translate "Save my dates" %}</button>

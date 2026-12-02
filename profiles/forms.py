@@ -9,6 +9,9 @@ class QuestBoardRegistrationForm(RegistrationForm):
     def __init__(self, *args, invitation=None, **kwargs):
         self.invitation = invitation
         super().__init__(*args, **kwargs)
+        # The model default "unknown" is not a name to offer anybody.
+        self.initial["name"] = ""
+        self.fields["name"].widget.attrs["placeholder"] = _("e.g. Mara")
         if invitation and invitation.email:
             self.fields["email"].initial = invitation.email
             self.fields["email"].disabled = True

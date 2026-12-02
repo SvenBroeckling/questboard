@@ -8,7 +8,7 @@ rules; this file shows how to use them.
 
 | File | Content |
 |---|---|
-| `static/css/questboard.css` | fonts, tokens, Bootstrap mapping, shared components, a marked legacy bridge (section 6) |
+| `static/css/questboard.css` | fonts, tokens, Bootstrap mapping, shared components |
 | `static/css/gatherings.css` | gathering pages |
 | `static/css/fellowships.css` | fellowship pages, calendar |
 | `static/css/profiles.css` | landing page, profiles, RPG preferences, auth, legal |
@@ -32,11 +32,6 @@ All four CSS files are bundled by `{% compress css %}` in `base.html`, so page w
   Wrap fields in `<div class="qb-form">` (grid with even gaps) and end with `<div class="qb-form-actions">`.
 - Page body: `<div class="container qb-page">`. Vertical stacks of panels: `<div class="qb-stack">`.
   Single-column forms: add `qb-narrow` (max 40rem, centred).
-- Delete legacy classes from templates you touch: `qb-hero`, `qb-page-hero`, `qb-simple-hero`, `qb-form-hero`,
-  `qb-form-panel`, `qb-kicker`, `qb-page-heading*`, `qb-section-head*`, `qb-session-*`, `qb-gathering-card*`,
-  `qb-card`, `qb-table-scene`, `qb-dice*`, `qb-stat-grid`, `badge text-bg-*` for statuses, `btn-warning`, `btn-dark`,
-  `btn-outline-dark`, `btn-light`, `btn-outline-light`, `btn-outline-primary`. Drop a legacy-bridge block in
-  `questboard.css` section 6 once no template uses its classes any more.
 
 ## Page header
 
