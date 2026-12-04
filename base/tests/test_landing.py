@@ -1,15 +1,26 @@
+import re
+import shutil
+import tempfile
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
+from sorl.thumbnail import get_thumbnail
 
 from fellowships.models import Fellowship, FellowshipActivity, FellowshipAvailability, FellowshipMembership
 from fellowships.services import ACTIVITY_PAGE_SIZE, MAX_RESTORED_ACTIVITY_PAGES
 from gatherings.models import Gathering, Participation
 from profiles.models import RPGSystemSuggestion
+
+TINY_GIF = (
+    b"GIF87a\x01\x00\x01\x00\x80\x01\x00\x00\x00\x00\xff\xff\xff,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;"
+)
 
 
 class LandingViewTests(TestCase):
@@ -124,6 +135,85 @@ class LandingViewTests(TestCase):
         self.assertContains(response, "Attending")
         self.assertContains(response, "qb-chip--confirmed")
         self.assertContains(response, "Show 1 Past Gathering")
+
+    def test_gathering_rows_show_the_gathering_image_else_the_fellowship_image(self):
+        media_root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media_root)
+        user = get_user_model().objects.create_user(username="mira", email="mira@example.com", password="secret-pass")
+        day = timezone.localdate() + timedelta(days=3)
+
+        with self.settings(MEDIA_ROOT=media_root):
+            fellowship = Fellowship.create_for_user(user=user, name="Lantern Company")
+            fellowship.image = SimpleUploadedFile("lantern.gif", TINY_GIF, content_type="image/gif")
+            fellowship.save()
+            own_image = Gathering.objects.create(
+                creator=user,
+                fellowship=fellowship,
+                game_system="Mothership",
+                session_name="Cold Orbit",
+                gathering_day=day,
+                minimum_players=2,
+                image=SimpleUploadedFile("orbit.gif", TINY_GIF, content_type="image/gif"),
+            )
+            Gathering.objects.create(
+                creator=user,
+                fellowship=fellowship,
+                game_system="Dragonbane",
+                session_name="Misty Vale",
+                gathering_day=day,
+                minimum_players=2,
+            )
+            Gathering.objects.create(
+                creator=user, game_system="Mausritter", session_name="Plain Poll", minimum_players=2
+            )
+
+            self.client.force_login(user)
+            content = self.client.get(reverse("base:landing")).content.decode()
+            gathering_thumb = get_thumbnail(own_image.image, "96x96", crop="center").url
+            fellowship_thumb = get_thumbnail(fellowship.image, "96x96", crop="center").url
+
+        rows = {
+            re.search(r'qb-row-title">([^<]+)<', row).group(1): row
+            for row in content.split("<li>")
+            if 'class="qb-row-stack' in row
+        }
+        self.assertIn(gathering_thumb, rows["Cold Orbit"])
+        self.assertNotIn(fellowship_thumb, rows["Cold Orbit"])
+        self.assertIn(fellowship_thumb, rows["Misty Vale"])
+        # Neither image: the date tile stands alone, without the d20 placeholder.
+        self.assertNotIn("<img", rows["Plain Poll"])
+        self.assertIn("qb-date-tile", rows["Plain Poll"])
+
+    def test_dashboard_queries_do_not_grow_with_the_number_of_gatherings(self):
+        user = get_user_model().objects.create_user(username="mira", email="mira@example.com", password="secret-pass")
+        game_master = get_user_model().objects.create_user(
+            username="ash", email="ash@example.com", password="secret-pass"
+        )
+        fellowship = Fellowship.create_for_user(user=game_master, name="Lantern Company")
+        FellowshipMembership.objects.create(fellowship=fellowship, user=user)
+        self.client.force_login(user)
+
+        def add_gatherings():
+            # One the user organizes, one waiting for an answer; both render the fellowship.
+            for creator in (user, game_master):
+                Gathering.objects.create(
+                    creator=creator,
+                    fellowship=fellowship,
+                    game_system="Dragonbane",
+                    session_name="Misty Vale",
+                    minimum_players=2,
+                )
+
+        def count_queries():
+            with CaptureQueriesContext(connection) as queries:
+                self.client.get(reverse("base:landing"))
+            return len(queries)
+
+        add_gatherings()
+        baseline = count_queries()
+        add_gatherings()
+        add_gatherings()
+        self.assertEqual(count_queries(), baseline)
 
     def test_past_gatherings_panel_is_deep_linked(self):
         user = get_user_model().objects.create_user(username="mira", email="mira@example.com", password="secret-pass")
