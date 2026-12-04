@@ -169,17 +169,20 @@ class LandingViewTests(TestCase):
 
             self.client.force_login(user)
             content = self.client.get(reverse("base:landing")).content.decode()
-            gathering_thumb = get_thumbnail(own_image.image, "96x96", crop="center").url
-            fellowship_thumb = get_thumbnail(fellowship.image, "96x96", crop="center").url
+            gathering_thumb = get_thumbnail(own_image.image, "180x180", crop="center").url
+            fellowship_thumb = get_thumbnail(fellowship.image, "180x180", crop="center").url
 
         rows = {
             re.search(r'qb-row-title">([^<]+)<', row).group(1): row
             for row in content.split("<li>")
-            if 'class="qb-row-stack' in row
+            if "qb-gathering-row" in row
         }
         self.assertIn(gathering_thumb, rows["Cold Orbit"])
         self.assertNotIn(fellowship_thumb, rows["Cold Orbit"])
         self.assertIn(fellowship_thumb, rows["Misty Vale"])
+        # Both sources declare the displayed size, not the 2x thumbnail size.
+        self.assertIn('width="90" height="90"', rows["Cold Orbit"])
+        self.assertIn('width="90" height="90"', rows["Misty Vale"])
         # Neither image: the date tile stands alone, without the d20 placeholder.
         self.assertNotIn("<img", rows["Plain Poll"])
         self.assertIn("qb-date-tile", rows["Plain Poll"])
