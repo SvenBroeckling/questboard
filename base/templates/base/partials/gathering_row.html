@@ -1,12 +1,11 @@
-{% load i18n thumbnail %}{% comment %}
+{% load i18n %}{% comment %}
   One gathering in a dashboard row list.
-  gathering (required). past: fades the date tile and the image. show_role: names the role of a
+  gathering (required). past: fades the date tile. show_role: names the role of a
   participant ("Attending"); the creator is always marked "Organizing".
   Everybody, the creator included, gets the summary page (public link), never the manage view.
-  The date tile leads every row; the gathering image, else the fellowship image, closes the row.
-  Without either the row simply ends after the status chip.
+  Date tiles in these rows all have one size, so the rows keep the same height.
 {% endcomment %}<li>
-  <a class="qb-row qb-gathering-row{% if past %} qb-gathering-row--past{% endif %}" href="{{ gathering.public_url }}">
+  <a class="qb-row qb-gathering-row" href="{{ gathering.public_url }}">
     {% if past %}
       {% include "includes/date_tile.html" with date=gathering.gathering_day time=gathering.gathering_time state="past" %}
     {% elif gathering.status == gathering.Status.CONFIRMED %}
@@ -20,10 +19,5 @@
       <span class="qb-row-meta">{{ role }}{% if role and gathering.game_system %}, {% endif %}{{ gathering.game_system }}{% if gathering.fellowship %}{% if role or gathering.game_system %}, {% endif %}{{ gathering.fellowship.name }}{% endif %}</span>
     </span>
     <span class="qb-row-trail">{% include "includes/status_chip.html" with status=gathering.status label=gathering.get_status_display %}</span>
-    {% if gathering.image %}
-      {% include "includes/gathering_image.html" with gathering=gathering thumbnail_size="180x180" image_class="qb-row-media qb-gathering-row-image" image_size="90" %}
-    {% elif gathering.fellowship.image %}
-      {% thumbnail gathering.fellowship.image "180x180" crop="center" as image %}<img class="qb-row-media qb-gathering-row-image" src="{{ image.url }}" width="90" height="90" alt="" loading="lazy">{% endthumbnail %}
-    {% endif %}
   </a>
 </li>
