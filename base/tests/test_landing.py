@@ -116,7 +116,8 @@ class LandingViewTests(TestCase):
         # Dated gatherings first, soonest on top; undated polls after them.
         self.assertEqual(list(response.context["upcoming_gatherings"]), [attending, later, poll])
         self.assertEqual(list(response.context["past_gatherings"]), [past])
-        self.assertContains(response, later.admin_url())
+        self.assertContains(response, later.public_url())
+        self.assertNotContains(response, later.admin_url())
         self.assertContains(response, attending.public_url())
         self.assertNotContains(response, attending.admin_url())
         self.assertContains(response, "Organizing")

@@ -2,9 +2,9 @@
   One gathering in a dashboard row list.
   gathering (required). past: fades the date tile. show_role: names the role of a participant
   ("Attending"); the creator is always marked "Organizing".
-  The creator gets the admin link, everybody else the public link.
+  Everybody, the creator included, gets the summary page (public link), never the manage view.
 {% endcomment %}<li>
-  <a class="qb-row" href="{% if gathering.creator_id == user.id %}{{ gathering.admin_url }}{% else %}{{ gathering.public_url }}{% endif %}">
+  <a class="qb-row" href="{{ gathering.public_url }}">
     {% if past %}
       {% include "includes/date_tile.html" with date=gathering.gathering_day time=gathering.gathering_time state="past" %}
     {% elif gathering.status == gathering.Status.CONFIRMED %}
