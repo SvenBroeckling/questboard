@@ -1112,31 +1112,14 @@ a.qb-row:focus-visible {
 }
 
 /* Dashboard gathering rows: one tile size for every row (dated, timed, undated poll), so rows
-   keep the same height and the titles one column. The gathering or fellowship image closes the
-   row; lists with an image reserve its column, so the status chips line up too. */
+   keep the same height and the titles one column. 4.25rem also fits a 12-hour time. */
 .qb-gathering-row {
-  --qb-gathering-media: 5.625rem;
   grid-template-columns: 4.25rem minmax(0, 1fr) auto;
 }
 
-.qb-rows:has(.qb-gathering-row-image) .qb-gathering-row {
-  grid-template-columns: 4.25rem minmax(0, 1fr) auto var(--qb-gathering-media);
-}
-
 .qb-gathering-row .qb-date-tile {
-  min-height: var(--qb-gathering-media);
+  min-height: 5.625rem;
   padding-inline: 0.3rem;
-}
-
-.qb-gathering-row-image {
-  grid-column: -2;
-  height: var(--qb-gathering-media);
-  width: var(--qb-gathering-media);
-}
-
-.qb-gathering-row--past .qb-gathering-row-image {
-  filter: grayscale(1);
-  opacity: 0.6;
 }
 
 .qb-row-body {
@@ -1218,23 +1201,11 @@ a.qb-row:focus-visible {
 }
 
 @media (max-width: 575.98px) {
-  .qb-gathering-row,
-  .qb-rows:has(.qb-gathering-row-image) .qb-gathering-row {
-    --qb-gathering-media: 4.5rem;
-    grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+  .qb-gathering-row {
+    grid-template-columns: 4.25rem minmax(0, 1fr);
   }
 
   .qb-gathering-row .qb-date-tile {
-    grid-row: 1 / span 2;
-    min-height: 5.625rem;
-  }
-
-  .qb-gathering-row .qb-row-trail {
-    grid-column: 2;
-  }
-
-  .qb-gathering-row-image {
-    grid-column: 3;
     grid-row: 1 / span 2;
   }
 }
