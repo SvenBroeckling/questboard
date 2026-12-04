@@ -1111,6 +1111,33 @@ a.qb-row:focus-visible {
   width: 3rem;
 }
 
+/* Gathering rows: the date tile lies on top of the gathering (or fellowship) image like a card
+   on a cover. Tiles are right-aligned, so dates and titles stay in one column whether a row has
+   an image or not; a list without any image keeps the plain tile width. */
+.qb-row-stack {
+  align-items: center;
+  display: grid;
+  justify-items: end;
+}
+
+.qb-row-stack > * {
+  grid-area: 1 / 1;
+}
+
+/* Fixed width: a wider tile (12-hour times) covers more of the image instead of pushing the title. */
+.qb-rows:has(.qb-row-stack-image) .qb-row-stack {
+  width: 6rem;
+}
+
+.qb-row-stack-image {
+  justify-self: start;
+}
+
+.qb-row-stack--past .qb-row-stack-image {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
 .qb-row-body {
   display: grid;
   gap: 0.1rem;

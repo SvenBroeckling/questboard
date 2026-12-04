@@ -103,6 +103,9 @@ panel edges automatically.
 
 Media options: a date tile (preferred for gatherings), an avatar (`includes/avatar.html` with `avatar_class=""`), or an
 entity image with class `qb-row-media` (`includes/gathering_image.html … image_class="qb-row-media" thumbnail_size="96x96"`).
+Dashboard gathering rows (`base/partials/gathering_row.html`) wrap image and date tile in `qb-row-stack`: the tile
+lies on the gathering image (else the fellowship image, class `qb-row-media qb-row-stack-image`); without either the
+tile stands alone. Lists that contain an image give every stack the same width, so tiles and titles stay aligned.
 Without media add `qb-row--no-media` to the row. Non-link rows: use `<div class="qb-row">` (e.g. member rows with a
 role select in `qb-row-trail`). On phones the trail moves under the body.
 
