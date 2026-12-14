@@ -1,4 +1,4 @@
-from datetime import time, timedelta
+from datetime import datetime, time, timedelta
 from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
@@ -219,6 +219,24 @@ class FellowshipGatheringPageTests(FellowshipPollFixtures, TestCase):
         self.first.delete()
         third.delete()
         self.assertNotContains(self.client.get(self.poll.public_url()), other_box)
+
+    def test_other_dates_stay_right_after_the_date_changes_in_the_settings(self):
+        third = self.poll.date_suggestions.create(date=self.first_day + timedelta(days=2), time=time(18, 0))
+        self.client.force_login(self.gm)
+        self.client.post(self.poll.public_url(), {"action": "confirm_suggestion", "suggestion_id": self.second.pk})
+        self.poll.refresh_from_db()
+        self.assertEqual(self.poll.confirmed_suggestion, self.second)
+
+        # The manager moves the gathering onto the day of another suggestion.
+        self.poll.gathering_date = datetime.combine(third.date, third.time)
+        self.poll.save()
+        response = self.client.get(self.poll.public_url())
+        self.assertEqual(list(response.context["other_poll_dates"]), [self.first, third])
+
+        # Gatherings confirmed before the field existed still leave out the suggestion on their date.
+        Gathering.objects.filter(pk=self.poll.pk).update(confirmed_suggestion=None)
+        response = self.client.get(self.poll.public_url())
+        self.assertEqual(list(response.context["other_poll_dates"]), [self.first, self.second])
 
     def test_the_poll_panel_says_whose_poll_it_is_to_other_managers(self):
         admin = get_user_model().objects.create_user(username="kesh", email="kesh@example.com", password="pw")

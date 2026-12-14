@@ -75,6 +75,17 @@ class Gathering(models.Model):
     discord_notify_deadline = models.BooleanField(_("Notify before the deadline"), default=True)
     discord_notify_gathering = models.BooleanField(_("Notify when the event starts"), default=True)
     status = models.CharField(_("status"), max_length=24, choices=Status.choices, default=Status.OPEN)
+    # The poll date a manager confirmed. The date itself can change later in the settings, so the
+    # page cannot tell the confirmed suggestion from the others by comparing dates.
+    confirmed_suggestion = models.ForeignKey(
+        "SchedulingDateSuggestion",
+        verbose_name=_("confirmed date suggestion"),
+        related_name="+",
+        null=True,
+        blank=True,
+        editable=False,
+        on_delete=models.SET_NULL,
+    )
     deadline_reminder_sent_at = models.DateTimeField(_("deadline reminder sent at"), null=True, blank=True)
     gathering_reminder_sent_at = models.DateTimeField(_("gathering reminder sent at"), null=True, blank=True)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
