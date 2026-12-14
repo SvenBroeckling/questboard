@@ -1,0 +1,10 @@
+{% load i18n %}{% comment %}
+  Remove button of one poll date (suggestion, from GatheringManagement.date_suggestions_with_effects).
+  A date with votes asks first (#remove-suggestion-N-modal), one without goes at once. Both post the
+  form remove-suggestion-N of poll_remove_forms.html, which the page must include.
+{% endcomment %}
+{% if suggestion.staying_count %}
+  <button class="btn btn-sm btn-quiet" type="button" data-bs-toggle="modal" data-bs-target="#remove-suggestion-{{ suggestion.pk }}-modal">{% translate "Remove" %}</button>
+{% else %}
+  <button class="btn btn-sm btn-quiet" type="submit" form="remove-suggestion-{{ suggestion.pk }}">{% translate "Remove" %}</button>
+{% endif %}

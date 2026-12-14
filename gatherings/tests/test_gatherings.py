@@ -720,6 +720,11 @@ class GatheringWorkflowTests(TestCase):
             minimum_players=2,
         )
         suggestion = gathering.date_suggestions.create(date=timezone.localdate() + timedelta(days=10))
+        # The admin link page has no Manage tab: it removes dates in its poll panel.
+        page = self.client.get(reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}))
+        self.assertContains(page, f'type="submit" form="remove-suggestion-{suggestion.pk}"')
+        self.assertContains(page, f'id="remove-suggestion-{suggestion.pk}"')
+        self.assertNotContains(page, 'href="#poll-dates"')
 
         response = self.client.post(
             reverse("gatherings:admin", kwargs={"admin_hash": gathering.admin_hash}),

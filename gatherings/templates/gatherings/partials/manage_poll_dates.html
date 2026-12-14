@@ -1,0 +1,28 @@
+{% load i18n %}{% comment %}
+  Manage panel of a Fellowship gathering's running date poll: its dates, each with a remove button,
+  and the form that adds new ones. It sits on the Manage tab of participate.html, and its actions
+  return there (GatheringManagement.PANEL_ACTIONS). The admin link page edits the dates in
+  manage_poll.html instead.
+{% endcomment %}
+<section id="poll-dates" class="qb-panel" aria-labelledby="poll-dates-heading">
+  {% translate "Poll dates" as dates_title %}
+  {% translate "Add dates to the poll or remove some. Votes for a removed date are lost." as dates_subtitle %}
+  {% include "includes/panel_header.html" with title=dates_title subtitle=dates_subtitle heading_id="poll-dates-heading" %}
+  {% if date_suggestions %}
+    <ul class="qb-votes">
+      {% for suggestion in date_suggestions %}
+        <li class="qb-vote-row">
+          {% include "includes/date_tile.html" with date=suggestion.date time=suggestion.time %}
+          <span class="qb-vote-body">
+            <span class="qb-vote-count">{% blocktranslate count counter=suggestion.staying_count %}{{ counter }} vote{% plural %}{{ counter }} votes{% endblocktranslate %}</span>
+          </span>
+          <span class="qb-vote-actions">{% include "gatherings/partials/poll_remove_date.html" %}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% translate "No date suggestions have been added yet." as empty_text %}
+    {% include "includes/empty_state.html" with text=empty_text %}
+  {% endif %}
+  {% include "gatherings/partials/poll_add_dates.html" %}
+</section>

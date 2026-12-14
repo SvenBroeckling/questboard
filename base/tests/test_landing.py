@@ -381,6 +381,40 @@ class LandingViewTests(TestCase):
         self.assertContains(response, "Waiting for you")
         self.assertContains(response, unanswered.public_url())
 
+    def test_fellowship_polls_open_on_their_gathering_tab(self):
+        admin = get_user_model().objects.create_user(username="mira", email="mira@example.com", password="secret-pass")
+        game_master = get_user_model().objects.create_user(
+            username="ash", email="ash@example.com", password="secret-pass"
+        )
+        fellowship = Fellowship.create_for_user(user=admin, name="Lantern Company")
+        FellowshipMembership.objects.create(
+            fellowship=fellowship, user=game_master, membership_type=FellowshipMembership.Type.GM
+        )
+        own_poll, other_poll = (
+            Gathering.objects.create(
+                creator=creator,
+                fellowship=fellowship,
+                game_system="Dragonbane",
+                session_name=name,
+                minimum_players=2,
+                status=Gathering.Status.SCHEDULING,
+            )
+            for creator, name in ((admin, "Own Poll"), (game_master, "Other Poll"))
+        )
+        for poll in (own_poll, other_poll):
+            fellowship.record_activity(FellowshipActivity.Event.GATHERING_CREATED, actor=poll.creator, gathering=poll)
+
+        # The admin manages both polls, yet the start page (upcoming, waiting list, activity feed)
+        # leads to the page itself, not to its Manage tab.
+        self.client.force_login(admin)
+        response = self.client.get(reverse("base:landing"))
+
+        self.assertIn(own_poll, response.context["upcoming_gatherings"])
+        self.assertIn(other_poll, response.context["waiting_gatherings"])
+        for poll in (own_poll, other_poll):
+            self.assertContains(response, f'href="{poll.public_url()}"')
+        self.assertNotContains(response, "#manage")
+
     def test_waiting_for_you_says_when_more_gatherings_are_waiting(self):
         user = get_user_model().objects.create_user(username="mira", email="mira@example.com", password="secret-pass")
         game_master = get_user_model().objects.create_user(

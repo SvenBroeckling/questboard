@@ -58,7 +58,7 @@
 
   <div class="qb-gathering-layout">
     <div class="qb-stack">
-      {% if object.is_scheduling %}{% include "gatherings/partials/manage_poll.html" %}{% endif %}
+      {% if object.is_scheduling %}{% include "gatherings/partials/manage_poll.html" with edit_dates=True %}{% endif %}
       {% include "gatherings/partials/manage_details.html" %}
     </div>
 

@@ -151,6 +151,18 @@ def fellowship_poll_access(request, gathering, membership):
     return access
 
 
+def other_poll_dates(gathering):
+    """The dates of a finished date poll besides the one that was confirmed.
+
+    Confirming a date keeps the poll's suggestions (GatheringManagement.do_confirm_suggestion), so
+    the page can still say which other dates were up for vote. Empty while the poll runs, for a
+    cancelled gathering and for one without a date.
+    """
+    if gathering.status not in (Gathering.Status.OPEN, Gathering.Status.CONFIRMED) or not gathering.gathering_day:
+        return []
+    return list(gathering.date_suggestions.exclude(date=gathering.gathering_day, time=gathering.gathering_time))
+
+
 def prefilled_dates(values):
     """Valid ISO dates from ``?date=`` parameters, in order and without duplicates."""
     dates = []
@@ -297,10 +309,19 @@ class GatheringManagement:
         }
     )
 
-    # Actions of the forms in the manage panels (game and session, settings, Discord). The others
-    # belong to the poll, the status modal or deleting.
-    PANEL_ACTIONS = frozenset({"save_settings", "save_optional_info", "save_discord_settings", "announce_discord"})
-    PANEL_FORMS = frozenset({"settings_form", "optional_info_form", "discord_form"})
+    # Actions of the forms in the manage panels (poll dates, game and session, settings, Discord).
+    # The others belong to confirming a date, the status modal or deleting.
+    PANEL_ACTIONS = frozenset(
+        {
+            "add_date_suggestions",
+            "remove_suggestion",
+            "save_settings",
+            "save_optional_info",
+            "save_discord_settings",
+            "announce_discord",
+        }
+    )
+    PANEL_FORMS = frozenset({"suggestion_formset", "settings_form", "optional_info_form", "discord_form"})
 
     def __init__(self, request, gathering, *, success_url, deleted_url, panel_url=None):
         """``panel_url`` is where the panel actions return to (default ``success_url``)."""
@@ -699,6 +720,7 @@ class ParticipateView(FormView):
         if self.gathering.is_scheduling and context["current_participation"]:
             context.setdefault("selection_form", self.get_selection_form(context["current_participation"]))
         context["is_full"] = self.gathering.has_reached_maximum
+        context["other_poll_dates"] = other_poll_dates(self.gathering)
         context["social_description"] = self.get_social_description()
         if self.gathering.image:
             context["social_image_url"] = self.request.build_absolute_uri(self.gathering.image.url)

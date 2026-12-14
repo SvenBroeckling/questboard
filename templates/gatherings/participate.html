@@ -149,6 +149,14 @@
           </form>
         {% endif %}
       </section>
+      {% if other_poll_dates %}
+        <section class="qb-other-dates" aria-labelledby="other-dates-heading">
+          <h2 id="other-dates-heading" class="qb-other-dates-title">{% translate "Other dates were" %}</h2>
+          <ul class="qb-other-dates-list">
+            {% for suggestion in other_poll_dates %}<li>{% include "includes/date_tile.html" with date=suggestion.date time=suggestion.time %}</li>{% endfor %}
+          </ul>
+        </section>
+      {% endif %}
       {% if can_manage and gathering.is_scheduling %}{% include "gatherings/partials/manage_poll.html" %}{% endif %}
     </div>
 
@@ -209,6 +217,7 @@
       <p class="qb-manage-note">{{ manage_note }}</p>
       <div class="qb-gathering-layout">
         <div class="qb-stack">
+          {% if gathering.is_scheduling %}{% include "gatherings/partials/manage_poll_dates.html" %}{% endif %}
           {% include "gatherings/partials/manage_details.html" %}
         </div>
         <aside class="qb-stack">
@@ -219,5 +228,8 @@
     </section>
   {% endif %}
 </div>
-{% if can_manage %}{% include "gatherings/partials/manage_modals.html" %}{% endif %}
+{% if can_manage %}
+  {% include "gatherings/partials/manage_modals.html" %}
+  {% if gathering.is_scheduling %}{% include "gatherings/partials/poll_remove_forms.html" %}{% endif %}
+{% endif %}
 {% endblock %}

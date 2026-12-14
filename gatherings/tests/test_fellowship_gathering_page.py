@@ -1,3 +1,4 @@
+from datetime import time, timedelta
 from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
@@ -146,6 +147,78 @@ class FellowshipGatheringPageTests(FellowshipPollFixtures, TestCase):
         self.assertContains(response, manage_panel.replace(" hidden>", ">"))
         self.assertContains(response, gathering_panel.replace(">", " hidden>"))
         self.assertContains(response, "is-invalid")
+
+    def test_managers_edit_the_poll_dates_on_the_manage_tab(self):
+        manage_panel = '<section id="manage" class="qb-tab-panel"'
+        self.poll.participations.create(nickname="ash").date_selections.create(suggestion=self.first)
+        self.client.force_login(self.second_gm)
+
+        # The Gathering tab confirms dates and links to the dates panel, which adds and removes them.
+        content = self.client.get(self.poll.public_url()).content.decode()
+        manage_at = content.index(manage_panel)
+        self.assertLess(content.index('value="confirm_suggestion"'), manage_at)
+        self.assertLess(content.index('href="#poll-dates"'), manage_at)
+        self.assertGreater(content.index('id="poll-dates"'), manage_at)
+        self.assertGreater(content.index('value="add_date_suggestions"'), manage_at)
+        self.assertEqual(content.count('id="add-date-suggestions"'), 1)
+        # Only a date with votes asks before it goes.
+        self.assertIn(f'data-bs-target="#remove-suggestion-{self.first.pk}-modal"', content)
+        self.assertIn("1 person voted for this date. The vote is lost when you remove it.", content)
+        self.assertIn(f'type="submit" form="remove-suggestion-{self.second.pk}"', content)
+        self.assertNotIn(f'id="remove-suggestion-{self.second.pk}-modal"', content)
+
+        added = self.client.post(
+            self.poll.public_url(),
+            {
+                "action": "add_date_suggestions",
+                "admin_suggestions-TOTAL_FORMS": "1",
+                "admin_suggestions-INITIAL_FORMS": "0",
+                "admin_suggestions-0-date": (self.first_day + timedelta(days=5)).isoformat(),
+                "admin_suggestions-0-time": "19:30",
+            },
+        )
+        removed = self.client.post(
+            self.poll.public_url(), {"action": "remove_suggestion", "suggestion_id": self.first.pk}
+        )
+
+        for response in (added, removed):
+            self.assertRedirects(response, f"{self.poll.public_url()}#manage", fetch_redirect_response=False)
+        self.assertEqual(
+            list(self.poll.date_suggestions.values_list("date", "time")),
+            [(self.second.date, None), (self.first_day + timedelta(days=5), time(19, 30))],
+        )
+
+        # New dates with errors render on the Manage tab, no JS needed.
+        response = self.client.post(
+            self.poll.public_url(),
+            {
+                "action": "add_date_suggestions",
+                "admin_suggestions-TOTAL_FORMS": "1",
+                "admin_suggestions-INITIAL_FORMS": "0",
+                "admin_suggestions-0-date": "not a date",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["manage_tab_active"])
+        self.assertContains(response, "is-invalid")
+
+    def test_a_confirmed_poll_names_its_other_dates(self):
+        other_box = "Other dates were"
+        self.assertNotContains(self.client.get(self.poll.public_url()), other_box)
+        third = self.poll.date_suggestions.create(date=self.first_day + timedelta(days=2), time=time(18, 0))
+        self.client.force_login(self.gm)
+        self.client.post(self.poll.public_url(), {"action": "confirm_suggestion", "suggestion_id": self.second.pk})
+
+        self.client.logout()
+        response = self.client.get(self.poll.public_url())
+
+        self.assertContains(response, other_box)
+        self.assertEqual(list(response.context["other_poll_dates"]), [self.first, third])
+
+        # A poll with one date had no others.
+        self.first.delete()
+        third.delete()
+        self.assertNotContains(self.client.get(self.poll.public_url()), other_box)
 
     def test_the_poll_panel_says_whose_poll_it_is_to_other_managers(self):
         admin = get_user_model().objects.create_user(username="kesh", email="kesh@example.com", password="pw")

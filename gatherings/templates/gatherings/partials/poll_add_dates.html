@@ -1,0 +1,33 @@
+{% load i18n %}{% comment %}
+  The form that adds dates to a running date poll (action add_date_suggestions, a
+  SchedulingDateSuggestionFormSet with the "admin_suggestions" prefix; questboard.js adds and
+  removes its rows). collapsible: hide it behind an "Add date suggestions" toggle until it is needed.
+{% endcomment %}
+{% if collapsible %}
+  <div class="qb-action-bar qb-poll-add-toggle">
+    <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#add-date-suggestions" aria-expanded="{% if suggestion_formset.is_bound %}true{% else %}false{% endif %}" aria-controls="add-date-suggestions">{% translate "Add date suggestions" %}</button>
+  </div>
+{% endif %}
+<form method="post" id="add-date-suggestions"{% if collapsible %} class="collapse{% if suggestion_formset.is_bound %} show{% endif %}"{% endif %}>
+  {% csrf_token %}
+  <input type="hidden" name="action" value="add_date_suggestions">
+  {% if not collapsible %}<h3 class="qb-poll-add-title">{% translate "New dates" %}</h3>{% endif %}
+  {{ suggestion_formset.management_form }}
+  {% if suggestion_formset.non_form_errors %}<div class="alert alert-danger" role="alert">{{ suggestion_formset.non_form_errors|join:" " }}</div>{% endif %}
+  <div id="date-suggestion-rows" class="qb-suggestion-rows" data-suggestion-rows>
+    {% for suggestion_form in suggestion_formset %}
+      {% if forloop.counter <= 2 or suggestion_form.has_changed or suggestion_form.errors %}
+        {% include "gatherings/partials/suggestion_row.html" with suggestion_form=suggestion_form removable=True %}
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="qb-action-bar">
+    <button class="btn btn-outline-secondary" type="button" data-add-suggestion>{% translate "Add date" %}</button>
+  </div>
+  <template id="date-suggestion-template">
+    {% include "gatherings/partials/suggestion_row.html" with suggestion_form=suggestion_formset.empty_form removable=True %}
+  </template>
+  <div class="qb-form-actions">
+    <button class="btn btn-primary" type="submit">{% translate "Add dates" %}</button>
+  </div>
+</form>
