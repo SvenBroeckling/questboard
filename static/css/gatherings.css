@@ -95,6 +95,22 @@
   margin-top: var(--qb-space-4);
 }
 
+#add-date-suggestions .qb-suggestion-rows + .qb-action-bar {
+  margin-top: var(--qb-space-3);
+}
+
+/* Manage tab: the add form under the list of poll dates. */
+#poll-dates #add-date-suggestions {
+  border-top: 1px solid var(--qb-line);
+  margin-top: var(--qb-space-5);
+  padding-top: var(--qb-space-4);
+}
+
+.qb-poll-add-title {
+  font-size: 1rem;
+  margin: 0 0 var(--qb-space-3);
+}
+
 /* Forms: two short fields side by side (date + time, min + max) */
 .qb-form-pair {
   display: grid;
@@ -287,6 +303,37 @@
   gap: var(--qb-space-2);
   margin: 0;
   padding-left: var(--qb-space-5);
+}
+
+/* Gathering tab of a poll: the way to its dates on the Manage tab. */
+.qb-poll-dates-link {
+  font-size: 0.875rem;
+  margin: var(--qb-space-4) 0 0;
+}
+
+/* A confirmed former poll: the dates that were up for vote besides the confirmed one. */
+.qb-other-dates {
+  background: var(--qb-surface-2);
+  border: 1px solid var(--qb-line);
+  border-radius: var(--qb-radius-card);
+  padding: var(--qb-space-4);
+}
+
+.qb-other-dates-title {
+  color: var(--qb-ink-muted);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0 0 var(--qb-space-3);
+}
+
+.qb-other-dates-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qb-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 /* Tabs of the fellowship gathering page (managers only). They sit on the header's bottom line. */

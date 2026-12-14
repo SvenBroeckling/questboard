@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 21:38+0100\n"
+"POT-Creation-Date: 2026-12-14 21:44+0100\n"
 "PO-Revision-Date: 2026-06-26 19:13+0200\n"
 "Last-Translator: Sven <sven@broeckling.de>\n"
 "Language-Team: German\n"
@@ -101,11 +101,11 @@ msgid_plural "%(counter)s members"
 msgstr[0] "%(counter)s Mitglied"
 msgstr[1] "%(counter)s Mitglieder"
 
-#: base/templates/base/partials/gathering_row.html:17
+#: base/templates/base/partials/gathering_row.html:18
 msgid "Organizing"
 msgstr "Organisiert"
 
-#: base/templates/base/partials/gathering_row.html:17
+#: base/templates/base/partials/gathering_row.html:18
 msgid "Attending"
 msgstr "Teilnahme"
 
@@ -692,7 +692,8 @@ msgstr "In die Gemeinschaft einladen"
 #: gatherings/templates/gatherings/partials/manage_modals.html:53
 #: gatherings/templates/gatherings/partials/manage_modals.html:89
 #: gatherings/templates/gatherings/partials/manage_modals.html:107
-#: gatherings/templates/gatherings/partials/manage_poll.html:84
+#: gatherings/templates/gatherings/partials/manage_poll.html:65
+#: gatherings/templates/gatherings/partials/poll_remove_forms.html:17
 #: profiles/templates/profiles/partials/publish_profile_modal.html:9
 #: templates/fellowships/fellowship_manage.html:185
 #: templates/fellowships/partials/calendar_create_gathering_modal.html:10
@@ -936,7 +937,7 @@ msgstr "Terminfindung im Discord-Kanal der Gemeinschaft posten"
 msgid "Only Fellowships with a Discord channel get the post."
 msgstr "Das geht nur bei Gemeinschaften mit Discord-Kanal."
 
-#: gatherings/forms.py:154 templates/gatherings/participate.html:162
+#: gatherings/forms.py:154 templates/gatherings/participate.html:170
 msgid "Date"
 msgstr "Datum"
 
@@ -1277,7 +1278,7 @@ msgstr "Jetzt abstimmen"
 msgid "When"
 msgstr "Wann"
 
-#: gatherings/services.py:495 templates/gatherings/participate.html:187
+#: gatherings/services.py:495 templates/gatherings/participate.html:195
 msgid "No deadline"
 msgstr "Kein Anmeldeende"
 
@@ -1304,7 +1305,7 @@ msgid "and %(count)s more"
 msgstr "und %(count)s weitere"
 
 #: gatherings/services.py:560
-#: gatherings/templates/gatherings/partials/manage_poll.html:7
+#: gatherings/templates/gatherings/partials/manage_poll.html:8
 #: mail_queue/templates/mail_queue/html/gathering_notification.html:8
 #: mail_queue/templates/mail_queue/text/gathering_notification.txt:9
 #: templates/gatherings/participate.html:83
@@ -1368,7 +1369,8 @@ msgstr "Rundenstatus ändern"
 #: gatherings/templates/gatherings/partials/manage_modals.html:39
 #: gatherings/templates/gatherings/partials/manage_modals.html:60
 #: gatherings/templates/gatherings/partials/manage_modals.html:95
-#: gatherings/templates/gatherings/partials/manage_poll.html:117
+#: gatherings/templates/gatherings/partials/manage_poll.html:98
+#: gatherings/templates/gatherings/partials/poll_remove_forms.html:24
 #: profiles/templates/profiles/partials/publish_profile_modal.html:15
 #: templates/fellowships/fellowship_manage.html:189
 #: templates/gatherings/scheduling_form.html:98
@@ -1454,7 +1456,7 @@ msgstr ""
 msgid "Got it"
 msgstr "Verstanden"
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:9
+#: gatherings/templates/gatherings/partials/manage_poll.html:10
 #, python-format
 msgid "%(counter)s person voted. Confirm the date that works best."
 msgid_plural "%(counter)s people voted. Confirm the date that works best."
@@ -1464,7 +1466,7 @@ msgstr[1] ""
 "%(counter)s Personen haben abgestimmt. Bestätige den Termin, der am besten "
 "passt."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:14
+#: gatherings/templates/gatherings/partials/manage_poll.html:15
 #, python-format
 msgid ""
 "%(starter)s started this date poll. You can still confirm a date, because "
@@ -1473,7 +1475,7 @@ msgstr ""
 "%(starter)s hat diese Terminfindung gestartet. Du kannst trotzdem einen "
 "Termin bestätigen, weil du in %(fellowship)s zu den Administratoren gehörst."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:16
+#: gatherings/templates/gatherings/partials/manage_poll.html:17
 #, python-format
 msgid ""
 "%(starter)s started this date poll. You can still confirm a date, because "
@@ -1482,7 +1484,7 @@ msgstr ""
 "%(starter)s hat diese Terminfindung gestartet. Du kannst trotzdem einen "
 "Termin bestätigen, weil du in %(fellowship)s zur Spielleitung gehörst."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:21
+#: gatherings/templates/gatherings/partials/manage_poll.html:22
 msgid ""
 "Confirming a date keeps only the people who voted for it. Everyone else "
 "leaves the party."
@@ -1490,43 +1492,31 @@ msgstr ""
 "Wenn du einen Termin bestätigst, bleiben nur die in der Runde, die für ihn "
 "gestimmt haben. Alle anderen werden entfernt."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:29
+#: gatherings/templates/gatherings/partials/manage_poll.html:30
 #, python-format
 msgid "%(counter)s participant can attend"
 msgid_plural "%(counter)s participants can attend"
 msgstr[0] "%(counter)s Teilnehmer kann teilnehmen"
 msgstr[1] "%(counter)s Teilnehmer können teilnehmen"
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:34
+#: gatherings/templates/gatherings/partials/manage_poll.html:35
 msgid "Confirm this date"
 msgstr "Diesen Termin bestätigen"
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:35
-msgid "Remove"
-msgstr "Entfernen"
-
-#: gatherings/templates/gatherings/partials/manage_poll.html:42
+#: gatherings/templates/gatherings/partials/manage_poll.html:43
+#: gatherings/templates/gatherings/partials/manage_poll_dates.html:24
 msgid "No date suggestions have been added yet."
 msgstr "Es wurden noch keine Terminvorschläge hinzugefügt."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:47
-msgid "Add date suggestions"
-msgstr "Terminvorschläge hinzufügen"
+#: gatherings/templates/gatherings/partials/manage_poll.html:50
+msgid "Add or remove dates"
+msgstr "Termine hinzufügen oder entfernen"
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:62
-#: templates/gatherings/scheduling_form.html:37
-msgid "Add date"
-msgstr "Termin hinzufügen"
-
-#: gatherings/templates/gatherings/partials/manage_poll.html:68
-msgid "Add dates"
-msgstr "Termine hinzufügen"
-
-#: gatherings/templates/gatherings/partials/manage_poll.html:83
+#: gatherings/templates/gatherings/partials/manage_poll.html:64
 msgid "Confirm this date?"
 msgstr "Diesen Termin bestätigen?"
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:91
+#: gatherings/templates/gatherings/partials/manage_poll.html:72
 #, python-format
 msgid "%(counter)s person voted for this date and stays in the party."
 msgid_plural "%(counter)s people voted for this date and stay in the party."
@@ -1536,11 +1526,11 @@ msgstr[1] ""
 "%(counter)s Personen haben für diesen Termin gestimmt und bleiben in der "
 "Runde."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:93
+#: gatherings/templates/gatherings/partials/manage_poll.html:74
 msgid "Nobody voted for this date yet, so the party will be empty."
 msgstr "Für diesen Termin hat noch niemand gestimmt, die Runde wäre also leer."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:97
+#: gatherings/templates/gatherings/partials/manage_poll.html:78
 #, python-format
 msgid "%(counter)s other person leaves the party and gets no mail."
 msgid_plural "%(counter)s others leave the party and get no mail."
@@ -1548,7 +1538,7 @@ msgstr[0] ""
 "%(counter)s andere Person verlässt die Runde und bekommt keine E-Mail."
 msgstr[1] "%(counter)s andere verlassen die Runde und bekommen keine E-Mail."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:100
+#: gatherings/templates/gatherings/partials/manage_poll.html:81
 msgid ""
 "This gathering was confirmed once before, so this time QuestBoard sends "
 "neither mails nor a Discord message."
@@ -1556,35 +1546,53 @@ msgstr ""
 "Diese Runde wurde schon einmal bestätigt, darum verschickt QuestBoard "
 "diesmal weder E-Mails noch eine Discord-Nachricht."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:105
+#: gatherings/templates/gatherings/partials/manage_poll.html:86
 #, python-format
 msgid "%(counter)s of them gets a mail with a calendar invitation."
 msgid_plural "%(counter)s of them get a mail with a calendar invitation."
 msgstr[0] "%(counter)s davon bekommt eine E-Mail mit Kalendereinladung."
 msgstr[1] "%(counter)s davon bekommen eine E-Mail mit Kalendereinladung."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:106
+#: gatherings/templates/gatherings/partials/manage_poll.html:87
 msgid "The others did not switch on mail notifications."
 msgstr "Die anderen haben keine Benachrichtigungen per E-Mail eingeschaltet."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:108
+#: gatherings/templates/gatherings/partials/manage_poll.html:89
 msgid ""
 "Nobody gets a mail, because none of them has mail notifications switched on."
 msgstr ""
 "Niemand bekommt eine E-Mail, weil keiner von ihnen Benachrichtigungen per E-"
 "Mail eingeschaltet hat."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:112
+#: gatherings/templates/gatherings/partials/manage_poll.html:93
 msgid "A message on Discord says that the gathering is confirmed."
 msgstr "Auf Discord erscheint eine Nachricht, dass die Runde bestätigt ist."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:112
+#: gatherings/templates/gatherings/partials/manage_poll.html:93
 msgid "Nothing is posted on Discord."
 msgstr "Auf Discord erscheint nichts."
 
-#: gatherings/templates/gatherings/partials/manage_poll.html:118
+#: gatherings/templates/gatherings/partials/manage_poll.html:99
 msgid "Confirm date"
 msgstr "Termin bestätigen"
+
+#: gatherings/templates/gatherings/partials/manage_poll_dates.html:8
+msgid "Poll dates"
+msgstr "Termine zur Auswahl"
+
+#: gatherings/templates/gatherings/partials/manage_poll_dates.html:9
+msgid ""
+"Add dates to the poll or remove some. Votes for a removed date are lost."
+msgstr ""
+"Füge Termine hinzu oder entferne welche. Die Stimmen für einen entfernten "
+"Termin gehen verloren."
+
+#: gatherings/templates/gatherings/partials/manage_poll_dates.html:17
+#, python-format
+msgid "%(counter)s vote"
+msgid_plural "%(counter)s votes"
+msgstr[0] "%(counter)s Stimme"
+msgstr[1] "%(counter)s Stimmen"
 
 #: gatherings/templates/gatherings/partials/poll_access.html:7
 #, python-format
@@ -1672,6 +1680,50 @@ msgstr ""
 msgid "Only members of %(fellowship)s can vote on this poll."
 msgstr "Nur Mitglieder von %(fellowship)s können hier abstimmen."
 
+#: gatherings/templates/gatherings/partials/poll_add_dates.html:8
+msgid "Add date suggestions"
+msgstr "Terminvorschläge hinzufügen"
+
+#: gatherings/templates/gatherings/partials/poll_add_dates.html:14
+msgid "New dates"
+msgstr "Neue Termine"
+
+#: gatherings/templates/gatherings/partials/poll_add_dates.html:25
+#: templates/gatherings/scheduling_form.html:37
+msgid "Add date"
+msgstr "Termin hinzufügen"
+
+#: gatherings/templates/gatherings/partials/poll_add_dates.html:31
+msgid "Add dates"
+msgstr "Termine hinzufügen"
+
+#: gatherings/templates/gatherings/partials/poll_remove_date.html:7
+#: gatherings/templates/gatherings/partials/poll_remove_date.html:9
+msgid "Remove"
+msgstr "Entfernen"
+
+#: gatherings/templates/gatherings/partials/poll_remove_forms.html:16
+msgid "Remove this date?"
+msgstr "Diesen Termin entfernen?"
+
+#: gatherings/templates/gatherings/partials/poll_remove_forms.html:21
+#, python-format
+msgid ""
+"%(counter)s person voted for this date. The vote is lost when you remove it."
+msgid_plural ""
+"%(counter)s people voted for this date. Their votes are lost when you remove "
+"it."
+msgstr[0] ""
+"%(counter)s Person hat für diesen Termin gestimmt. Die Stimme geht verloren, "
+"wenn du ihn entfernst."
+msgstr[1] ""
+"%(counter)s Personen haben für diesen Termin gestimmt. Ihre Stimmen gehen "
+"verloren, wenn du ihn entfernst."
+
+#: gatherings/templates/gatherings/partials/poll_remove_forms.html:25
+msgid "Remove date"
+msgstr "Termin entfernen"
+
 #: gatherings/templates/gatherings/partials/poll_votes.html:21
 msgid "Some of these dates are free in your Fellowship calendar."
 msgstr ""
@@ -1719,14 +1771,14 @@ msgstr "Die Discord-Webhook-URL muss den Standard-https-Port verwenden."
 msgid "This poll no longer takes votes."
 msgstr "Bei dieser Terminfindung kann man nicht mehr abstimmen."
 
-#: gatherings/views.py:348
+#: gatherings/views.py:369
 msgid ""
 "Players vote on possible dates. No fixed gathering date is required yet."
 msgstr ""
 "Spieler stimmen über mögliche Termine ab. Es ist noch kein festes "
 "Rundendatum erforderlich."
 
-#: gatherings/views.py:350
+#: gatherings/views.py:371
 msgid ""
 "The gathering has a fixed date and accepts participants until the "
 "registration deadline."
@@ -1734,92 +1786,92 @@ msgstr ""
 "Die Runde hat einen festen Termin und nimmt bis zum Anmeldeende Teilnehmer "
 "an."
 
-#: gatherings/views.py:352
+#: gatherings/views.py:373
 msgid "The gathering is happening on the selected date."
 msgstr "Die Runde findet am ausgewählten Termin statt."
 
-#: gatherings/views.py:353
+#: gatherings/views.py:374
 msgid "The gathering is cancelled and no longer accepts participants."
 msgstr "Die Runde ist abgesagt und nimmt keine Teilnehmer mehr an."
 
-#: gatherings/views.py:406
+#: gatherings/views.py:427
 msgid "Please confirm that you want to permanently delete this gathering."
 msgstr "Bitte bestätige, dass du diese Runde endgültig löschen möchtest."
 
-#: gatherings/views.py:414
+#: gatherings/views.py:435
 msgid "Gathering deleted."
 msgstr "Runde gelöscht."
 
-#: gatherings/views.py:431 gatherings/views.py:509
+#: gatherings/views.py:452 gatherings/views.py:530
 msgid "This gathering is no longer in scheduling mode."
 msgstr "Diese Runde befindet sich nicht mehr in der Terminfindung."
 
-#: gatherings/views.py:438
+#: gatherings/views.py:459
 msgid "Gathering confirmed."
 msgstr "Runde bestätigt"
 
-#: gatherings/views.py:443
+#: gatherings/views.py:464
 msgid "Date suggestions can only be removed while scheduling is active."
 msgstr ""
 "Terminvorschläge können nur entfernt werden, solange die Terminfindung aktiv "
 "ist."
 
-#: gatherings/views.py:447
+#: gatherings/views.py:468
 msgid "Date suggestion removed."
 msgstr "Terminvorschlag entfernt."
 
-#: gatherings/views.py:453
+#: gatherings/views.py:474
 msgid "Date suggestions can only be added while scheduling is active."
 msgstr ""
 "Terminvorschläge können nur hinzugefügt werden, solange die Terminfindung "
 "aktiv ist."
 
-#: gatherings/views.py:468
+#: gatherings/views.py:489
 msgid "Date suggestions added."
 msgstr "Terminvorschläge hinzugefügt."
 
-#: gatherings/views.py:470
+#: gatherings/views.py:491
 msgid "No new date suggestions were added."
 msgstr "Es wurden keine neuen Terminvorschläge hinzugefügt."
 
-#: gatherings/views.py:478
+#: gatherings/views.py:499
 msgid ""
 "Confirm that you want to remove the date poll before leaving scheduling mode."
 msgstr ""
 "Bestätige, dass du die Terminfindung entfernen möchtest, bevor du sie "
 "verlässt."
 
-#: gatherings/views.py:504
+#: gatherings/views.py:525
 msgid "Gathering status saved."
 msgstr "Rundenstatus gespeichert."
 
-#: gatherings/views.py:515
+#: gatherings/views.py:536
 msgid "Date poll removed. The gathering is now open."
 msgstr "Terminfindung entfernt. Die Runde ist jetzt offen."
 
-#: gatherings/views.py:523
+#: gatherings/views.py:544
 msgid "Gathering information saved."
 msgstr "Rundeninformationen gespeichert."
 
-#: gatherings/views.py:531
+#: gatherings/views.py:552
 msgid "Discord notification settings saved."
 msgstr "Discord-Benachrichtigungseinstellungen gespeichert."
 
-#: gatherings/views.py:540
+#: gatherings/views.py:561
 msgid "Enable Discord notifications and add a webhook before announcing."
 msgstr ""
 "Aktiviere Discord-Benachrichtigungen und füge einen Webhook hinzu, bevor du "
 "die Runde ankündigst."
 
-#: gatherings/views.py:543
+#: gatherings/views.py:564
 msgid "Gathering announced on Discord."
 msgstr "Runde auf Discord angekündigt."
 
-#: gatherings/views.py:554
+#: gatherings/views.py:575
 msgid "Gathering settings saved."
 msgstr "Rundeneinstellungen gespeichert."
 
-#: gatherings/views.py:659
+#: gatherings/views.py:680
 #, python-format
 msgid ""
 "Date poll for %(session_name)s, a %(game_system)s gathering by %(gm_name)s."
@@ -1827,7 +1879,7 @@ msgstr ""
 "Terminfindung für %(session_name)s, eine %(game_system)s-Runde von "
 "%(gm_name)s."
 
-#: gatherings/views.py:670
+#: gatherings/views.py:691
 #, python-format
 msgid ""
 "Join %(session_name)s, a %(game_system)s gathering by %(gm_name)s on "
@@ -1836,60 +1888,60 @@ msgstr ""
 "Tritt %(session_name)s bei, einer %(game_system)s-Runde von %(gm_name)s am "
 "%(starts_at)s."
 
-#: gatherings/views.py:677
+#: gatherings/views.py:698
 #, python-format
 msgid "Join %(session_name)s, a %(game_system)s gathering by %(gm_name)s."
 msgstr ""
 "Tritt %(session_name)s bei, einer %(game_system)s-Runde von %(gm_name)s."
 
-#: gatherings/views.py:683
+#: gatherings/views.py:704
 #, python-format
 msgid "%(description)s Location: %(location)s"
 msgstr "%(description)s Ort: %(location)s"
 
-#: gatherings/views.py:727
+#: gatherings/views.py:749
 msgid "You left the gathering."
 msgstr "Du hast die Runde verlassen."
 
-#: gatherings/views.py:750 gatherings/views.py:921
+#: gatherings/views.py:772 gatherings/views.py:943
 msgid "Your date selection was updated."
 msgstr "Deine Terminauswahl wurde aktualisiert."
 
-#: gatherings/views.py:757 templates/gatherings/participate.html:118
+#: gatherings/views.py:779 templates/gatherings/participate.html:118
 msgid "This gathering is no longer open for participation."
 msgstr "Diese Runde ist nicht länger offen für eine Teilnahme."
 
-#: gatherings/views.py:763
+#: gatherings/views.py:785
 msgid "You are already signed up for this gathering."
 msgstr "Du bist bereits für diese Runde angemeldet."
 
-#: gatherings/views.py:766 gatherings/views.py:967 gatherings/views.py:993
-#: gatherings/views.py:1019
+#: gatherings/views.py:788 gatherings/views.py:989 gatherings/views.py:1015
+#: gatherings/views.py:1041
 msgid "This gathering is full."
 msgstr "Diese Runde ist voll."
 
-#: gatherings/views.py:786
+#: gatherings/views.py:808
 msgid "You or this nickname are already signed up for this gathering."
 msgstr "Du oder dieser Spitzname sind bereits für diese Runde angemeldet."
 
-#: gatherings/views.py:794
+#: gatherings/views.py:816
 msgid "You joined the gathering."
 msgstr "Du bist der Runde beigetreten."
 
-#: gatherings/views.py:876
+#: gatherings/views.py:898
 msgid "Enter a nickname to vote."
 msgstr "Gib einen Spitznamen ein, um abzustimmen."
 
-#: gatherings/views.py:959 gatherings/views.py:986
+#: gatherings/views.py:981 gatherings/views.py:1008
 msgid "Those dates are no longer part of this poll. Reload the page."
 msgstr ""
 "Diese Termine gehören nicht mehr zur Terminfindung. Lade die Seite neu."
 
-#: gatherings/views.py:1007
+#: gatherings/views.py:1029
 msgid "Only Fellowship polls know your free days."
 msgstr "Freie Tage gibt es nur bei Terminfindungen einer Gemeinschaft."
 
-#: gatherings/views.py:1016
+#: gatherings/views.py:1038
 msgid "None of the suggested dates is marked free in your calendar."
 msgstr ""
 "Keiner der vorgeschlagenen Termine ist in deinem Kalender als frei markiert."
@@ -2446,7 +2498,7 @@ msgid "Gathering"
 msgstr "Runde"
 
 #: mail_queue/templates/mail_queue/text/gathering_notification.txt:10
-#: templates/gatherings/participate.html:191
+#: templates/gatherings/participate.html:199
 msgid "Location"
 msgstr "Ort"
 
@@ -4337,44 +4389,48 @@ msgstr "Teilnahme geschlossen"
 msgid "Join gathering"
 msgstr "Runde beitreten"
 
-#: templates/gatherings/participate.html:158
+#: templates/gatherings/participate.html:155
+msgid "Other dates were"
+msgstr "Zur Wahl standen auch"
+
+#: templates/gatherings/participate.html:166
 msgid "Details"
 msgstr "Details"
 
-#: templates/gatherings/participate.html:165
+#: templates/gatherings/participate.html:173
 #, python-format
 msgid "%(counter)s date suggested"
 msgid_plural "%(counter)s dates suggested"
 msgstr[0] "%(counter)s Termin vorgeschlagen"
 msgstr[1] "%(counter)s Termine vorgeschlagen"
 
-#: templates/gatherings/participate.html:169
+#: templates/gatherings/participate.html:177
 msgid "Not set yet"
 msgstr "Noch nicht festgelegt"
 
-#: templates/gatherings/participate.html:174
+#: templates/gatherings/participate.html:182
 msgid "Players"
 msgstr "Spieler"
 
-#: templates/gatherings/participate.html:178
+#: templates/gatherings/participate.html:186
 #, python-format
 msgid "%(current)s of %(maximum)s, at least %(minimum)s"
 msgstr "%(current)s von %(maximum)s, mindestens %(minimum)s"
 
-#: templates/gatherings/participate.html:180
+#: templates/gatherings/participate.html:188
 #, python-format
 msgid "%(current)s, at least %(minimum)s"
 msgstr "%(current)s, mindestens %(minimum)s"
 
-#: templates/gatherings/participate.html:186
+#: templates/gatherings/participate.html:194
 msgid "Deadline"
 msgstr "Anmeldeende"
 
-#: templates/gatherings/participate.html:199
+#: templates/gatherings/participate.html:207
 msgid "Adventuring party"
 msgstr "Teilnehmende"
 
-#: templates/gatherings/participate.html:209
+#: templates/gatherings/participate.html:217
 #, python-format
 msgid "Only the admins and GMs of %(name)s see this tab."
 msgstr ""

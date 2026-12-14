@@ -1,7 +1,8 @@
-{% load django_bootstrap5 i18n thumbnail %}{% comment %}
-  Manage panel: the date poll (confirm a date, remove one, add new ones).
-  Shared by the admin link page (gathering_admin.html) and the page of a Fellowship gathering
-  (participate.html), see gatherings.views.GatheringManagement. The forms post to the page they are on.
+{% load i18n %}{% comment %}
+  Manage panel: the date poll (confirm a date; with edit_dates also remove one and add new ones).
+  Shared by the admin link page (gathering_admin.html, edit_dates=True) and the Gathering tab of a
+  Fellowship gathering's page (participate.html), which edits the dates in manage_poll_dates.html
+  on its Manage tab. See gatherings.views.GatheringManagement. The forms post to the page they are on.
 {% endcomment %}
 <section class="qb-panel" aria-labelledby="poll-heading">
   {% translate "Date poll" as poll_title %}
@@ -32,7 +33,7 @@
               </span>
               <span class="qb-vote-actions">
                 <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#confirm-suggestion-{{ suggestion.pk }}">{% translate "Confirm this date" %}</button>
-                <button class="btn btn-sm btn-quiet" type="submit" name="action" value="remove_suggestion" form="remove-suggestion-{{ suggestion.pk }}">{% translate "Remove" %}</button>
+                {% if edit_dates %}{% include "gatherings/partials/poll_remove_date.html" %}{% endif %}
               </span>
             </li>
           {% endwith %}
@@ -43,31 +44,11 @@
       {% include "includes/empty_state.html" with text=empty_text %}
     {% endif %}
   {% endwith %}
-  <div class="qb-action-bar qb-poll-add-toggle">
-    <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#add-date-suggestions" aria-expanded="{% if suggestion_formset.is_bound %}true{% else %}false{% endif %}" aria-controls="add-date-suggestions">{% translate "Add date suggestions" %}</button>
-  </div>
-  <form method="post" id="add-date-suggestions" class="collapse{% if suggestion_formset.is_bound %} show{% endif %}">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="add_date_suggestions">
-    {{ suggestion_formset.management_form }}
-    {% if suggestion_formset.non_form_errors %}<div class="alert alert-danger" role="alert">{{ suggestion_formset.non_form_errors|join:" " }}</div>{% endif %}
-    <div id="date-suggestion-rows" class="qb-suggestion-rows" data-suggestion-rows>
-      {% for suggestion_form in suggestion_formset %}
-        {% if forloop.counter <= 2 or suggestion_form.has_changed or suggestion_form.errors %}
-          {% include "gatherings/partials/suggestion_row.html" with suggestion_form=suggestion_form removable=True %}
-        {% endif %}
-      {% endfor %}
-    </div>
-    <div class="qb-action-bar">
-      <button class="btn btn-outline-secondary" type="button" data-add-suggestion>{% translate "Add date" %}</button>
-    </div>
-    <template id="date-suggestion-template">
-      {% include "gatherings/partials/suggestion_row.html" with suggestion_form=suggestion_formset.empty_form removable=True %}
-    </template>
-    <div class="qb-form-actions">
-      <button class="btn btn-primary" type="submit">{% translate "Add dates" %}</button>
-    </div>
-  </form>
+  {% if edit_dates %}
+    {% include "gatherings/partials/poll_add_dates.html" with collapsible=True %}
+  {% else %}
+    <p class="qb-poll-dates-link"><a href="#poll-dates">{% translate "Add or remove dates" %}</a></p>
+  {% endif %}
 </section>
 
 {% for suggestion in date_suggestions %}
@@ -119,9 +100,5 @@
       </form>
     </div>
   </div>
-  <form method="post" id="remove-suggestion-{{ suggestion.pk }}" class="d-none">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="remove_suggestion">
-    <input type="hidden" name="suggestion_id" value="{{ suggestion.pk }}">
-  </form>
 {% endfor %}
+{% if edit_dates %}{% include "gatherings/partials/poll_remove_forms.html" %}{% endif %}

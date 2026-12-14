@@ -1,0 +1,31 @@
+{% load i18n %}{% comment %}
+  The forms behind the remove buttons of poll_remove_date.html, one per poll date, and for a date
+  with votes the modal that says the votes are lost. Include it once, outside other forms.
+{% endcomment %}
+{% for suggestion in date_suggestions %}
+  <form method="post" id="remove-suggestion-{{ suggestion.pk }}" class="d-none">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="remove_suggestion">
+    <input type="hidden" name="suggestion_id" value="{{ suggestion.pk }}">
+  </form>
+  {% if suggestion.staying_count %}
+    <div class="modal fade" id="remove-suggestion-{{ suggestion.pk }}-modal" tabindex="-1" aria-labelledby="remove-suggestion-{{ suggestion.pk }}-label" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title h5" id="remove-suggestion-{{ suggestion.pk }}-label">{% translate "Remove this date?" %}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+          </div>
+          <div class="modal-body">
+            <p class="qb-confirm-date">{{ suggestion.date|date:"l" }}, {{ suggestion.date|date:"DATE_FORMAT" }}{% if suggestion.time %}, {{ suggestion.time|time:"TIME_FORMAT" }}{% endif %}</p>
+            <p class="mb-0">{% blocktranslate count counter=suggestion.staying_count %}{{ counter }} person voted for this date. The vote is lost when you remove it.{% plural %}{{ counter }} people voted for this date. Their votes are lost when you remove it.{% endblocktranslate %}</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+            <button type="submit" class="btn btn-danger" form="remove-suggestion-{{ suggestion.pk }}">{% translate "Remove date" %}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endfor %}
