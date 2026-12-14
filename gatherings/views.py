@@ -156,10 +156,13 @@ def other_poll_dates(gathering):
 
     Confirming a date keeps the poll's suggestions (GatheringManagement.do_confirm_suggestion), so
     the page can still say which other dates were up for vote. Empty while the poll runs, for a
-    cancelled gathering and for one without a date.
+    cancelled gathering and for one without a date. Gatherings confirmed before confirmed_suggestion
+    existed fall back to the suggestion that matches their current date.
     """
     if gathering.status not in (Gathering.Status.OPEN, Gathering.Status.CONFIRMED) or not gathering.gathering_day:
         return []
+    if gathering.confirmed_suggestion_id:
+        return list(gathering.date_suggestions.exclude(pk=gathering.confirmed_suggestion_id))
     return list(gathering.date_suggestions.exclude(date=gathering.gathering_day, time=gathering.gathering_time))
 
 
@@ -445,6 +448,7 @@ class GatheringManagement:
             claimed = Gathering.objects.filter(pk=gathering.pk, status=Gathering.Status.SCHEDULING).update(
                 gathering_day=suggestion.date,
                 gathering_time=suggestion.time,
+                confirmed_suggestion=suggestion,
                 status=Gathering.Status.CONFIRMED,
                 updated_at=timezone.now(),
             )
